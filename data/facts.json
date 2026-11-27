@@ -200,10 +200,10 @@
   "trend": 104.3
  },
  "income": {
-  "last": "2026Q2",
-  "gdp": 2.35,
-  "gdi": 2.66,
-  "gap": 0.31
+  "last": "2026Q3",
+  "gdp": 2.52,
+  "gdi": 2.79,
+  "gap": 0.27
  },
  "sf": {
   "since2023": 0.3,
@@ -380,18 +380,18 @@
  },
  "invest": {
   "last": "2026Q3",
-  "ipeYoy": 29.1,
+  "ipeYoy": 30.1,
   "ipeYoyPrev": 20.8,
-  "ipe2y": 55.9,
-  "swYoy": 12.8,
-  "impYoy": 62.2,
-  "imp2y": 132.1,
-  "contrib4q": 0.93,
-  "ipeNom": 934
+  "ipe2y": 57.1,
+  "swYoy": 16.0,
+  "impYoy": 67.0,
+  "imp2y": 138.9,
+  "contrib4q": 1.02,
+  "ipeNom": 940
  },
  "rates": {
-  "daily": 2.88,
-  "dailyDate": "2026-11-19",
+  "daily": 2.73,
+  "dailyDate": "2026-11-25",
   "monthly": 2.78,
   "month": "Oct 2026",
   "yearAgo": 1.76,
@@ -420,11 +420,11 @@
    "name": "Tech investment relative to payroll",
    "lean": "context",
    "counted": false,
-   "reading": "10.7%",
+   "reading": "10.8%",
    "detail": "Business spending on information-processing equipment (computers, communications gear and instruments) and software, as a share of total employee pay, Q3 2026. Before 2023 the peak was 8.1% (Q2 2022). Much of the recent jump is data-center equipment, and these are dollar figures, so part of the rise is prices.",
    "trend": {
     "dir": "up",
-    "text": "Latest: 10.7%, up from 9.0% a year earlier"
+    "text": "Latest: 10.8%, up from 9.0% a year earlier"
    }
   },
   {
@@ -433,11 +433,11 @@
    "name": "Tech equipment investment (inflation-adjusted)",
    "lean": "context",
    "counted": false,
-   "reading": "+29%",
-   "detail": "Real spending on information-processing equipment over the past year to Q3 2026. Imports of computers rose 62%, so much of it is built abroad. More machines can lift output per hour without any efficiency gain.",
+   "reading": "+30%",
+   "detail": "Real spending on information-processing equipment over the past year to Q3 2026. Imports of computers rose 67%, so much of it is built abroad. More machines can lift output per hour without any efficiency gain.",
    "trend": {
     "dir": "up",
-    "text": "Growth over the past year: 29.1%, up from 20.8% a year earlier"
+    "text": "Growth over the past year: 30.1%, up from 20.8% a year earlier"
    }
   },
   {
@@ -509,7 +509,7 @@
    "lean": "pass",
    "counted": false,
    "reading": "+0.3 pts",
-   "detail": "Real income (GDI) minus real output (GDP) growth. GDI has grown 2.7% a year since end-2023, against 2.4% for GDP, through Q2 2026. Income is keeping pace, so output isn't obviously overstated.",
+   "detail": "Real income (GDI) minus real output (GDP) growth. GDI has grown 2.8% a year since end-2023, against 2.5% for GDP, through Q3 2026. Income is keeping pace, so output isn't obviously overstated.",
    "trend": null
   },
   {
@@ -607,8 +607,8 @@
    "name": "Inflation-adjusted interest rates",
    "lean": "context",
    "counted": false,
-   "reading": "2.9%",
-   "detail": "10-year TIPS yield on 2026-11-19. Markets tend to push this up when they expect faster growth, but deficits and Fed policy move it too. In the late-1990s boom it was about 3.5–4.5% (Klein's estimate).",
+   "reading": "2.7%",
+   "detail": "10-year TIPS yield on 2026-11-25. Markets tend to push this up when they expect faster growth, but deficits and Fed policy move it too. In the late-1990s boom it was about 3.5–4.5% (Klein's estimate).",
    "trend": {
     "dir": "up",
     "text": "Oct 2026 average: 2.8%, up from 1.8% a year earlier"
@@ -956,7 +956,7 @@
  },
  "money": {
   "last": "2026Q3",
-  "ratio": 10.7,
+  "ratio": 10.8,
   "yearAgo": 9.0,
   "at2023Q4": 7.9,
   "maxPre2023": 8.1,
@@ -2041,11 +2041,11 @@
    ],
    [
     "2026Q2",
-    10.07
+    10.08
    ],
    [
     "2026Q3",
-    10.71
+    10.79
    ]
   ]
  },
@@ -5822,7 +5822,7 @@
    "q": "Are firms investing?",
    "status": "Surging",
    "tone": "context",
-   "reading": "10.7% of payroll"
+   "reading": "10.8% of payroll"
   },
   {
    "key": "work",
@@ -7888,22 +7888,22 @@
      "year": 2026,
      "partial": true,
      "quarters": 3,
-     "ipe": 0.61,
-     "sw": 0.39,
-     "imp": -0.55,
-     "gdp": 2.7
+     "ipe": 0.64,
+     "sw": 0.48,
+     "imp": -0.62,
+     "gdp": 3.0
     }
    ],
    "last": "2026Q3",
    "last4": {
-    "ipe": 0.63,
-    "sw": 0.3,
-    "imp": -0.66,
-    "gdp": 2.08
+    "ipe": 0.65,
+    "sw": 0.37,
+    "imp": -0.72,
+    "gdp": 2.3
    },
    "peak4q90s": 0.91,
    "peak4q90sEnd": "1999Q3",
-   "importsRealYoy": 62.2
+   "importsRealYoy": 67.0
   },
   "grads": {
    "gapDec2022": 1.9,

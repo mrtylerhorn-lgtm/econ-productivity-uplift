@@ -1,5 +1,5 @@
 {
- "asOf": "2026-11-21",
+ "asOf": "2026-11-28",
  "series": {
   "oph": {
    "id": "OPHNFB",
@@ -329,7 +329,7 @@
     121.922
    ],
    "updated": "2026-08-06 7:38 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ophnfc": {
    "id": "PRS88003093",
@@ -510,7 +510,7 @@
     121.802
    ],
    "updated": "2026-09-03 7:38 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "gdpc1": {
    "id": "GDPC1",
@@ -689,10 +689,10 @@
     24125.479,
     24274.383,
     24408.011,
-    24611.077
+    24665.201
    ],
    "updated": "2026-10-29 8:03 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "gdi_real": {
    "id": "A261RX1Q020SBEA",
@@ -870,10 +870,11 @@
     24103.206,
     24237.599,
     24390.358,
-    24550.051
+    24526.81,
+    24793.725
    ],
    "updated": "2026-09-30 7:59 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "tfp_bls_annual": {
    "id": "MFPNFBS",
@@ -962,7 +963,7 @@
     108.441
    ],
    "updated": "2026-03-23 2:42 PM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "awhman": {
    "id": "AWHMAN",
@@ -1115,7 +1116,7 @@
     41.8
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "fii10": {
    "id": "FII10",
@@ -1412,7 +1413,7 @@
     2.78
    ],
    "updated": "2026-10-01 3:16 PM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ipe_nom": {
    "id": "Y034RC1Q027SBEA",
@@ -1739,10 +1740,10 @@
     720.051,
     795.551,
     836.42,
-    933.903
+    940.159
    ],
    "updated": "2026-10-29 8:04 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ipe_real": {
    "id": "Y034RX1Q020SBEA",
@@ -1829,10 +1830,10 @@
     714.33,
     775.292,
     789.69,
-    854.918
+    861.545
    ],
    "updated": "2026-10-29 8:04 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "software_real": {
    "id": "B985RX1Q020SBEA",
@@ -1919,10 +1920,10 @@
     877.78,
     932.272,
     963.285,
-    985.703
+    1013.008
    ],
    "updated": "2026-10-29 8:03 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "imports_computers": {
    "id": "B852RX1Q020SBEA",
@@ -2009,10 +2010,10 @@
     487.154,
     587.418,
     551.841,
-    635.007
+    653.608
    ],
    "updated": "2026-10-29 8:03 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "contrib_ipe": {
    "id": "Y034RY2Q224SBEA",
@@ -2147,10 +2148,10 @@
     0.67,
     0.79,
     0.19,
-    0.86
+    0.95
    ],
    "updated": "2026-10-29 8:04 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "contrib_software": {
    "id": "B985RY2Q224SBEA",
@@ -2285,10 +2286,10 @@
     0.05,
     0.6,
     0.33,
-    0.23
+    0.51
    ],
    "updated": "2026-10-29 8:03 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_info": {
    "id": "RVAI",
@@ -2380,7 +2381,7 @@
     2089.8
    ],
    "updated": "2026-09-30 7:39 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "hrs_info": {
    "id": "CES5000000016",
@@ -2638,7 +2639,7 @@
     92.4
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_pbs": {
    "id": "RVAPBS",
@@ -2730,7 +2731,7 @@
     3501.7
    ],
    "updated": "2026-09-30 7:40 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "hrs_pbs": {
    "id": "CES6000000016",
@@ -2988,7 +2989,7 @@
     130.1
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_retail": {
    "id": "RVAR",
@@ -3080,7 +3081,7 @@
     1356.7
    ],
    "updated": "2026-09-30 7:40 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "hrs_retail": {
    "id": "CES4200000016",
@@ -3338,7 +3339,7 @@
     95.3
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_health": {
    "id": "RVAESHS",
@@ -3430,7 +3431,7 @@
     2238.9
    ],
    "updated": "2026-09-30 7:40 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "hrs_health": {
    "id": "CES6500000016",
@@ -3688,7 +3689,7 @@
     150.3
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_leisure": {
    "id": "RVAAERAF",
@@ -3780,7 +3781,7 @@
     881.3
    ],
    "updated": "2026-09-30 7:40 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "hrs_leisure": {
    "id": "CES7000000016",
@@ -4038,7 +4039,7 @@
     123.4
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_construction": {
    "id": "RVAC",
@@ -4130,7 +4131,7 @@
     870.0
    ],
    "updated": "2026-09-30 7:40 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "hrs_construction": {
    "id": "CES2000000016",
@@ -4388,7 +4389,7 @@
     113.6
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_mfg": {
    "id": "RVAMA",
@@ -4480,7 +4481,7 @@
     2470.6
    ],
    "updated": "2026-09-30 7:40 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "hrs_mfg": {
    "id": "CES3000000016",
@@ -4738,7 +4739,7 @@
     92.4
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_use_work": {
    "id": "RPSGENAIUSAGESHAREWORK",
@@ -4768,7 +4769,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_daily_work": {
    "id": "RPSGENAIUSAGESHAREEDLWWOR",
@@ -4798,7 +4799,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_timesave": {
    "id": "RPSGENAITSALL",
@@ -4826,7 +4827,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_use_mgmt": {
    "id": "RPSGENAIUSAGESHAREOCC1",
@@ -4856,7 +4857,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_use_comp": {
    "id": "RPSGENAIUSAGESHAREOCC3",
@@ -4886,7 +4887,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_use_office": {
    "id": "RPSGENAIUSAGESHAREOCC17",
@@ -4916,7 +4917,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_use_transport": {
    "id": "RPSGENAIUSAGESHAREOCC22",
@@ -4946,7 +4947,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "software_nom": {
    "id": "B985RC1Q027SBEA",
@@ -5224,11 +5225,11 @@
     774.944,
     790.777,
     809.265,
-    831.467
+    835.757
    ],
    "updated": "",
    "start": "1959Q1",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "comp_employees": {
    "id": "COE",
@@ -5553,12 +5554,12 @@
     15775.806,
     15942.667,
     16163.342,
-    16349.724,
-    16487.969
+    16318.717,
+    16451.902
    ],
    "updated": "",
    "start": "1947Q1",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "unemp_grads_2024": {
    "id": "CGBD2024",
@@ -5894,7 +5895,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "unemp_grads_25plus": {
    "id": "CGBD25O",
@@ -6230,7 +6231,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "unemp_2024": {
    "id": "LNS14000036",
@@ -6566,7 +6567,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "emp_private": {
    "id": "USPRIV",
@@ -6899,7 +6900,7 @@
    ],
    "updated": "",
    "start": "2000-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "emp_compsys": {
    "id": "CES6054150001",
@@ -7232,7 +7233,7 @@
    ],
    "updated": "",
    "start": "2000-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "emp_consulting": {
    "id": "CES6054160001",
@@ -7565,7 +7566,7 @@
    ],
    "updated": "",
    "start": "2000-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "emp_info": {
    "id": "USINFO",
@@ -7898,7 +7899,7 @@
    ],
    "updated": "",
    "start": "2000-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "occ_office": {
    "id": "LNU02032207",
@@ -8234,7 +8235,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "occ_mgmt": {
    "id": "LNU02032202",
@@ -8570,7 +8571,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "jolts_open_pbs": {
    "id": "JTS540099JOR",
@@ -8890,7 +8891,7 @@
    ],
    "updated": "",
    "start": "2001-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "jolts_open_all": {
    "id": "JTSJOR",
@@ -9210,7 +9211,7 @@
    ],
    "updated": "",
    "start": "2001-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "jolts_hire_pbs": {
    "id": "JTS540099HIR",
@@ -9530,7 +9531,7 @@
    ],
    "updated": "",
    "start": "2001-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "jolts_hire_all": {
    "id": "JTSHIR",
@@ -9850,7 +9851,7 @@
    ],
    "updated": "",
    "start": "2001-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "pay_mgmt": {
    "id": "LEU0254524700Q",
@@ -9971,7 +9972,7 @@
    "allowGaps": [
     "2025Q4"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "pay_office": {
    "id": "LEU0254552200Q",
@@ -10092,7 +10093,7 @@
    "allowGaps": [
     "2025Q4"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "pay_sales": {
    "id": "LEU0254550300Q",
@@ -10213,7 +10214,7 @@
    "allowGaps": [
     "2025Q4"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "pay_all": {
    "id": "LEU0252881500Q",
@@ -10334,7 +10335,7 @@
    "allowGaps": [
     "2025Q4"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ahe_private": {
    "id": "CES0500000003",
@@ -10583,7 +10584,7 @@
    ],
    "updated": "",
    "start": "2007-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ahe_info": {
    "id": "CES5000000003",
@@ -10832,7 +10833,7 @@
    ],
    "updated": "",
    "start": "2007-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ahe_pbs": {
    "id": "CES6000000003",
@@ -11081,7 +11082,7 @@
    ],
    "updated": "",
    "start": "2007-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ahe_retail": {
    "id": "CES4200000003",
@@ -11330,7 +11331,7 @@
    ],
    "updated": "",
    "start": "2007-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ahe_leisure": {
    "id": "CES7000000003",
@@ -11579,7 +11580,7 @@
    ],
    "updated": "",
    "start": "2007-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "labor_share": {
    "id": "PRS85006173",
@@ -11909,7 +11910,7 @@
    ],
    "updated": "",
    "start": "1947Q1",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "biz_apps_hp": {
    "id": "BAHBATOTALSAUS",
@@ -12182,7 +12183,7 @@
    ],
    "updated": "",
    "start": "2005-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "usrec": {
    "id": "USREC",
@@ -13151,7 +13152,7 @@
     0.0
    ],
    "start": "1947-01",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "unrate": {
    "id": "UNRATE",
@@ -13487,7 +13488,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "gdp_growth": {
    "id": "A191RL1Q225SBEA",
@@ -13622,10 +13623,10 @@
     0.2,
     2.5,
     2.2,
-    3.4
+    4.3
    ],
    "start": "1995Q1",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "gdp_nom": {
    "id": "GDP",
@@ -13760,10 +13761,10 @@
     31462.523,
     31906.274,
     32563.03,
-    33010.036
+    33056.203
    ],
    "start": "1995Q1",
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "imports_computers_nom": {
    "id": "B852RC1Q027SBEA",
@@ -13898,11 +13899,11 @@
     448.964,
     569.593,
     601.369,
-    751.292
+    773.582
    ],
    "start": "1995Q1",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_wholesale": {
    "id": "RVAW",
@@ -14000,7 +14001,7 @@
    ],
    "start": "2005Q1",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "hrs_wholesale": {
    "id": "CES4142000016",
@@ -14260,7 +14261,7 @@
    ],
    "start": "2006-03",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_transport": {
    "id": "RVAT",
@@ -14358,7 +14359,7 @@
    ],
    "start": "2005Q1",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "hrs_transport": {
    "id": "CES4300000016",
@@ -14618,7 +14619,7 @@
    ],
    "start": "2006-03",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_finance": {
    "id": "RVAFI",
@@ -14716,7 +14717,7 @@
    ],
    "start": "2005Q1",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "va_pst": {
    "id": "RVAPST",
@@ -14814,7 +14815,7 @@
    ],
    "start": "2005Q1",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_1": {
    "id": "RPSGENAIUSAGESHAREIND1",
@@ -14845,7 +14846,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_2": {
    "id": "RPSGENAIUSAGESHAREIND2",
@@ -14876,7 +14877,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_3": {
    "id": "RPSGENAIUSAGESHAREIND3",
@@ -14907,7 +14908,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_4": {
    "id": "RPSGENAIUSAGESHAREIND4",
@@ -14938,7 +14939,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_5": {
    "id": "RPSGENAIUSAGESHAREIND5",
@@ -14969,7 +14970,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_6": {
    "id": "RPSGENAIUSAGESHAREIND6",
@@ -15000,7 +15001,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_7": {
    "id": "RPSGENAIUSAGESHAREIND7",
@@ -15031,7 +15032,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_8": {
    "id": "RPSGENAIUSAGESHAREIND8",
@@ -15062,7 +15063,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_9": {
    "id": "RPSGENAIUSAGESHAREIND9",
@@ -15093,7 +15094,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_10": {
    "id": "RPSGENAIUSAGESHAREIND10",
@@ -15124,7 +15125,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_11": {
    "id": "RPSGENAIUSAGESHAREIND11",
@@ -15155,7 +15156,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_12": {
    "id": "RPSGENAIUSAGESHAREIND12",
@@ -15186,7 +15187,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_13": {
    "id": "RPSGENAIUSAGESHAREIND13",
@@ -15217,7 +15218,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_14": {
    "id": "RPSGENAIUSAGESHAREIND14",
@@ -15248,7 +15249,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_15": {
    "id": "RPSGENAIUSAGESHAREIND15",
@@ -15279,7 +15280,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_16": {
    "id": "RPSGENAIUSAGESHAREIND16",
@@ -15310,7 +15311,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_17": {
    "id": "RPSGENAIUSAGESHAREIND17",
@@ -15341,7 +15342,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_18": {
    "id": "RPSGENAIUSAGESHAREIND18",
@@ -15372,7 +15373,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_19": {
    "id": "RPSGENAIUSAGESHAREIND19",
@@ -15403,7 +15404,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_ind_20": {
    "id": "RPSGENAIUSAGESHAREIND20",
@@ -15434,7 +15435,7 @@
     "2026-07-01"
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "emp_educ": {
    "id": "CES6561000001",
@@ -15588,7 +15589,7 @@
    ],
    "start": "2015-01",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "emp_health": {
    "id": "CES6562000001",
@@ -15742,7 +15743,7 @@
    ],
    "start": "2015-01",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "emp_arts": {
    "id": "CES7071000001",
@@ -15896,7 +15897,7 @@
    ],
    "start": "2015-01",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "emp_accom": {
    "id": "CES7072000001",
@@ -16050,7 +16051,7 @@
    ],
    "start": "2015-01",
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "emp_finance": {
    "id": "CES5552000001",
@@ -16312,7 +16313,7 @@
     6640.8
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "awh_finance": {
    "id": "AWHAEFA",
@@ -16572,7 +16573,7 @@
     37.5
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "emp_pst": {
    "id": "CES6054000001",
@@ -16834,7 +16835,7 @@
     10881.3
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "awh_pst": {
    "id": "AWHAEPBS",
@@ -17094,7 +17095,7 @@
     36.8
    ],
    "optional": true,
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_1": {
    "id": "RPSGENAIUSAGESHAREOCC1",
@@ -17124,7 +17125,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_2": {
    "id": "RPSGENAIUSAGESHAREOCC2",
@@ -17154,7 +17155,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_3": {
    "id": "RPSGENAIUSAGESHAREOCC3",
@@ -17184,7 +17185,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_4": {
    "id": "RPSGENAIUSAGESHAREOCC4",
@@ -17214,7 +17215,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_5": {
    "id": "RPSGENAIUSAGESHAREOCC5",
@@ -17244,7 +17245,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_6": {
    "id": "RPSGENAIUSAGESHAREOCC6",
@@ -17274,7 +17275,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_7": {
    "id": "RPSGENAIUSAGESHAREOCC7",
@@ -17304,7 +17305,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_8": {
    "id": "RPSGENAIUSAGESHAREOCC8",
@@ -17334,7 +17335,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_9": {
    "id": "RPSGENAIUSAGESHAREOCC9",
@@ -17364,7 +17365,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_10": {
    "id": "RPSGENAIUSAGESHAREOCC10",
@@ -17394,7 +17395,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_11": {
    "id": "RPSGENAIUSAGESHAREOCC11",
@@ -17424,7 +17425,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_12": {
    "id": "RPSGENAIUSAGESHAREOCC12",
@@ -17454,7 +17455,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_13": {
    "id": "RPSGENAIUSAGESHAREOCC13",
@@ -17484,7 +17485,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_14": {
    "id": "RPSGENAIUSAGESHAREOCC14",
@@ -17514,7 +17515,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_15": {
    "id": "RPSGENAIUSAGESHAREOCC15",
@@ -17544,7 +17545,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_16": {
    "id": "RPSGENAIUSAGESHAREOCC16",
@@ -17574,7 +17575,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_17": {
    "id": "RPSGENAIUSAGESHAREOCC17",
@@ -17604,7 +17605,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_18": {
    "id": "RPSGENAIUSAGESHAREOCC18",
@@ -17634,7 +17635,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_19": {
    "id": "RPSGENAIUSAGESHAREOCC19",
@@ -17664,7 +17665,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_20": {
    "id": "RPSGENAIUSAGESHAREOCC20",
@@ -17694,7 +17695,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_21": {
    "id": "RPSGENAIUSAGESHAREOCC21",
@@ -17724,7 +17725,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "ai_occ_22": {
    "id": "RPSGENAIUSAGESHAREOCC22",
@@ -17754,7 +17755,7 @@
     "2026-04-01",
     "2026-07-01"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "occ_prof": {
    "id": "LNU02032203",
@@ -18090,7 +18091,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "occ_service": {
    "id": "LNU02032204",
@@ -18426,7 +18427,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "occ_sales": {
    "id": "LNU02032206",
@@ -18762,7 +18763,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "occ_constr": {
    "id": "LNU02032210",
@@ -19098,7 +19099,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "occ_install": {
    "id": "LNU02032211",
@@ -19434,7 +19435,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "occ_prod": {
    "id": "LNU02032213",
@@ -19770,7 +19771,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   },
   "occ_transport": {
    "id": "LNU02032214",
@@ -20106,7 +20107,7 @@
    "allowGaps": [
     "2025-10"
    ],
-   "fetched": "2026-11-21"
+   "fetched": "2026-11-28"
   }
  },
  "sectors": [
@@ -23114,7 +23115,7 @@
   ]
  },
  "tipsLatestDaily": {
-  "date": "2026-11-19",
-  "value": 2.88
+  "date": "2026-11-25",
+  "value": 2.73
  }
 }
