@@ -268,17 +268,17 @@
  ],
  "blsTfp": {
   "lastYear": 2025,
-  "since2023": 1.18,
+  "since2023": 1.31,
   "trend": 0.7,
   "boom": 1.42,
-  "lastYearGrowth": 0.83,
-  "prevYearGrowth": 1.53
+  "lastYearGrowth": 0.91,
+  "prevYearGrowth": 1.72
  },
  "work": {
-  "last": "Oct 2026",
-  "now": 41.8,
-  "yearAgo": 41.1,
-  "twoYearsAgo": 40.6,
+  "last": "Nov 2026",
+  "now": 41.9,
+  "yearAgo": 41.3,
+  "twoYearsAgo": 40.8,
   "peak2018": 42.4
  },
  "sectors": {
@@ -390,11 +390,11 @@
   "ipeNom": 940
  },
  "rates": {
-  "daily": 2.73,
-  "dailyDate": "2026-11-25",
-  "monthly": 2.78,
-  "month": "Oct 2026",
-  "yearAgo": 1.76,
+  "daily": 2.95,
+  "dailyDate": "2026-12-03",
+  "monthly": 2.77,
+  "month": "Nov 2026",
+  "yearAgo": 1.83,
   "band": [
    3.5,
    4.5
@@ -446,11 +446,11 @@
    "name": "Young graduates' job-finding edge",
    "lean": "against",
    "counted": true,
-   "reading": "+0.1 pts",
-   "detail": "Change since Dec 2023 in how much better college graduates aged 20–24 do than all 20–24-year-olds (unemployment, 12-month averages, to Oct 2026). Graduates now average 6.6% against 7.4%, an edge of 0.8 points; it was 0.9 at the end of 2023, already smaller than in any month of 2002–19. Narrowing of 0.1 points over 34 months: 65% of same-length stretches from Oct 2004 to Dec 2019 narrowed as much. That is within normal noise (above 20%). The edge also swings with the business cycle.",
+   "reading": "+0.2 pts",
+   "detail": "Change since Dec 2023 in how much better college graduates aged 20–24 do than all 20–24-year-olds (unemployment, 12-month averages, to Nov 2026). Graduates now average 6.6% against 7.4%, an edge of 0.8 points; it was 0.9 at the end of 2023, already smaller than in any month of 2002–19. Narrowing of 0.2 points over 35 months: 63% of same-length stretches from Nov 2004 to Dec 2019 narrowed as much. That is within normal noise (above 20%). The edge also swings with the business cycle.",
    "trend": {
     "dir": "down",
-    "text": "Graduates' edge: 0.8 pts, down from 1.5 pts a year earlier"
+    "text": "Graduates' edge: 0.8 pts, down from 1.4 pts a year earlier"
    }
   },
   {
@@ -459,11 +459,11 @@
    "name": "Jobs in computer systems design",
    "lean": "mixed",
    "counted": true,
-   "reading": "−3.9%",
-   "detail": "Change since Dec 2023, to Oct 2026, against +1.6% for all private jobs; information jobs −7.7%. The gap with all private jobs (−5.5 points) was as bad in 11% of same-length stretches from Nov 2002 to Dec 2019, all of them right after the dot-com bust. That is suggestive (between 5% and 20%), not yet clear. Tech hiring also slumped in 2023 as interest rates rose, before most firms used AI.",
+   "reading": "−4.0%",
+   "detail": "Change since Dec 2023, to Nov 2026, against +1.6% for all private jobs; information jobs −7.6%. The gap with all private jobs (−5.6 points) was as bad in 11% of same-length stretches from Dec 2002 to Dec 2019, all of them right after the dot-com bust. That is suggestive (between 5% and 20%), not yet clear. Tech hiring also slumped in 2023 as interest rates rose, before most firms used AI.",
    "trend": {
     "dir": "up",
-    "text": "Gap vs all private jobs: -5.5 pts, up from -6.5 pts a year earlier"
+    "text": "Gap vs all private jobs: -5.6 pts, up from -6.4 pts a year earlier"
    }
   },
   {
@@ -528,11 +528,11 @@
    "name": "Official TFP (BLS, annual)",
    "lean": "context",
    "counted": false,
-   "reading": "1.2%/yr",
+   "reading": "1.3%/yr",
    "detail": "2023–2025, against 0.7% in 2004–19 and 1.4% in 1996–2003. No adjustment for working harder, so it overstates efficiency in a hot economy.",
    "trend": {
     "dir": "down",
-    "text": "Growth in 2025: 0.8%, down from 1.5% a year earlier"
+    "text": "Growth in 2025: 0.9%, down from 1.7% a year earlier"
    }
   },
   {
@@ -541,11 +541,11 @@
    "name": "Working harder (factory hours)",
    "lean": "caution",
    "counted": false,
-   "reading": "41.8 hrs",
-   "detail": "Weekly hours of factory production workers, Oct 2026, against 40.6 two years earlier (2018 peak 42.4). A quick gauge of whether a hot economy is making people work harder; the SF Fed's adjustment uses a broader set of hours across industries.",
+   "reading": "41.9 hrs",
+   "detail": "Weekly hours of factory production workers, Nov 2026, against 40.8 two years earlier (2018 peak 42.4). A quick gauge of whether a hot economy is making people work harder; the SF Fed's adjustment uses a broader set of hours across industries.",
    "trend": {
     "dir": "up",
-    "text": "Latest: 41.8 hrs, up from 41.1 hrs a year earlier"
+    "text": "Latest: 41.9 hrs, up from 41.3 hrs a year earlier"
    }
   },
   {
@@ -607,11 +607,11 @@
    "name": "Inflation-adjusted interest rates",
    "lean": "context",
    "counted": false,
-   "reading": "2.7%",
-   "detail": "10-year TIPS yield on 2026-11-25. Markets tend to push this up when they expect faster growth, but deficits and Fed policy move it too. In the late-1990s boom it was about 3.5–4.5% (Klein's estimate).",
+   "reading": "3.0%",
+   "detail": "10-year TIPS yield on 2026-12-03. Markets tend to push this up when they expect faster growth, but deficits and Fed policy move it too. In the late-1990s boom it was about 3.5–4.5% (Klein's estimate).",
    "trend": {
     "dir": "up",
-    "text": "Oct 2026 average: 2.8%, up from 1.8% a year earlier"
+    "text": "Nov 2026 average: 2.8%, up from 1.8% a year earlier"
    }
   }
  ],
@@ -629,7 +629,7 @@
   "pace": 10,
   "efficiency": 65,
   "industries": 6,
-  "graduates": 65,
+  "graduates": 63,
   "exposedJobs": 11,
   "payStructure": null,
   "laborShare": 35
@@ -2050,20 +2050,20 @@
   ]
  },
  "grads": {
-  "last": "Oct 2026",
+  "last": "Nov 2026",
   "young": 6.6,
   "allYoung": 7.4,
   "older": 3.0,
   "edge": -0.8,
-  "edgeYearAgo": -1.5,
+  "edgeYearAgo": -1.4,
   "edge2023": -0.9,
   "edgeMin0219": -6.8,
   "edgeMax0219": -1.4,
-  "change": 0.11,
-  "chance": 65,
-  "histStart": "Oct 2004",
-  "maxChange": 2.31,
-  "months": 34,
+  "change": 0.17,
+  "chance": 63,
+  "histStart": "Nov 2004",
+  "maxChange": 2.24,
+  "months": 35,
   "ygap": 3.6,
   "ygapMax0219": 4.4,
   "ygapMin0219": 2.0,
@@ -2695,19 +2695,19 @@
   ]
  },
  "jobs": {
-  "last": "Oct 2026",
-  "months": 34,
-  "compsys": -3.9,
+  "last": "Nov 2026",
+  "months": 35,
+  "compsys": -4.0,
   "private": 1.6,
-  "consulting": 2.2,
-  "info": -7.7,
-  "diff": -5.5,
-  "diffYearAgo": -6.5,
-  "minHist": -14.4,
-  "medHist": 9.6,
+  "consulting": 2.3,
+  "info": -7.6,
+  "diff": -5.6,
+  "diffYearAgo": -6.4,
+  "minHist": -14.5,
+  "medHist": 9.9,
   "shareWorse": 11,
   "chance": 11,
-  "histStart": "Nov 2002",
+  "histStart": "Dec 2002",
   "series": {
    "compsys": [
     [
@@ -3040,7 +3040,11 @@
     ],
     [
      "Oct 2026",
-     96.09
+     95.97
+    ],
+    [
+     "Nov 2026",
+     95.97
     ]
    ],
    "info": [
@@ -3370,11 +3374,15 @@
     ],
     [
      "Sep 2026",
-     92.31
+     92.34
     ],
     [
      "Oct 2026",
-     92.27
+     92.41
+    ],
+    [
+     "Nov 2026",
+     92.44
     ]
    ],
    "consulting": [
@@ -3704,11 +3712,15 @@
     ],
     [
      "Sep 2026",
-     101.29
+     101.28
     ],
     [
      "Oct 2026",
-     102.22
+     102.28
+    ],
+    [
+     "Nov 2026",
+     102.35
     ]
    ],
    "private": [
@@ -4038,11 +4050,15 @@
     ],
     [
      "Sep 2026",
-     101.52
+     101.48
     ],
     [
      "Oct 2026",
-     101.64
+     101.58
+    ],
+    [
+     "Nov 2026",
+     101.59
     ]
    ]
   }
@@ -5783,11 +5799,11 @@
   "at2019": 110185
  },
  "from2022": {
-  "gradsChange": 0.69,
-  "gradsChance": 51,
-  "jobsCompsys": -5.2,
+  "gradsChange": 0.76,
+  "gradsChance": 50,
+  "jobsCompsys": -5.3,
   "jobsPrivate": 3.0,
-  "jobsGap": -8.2,
+  "jobsGap": -8.3,
   "jobsChance": 7
  },
  "workTests": {
@@ -7506,10 +7522,10 @@
      "key": "occ_mgmt",
      "name": "Management, business & financial",
      "use": 64.1,
-     "speed": 0.18,
-     "now": 0.61,
-     "trend": 0.43,
-     "last": "Oct 2026",
+     "speed": 0.29,
+     "now": 0.7,
+     "trend": 0.41,
+     "last": "Nov 2026",
      "mixed": true,
      "producer": false
     },
@@ -7517,10 +7533,10 @@
      "key": "occ_prof",
      "name": "Professional & related",
      "use": 51.3,
-     "speed": 0.39,
-     "now": 0.81,
-     "trend": 0.43,
-     "last": "Oct 2026",
+     "speed": 0.46,
+     "now": 0.87,
+     "trend": 0.41,
+     "last": "Nov 2026",
      "mixed": true,
      "producer": false
     },
@@ -7528,10 +7544,10 @@
      "key": "occ_sales",
      "name": "Sales",
      "use": 40.3,
-     "speed": -0.81,
-     "now": -0.38,
-     "trend": 0.43,
-     "last": "Oct 2026",
+     "speed": -0.78,
+     "now": -0.37,
+     "trend": 0.41,
+     "last": "Nov 2026",
      "mixed": false,
      "producer": false
     },
@@ -7539,10 +7555,10 @@
      "key": "occ_office",
      "name": "Office & admin support",
      "use": 36.8,
-     "speed": 0.51,
-     "now": 0.93,
-     "trend": 0.43,
-     "last": "Oct 2026",
+     "speed": 0.26,
+     "now": 0.67,
+     "trend": 0.41,
+     "last": "Nov 2026",
      "mixed": false,
      "producer": false
     },
@@ -7550,10 +7566,10 @@
      "key": "occ_service",
      "name": "Service",
      "use": 23.1,
-     "speed": 0.38,
-     "now": 0.8,
-     "trend": 0.43,
-     "last": "Oct 2026",
+     "speed": 0.31,
+     "now": 0.72,
+     "trend": 0.41,
+     "last": "Nov 2026",
      "mixed": true,
      "producer": false
     },
@@ -7561,10 +7577,10 @@
      "key": "occ_constr",
      "name": "Construction & extraction",
      "use": 35.0,
-     "speed": -2.13,
-     "now": -1.7,
-     "trend": 0.43,
-     "last": "Oct 2026",
+     "speed": -2.28,
+     "now": -1.87,
+     "trend": 0.41,
+     "last": "Nov 2026",
      "mixed": false,
      "producer": false
     },
@@ -7572,10 +7588,10 @@
      "key": "occ_install",
      "name": "Installation & repair",
      "use": 27.3,
-     "speed": -0.25,
-     "now": 0.18,
-     "trend": 0.43,
-     "last": "Oct 2026",
+     "speed": -0.3,
+     "now": 0.11,
+     "trend": 0.41,
+     "last": "Nov 2026",
      "mixed": false,
      "producer": false
     },
@@ -7583,10 +7599,10 @@
      "key": "occ_prod",
      "name": "Production",
      "use": 33.2,
-     "speed": -2.18,
-     "now": -1.75,
-     "trend": 0.43,
-     "last": "Oct 2026",
+     "speed": -2.12,
+     "now": -1.71,
+     "trend": 0.41,
+     "last": "Nov 2026",
      "mixed": false,
      "producer": false
     },
@@ -7595,21 +7611,21 @@
      "name": "Transportation & moving",
      "use": 26.4,
      "speed": 0.78,
-     "now": 1.2,
-     "trend": 0.43,
-     "last": "Oct 2026",
+     "now": 1.19,
+     "trend": 0.41,
+     "last": "Nov 2026",
      "mixed": false,
      "producer": false
     }
    ],
    "fit": {
     "n": 9,
-    "slope10": 0.08,
-    "r": 0.09,
-    "intercept": -0.64,
-    "chance": 41,
-    "chanceNeg": 59,
-    "robustChanceNeg": 72
+    "slope10": 0.12,
+    "r": 0.14,
+    "intercept": -0.83,
+    "chance": 36,
+    "chanceNeg": 64,
+    "robustChanceNeg": 76
    }
   },
   "capex": {
@@ -9775,17 +9791,23 @@
      6.58,
      7.41,
      4.27
+    ],
+    [
+     "Nov 2026",
+     6.6,
+     7.36,
+     4.23
     ]
    ],
-   "last": "Oct 2026",
+   "last": "Nov 2026",
    "young": 6.6,
    "allYoung": 7.4,
-   "all": 4.3,
-   "gap": 2.3,
+   "all": 4.2,
+   "gap": 2.4,
    "gapMax0019": 1.7,
    "gapAboveAll0019": 70,
-   "change": 0.11,
-   "chance": 65,
+   "change": 0.17,
+   "chance": 63,
    "edge": -0.8,
    "edge2023": -0.9
   },
