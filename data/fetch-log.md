@@ -1,56 +1,7 @@
-# Fetch log, 2026-12-05 (Tokyo)
+# Fetch log, 2026-12-07 (Tokyo)
 
 ## Changes
-- **tfp_bls_annual** (MFPNFBS): 6 revised value(s)
-- **awhman** (AWHMAN): 1 new observation(s), latest 2026-11 = 41.9; 1 revised value(s)
-- **fii10** (FII10): 1 new observation(s), latest 2026-11 = 2.77
-- **hrs_info** (CES5000000016): 1 new observation(s), latest 2026-11 = 92.1; 1 revised value(s)
-- **hrs_pbs** (CES6000000016): 1 new observation(s), latest 2026-11 = 130.0; 2 revised value(s)
-- **hrs_retail** (CES4200000016): 1 new observation(s), latest 2026-11 = 94.5; 2 revised value(s)
-- **hrs_health** (CES6500000016): 1 new observation(s), latest 2026-11 = 150.4; 2 revised value(s)
-- **hrs_leisure** (CES7000000016): 1 new observation(s), latest 2026-11 = 123.1; 2 revised value(s)
-- **hrs_construction** (CES2000000016): 1 new observation(s), latest 2026-11 = 114.0
-- **hrs_mfg** (CES3000000016): 1 new observation(s), latest 2026-11 = 92.6; 1 revised value(s)
-- **unemp_grads_2024** (CGBD2024): 1 new observation(s), latest 2026-11 = 7.0
-- **unemp_grads_25plus** (CGBD25O): 1 new observation(s), latest 2026-11 = 2.4
-- **unemp_2024** (LNS14000036): 1 new observation(s), latest 2026-11 = 7.7
-- **emp_private** (USPRIV): 1 new observation(s), latest 2026-11 = 135892.0; 2 revised value(s)
-- **emp_compsys** (CES6054150001): 1 new observation(s), latest 2026-11 = 2351.1; 2 revised value(s)
-- **emp_consulting** (CES6054160001): 1 new observation(s), latest 2026-11 = 1908.1; 2 revised value(s)
-- **emp_info** (USINFO): 1 new observation(s), latest 2026-11 = 2739.0; 2 revised value(s)
-- **occ_office** (LNU02032207): 1 new observation(s), latest 2026-11 = 15770.0
-- **occ_mgmt** (LNU02032202): 1 new observation(s), latest 2026-11 = 32302.0
-- **jolts_open_pbs** (JTS540099JOR): 1 new observation(s), latest 2026-10 = 6.0; 1 revised value(s), 1 by more than 0.5% (earliest 2026-09)
-- **jolts_open_all** (JTSJOR): 1 new observation(s), latest 2026-10 = 4.6
-- **jolts_hire_pbs** (JTS540099HIR): 1 new observation(s), latest 2026-10 = 4.4; 1 revised value(s), 1 by more than 0.5% (earliest 2026-09)
-- **jolts_hire_all** (JTSHIR): 1 new observation(s), latest 2026-10 = 3.4
-- **ahe_private** (CES0500000003): 1 new observation(s), latest 2026-11 = 38.1; 2 revised value(s)
-- **ahe_info** (CES5000000003): 1 new observation(s), latest 2026-11 = 55.58; 2 revised value(s)
-- **ahe_pbs** (CES6000000003): 1 new observation(s), latest 2026-11 = 46.23; 2 revised value(s)
-- **ahe_retail** (CES4200000003): 1 new observation(s), latest 2026-11 = 26.53; 1 revised value(s)
-- **ahe_leisure** (CES7000000003): 1 new observation(s), latest 2026-11 = 23.96; 1 revised value(s)
-- **usrec** (USREC): 1 new observation(s), latest 2026-11 = 0.0
-- **unrate** (UNRATE): 1 new observation(s), latest 2026-11 = 4.0
-- **hrs_wholesale** (CES4142000016): 1 new observation(s), latest 2026-11 = 105.7; 1 revised value(s)
-- **hrs_transport** (CES4300000016): 1 new observation(s), latest 2026-11 = 144.2; 2 revised value(s)
-- **emp_educ** (CES6561000001): 1 new observation(s), latest 2026-11 = 4055.0; 2 revised value(s)
-- **emp_health** (CES6562000001): 1 new observation(s), latest 2026-11 = 24016.2; 2 revised value(s)
-- **emp_arts** (CES7071000001): 1 new observation(s), latest 2026-11 = 2665.7; 2 revised value(s)
-- **emp_accom** (CES7072000001): 1 new observation(s), latest 2026-11 = 14256.2; 2 revised value(s)
-- **emp_finance** (CES5552000001): 1 new observation(s), latest 2026-11 = 6637.2; 2 revised value(s)
-- **awh_finance** (AWHAEFA): 1 new observation(s), latest 2026-11 = 37.6
-- **emp_pst** (CES6054000001): 1 new observation(s), latest 2026-11 = 10894.4; 2 revised value(s)
-- **awh_pst** (AWHAEPBS): 1 new observation(s), latest 2026-11 = 36.8
-- **occ_prof** (LNU02032203): 1 new observation(s), latest 2026-11 = 42082.0
-- **occ_service** (LNU02032204): 1 new observation(s), latest 2026-11 = 26190.0
-- **occ_sales** (LNU02032206): 1 new observation(s), latest 2026-11 = 14011.0
-- **occ_constr** (LNU02032210): 1 new observation(s), latest 2026-11 = 7709.0
-- **occ_install** (LNU02032211): 1 new observation(s), latest 2026-11 = 4805.0
-- **occ_prod** (LNU02032213): 1 new observation(s), latest 2026-11 = 7941.0
-- **occ_transport** (LNU02032214): 1 new observation(s), latest 2026-11 = 12141.0
-- **10-year TIPS (daily)**: 2.95% on 2026-12-03 (was 2.73% on 2026-11-25)
 - **SF Fed TFP**: file parsed from sheet 'quarterly', data through 2026Q3; underlying efficiency since end-2023 +0.3%/yr; period averages 1984–95 0.8, 1996–2003 2.0, 2004–19 0.6, Since end-2023 0.3
 
 ## Problems
-- **ai_ind_16** (RPSGENAIUSAGESHAREIND16): not updated: HTTP Error 404: Not Found
-- **ai_occ_5** (RPSGENAIUSAGESHAREOCC5): not updated: HTTP Error 404: Not Found
+- None.
