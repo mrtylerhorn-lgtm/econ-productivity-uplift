@@ -2,11 +2,16 @@ name: G20 probe
 on:
   push:
     branches: [g20-probe]
-    paths: ["tools/g20_probe.py", ".github/workflows/g20-probe.yml"]
+    paths: ["tools/g20_fetch.py", ".github/workflows/g20-probe.yml"]
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - run: python3 tools/g20_probe.py
+      - run: python3 tools/g20_fetch.py
+      - run: |
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/g20.json && git commit -m "G20 probe data" && git push
