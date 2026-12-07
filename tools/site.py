@@ -21,7 +21,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap">')
 
 POSTS = [  # newest first: (url, kicker, title, dek)
-    ("/china-spillover/", "Post · Trade", "China Is Growing at Somebody's Expense",
+    ("/china-spillover/", "Post · Trade", "When a Richer China Makes Everyone Else Poorer",
      "Goldman Sachs says China's growth now drags on the rest of the world. That isn't crank economics. It's basic math that fits on an index card."),
     ("/china/", "Essay · Trade", "China's surplus starts at home",
      "China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make."),
@@ -194,13 +194,13 @@ sp_body = """<style>
 .made{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font:400 15px/1.55 Inter,system-ui,sans-serif;color:var(--mut)}
 </style>""" + f"""<main class="art">
 <span class="k">Post · Trade</span>
-<h1>China Is Growing at Somebody's Expense</h1>
+<h1>When a Richer China Makes Everyone Else Poorer</h1>
 <p class="meta">Argued by <b>Tyler Horn</b> · Written by Claude · December 7, 2026</p>
 <div class="body">{open(os.path.join(ROOT, "site", "imbalance", "spillover", "body.html"), encoding="utf-8").read()}</div>
 <p class="made"><b>How this was made:</b> Tyler Horn chose the argument, set the framing and edited it. Claude did the research and wrote the words.</p>
 </main>"""
 open(os.path.join(OUT, "china-spillover", "index.html"), "w", encoding="utf-8").write(
-    page("China Is Growing at Somebody's Expense · Tyler Horn",
+    page("When a Richer China Makes Everyone Else Poorer · Tyler Horn",
          "Goldman Sachs says China's growth now drags on the rest of the world. Here's the basic math behind it.",
          "/china-spillover/", sp_body, "/blog/", "", "article"))
 
