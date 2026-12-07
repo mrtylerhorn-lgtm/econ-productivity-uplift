@@ -613,7 +613,7 @@ def country_page(G, m, order, chart, spark, today):
     bits = []
     if m.get("gdp_ann") is not None:
         g = m["gdp_ann"]; gw = 'shrank' if g <= -1 else 'stalled' if g < 1 else 'grew'
-        bits.append(f'Growth {gw} last quarter ({_sg(g)}% annualized' + (f', {_sg(m["gdp_yy"])}% over the year)' if m.get("gdp_yy") is not None else ')'))
+        bits.append(f'{"The economy" if gw != "stalled" else "Growth"} {gw} last quarter ({_sg(g)}% annualized' + (f', {_sg(m["gdp_yy"])}% over the year)' if m.get("gdp_yy") is not None else ')'))
     if iv is not None:
         if tgt:
             bits.append(f'{infl_lab} is ' + ('near' if abs(iv - tgt[0]) <= 0.5 else 'above' if iv > tgt[0] else 'below') + f' the {tgt[0]:g}% target ({iv:.1f}%)')
