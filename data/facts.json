@@ -11105,5 +11105,12 @@
    "effNextQForClear": 19.1,
    "effMaxQ0419": 10.7
   }
+ },
+ "weekly": {
+  "head": "No new data this week, so the answer stands.",
+  "body": "No new releases since last week.",
+  "next": "Next: Productivity and Costs (BLS) on Dec 8 (output per hour, both measures; labor share).",
+  "moved": [],
+  "new": []
  }
 }
