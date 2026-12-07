@@ -35,16 +35,16 @@ except Exception: pass
 # 1b. G20 data
 try:
     g = json.load(open(os.path.join(ROOT, "data", "g20.json")))
-    if age(g["asOf"]) > 2: problems.append(f"G20 vitals: data last fetched {g['asOf']}.")
-    if g.get("problems"): problems.append("G20 vitals: " + "; ".join(g["problems"]))
+    if age(g["asOf"]) > 2: problems.append(f"Big Economies: data last fetched {g['asOf']}.")
+    if g.get("problems"): problems.append("Big Economies: " + "; ".join(g["problems"]))
 except Exception as e:
-    problems.append(f"G20 vitals: could not read the data ({e}).")
+    problems.append(f"Big Economies: could not read the data ({e}).")
 try:
     n = json.load(open(os.path.join(ROOT, "data", "national.json")))
-    if age(n["asOf"]) > 2: problems.append(f"G20 Ledger national data (Brazil, China, India): last fetched {n['asOf']}.")
-    if n.get("problems"): problems.append("G20 Ledger national data: " + "; ".join(n["problems"]))
+    if age(n["asOf"]) > 2: problems.append(f"Big Economies national data (Brazil, China, India): last fetched {n['asOf']}.")
+    if n.get("problems"): problems.append("Big Economies national data: " + "; ".join(n["problems"]))
 except Exception as e:
-    problems.append(f"G20 Ledger national data: could not read it ({e}).")
+    problems.append(f"Big Economies national data: could not read it ({e}).")
 
 # 2. Japan data
 try:
@@ -62,11 +62,11 @@ except Exception as e:
 # 3. Market cycle clock
 try:
     c = json.load(open(os.path.join(OCC, "output", "clock.json")))
-    if age(c["generated"]) > 9: problems.append(f"Cycle clock: last built {c['generated']}. Check the 'Weekly update' workflow in mrtylerhorn-lgtm-open-cycle-clock.")
+    if age(c["generated"]) > 9: problems.append(f"Open Cycle Clock: last built {c['generated']}. Check the 'Weekly update' workflow in mrtylerhorn-lgtm-open-cycle-clock.")
     lm = c["latest_month"]; months = (today.year - int(lm[:4])) * 12 + today.month - int(lm[5:7])
-    if months > 3: problems.append(f"Cycle clock: latest economic data is from {lm}.")
+    if months > 3: problems.append(f"Open Cycle Clock: latest economic data is from {lm}.")
 except Exception as e:
-    problems.append(f"Cycle clock: could not read its build ({e}).")
+    problems.append(f"Open Cycle Clock: could not read its build ({e}).")
 
 TITLE = "Site data check"
 body = (f"Checked {today} (Tokyo) after the deploy.\n\n" + "\n".join(f"- {p}" for p in problems) +

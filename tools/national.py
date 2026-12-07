@@ -1,4 +1,4 @@
-"""National statistics for the G20 Ledger's three big economies the OECD covers thinly:
+"""National statistics for The Big Economies' three big economies the OECD covers thinly:
 Brazil (central bank SGS and IBGE SIDRA), India (MoSPI's public data service) and China (NBS press releases).
 Writes data/national.json. Fail-soft: anything that breaks is logged and the page falls back to the OECD."""
 import json, os, re, sys, time, html as H, urllib.request, urllib.parse
@@ -6,7 +6,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "national.json")
-UA = {"User-Agent": "Mozilla/5.0 (theimbalance.net G20 Ledger; tyler@theimbalance.net)"}
+UA = {"User-Agent": "Mozilla/5.0 (theimbalance.net Big Economies; tyler@theimbalance.net)"}
 problems, notes = [], []
 DEBUG = "--debug" in sys.argv
 dbg = []

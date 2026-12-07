@@ -1,4 +1,4 @@
-"""The G20 Ledger: an overview table for every G20 member plus the EU, and one page per country,
+"""The Big Economies: an overview table for every G20 member plus the EU, and one page per country,
 in the Econvitals style. Built from data/g20.json (tools/g20_fetch.py). Nothing typed by hand.
 
 render(G, chart, spark) -> list of (path, title, description, body_html)
@@ -127,7 +127,7 @@ PICK_CSS = """<style>
 </style>"""
 
 def picker(codes, G, current=None):
-    items = [f'<a class="all" href="/g20/"{" aria-current=page" if current is None else ""}>All G20</a>']
+    items = [f'<a class="all" href="/g20/"{" aria-current=page" if current is None else ""}>Overview</a>']
     for c in codes:
         items.append(f'<a href="/g20/{c.lower()}/"{" aria-current=page" if c == current else ""}>{FLAGS.get(c, "")} {esc(G["countries"][c][0])}</a>')
     return '<nav class="gp" aria-label="Choose a country">' + "".join(items) + '</nav>'
@@ -155,8 +155,8 @@ def _merge_national(G, today):
 
 def redirect_page(code, name):
     body = (f'<meta http-equiv="refresh" content="0; url=/g20/"><script>location.replace("/g20/")</script><main class="wrap">'
-            f'<p>The G20 Ledger now has full pages for the ten largest economies and the EU. {esc(name)} is in the <a href="/g20/">overview table</a>.</p></main>')
-    return (f"/g20/{code.lower()}/", f"{name} · The G20 Ledger · Tyler Horn", f"{name} in the G20 Ledger overview table.", body)
+            f'<p>The Big Economies now covers the ten largest economies and the EU. {esc(name)} is no longer included; <a href="/g20/">see the overview</a>.</p></main>')
+    return (f"/g20/{code.lower()}/", f"{name} · The Big Economies · Tyler Horn", "The Big Economies: the ten largest economies and the EU.", body)
 
 def render(G, chart, spark, today=None):
     today = today or date.today()
@@ -175,7 +175,7 @@ def render(G, chart, spark, today=None):
            "real": lambda v: _sg(v), "y10": lambda v: _n(v, 2), "fx_ytd": lambda v: _sg(v), "stk_12": lambda v: _sg(v)}
     head = "".join(f'<th scope="col" data-k="{i}">{esc(t)}</th>' for i, (t, _) in enumerate(cols))
     rows = ""
-    for c in order:
+    for c in DEEP:
         m = M[c]; tds = (f'<td><a href="/g20/{c.lower()}/">{FLAGS.get(c, "")} {esc(m["name"])}</a></td>' if c in DEEP
                          else f'<td>{FLAGS.get(c, "")} {esc(m["name"])}</td>')
         for _, k in cols[1:]:
@@ -191,19 +191,19 @@ const asc=th.getAttribute('aria-sort')==='descending';t.querySelectorAll('th').f
 const val=r=>{if(i===0)return r.cells[0].textContent;const v=r.cells[i].dataset.v;return v===''?null:+v};
 rs.sort((x,y)=>{const a=val(x),c=val(y);if(i===0)return asc?c.localeCompare(a):a.localeCompare(c);if(a===null)return 1;if(c===null)return -1;return asc?a-c:c-a});
 rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
-    latest = max((M[c]["gdp_p"] for c in order if M[c].get("gdp_p")), default="")
+    latest = max((M[c]["gdp_p"] for c in DEEP if M[c].get("gdp_p")), default="")
     body = PICK_CSS + f"""<main class="wrap g20">
-<header class="jh"><span class="k">Data · G20 · 世界経済</span><h1>The G20 Ledger</h1>
-<p class="lede">The numbers that matter for every G20 economy, side by side: growth, inflation, jobs, interest rates, currencies and stocks, refreshed every day from official sources. The ten largest economies and the EU each get a full page.</p>
+<header class="jh"><span class="k">Data · 世界経済</span><h1>The Big Economies</h1>
+<p class="lede">The ten largest economies and the EU, side by side: growth, inflation, jobs, interest rates, currencies and stocks, refreshed every day from official sources. Pick one for its full page.</p>
 <p class="asof">Data fetched {esc(_plab(G['asOf']))}</p></header>
 {picker(DEEP, G)}
-<section class="js" id="table"><h2>The G20 at a glance <a class="pil" href="#table">¶</a></h2>
+<section class="js" id="table"><h2>At a glance <a class="pil" href="#table">¶</a></h2>
 <div class="tw"><table class="gt"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>
 <p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK). Unemployment: OECD harmonised rates; for Brazil, China and India the national measure (Brazil's PNAD, China's urban surveyed rate, India's monthly PLFS), which are not strictly comparable. Policy rates: BIS, latest. Real policy rate: policy rate less core inflation where it is published, headline otherwise; a rough, backward-looking gauge, since what matters is expected inflation and each economy's neutral rate. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's.</p></section>
 <div class="credit"><b>Credit where it's due.</b> Built in the spirit of Jason's <a href="https://econvitals.org/">Econvitals</a>, whose International table is the model for this page. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
-    pages.append(("/g20/", "The G20 Ledger · Tyler Horn",
-                  "Growth, inflation, jobs, interest rates, currencies and stocks for every G20 economy, side by side, refreshed daily from the OECD and the BIS.", body))
+    pages.append(("/g20/", "The Big Economies · Tyler Horn",
+                  "Growth, inflation, jobs, interest rates, currencies and stocks for the ten largest economies and the EU, side by side, refreshed daily from official sources.", body))
 
     # ---------- one page per economy: Econvitals' structure ----------
     for c in order:
@@ -726,7 +726,7 @@ def country_page(G, m, order, chart, spark, today):
               ("external", "Current account", two(ca_chart, ca_tbl))]
     nav = ' · '.join(f'<a href="#{i}">{t}</a>' for i, t, inner in blocks if inner.strip())
     body = PICK_CSS + f"""<main class="wrap jp g20c">
-<header class="jh"><span class="k">The G20 Ledger · <a href="/g20/" style="color:inherit">all economies</a></span><h1>{FLAGS.get(code, "")} {esc(name)}</h1>
+<header class="jh"><span class="k">The Big Economies · <a href="/g20/" style="color:inherit">overview</a></span><h1>{FLAGS.get(code, "")} {esc(name)}</h1>
 <p class="lede">A running read on the health of {esc(name if not eu else "the European Union")}'s economy, on one page, refreshed every day from the official sources.</p>
 {f'<p class="short"><b>The short version.</b> {esc(short_v)}</p>' if short_v else ''}
 <p class="asof">Data fetched {esc(_plab(G['asOf']))} · <span class="jnav">{nav}</span></p></header>
@@ -737,5 +737,5 @@ def country_page(G, m, order, chart, spark, today):
 <div class="credit"><b>Credit where it's due.</b> This page follows Jason's <a href="https://econvitals.org/">Econvitals</a>, the U.S. original: the key indicators, the four questions and the section tables are his structure. Built by Tyler Horn with Claude.<br>
 <span class="src">Every number comes straight from the official files, fetched every morning; nothing is typed by hand, and readings more than a year old are left out. Sources: OECD (national accounts, prices, labour, key economic and leading indicators, business surveys, financial markets, balance of payments), Eurostat (EU consumer prices), {esc(natsrc) + ", " if natsrc else ""}and the Bank for International Settlements (policy rates, exchange rates, credit, debt service, property prices).</span></div>
 </main>"""
-    return (f"/g20/{code.lower()}/", f"{name} · The G20 Ledger · Tyler Horn",
+    return (f"/g20/{code.lower()}/", f"{name} · The Big Economies · Tyler Horn",
             f"{name}'s economy on one page: growth, jobs, wages, inflation, the central bank and markets, activity, credit and the current account, refreshed daily from official sources.", body)
