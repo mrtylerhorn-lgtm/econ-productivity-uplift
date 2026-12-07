@@ -390,8 +390,8 @@
   "ipeNom": 940
  },
  "rates": {
-  "daily": 2.95,
-  "dailyDate": "2026-12-03",
+  "daily": 2.9,
+  "dailyDate": "2026-12-04",
   "monthly": 2.77,
   "month": "Nov 2026",
   "yearAgo": 1.83,
@@ -463,7 +463,7 @@
    "detail": "Change since Dec 2023, to Nov 2026, against +1.6% for all private jobs; information jobs −7.6%. The gap with all private jobs (−5.6 points) was as bad in 11% of same-length stretches from Dec 2002 to Dec 2019, all of them right after the dot-com bust. That is suggestive (between 5% and 20%), not yet clear. Tech hiring also slumped in 2023 as interest rates rose, before most firms used AI.",
    "trend": {
     "dir": "up",
-    "text": "Gap vs all private jobs: -5.6 pts, up from -6.4 pts a year earlier"
+    "text": "Gap vs all private jobs: −5.6 pts, up from −6.4 pts a year earlier"
    }
   },
   {
@@ -607,8 +607,8 @@
    "name": "Inflation-adjusted interest rates",
    "lean": "context",
    "counted": false,
-   "reading": "3.0%",
-   "detail": "10-year TIPS yield on 2026-12-03. Markets tend to push this up when they expect faster growth, but deficits and Fed policy move it too. In the late-1990s boom it was about 3.5–4.5% (Klein's estimate).",
+   "reading": "2.9%",
+   "detail": "10-year TIPS yield on 2026-12-04. Markets tend to push this up when they expect faster growth, but deficits and Fed policy move it too. In the late-1990s boom it was about 3.5–4.5% (Klein's estimate).",
    "trend": {
     "dir": "up",
     "text": "Nov 2026 average: 2.8%, up from 1.8% a year earlier"
