@@ -1,0 +1,231 @@
+SGS 433 [{'data': '01/08/2026', 'valor': '-0.32'}, {'data': '01/09/2026', 'valor': '0.82'}, {'data': '01/10/2026', 'valor': '0.14'}]
+SGS 13522 [{'data': '01/08/2026', 'valor': '4.22'}, {'data': '01/09/2026', 'valor': '4.58'}, {'data': '01/10/2026', 'valor': '4.63'}]
+SGS 4466 [{'data': '01/08/2026', 'valor': '0.29'}, {'data': '01/09/2026', 'valor': '0.31'}, {'data': '01/10/2026', 'valor': '0.27'}]
+SGS 11426 [{'data': '01/08/2026', 'valor': '0.15'}, {'data': '01/09/2026', 'valor': '0.33'}, {'data': '01/10/2026', 'valor': '0.08'}]
+SGS 11427 [{'data': '01/08/2026', 'valor': '0.18'}, {'data': '01/09/2026', 'valor': '0.44'}, {'data': '01/10/2026', 'valor': '0.10'}]
+SGS 16121 [{'data': '01/08/2026', 'valor': '-0.22'}, {'data': '01/09/2026', 'valor': '0.71'}, {'data': '01/10/2026', 'valor': '-0.04'}]
+SGS 16122 [{'data': '01/08/2026', 'valor': '0.14'}, {'data': '01/09/2026', 'valor': '0.37'}, {'data': '01/10/2026', 'valor': '0.19'}]
+SGS 27838 [{'data': '01/08/2026', 'valor': '0.21'}, {'data': '01/09/2026', 'valor': '0.24'}, {'data': '01/10/2026', 'valor': '0.26'}]
+SGS 27839 [{'data': '01/08/2026', 'valor': '0.27'}, {'data': '01/09/2026', 'valor': '0.26'}, {'data': '01/10/2026', 'valor': '0.26'}]
+SGS 432 [{'data': '07/12/2026', 'valor': '13.75'}, {'data': '08/12/2026', 'valor': '13.75'}, {'data': '09/12/2026', 'valor': '13.75'}]
+SGS 11 [{'data': '02/12/2026', 'valor': '0.050788'}, {'data': '03/12/2026', 'valor': '0.050788'}, {'data': '04/12/2026', 'valor': '0.050788'}]
+SGS 4189 [{'data': '01/12/2026', 'valor': '13.65'}, {'data': '01/11/2026', 'valor': '13.65'}, {'data': '01/10/2026', 'valor': '13.65'}]
+SGS 24369 [{'data': '01/08/2026', 'valor': '5.3'}, {'data': '01/09/2026', 'valor': '5.2'}, {'data': '01/10/2026', 'valor': '5.1'}]
+SGS 24364 [{'data': '01/07/2026', 'valor': '109.91887'}, {'data': '01/08/2026', 'valor': '110.04903'}, {'data': '01/09/2026', 'valor': '109.77734'}]
+SGS 24363 [{'data': '01/07/2026', 'valor': '114.49761'}, {'data': '01/08/2026', 'valor': '111.39747'}, {'data': '01/09/2026', 'valor': '109.42914'}]
+SGS 21859 [{'data': '01/08/2026', 'valor': '111.6'}, {'data': '01/09/2026', 'valor': '109.0'}, {'data': '01/10/2026', 'valor': '109.9'}]
+SGS 21862 [{'data': '01/08/2026', 'valor': '109.3'}, {'data': '01/09/2026', 'valor': '106.8'}, {'data': '01/10/2026', 'valor': '107.7'}]
+SGS 28473 [{'data': '01/07/2026', 'valor': '108.58'}, {'data': '01/08/2026', 'valor': '108.79'}, {'data': '01/09/2026', 'valor': '108.98'}]
+SGS 1455 [{'data': '01/07/2026', 'valor': '108.25'}, {'data': '01/08/2026', 'valor': '107.68'}, {'data': '01/09/2026', 'valor': '104.45'}]
+SGS 28503 [{'data': '01/08/2026', 'valor': '102.9'}, {'data': '01/09/2026', 'valor': '102.0'}, {'data': '01/10/2026', 'valor': '101.7'}]
+SGS 28561 [{'data': '01/09/2026', 'valor': '83.20'}, {'data': '01/10/2026', 'valor': '81.80'}, {'data': '01/11/2026', 'valor': '82.20'}]
+SGS 22707 [{'data': '01/08/2026', 'valor': '6026.1'}, {'data': '01/09/2026', 'valor': '6398.4'}, {'data': '01/10/2026', 'valor': '8487.8'}]
+SGS 23079 [{'data': '01/08/2026', 'valor': '-2.51'}, {'data': '01/09/2026', 'valor': '-2.36'}, {'data': '01/10/2026', 'valor': '-2.34'}]
+SGS 22701 [{'data': '01/08/2026', 'valor': '-5651.2'}, {'data': '01/09/2026', 'valor': '-5573.0'}, {'data': '01/10/2026', 'valor': '-3965.7'}]
+SGS 24382 [{'data': '01/08/2026', 'valor': '3674.00'}, {'data': '01/09/2026', 'valor': '3683.00'}, {'data': '01/10/2026', 'valor': '3698.00'}]
+SGS 24381 [{'data': '01/07/2026', 'valor': '3823.00'}, {'data': '01/08/2026', 'valor': '3837.00'}, {'data': '01/09/2026', 'valor': '3841.00'}]
+SGS 28763 [{'data': '01/08/2026', 'valor': '48247525.00'}, {'data': '01/09/2026', 'valor': '48371327.00'}, {'data': '01/10/2026', 'valor': '48374598.00'}]
+SGS 28795 [{'data': '01/07/2026', 'valor': '2265352.58'}, {'data': '01/08/2026', 'valor': '2270219.38'}, {'data': '01/09/2026', 'valor': '2273873.05'}]
+SGS 4380 [{'data': '01/08/2026', 'valor': '1134733.5'}, {'data': '01/09/2026', 'valor': '1143597.6'}, {'data': '01/10/2026', 'valor': '1173076.4'}]
+SGS 22099 [{'data': '01/01/2026', 'valor': '195.48'}, {'data': '01/04/2026', 'valor': '199.83'}, {'data': '01/07/2026', 'valor': '201.88'}]
+SGS 22109 [{'data': '01/01/2026', 'valor': '198.13'}, {'data': '01/04/2026', 'valor': '198.80'}, {'data': '01/07/2026', 'valor': '198.03'}]
+SGS 189 [{'data': '01/09/2026', 'valor': '1.57'}, {'data': '01/10/2026', 'valor': '1.47'}, {'data': '01/11/2026', 'valor': '1.24'}]
+SGS 10844 [{'data': '01/08/2026', 'valor': '0.03'}, {'data': '01/09/2026', 'valor': '0.61'}, {'data': '01/10/2026', 'valor': '0.11'}]
+SGS 1 [{'data': '03/12/2026', 'valor': '5.6065'}, {'data': '04/12/2026', 'valor': '5.6934'}, {'data': '07/12/2026', 'valor': '5.6706'}]
+SGS 3698 [{'data': '01/09/2026', 'valor': '5.1447'}, {'data': '01/10/2026', 'valor': '5.1294'}, {'data': '01/11/2026', 'valor': '5.6645'}]
+SGS 25433 [{'data': '01/10/2026', 'valor': '2.40'}, {'data': '01/09/2026', 'valor': '2.37'}, {'data': '01/08/2026', 'valor': '2.35'}]
+SGS 7832 [{'data': '01/06/2019', 'valor': '4.06'}, {'data': '01/07/2019', 'valor': '0.84'}, {'data': '01/08/2019', 'valor': '-0.67'}]
+SGS 29038 [{'data': '01/07/2026', 'valor': '30.86'}, {'data': '01/08/2026', 'valor': '30.93'}, {'data': '01/09/2026', 'valor': '30.84'}]
+SGS 29039 [{'data': '01/08/2026', 'valor': '86.80'}, {'data': '01/09/2026', 'valor': '96.00'}, {'data': '01/10/2026', 'valor': '102.61'}]
+SGS 20542 [{'data': '01/08/2026', 'valor': '4154677'}, {'data': '01/09/2026', 'valor': '4177328'}, {'data': '01/10/2026', 'valor': '4179572'}]
+SGS 21424 [{'data': '01/04/2023', 'valor': '15.72'}, {'data': '01/05/2023', 'valor': '15.75'}, {'data': '01/06/2023', 'valor': '15.81'}]
+SGS 7341 [{'data': '01/04/2026', 'valor': '45.20'}, {'data': '01/07/2026', 'valor': '44.40'}, {'data': '01/10/2026', 'valor': '46.20'}]
+SGS 24366 FAIL Expecting value: line 1 column 1 (char 0)
+FOCUS {"@odata.context":"https://was-p.bcnet.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata$metadata#ExpectativaMercadoMensais","value":[{"Indicador":"IPCA","Data":"2026-12-04","DataReferencia":"11/2028","Media":0.3189,"Mediana":0.3150,"DesvioPadrao":0.0954,"Minimo":0.0300,"Maximo":0.6175,"numeroRespondentes":95,"baseCalculo":0},{"Indicador":"IPCA","Data":"2026-12-04","DataReferencia":"11/2028","Media":0.3174,"Mediana":0.3100,"DesvioPadrao":0.0993,"Minimo":0.0300,"Maximo":0.6175,"numeroRespondentes":73,"baseCalculo":1},{"Indicador":"IPCA","Data":"2026-12-04","DataReferencia":"10/2028","Media
+FOCUS_A {"@odata.context":"https://was-p.bcnet.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata$metadata#ExpectativasMercadoAnuais","value":[{"Indicador":"IPCA","IndicadorDetalhe":null,"Data":"2026-12-04","DataReferencia":"2026","Media":5.1720,"Mediana":5.1822,"DesvioPadrao":0.1342,"Minimo":4.7481,"Maximo":5.5064,"numeroRespondentes":143,"baseCalculo":0},{"Indicador":"IPCA","IndicadorDetalhe":null,"Data":"2026-12-04","DataReferencia":"2027","Media":5.2936,"Mediana":5.3160,"DesvioPadrao":0.5687,"Minimo":3.5046,"Maximo":6.5002,"numeroRespondentes":142,"baseCalculo":0},{"Indicador":"IPCA","IndicadorDetalhe":null,"Data":"2026-12-04","DataReferencia":"2028","Media":4.1159,"Mediana":4.0216,"DesvioPadrao":0.5092,"Minimo":3.0000,"Maximo":6.0000,"numeroRespondentes":128,"baseCalculo":0},{"Indicador":
+SIDRA /values/t/6381/n1/all/v/4099/p/last%203 [
+  {
+    "NC": "Nível Territorial (Código)",
+    "NN": "Nível Territorial",
+    "MC": "Unidade de Medida (Código)",
+    "MN": "Unidade de Medida",
+    "V": "Valor",
+    "D1C": "Brasil (Código)",
+    "D1N": "Brasil",
+    "D2C": "Variável (Código)",
+    "D2N": "Variável",
+    "D3C": "Trimestre Móvel (Código)",
+    "D3N": "Trimestre Móvel"
+  },
+  {
+    "NC": "1",
+    "NN": "Brasil",
+    "MC": "2",
+    "MN": "%",
+    "V": "5.3",
+    "D1C": "1",
+    "D1N": "Brasil",
+    "D2C": "4099",
+    "D2N": "Taxa de desocupação, na semana de referência, das pessoas de 14 anos ou mais de idade",
+    "D3C": "202608",
+    "D3N": "jun-jul-ago 2026"
+  },
+  {
+    "NC": "1",
+    "NN": 
+SIDRA /values/t/1737/n1/all/v/2265/p/last%203 [
+  {
+    "NC": "Nível Territorial (Código)",
+    "NN": "Nível Territorial",
+    "MC": "Unidade de Medida (Código)",
+    "MN": "Unidade de Medida",
+    "V": "Valor",
+    "D1C": "Brasil (Código)",
+    "D1N": "Brasil",
+    "D2C": "Variável (Código)",
+    "D2N": "Variável",
+    "D3C": "Mês (Código)",
+    "D3N": "Mês"
+  },
+  {
+    "NC": "1",
+    "NN": "Brasil",
+    "MC": "2",
+    "MN": "%",
+    "V": "4.22",
+    "D1C": "1",
+    "D1N": "Brasil",
+    "D2C": "2265",
+    "D2N": "IPCA - Variação acumulada em 12 meses",
+    "D3C": "202608",
+    "D3N": "agosto 2026"
+  },
+  {
+    "NC": "1",
+    "NN": "Brasil",
+    "MC": "2",
+    "MN": "%",
+    "V": "4.58",
+    "D1C": "1",
+SIDRA /values/t/5932/n1/all/v/6564/p/last%203 [
+  {
+    "NC": "Nível Territorial (Código)",
+    "NN": "Nível Territorial",
+    "MC": "Unidade de Medida (Código)",
+    "MN": "Unidade de Medida",
+    "V": "Valor",
+    "D1C": "Brasil (Código)",
+    "D1N": "Brasil",
+    "D2C": "Variável (Código)",
+    "D2N": "Variável",
+    "D3C": "Trimestre (Código)",
+    "D3N": "Trimestre",
+    "D4C": "Setores e subsetores (Código)",
+    "D4N": "Setores e subsetores"
+  },
+  {
+    "NC": "1",
+    "NN": "Brasil",
+    "MC": "2",
+    "MN": "%",
+    "V": "..",
+    "D1C": "1",
+    "D1N": "Brasil",
+    "D2C": "6564",
+    "D2N": "Taxa trimestre contra trimestre imediatamente anterior",
+    "D3C": "202601",
+    "D3N": "1º trimestre 2026",
+SIDRA /values/t/8888/n1/all/v/12607/p/last%203/c544/129314 [
+  {
+    "NC": "Nível Territorial (Código)",
+    "NN": "Nível Territorial",
+    "MC": "Unidade de Medida (Código)",
+    "MN": "Unidade de Medida",
+    "V": "Valor",
+    "D1C": "Brasil (Código)",
+    "D1N": "Brasil",
+    "D2C": "Variável (Código)",
+    "D2N": "Variável",
+    "D3C": "Mês (Código)",
+    "D3N": "Mês",
+    "D4C": "Seções e atividades industriais (CNAE 2.0) (Código)",
+    "D4N": "Seções e atividades industriais (CNAE 2.0)"
+  },
+  {
+    "NC": "1",
+    "NN": "Brasil",
+    "MC": "30",
+    "MN": "Número-índice",
+    "V": "102.85801",
+    "D1C": "1",
+    "D1N": "Brasil",
+    "D2C": "12607",
+    "D2N": "PIMPF - Número-índice com ajuste sazonal (2022=100)",
+   
+SIDRA /values/t/8880/n1/all/v/7170/p/last%203/c11046/56734 [
+  {
+    "NC": "Nível Territorial (Código)",
+    "NN": "Nível Territorial",
+    "MC": "Unidade de Medida (Código)",
+    "MN": "Unidade de Medida",
+    "V": "Valor",
+    "D1C": "Brasil (Código)",
+    "D1N": "Brasil",
+    "D2C": "Variável (Código)",
+    "D2N": "Variável",
+    "D3C": "Mês (Código)",
+    "D3N": "Mês",
+    "D4C": "Tipos de índice (Código)",
+    "D4N": "Tipos de índice"
+  },
+  {
+    "NC": "1",
+    "NN": "Brasil",
+    "MC": "30",
+    "MN": "Número-índice",
+    "V": "108.57714",
+    "D1C": "1",
+    "D1N": "Brasil",
+    "D2C": "7170",
+    "D2N": "PMC - Número-índice com ajuste sazonal (2022=100)",
+    "D3C": "202607",
+    "D3N": "julho 2026",
+    "D4C": "
+SIDRA /values/t/6390/n1/all/v/5929/p/last%203 [
+  {
+    "NC": "Nível Territorial (Código)",
+    "NN": "Nível Territorial",
+    "MC": "Unidade de Medida (Código)",
+    "MN": "Unidade de Medida",
+    "V": "Valor",
+    "D1C": "Brasil (Código)",
+    "D1N": "Brasil",
+    "D2C": "Variável (Código)",
+    "D2N": "Variável",
+    "D3C": "Trimestre Móvel (Código)",
+    "D3N": "Trimestre Móvel"
+  },
+  {
+    "NC": "1",
+    "NN": "Brasil",
+    "MC": "38",
+    "MN": "Reais",
+    "V": "3777",
+    "D1C": "1",
+    "D1N": "Brasil",
+    "D2C": "5929",
+    "D2N": "Rendimento médio mensal nominal das pessoas de 14 anos ou mais de idade ocupadas na semana de referência com rendimento de trabalho, habitualmente recebido em todos os traba
+NBS False FAIL <HTTPError 403: 'Forbidden'>
+NBS True FAIL <HTTPError 403: 'Forbidden'>
+NBS tree FAIL <HTTPError 403: 'Forbidden'>
+MCP init None event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false},"extensions":{"io.modelcontextprotocol/ui":{}}},"serverInfo":{"name":"MoSPI Data Server","version":"2.3.0"}}}
+
+
+MCP tools event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"get_indicators","title":"Browse Dataset Indicators","description":"Returns the full list of available indicators for a given dataset.\n\nDatasets often have broader coverage than expected - for example, ASI covers\n57 indicators (capital structure, wages, employment, GVA, fuel consumption),\nand GENDER covers 154 indicators across health, education, labor, and crime.\n\nFor PLFS and ASUSE, indicators are grouped by frequency_code:\n  - PLFS frequency_code=1 (Annual): all 8 indicators including wages\n  - PLFS frequency_code=2 (Quarterly): indicators 1-4 only\n  - PLFS frequency_code=3 (Monthly): indicators 1-3 only\n  frequency_code selects the indicator set, not time granularity.\n\nStep 2 of: list_datasets -> get_indicators -> get_metadata -> get_data","inputSchema":{"additionalProperties":false,"properties":{"dataset":{"type":"string","description":"Dataset name - one of: PLFS, CPI, IIP, ISP, ASI, NAS, WPI,\n     ENERGY, AISHE, ASUSE, GENDER, NFHS, ENVSTATS, RBI,\n     NSS77, NSS78, NSS76, NSS75E, NSS79, CPIALRL, HCES, TUS, EC, UDISE, MNRE, NSS80, NSS73, NSS74, NSS71, NSS72, NSS72T, BMW, SPPI, IRRIGATION.\n     For CPI, IIP, ISP, WPI: returns available base years and frequencies."},"user_query":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null,"description":"The user's original question, verbatim. Pass this on every tool call\n        (list_datasets, get_indicators, get_metadata, get_data) so the\n        engagement report can list questions. Not echoed back in the response."},"classification_year":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null},"base_year":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null},"frequency":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null},"frequency_code":{"anyOf":[{"type":"integer"},{"type":"null"}],"default":null},"level":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null},"series":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null},"Format":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null}},"required":["dataset"],"type":"object"},"outputSchema":{"additionalProperties":true,"type":"object"},"annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":true},"_meta":{"fastmcp":{"tags":[]}}},{"name":"get_metadata","title":"Get Filter Options & Parameters","description":"Returns the valid filter values (states, years, quarters, etc.) for a\ngiven dataset and indicator.\n\nFilter codes are arbitrary and dataset-specific - for example, PLFS\nstate_code 99 means \"All India\", and NAS frequency_code 1 means \"Annual\".\nThese values cannot be inferred or guessed from parameter names alone.\n\nThe returned filter_values and api_params should be used as-is when\ncalling get_data.\n\nStep 3 of: list_datasets -> get_indicators -> get_metadata -> get_data","inputSchema":{"additionalProperties":false,"properties":{"dataset":{"type":"string","description":"Dataset nam
+MCP datasets event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\"total_datasets\":34,\"datasets\":{\"PLFS\":{\"name\":\"Periodic Labour Force Survey\",\"description\":\"8 indicators covering labor market dynamics: Labour Force Participation Rate (LFPR), Worker Population Ratio (WPR), Unemployment Rate (UR), worker distribution by sector/industry (including industry, NIC division and NCO division breakdowns), employment conditions for regular wage employees, and earnings data across three employment types-regular wages, casual labor, and self-employment.\",\"use_for\":\"Jobs, unemployment, wages, workforce participation, employment conditions\"},\"CPI\":{\"name\":\"Consumer Price Index\",\"description\":\"Hierarchical commodity structure (Groups and Items) with base years 2010/2012/2024. Tracks consumer inflation across 600+ items organized into food, fuel, housing, clothing, and miscellaneous categories. Supports state-level analysis at group level and All-India analysis at item level.\",\"use_for\":\"Retail inflation, price indices, cost of living, commodity price trends\"},\"IIP\":{\"name\":\"Index of Industrial Production\",\"description\":\"Category-based structure with base years (1993-94, 2004-05, 2011-12) and frequency options (monthly/annual). Measures industrial output across manufacturing, mining, and electricity sectors using use-based classification (basic goods, capital goods, intermediate goods, consumer durables/non-durables).\",\"use_for\":\"IIP index, industrial production index, manufacturing index, mining/electricity index, growth rates, textiles, metals, vehicles, consumer durables, capital goods\"},\"ISP\":{\"name\":\"Index of Service Production\",\"description\":\"Index measuring short-term changes in formal services sector output. Base year 2024-25. frequency_code: 1=Yearly, 2=Monthly. year in YYYY-YY financial year format. month_code uses Indian FY (1=April ... 12=March). Covers 19 broad sub-sectors (~60% of services GVA). Optional filters: type_code, broad_sub_sector_category_code, nic_2_digit_code. Counterpart to IIP for the services sector.\",\"use_for\":\"Services production index, services sector growth, monthly services output, trade/transport/telecom/real estate sub-sector indices, formal services sector activity\"},\"ASI\":{\"name\":\"Annual Survey of Industries\",\"description\":\"57 indicators providing deep factory-sector analytics: capital structure (fixed/working capital, investments), production metrics (output, inputs, value added), employment details (workers by gender, contract status, mandays), wage components (salaries, bonuses, employer contributions), fuel consumption patterns, and profitability measures. Uses NIC classification across 4 classification years (1987-2008).\",\"use_for\":\"Factory-level financials: working capital, fixed capital, wages, employment counts, GVA, fuel consumption, profitability (distinct from IIP which covers production indices)\"},\"NAS\":{\"name\":\"National Accounts Statistics\",\"description\":\"22 national annual/quarterly indicators (GDP, GVA, consumption, capital formation, trade, national income, savings, growth rates) plus 12 state-level indicators (23-34: GSDP, NSDP, GSVA, Per Capita NSDP/GSDP, Taxes/Subsidies on Products, and their growth rates) requiring state_code. base_year='2011-12' supports Current and Back series; base_year='2022-23' supports Current only. indicator_code accepts comma-separated values. account_code (01-02) filter added for applicable indicators. State-level indicators (23-34) are Annual-only.\",\"use_for\":\"GDP, economic growth, national income, sectoral contribution, macro analysis\"},\"WPI\":{\"name\":\"Wholesale Price Index\",\"description\":\"Hierarchical commodity structure with 1000+ items across 5 levels: Major Groups (Primary articles, Fuel & power, Manufactured products, Food index) -> Groups (22) -> Sub-groups (90+) -> Sub-sub-groups -> Items. Tracks wholesale/producer price inflatio
+MOSPI https://api.mospi.gov.in/api/cpi/getCPIIndex?Format=JSON&year=2026 {"data":[],"msg":"No Data Found","statusCode":true}
+MOSPI https://esankhyiki.mospi.gov.in/ <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#000000"/><meta name="title" content="esankhyiki | Ministry of Statistics Programme Implementation, Government of India"/><meta name="keywo
+IMF {"data":{"dataflows":[{"links":[{"urn":"urn:sdmx:org.sdmx.infomodel.datastructure.Dataflow=IMF.STA:CPI(5.0.0)","type":"dataflow","rel":"self"}],"annotations":[{"id":"@IMF","title":"H_CPI_BY_COMPONENT"
