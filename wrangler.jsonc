@@ -1,0 +1,7 @@
+// theimbalance.net: an assets-only Worker. tools/site.py assembles dist/, and
+// .github/workflows/site-deploy.yml deploys it. The custom domain is set in Cloudflare.
+{
+  "name": "solitary-disk-7362",
+  "compatibility_date": "2026-11-21",
+  "assets": { "directory": "./dist", "html_handling": "auto-trailing-slash", "not_found_handling": "none" }
+}

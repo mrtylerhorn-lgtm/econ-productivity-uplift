@@ -1,0 +1,114 @@
+"""Assemble theimbalance.net into a folder (default: dist/).
+
+  /                 about page: Ty's bio, his work, contact (written here)
+  /china/           the essay, from site/imbalance/china/index.html, with the site bar added
+  /productivity/    the tracker, from site/index.html (run tools/build.py first), restyled red
+
+Usage: python3 tools/site.py [outdir]
+"""
+import json, os, re, sys, html
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else "dist")
+SITE = "https://theimbalance.net"
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap">'
+
+def bar(active):
+    items = [("/", "About"), ("/china/", "China's surplus"), ("/productivity/", "AI and productivity")]
+    links = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{t}</a>' for h, t in items)
+    return ('<style>.ib-bar{font:500 14px/1.2 Inter,system-ui,sans-serif;background:#fff;border-bottom:1px solid #d7dadd;'
+            'display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px max(16px,env(safe-area-inset-left,0px))}'
+            '.ib-bar b{font:700 17px/1 "Source Serif 4",Georgia,serif;color:#e3120b;margin-right:auto;text-decoration:none}'
+            '.ib-bar a{color:#15181c;text-decoration:none;padding:6px 0}.ib-bar a[aria-current]{box-shadow:inset 0 -2px #e3120b}'
+            '.ib-bar a:focus-visible{outline:2px solid #e3120b;outline-offset:2px}'
+            '@media (prefers-color-scheme:dark){.ib-bar{background:#111315;border-color:#2c3135}.ib-bar a{color:#eceef0}}</style>'
+            f'<nav class="ib-bar" aria-label="Site"><b><a href="/" style="color:inherit;padding:0">The Imbalance</a></b>{links}</nav>')
+
+def after_body(doc, snippet):
+    m = re.search(r"<body[^>]*>", doc)
+    return doc[:m.end()] + snippet + doc[m.end():] if m else snippet + doc
+
+os.makedirs(os.path.join(OUT, "china"), exist_ok=True)
+os.makedirs(os.path.join(OUT, "productivity"), exist_ok=True)
+
+# ---- essay ----
+essay = open(os.path.join(ROOT, "site", "imbalance", "china", "index.html"), encoding="utf-8").read()
+essay = essay.replace('content="https://theimbalance.net/"', 'content="https://theimbalance.net/china/"')
+essay = after_body(essay, bar("/china/"))
+open(os.path.join(OUT, "china", "index.html"), "w", encoding="utf-8").write(essay)
+
+# ---- tracker ----
+page = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
+red = '<style>:root{--accent:light-dark(#c8100a,#ff6b5e)}</style>'
+tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+           '<meta name="viewport" content="width=device-width,initial-scale=1">'
+           '<meta name="description" content="Is AI lifting U.S. productivity? A tracker that tests the latest data every week, by Tyler Horn.">'
+           '<meta property="og:site_name" content="The Imbalance"><meta property="og:title" content="Is AI lifting U.S. productivity?">'
+           f'<meta property="og:url" content="{SITE}/productivity/"><meta name="theme-color" content="#e3120b">'
+           f'</head><body>{bar("/productivity/")}{page}{red}</body></html>')
+tracker = tracker.replace("<title>Econ Productivity Uplift</title>", "<title>AI and productivity · The Imbalance</title>")
+open(os.path.join(OUT, "productivity", "index.html"), "w", encoding="utf-8").write(tracker)
+
+# ---- about (front page) ----
+facts = json.load(open(os.path.join(ROOT, "data", "facts.json")))
+ed = json.load(open(os.path.join(ROOT, "data", "editorial.json")))["copy"]
+verdict = html.escape(facts["verdict"])
+headline = html.escape(ed.get("headline", ""))
+about = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tyler Horn · The Imbalance</title>
+<meta name="description" content="Tyler Horn teaches economics in Tokyo and writes about trade imbalances and whether AI is lifting productivity.">
+<meta name="author" content="Tyler Horn"><meta property="og:site_name" content="The Imbalance">
+<meta property="og:title" content="Tyler Horn · The Imbalance"><meta property="og:url" content="{SITE}/">
+<meta name="theme-color" content="#e3120b">{FONTS}
+<style>
+/* VOICE a newspaper's author page: plain, exact, a little warm
+   IDEA the red-tab leader page the essay already uses, turned into a masthead for one writer
+   PICTURE the two pieces of work as front-page panels, the tracker's live verdict in large type
+   COLOUR white, ink, the essay's red #e3120b as the one accent
+   TYPE Source Serif 4 for names and figures, Inter for labels and links; one column to 760px */
+:root{{color-scheme:light dark;--bg:light-dark(#fff,#111315);--ink:light-dark(#15181c,#eceef0);--muted:light-dark(#5b6168,#a9b0b7);--line:light-dark(#d7dadd,#2c3135);--red:light-dark(#e3120b,#ff6b5e)}}
+*{{box-sizing:border-box;min-width:0}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}}
+main{{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,64px) max(18px,env(safe-area-inset-left,0px)) 64px}}
+.tab{{display:inline-block;background:var(--red);color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 10px}}
+h1{{font-size:clamp(2.4rem,7vw,3.4rem);line-height:1.05;margin:14px 0 6px}}
+.role{{font:500 1rem/1.4 Inter,system-ui,sans-serif;color:var(--muted);margin:0 0 26px}}
+.bio p{{margin:0 0 14px;max-width:62ch}}
+h2{{font:600 .85rem/1 Inter,system-ui,sans-serif;color:var(--muted);margin:44px 0 12px;padding-top:12px;border-top:3px solid var(--ink)}}
+.work{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+.card{{display:grid;gap:8px;align-content:start;border:1px solid var(--line);border-top:4px solid var(--red);padding:16px 18px 18px;color:inherit;text-decoration:none}}
+.card:hover,.card:focus-visible{{border-color:var(--red);outline:none}}
+.card .k{{font:600 .78rem/1.2 Inter,system-ui,sans-serif;color:var(--red)}}
+.card h3{{margin:0;font-size:1.35rem;line-height:1.15}}
+.card p{{margin:0;font-size:.98rem;color:var(--muted)}}
+.card .v{{font-weight:700;font-size:2rem;line-height:1;color:var(--ink)}}
+.card .go{{font:600 .9rem/1 Inter,system-ui,sans-serif;color:var(--red);margin-top:4px}}
+.contact a{{font:600 1.15rem/1.4 Inter,system-ui,sans-serif;color:var(--red)}}
+.contact p{{margin:0 0 8px}}
+footer{{margin-top:48px;font:400 .82rem/1.5 Inter,system-ui,sans-serif;color:var(--muted)}}
+@media (max-width:600px){{.work{{grid-template-columns:1fr}}}}
+</style></head><body>
+{bar("/")}
+<main>
+<span class="tab">The Imbalance</span>
+<h1>Tyler Horn</h1>
+<p class="role">Economics teacher in Tokyo · writing on trade, productivity and AI</p>
+<section class="bio">
+<p>I teach AP Macroeconomics, AP Microeconomics and Personal Finance at the International School of the Sacred Heart in Tokyo, where I'm in my tenth year. I've taught for seventeen years in all, including four at QSI International School of Ljubljana in Slovenia, and I lived in Almaty, Kazakhstan, before that. I studied economics at the University of Kansas.</p>
+<p>This site is where I work through questions I think are badly explained elsewhere: why the world's biggest trade surplus starts with workers who can't afford what they make, and whether AI is actually showing up in U.S. productivity yet. I build the pieces with Claude, and every number links back to its source.</p>
+</section>
+<h2>Work</h2>
+<div class="work">
+<a class="card" href="/productivity/"><span class="k">Live tracker · updated weekly</span><h3>Is AI lifting U.S. productivity?</h3><span class="v">{verdict}.</span><p>{headline}</p><span class="go">See the evidence →</span></a>
+<a class="card" href="/china/"><span class="k">Essay</span><h3>China's surplus starts at home</h3><p>China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make.</p><span class="go">Read the essay →</span></a>
+</div>
+<h2>Contact</h2>
+<div class="contact">
+<p>For teaching, writing and speaking opportunities:</p>
+<p><a href="mailto:tyler@theimbalance.net">tyler@theimbalance.net</a></p>
+</div>
+<footer>© Tyler Horn. Data on the tracker come from BLS, BEA, the Federal Reserve and FRED.</footer>
+</main></body></html>'''
+open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(about)
+print("assembled", OUT, sorted(os.listdir(OUT)))
