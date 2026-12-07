@@ -14,7 +14,7 @@ SITE = "https://theimbalance.net"
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap">'
 
 def bar(active):
-    items = [("/", "About"), ("/china/", "China's surplus"), ("/productivity/", "AI and productivity")]
+    items = [("/", "About"), ("/china/", "China"), ("/productivity/", "AI productivity")]
     links = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{t}</a>' for h, t in items)
     return ('<style>.ib-bar{font:500 14px/1.2 Inter,system-ui,sans-serif;background:#fff;border-bottom:1px solid #d7dadd;'
             'display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px max(16px,env(safe-area-inset-left,0px))}'
@@ -46,7 +46,7 @@ tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            '<meta property="og:site_name" content="The Imbalance"><meta property="og:title" content="Is AI lifting U.S. productivity?">'
            f'<meta property="og:url" content="{SITE}/productivity/"><meta name="theme-color" content="#e3120b">'
            f'</head><body>{bar("/productivity/")}{page}{red}</body></html>')
-tracker = tracker.replace("<title>Econ Productivity Uplift</title>", "<title>AI and productivity · The Imbalance</title>")
+tracker = tracker.replace("<title>Econ Productivity Uplift</title>", "<title>AI and productivity · The Imbalance</title>").replace("<b>Econ Productivity Uplift</b>", "<b>AI and productivity</b>")
 open(os.path.join(OUT, "productivity", "index.html"), "w", encoding="utf-8").write(tracker)
 
 # ---- about (front page) ----
