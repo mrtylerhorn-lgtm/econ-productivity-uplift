@@ -194,6 +194,20 @@ def _mpm(d, today):
             if day >= today: out.append(day)
     return sorted(set(out))
 
+def spark(vals, ref=None):
+    """Tiny trend line: vals oldest first; ref draws a dotted reference level (e.g. the 2% target)."""
+    v = [x for x in vals if x is not None]
+    if len(v) < 3: return ''
+    lo, hi = min(v + ([ref] if ref is not None else [])), max(v + ([ref] if ref is not None else []))
+    hi = hi if hi > lo else lo + 1
+    W, H, P = 100, 26, 3
+    X = lambda i: P + i / (len(v) - 1) * (W - 2 * P)
+    Y = lambda y: P + (hi - y) / (hi - lo) * (H - 2 * P)
+    pts = ' '.join(f'{X(i):.1f},{Y(y):.1f}' for i, y in enumerate(v))
+    r = f'<line x1="0" x2="{W}" y1="{Y(ref):.1f}" y2="{Y(ref):.1f}" class="sr"/>' if ref is not None else ''
+    return (f'<svg class="spk" viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">{r}'
+            f'<polyline points="{pts}" vector-effect="non-scaling-stroke"/><circle cx="{X(len(v) - 1):.1f}" cy="{Y(v[-1]):.1f}" r="2.2"/></svg>')
+
 def render(d):
     S, FX, POL, JGB, NK, JOBS = load(d)
     E = lambda k: _try(_estat, d, k) or {}
@@ -245,24 +259,30 @@ def render(d):
 
     # ---- key indicators ----
     pol_real = pv - ccv
+    def lastn(sr, k): return [sr[x] for x in sorted(sr)][-k:]
+    def weekly(sr, days=370):
+        ks = [x for x in sorted(sr) if x >= str(date.fromisoformat(max(sr)) - timedelta(days=days))]
+        return [sr[x] for x in ks[::5]] + [sr[ks[-1]]]
+    J10 = {x: y['10Y'] for x, y in JGB.items() if y['10Y'] is not None}; J30 = {x: y['30Y'] for x, y in JGB.items() if y['30Y'] is not None}
+    pol_m = [_on_or_before(POL, f'{_shift_m(pd[:7], -k)}-28') for k in range(23, -1, -1)]
     tiles = [
-        ('Real GDP', f'{_sg(gv)}%', 'q/q ann.', _qlab(gq), ''),
-        ('Unemployment', f'{uv:.1f}%', '', _mlab(um), ''),
-        ('Jobs per applicant', f'{jv:.2f}', '', _mlab(jm), ''),
-        ('Real wages', f'{_sg(wv)}%', 'y/y', _mlab(wm), ''),
-        ('Core CPI', f'{cv:.1f}%', 'y/y', _mlab(cm), 'less fresh food'),
-        ('Core-core CPI', f'{ccv:.1f}%', 'y/y', _mlab(cm), 'less fresh food & energy'),
-        ('BOJ policy rate', f'{pv:.2f}%', '', f'since {_dlab(since, False)}', ''),
-        ('10-year JGB', f'{j["10Y"]:.2f}%', '', _dlab(jd, False), f'{_sg((j["10Y"] - j_yb["10Y"]) * 100, 0)} bp YTD'),
-        ('30-year JGB', f'{j["30Y"]:.2f}%', '', _dlab(jd, False), f'{_sg((j["30Y"] - j_yb["30Y"]) * 100, 0)} bp YTD'),
-        ('USD/JPY', f'{fv:.1f}', '', _dlab(fd, False), f'{_sg((fv / f_yb - 1) * 100)}% YTD'),
-        ('Nikkei 225', f'{nv:,.0f}', '', _dlab(nd, False), f'{_sg((nv / n_yb - 1) * 100)}% YTD'),
+        ('Real GDP', f'{_sg(gv)}%', 'q/q ann.', _qlab(gq), '', '#gdp', spark(lastn(S['gdp_r_ann'], 12), 0)),
+        ('Unemployment', f'{uv:.1f}%', '', _mlab(um), '', '#labor', spark(lastn(S['ur'], 24))),
+        ('Jobs per applicant', f'{jv:.2f}', '', _mlab(jm), '', '#labor', spark(lastn(JOBS, 24))),
+        ('Real wages', f'{_sg(wv)}%', 'y/y', _mlab(wm), '', '#wages', spark(lastn(S['realw_yy'], 24), 0)),
+        ('Core CPI', f'{cv:.1f}%', 'y/y', _mlab(cm), 'less fresh food', '#inflation', spark(lastn(S['cpi_core_yy'], 24), 2)),
+        ('Core-core CPI', f'{ccv:.1f}%', 'y/y', _mlab(cm), 'less fresh food & energy', '#inflation', spark(lastn(S['cpi_cc_yy'], 24), 2)),
+        ('BOJ policy rate', f'{pv:.2f}%', '', f'since {_dlab(since, False)}', f'{len(steps) - 1} hikes since Aug 2024', '#boj', spark(pol_m)),
+        ('10-year JGB', f'{j["10Y"]:.2f}%', '', _dlab(jd, False), f'{_sg((j["10Y"] - j_yb["10Y"]) * 100, 0)} bp YTD', '#boj', spark(weekly(J10))),
+        ('30-year JGB', f'{j["30Y"]:.2f}%', '', _dlab(jd, False), f'{_sg((j["30Y"] - j_yb["30Y"]) * 100, 0)} bp YTD', '#boj', spark(weekly(J30))),
+        ('USD/JPY', f'{fv:.1f}', '', _dlab(fd, False), f'{_sg((fv / f_yb - 1) * 100)}% YTD · up = weaker yen', '#boj', spark(weekly(FX))),
+        ('Nikkei 225', f'{nv:,.0f}', '', _dlab(nd, False), f'{_sg((nv / n_yb - 1) * 100)}% YTD', '#boj', spark(weekly(NK))),
     ]
     tk_l = TK.get('TK99F1000601GCQ01000')
     if tk_l:
-        tq, tv = _last(tk_l); tiles.append(('Tankan, large mfrs', f'{tv:+.0f}', '', f'{tkq(tq)} survey', 'business conditions'))
-    tile_html = ''.join(f'<div class="jt"><span class="l">{esc(a)}</span><span class="n">{esc(b)}{f"<small>{esc(c)}</small>" if c else ""}</span>'
-                        f'<span class="p">{esc(p_)}</span>{f"<span class=c>{esc(e)}</span>" if e else ""}</div>' for a, b, c, p_, e in tiles)
+        tq, tv = _last(tk_l); tiles.append(('Tankan, large mfrs', f'{tv:+.0f}', '', f'{tkq(tq)} survey', 'business conditions', '#activity', spark(lastn(tk_l, 12), 0)))
+    tile_html = ''.join(f'<a class="jt" href="{h}"><span class="l">{esc(a)}</span><span class="n">{esc(b)}{f"<small>{esc(c)}</small>" if c else ""}</span>'
+                        f'{sp}<span class="p">{esc(p_)}</span>{f"<span class=c>{esc(e)}</span>" if e else ""}</a>' for a, b, c, p_, e, h, sp in tiles)
 
     # ---- coming up ----
     up = sorted(CAL[:7] + [(m, 'BOJ policy decision') for m in MPM[:1]])
@@ -406,6 +426,14 @@ def render(d):
     c4 = chart([('Real wages', 'var(--red)', wpts, False)] + ([('Base pay, full-time', 'var(--ink)', [(mx(p), v) for p, v in sorted(sft.items()) if p >= '2019-01'], False)] if sft else []),
                lambda t: f'{t:g}%', 'Wages, % change on a year earlier', zero=0)
 
+    gw = 'shrank' if gv <= -1 else 'stalled' if gv < 1 else 'grew'
+    gpart = f'Growth {gw} last quarter ({_sg(gv)}% annualized' + (f', {_sg(g4)}% over the year)' if g4 is not None else ')')
+    ipart = (f'inflation is near the 2% target ({ccv:.1f}% core-core)' if abs(ccv - 2) <= 0.5 else
+             f'inflation is above the 2% target ({ccv:.1f}% core-core)' if ccv > 2 else f'inflation is below the 2% target ({ccv:.1f}% core-core)')
+    wpart = f'pay is beating prices (real wages {_sg(wv)}%)' if wv > 0 else f'pay is trailing prices (real wages {_sg(wv)}%)'
+    bpart = (f'and money is still cheap after inflation (real policy rate {n(pol_real)}%).' if pol_real < 0 else
+             f'and the BOJ has moved above inflation (real policy rate {_sg(pol_real)}%).')
+    short = f'{gpart}, {ipart}, {wpart}, {bpart}'
     as_of = _dlab(today)
     nav = ' · '.join(f'<a href="#{a}">{b}</a>' for a, b in [('gdp', 'GDP'), ('labor', 'Labor'), ('wages', 'Wages'), ('inflation', 'Inflation'),
                                                               ('boj', 'BOJ & markets'), ('activity', 'Activity'), ('external', 'Current account')])
@@ -413,6 +441,7 @@ def render(d):
     body = JP_CSS + f"""<main class="wrap jp">
 <header class="jh"><span class="k">Data · Japan · 日本経済</span><h1>Japan's economic vitals</h1>
 <p class="lede">A running read on the health of Japan's economy, on one page, refreshed every Saturday from the official sources.</p>
+<p class="short"><b>The short version.</b> {esc(short)}</p>
 <p class="asof">As of {esc(as_of)} · <span class="jnav">{nav}</span></p></header>
 <section class="js" id="key"><h2>Key indicators <a class="pil" href="#key">¶</a></h2><div class="jgrid">{tile_html}</div>
 {f'<p class="up"><b>Coming up:</b> {coming}</p>' if coming else ''}</section>
@@ -442,7 +471,11 @@ JP_CSS = """<style>
 .js>h2{font:600 1.35rem/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em;border-bottom:1px solid var(--ink);padding-bottom:6px;margin:0 0 16px}
 .pil{color:var(--line);text-decoration:none;font-size:.8em;margin-left:4px}.js>h2:hover .pil{color:var(--red)}
 .jgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.jt{display:grid;gap:1px;align-content:start;padding:12px 14px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.jt{display:grid;gap:1px;align-content:start;padding:12px 14px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-decoration:none;color:var(--ink)}
+a.jt:hover{background:var(--soft);color:var(--ink)}
+.spk{display:block;width:100%;height:26px;margin:4px 0 2px}.spk polyline{fill:none;stroke:var(--red);stroke-width:1.6}.spk circle{fill:var(--red)}.spk .sr{stroke:var(--mut);stroke-width:1;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
+.short{font-size:clamp(1.05rem,2.4vw,1.2rem);line-height:1.55;max-width:62ch;margin:14px 0 12px;padding:12px 16px;border-left:3px solid var(--red);background:var(--soft)}
+.short b{font-weight:600}
 .jt .l{font:600 13px/1.3 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;color:var(--mut)}
 .jt .n{font:600 clamp(1.5rem,3.4vw,1.9rem)/1.15 var(--serif);font-variant-numeric:lining-nums;white-space:nowrap}
 .jt .n small{font-size:.5em;font-weight:400;margin-left:4px;color:var(--mut)}

@@ -28,6 +28,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;text-wrap:balance}
 .ans .v{font:italic 600 clamp(3.4rem,13vw,6rem)/1 var(--serif);color:var(--red);margin:0 0 18px;letter-spacing:-.01em}
 .ans .thesis{font:400 clamp(1.2rem,3vw,1.45rem)/1.5 var(--serif);margin:0 auto;max-width:36em;text-wrap:pretty}
 .ans .asof{font-size:15px;color:var(--mut);margin:16px 0 0}
+.score3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:26px auto 0;max-width:640px;border:1px solid var(--line)}
+.score3 a{display:block;padding:12px 10px 13px;text-decoration:none;color:var(--ink);text-align:center}
+.score3 a+a{border-left:1px solid var(--line)}
+.score3 a:hover{background:var(--soft);color:var(--ink)}
+.score3 .sn{display:block;font:400 14px/1.3 var(--serif);color:var(--mut)}
+.score3 .sn b{color:var(--red);font-weight:600;margin-right:4px}
+.score3 .sv{display:block;font:600 18px/1.3 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.07em;margin-top:2px}
+.score3 .sv.for{color:var(--ink)}.score3 .sv.mixed{color:var(--red)}.score3 .sv.against{color:var(--mut)}
+.score3 .sc2{display:block;font:400 12px/1.3 var(--mono);color:var(--mut);margin-top:2px}
+@media (max-width:520px){.score3 .sv{font-size:16px}.score3 a{padding:10px 4px}}
 /* pipeline */
 .pipe{margin:clamp(30px,5vw,44px) 0 0;padding:20px 0 6px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
 .pipe .cap{font:600 16px/1.3 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.08em;text-align:center;margin:0 0 16px}
@@ -121,6 +131,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offse
   <h1>Is AI lifting U.S. productivity?</h1>
   <p class="v" id="verdict"></p>
   <p class="thesis" id="thesis"></p>
+  <div class="score3" id="score3"></div>
   <p class="asof" id="asof"></p>
 </header>
 
@@ -176,7 +187,7 @@ const t3 = {for: 'and the gain comes from working smarter, the mark AI would lea
             mixed: L.pace === 'against' ? 'though there are hints of working smarter.' : 'but only hints of it come from working smarter, the mark AI would leave.',
             against: L.pace === 'against' ? 'and there is no sign of people working smarter.' : 'but the gain comes from more equipment and harder work, not from working smarter, which is the mark AI would leave.'}[L.efficiency];
 $('thesis').textContent = `${t1} ${t2} ${t3}`;
-$('asof').textContent = `Data as of ${dLong(D.asOf)}. Every number on this page is computed from official data by fixed rules.`;
+$('asof').textContent = `Data as of ${dLong(D.asOf)} · updated every Saturday. Every number is computed from official data by fixed rules; a test counts as clear when chance would explain it 5% of the time or less.`;
 
 /* ---------- the pipeline ---------- */
 const order = ['adopt', 'money', 'output', 'work', 'gains'];
@@ -241,7 +252,11 @@ const r3 = {
   ch: `<div class="ch"><p class="ct">Speed-up in output per hour vs each industry's 2010–19 pace, points</p><div class="lg"><span><i style="background:${red}"></i>Heavy AI users</span><span><i style="background:${g1}"></i>Hands-on</span><span><i style="background:${g3}"></i>Not in the test</span></div>${bars(rows.map(r => ({l: r.name, sub: GL[r.group], v: r.diff, c: r.group === 'users' ? red : r.group === 'handson' ? g1 : g3, hi_: r.group === 'users' || r.group === 'handson'})))}<p class="note">BEA industry data through ${qLab(SE.last)}. Information makes AI rather than just using it, so the test leaves it out.</p></div>`};
 
 $('reasons').innerHTML = [[L.pace, r1], [L.efficiency, r2], [L.industries, r3]].map(([l, r], i) =>
-  `<article class="rsn"><span class="n">${i + 1}</span><div>${tierTag(l)}<h2>${esc(r.h)}</h2><p>${esc(r.p)}</p>${r.ch}</div></article>`).join('');
+  `<article class="rsn" id="r${i + 1}"><span class="n">${i + 1}</span><div>${tierTag(l)}<h2>${esc(r.h)}</h2><p>${esc(r.p)}</p>${r.ch}</div></article>`).join('');
+
+const TW = {for: 'Clear signal', mixed: 'Suggestive', against: 'No signal'};
+$('score3').innerHTML = [['Faster?', L.pace, nfb.chance], ['Smarter?', L.efficiency, sf.chance], ['AI users ahead?', L.industries, SE.chance]].map(([nm, l, c], i) =>
+  `<a href="#r${i + 1}"><span class="sn"><b>${i + 1}</b>${nm}</span><span class="sv ${l}">${TW[l]}</span><span class="sc2">chance ${c}%</span></a>`).join('');
 
 /* ---------- what would change it ---------- */
 const flip = [];
