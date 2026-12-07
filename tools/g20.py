@@ -80,7 +80,8 @@ def metrics(G, code, today):
     if m.get("fx") is not None and not (m["fx"] == m["fx"]): m.pop("fx", None); m.pop("fx_ytd", None)
     if m.get("fx_ytd") is not None and not (m["fx_ytd"] == m["fx_ytd"]): m["fx_ytd"] = None
     if m.get("pol") is not None and m.get("cpi") is not None and not m.get("cpi_stale") and not m.get("pol_stale"):
-        m["real"] = m["pol"] - m["cpi"]
+        core_ = _ser(G["series"], "core", G["countries"][code][2], today, 5)
+        m["real"] = m["pol"] - (_last(core_)[1] if core_ else m["cpi"])
     if code == "RUS": m["notes"].append("The OECD stopped publishing Russia's GDP, inflation and market data in 2022, so this page shows what is still published: the Bank of Russia's rate and the rouble.")
     if code == "ARG" and m.get("pol_stale"): m["notes"].append("Argentina's central bank has set no policy rate since July 2025, so the last one is shown for reference.")
     if code == "EU": m["notes"].append("Policy rate: the European Central Bank (euro area). 10-year yield and share prices: the euro area.")
@@ -99,8 +100,7 @@ def short(m):
     s = (" and ".join(parts) + ".") if parts else ""
     if m.get("real") is not None and not m.get("pol_stale"):
         r = m["real"]
-        tone = ("well above inflation, so money is expensive in real terms" if r > 2 else "above inflation, so policy is leaning tight" if r > 0.5 else
-                "close to inflation, so policy is roughly neutral in real terms" if r >= -0.5 else "below inflation, so money is still cheap after inflation")
+        tone = ("well above inflation" if r > 2 else "above inflation" if r > 0.5 else "about level with inflation" if r >= -0.5 else "below inflation")
         s += f" The {m['cb']}'s rate of {m['pol']:.2f}% is {tone} (real rate {_sg(r)}%)."
     elif m.get("pol") is not None and not m.get("pol_stale"):
         s += f" The {m['cb']}'s policy rate is {m['pol']:.2f}%."
@@ -140,7 +140,7 @@ def render(G, chart, spark, today=None):
     pages = []
 
     # ---------- overview table ----------
-    cols = [("Economy", None), ("GDP, last qtr (ann.)", "gdp_ann"), ("GDP, past year", "gdp_yy"), ("Inflation, 12-mo", "cpi"),
+    cols = [("Economy", None), ("GDP, last qtr (ann.)", "gdp_ann"), ("GDP, on a year earlier", "gdp_yy"), ("Inflation, 12-mo", "cpi"),
             ("Unemployment", "unemp"), ("Policy rate", "pol"), ("Real policy rate", "real"), ("10-year yield", "y10"),
             ("Currency vs $, YTD", "fx_ytd"), ("Stocks, 12-mo", "stk_12")]
     stale_of = {"gdp_ann": "gdp_stale", "gdp_yy": "gdp_stale", "cpi": "cpi_stale", "unemp": "unemp_stale", "pol": "pol_stale",
@@ -172,7 +172,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
 {picker(order, G)}
 <section class="js" id="table"><h2>The G20 at a glance <a class="pil" href="#table">¶</a></h2>
 <div class="tw"><table class="gt"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>
-<p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK). Unemployment: OECD harmonised rates, published for OECD members only. Policy rates: BIS, latest. Real policy rate: policy rate less inflation. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's.</p></section>
+<p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK). Unemployment: OECD harmonised rates, published for OECD members only. Policy rates: BIS, latest. Real policy rate: policy rate less core inflation where it is published, headline otherwise; a rough, backward-looking gauge, since what matters is expected inflation and each economy's neutral rate. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's.</p></section>
 <div class="credit"><b>Credit where it's due.</b> Built in the spirit of Jason's <a href="https://econvitals.org/">Econvitals</a>, whose International table is the model for this page. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
     pages.append(("/g20/", "The G20 Ledger · Tyler Horn",
@@ -275,6 +275,8 @@ def _yrs(series, y0):
 
 def _q_of(p): return f'{p[:4]}-Q{(int(p[5:7]) - 1) // 3 + 1}'
 
+QUOTED_IN_DOLLARS = {"EUR": "euro", "GBP": "pound", "AUD": "Australian dollar"}   # market convention: dollars per unit
+
 def country_page(G, m, order, chart, spark, today):
     S = G["series"]; code = m["code"]; name, oa, ca, ya, ba, cur, pa = G["countries"][code]
     b2 = ISO2.get(code, ba); eu = code == "EU"
@@ -357,7 +359,7 @@ def country_page(G, m, order, chart, spark, today):
                     mine = share("bop_ca", lq, sc)
                     if mine is not None and abs(mine - target_ca) <= max(0.6, abs(target_ca) * 0.15): scale = sc; break
             if scale:
-                for k, lab in (("bop_g", "Goods trade"), ("bop_s", "Services trade"), ("bop_in1", "Investment income"), ("bop_in2", "Transfers"), ("bop_ca", "<b>Current account</b>")):
+                for k, lab in (("bop_g", "Goods trade"), ("bop_s", "Services trade"), ("bop_in1", "Primary income (mostly investment income)"), ("bop_in2", "Secondary income (transfers)"), ("bop_ca", "<b>Current account</b>")):
                     ca_rows.append([lab, sp(share(k, lq, scale)), sp(share(k, qsh(lq, 4), scale))])
                 ca_note = f'Four quarters to {_plab(lq)}, as a share of GDP. OECD balance of payments in US dollars, divided by OECD nominal GDP converted at BIS average exchange rates; the total is checked against the OECD\'s own current-account ratio.'
     if not ca_rows and cagdp:
@@ -392,7 +394,8 @@ def country_page(G, m, order, chart, spark, today):
     if m.get("y10") is not None:
         tile("10-year yield", f'{m["y10"]:.2f}%', "", _plab(m["y10_p"]) + " avg", f'{_sg(m["y10_ytd"], 0)} bp this year' if m.get("y10_ytd") is not None else "", "#markets", spark([v for _, v in m["y10_series"][-24:]]))
     if m.get("fx") is not None:
-        tile(f'{cur} per dollar', f'{m["fx"]:,.{4 if m["fx"] < 2 else 2 if m["fx"] < 200 else 0}f}', "", _plab(m["fx_p"]),
+        fxl, fxv = (f'Dollars per {QUOTED_IN_DOLLARS[cur]}', f'{1 / m["fx"]:.4f}') if cur in QUOTED_IN_DOLLARS else (f'{cur} per dollar', f'{m["fx"]:,.{4 if m["fx"] < 2 else 2 if m["fx"] < 200 else 0}f}')
+        tile(fxl, fxv, "", _plab(m["fx_p"]),
              f'{cur} {_sg(m["fx_ytd"])}% vs $ this year' if m.get("fx_ytd") is not None else "", "#markets", spark([v for _, v in m["fx_series"][::5]]))
     if m.get("stk_12") is not None:
         tile("Share prices", f'{_sg(m["stk_12"])}%', "12 mo", _plab(m["stk_p"]) + " avg", "", "#markets", spark([v for _, v in m["stk_series"][-24:]]))
@@ -440,10 +443,10 @@ def country_page(G, m, order, chart, spark, today):
         p, v = _last(cli); a3 = _ago(cli, p, 3)
         cli_dir = f'{v:.1f}, ' + ("rising" if a3 is not None and v > a3 else "falling" if a3 is not None and v < a3 else "flat")
     Q.append(q('Is the economy growing?', [('Real GDP, last quarter (annualized)', sp(m.get("gdp_ann"))), ('Past four quarters', sp(m.get("gdp_yy"))), ('OECD leading indicator', cli_dir)],
-               "One quarter is noisy and often revised. The four-quarter change is the steadier read; the OECD's leading indicator is built to turn before the economy does, and above 100 means growth above trend.", '#gdp', 'GDP'))
+               "One quarter is noisy and often revised. The four-quarter change is the steadier read; the OECD's leading indicator is built to turn before the economy does: above 100 means activity is above its long-run trend, and rising means it is gaining.", '#gdp', 'GDP'))
     Q.append(q('Is money tight or loose?', [('Policy rate', pct(m.get("pol"), 2) if not m.get("pol_stale") else None), (f'Less {infl_lab} (real rate)', sp(real_rate)),
                                             ('10-year yield, this year', bp(m.get("y10_ytd")))],
-               'Subtract inflation from the policy rate to get the real rate. Above zero, the central bank is leaning on the economy; below zero, borrowing is cheap after inflation.', '#markets', 'Central bank and markets'))
+               'Subtract inflation from the policy rate to get the real rate. Below zero, borrowing is cheap after inflation. How far above zero counts as tight depends on the neutral rate, which is higher in fast-growing economies and nobody observes directly.', '#markets', 'Central bank and markets'))
     q_html = ''.join(x for x in Q if x)
 
     # ---------- tables ----------
@@ -542,19 +545,20 @@ def country_page(G, m, order, chart, spark, today):
     fxd = 4 if (m.get("fx") or 0) < 2 else 2 if (m.get("fx") or 0) < 200 else 0
     mk_rows = ['Rates', drow("Policy rate", pol_d) if pol_d else None, mrow_("Overnight interbank rate", call), mrow_("3-month rate", r3m), mrow_("10-year government yield", y10),
                mrow_(f"{name} minus U.S., 10-year", gap, 2, " pt") if gap else None,
-               'Currency and stocks', drow(f'{cur} per dollar (changes: {cur} vs $)', fx_d, fxd, '', True, True) if fx_d else None, mrow_("Share prices (index)", stk, 1, '', True) if stk else None]
+               'Currency and stocks', (drow(f'Dollars per {QUOTED_IN_DOLLARS[cur]}', {k: 1 / v for k, v in fx_d.items()}, 4, '', True) if cur in QUOTED_IN_DOLLARS
+                                    else drow(f'{cur} per dollar (changes: {cur} vs $)', fx_d, fxd, '', True, True)) if fx_d else None, mrow_("Share prices (index)", stk, 1, '', True) if stk else None]
     if reer:
         p, v = _last(reer); a_ = _ago(reer, p, 12); mk_rows.append(['Real effective exchange rate' + per(p), f'{v:.1f}', '–', f'{_sg((v / a_ - 1) * 100)}% y/y' if a_ else '–'])
     mk_tbl = tbl(["Market", "Latest", "1 week", "This year"], mk_rows,
-                 "Policy rates and the dollar exchange rate: BIS, daily. Interbank, 3-month and 10-year rates and share prices: OECD, monthly averages, so they have no one-week change. Currency changes are the currency against the dollar, so plus means stronger. Real effective exchange rate: BIS broad index; higher means a dearer currency after inflation. Changes in rates are in basis points (100 bp = 1 point).")
+                 "Policy rates and the dollar exchange rate: BIS, daily. Interbank, 3-month and 10-year rates and share prices: OECD, monthly averages, so they have no one-week change. Currency changes are the currency against the dollar, so plus means stronger. Real effective exchange rate: BIS broad index; higher means a dearer currency after inflation. Changes in rates are in basis points (100 bp = 1 point). This year compares with the end of last year: the last daily reading, or December's average for monthly series.")
     lead = ''
     if m.get("pol") is not None and not m.get("pol_stale"):
         moves = [(steps[i][0], steps[i][1] - steps[i - 1][1]) for i in range(1, len(steps))]
         last_move = (f'The last move was a {"cut" if moves[-1][1] < 0 else "rise"} of {abs(moves[-1][1]) * 100:.0f} basis points on {_plab(moves[-1][0])}. ' if moves else
                      'It has not changed in the past year. ')
-        rr = (f'With {infl_lab} at {iv:.1f}%, the real policy rate is about {_sg(real_rate)}%: '
-              + ('well above zero, so policy is squeezing the economy.' if real_rate > 1.5 else 'above zero, so policy is leaning against the economy.' if real_rate > 0.25
-                 else 'close to zero, roughly neutral.' if real_rate >= -0.25 else 'below zero, so money is still cheap after inflation.')) if real_rate is not None else ''
+        rr = (f'With {infl_lab} at {iv:.1f}%, the real policy rate is about {_sg(real_rate)}%, '
+              + ('well above zero.' if real_rate > 1.5 else 'above zero.' if real_rate > 0.25 else 'close to zero.' if real_rate >= -0.25 else 'below zero, so borrowing is cheap after inflation.')
+              + " Whether that is tight depends on the economy's neutral rate, which nobody observes directly.") if real_rate is not None else ''
         lead = f'The {m["cb"]} sets a policy rate of {m["pol"]:.2f}%. {last_move}{rr}'
     elif m.get("pol_stale"):
         lead = m["notes"][0] if m["notes"] else ''
@@ -624,7 +628,7 @@ def country_page(G, m, order, chart, spark, today):
     if realw:
         rv = _last(realw)[1]; bits.append(f'pay is {"beating" if rv > 0 else "trailing"} prices (real wages {_sg(rv)}%)')
     if real_rate is not None:
-        bits.append(('money is still cheap after inflation' if real_rate < -0.25 else 'the central bank is roughly neutral' if real_rate <= 0.25 else 'the central bank is holding the economy back')
+        bits.append(('interest rates are below inflation' if real_rate < -0.25 else 'interest rates are about level with inflation' if real_rate <= 0.25 else 'interest rates are above inflation')
                     + f' (real policy rate {_sg(real_rate)}%)')
     short_v = ''
     if bits:

@@ -20,6 +20,7 @@ D["copy"], D["calendar"] = ED["copy"], ED["calendar"]
 S = D["series"]
 
 # ---------- helpers ----------
+def _m1(x): return ("−" if x < 0 else "") + f"{abs(x):.1f}"
 def qi(s):  # "2023Q4" -> int
     y, q = s.split("Q"); return int(y) * 4 + int(q) - 1
 def qs(i): return f"{i // 4}Q{i % 4 + 1}"
@@ -344,7 +345,7 @@ L_fp = tier(max(_fp["chance"], _fp["robustChance"]), _fp["slope10"] > 0) if _fp 
 def arrow(now, prev, unit="%", what="Past year"):
     if prev is None: return None
     d = round(now, 1) - round(prev, 1); w = "up" if d > 0.05 else ("down" if d < -0.05 else "little changed")
-    return dict(dir="up" if d > 0.05 else ("down" if d < -0.05 else "flat"), text=f"{what}: {now:.1f}{unit}, {w} from {prev:.1f}{unit} a year earlier")
+    return dict(dir="up" if d > 0.05 else ("down" if d < -0.05 else "flat"), text=f"{what}: {_m1(now)}{unit}, {w} from {_m1(prev)}{unit} a year earlier")
 
 def tier_txt(lean): return {"for": "That is a clear signal (5% or less).", "mixed": "That is suggestive (between 5% and 20%), not yet clear.", "against": "That is within normal noise (above 20%)."}[lean]
 def chance_txt(x, lean):
@@ -608,7 +609,7 @@ body = (f"New in the past week: {_lst(new)}." if new else "No new releases in th
 nxt = next((r for r in CAL if re.match(r"^\d{4}-\d\d-\d\d$", r[0])), None)
 tail = (f"Next: {nxt[1]} on {_d.fromisoformat(nxt[0]).strftime('%b')} {int(nxt[0][8:])} ({nxt[2][0].lower() + nxt[2][1:]})." if nxt else "")
 probs = NEWS.get("problems", [])
-if probs: tail += " Not updated this week: " + "; ".join(x.split(":")[0] for x in probs) + "."
+# series that failed to update go to the site's data check, not the reader
 derived["weekly"] = dict(head=head, body=body, next=tail.strip(), moved=moved, new=new)
 D["derived"] = derived
 
