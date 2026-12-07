@@ -79,7 +79,7 @@ CHROME_CSS = """
 """
 
 def header(active):
-    items = [("/blog/", "Essays"), ("/productivity/", "AI productivity"), ("/japan/", "Japan vitals"),
+    items = [("/blog/", "Essays"), ("/productivity/", "AI productivity"), ("/japan/", "Japan vitals"), ("/cycle-clock/", "Cycle clock"),
              ("https://practicedojo.net/", "Practice Dojo ↗"), ("/#contact", "Contact")]
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{l}</a>' for h, l in items)
     return (f'<style>{CHROME_CSS}</style><header class="th-h"><div class="th-in">'
@@ -184,7 +184,7 @@ def first_dropcap(body_html, skip_class="pre"):
     return body_html[:m.start()] + '<p class="dc">' + body_html[m.end():] if m else body_html
 
 os.makedirs(OUT, exist_ok=True)
-for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover"):
+for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", "cycle-clock"):
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
 
@@ -290,6 +290,24 @@ open(os.path.join(OUT, "japan", "index.html"), "w", encoding="utf-8").write(
     page("Japan's economic vitals · Tyler Horn", "Japan's economy on one page: growth, jobs, wages, prices, the Bank of Japan and markets, refreshed weekly from official sources. Inspired by Jason's Econvitals.",
          "/japan/", jp_body, "/japan/"))
 
+# ---------- market cycle clock (built weekly by its own repo; the deploy clones it into occ/) ----------
+OCC = os.environ.get("OCC_DIR", os.path.join(ROOT, "occ"))
+occ_cell = None
+try:
+    frag = open(os.path.join(OCC, "output", "cycle_clock.html"), encoding="utf-8").read()
+    cj = json.load(open(os.path.join(OCC, "output", "clock.json")))
+    occ_cell = cj["zones"][cj["current"]["z"]]["name"]
+    frag = re.sub(r"<title>.*?</title>", "", frag, flags=re.S)
+    # keep its page-wide rules off the site header and footer
+    frag = frag.replace("\nbody{", "\n.occ{").replace("\nheader{", "\n.occ header{").replace("\nheader p{", "\n.occ header p{").replace("\nfooter{", "\n.occ footer{")
+    assert ".occ{" in frag and ".occ header{" in frag, "cycle clock template changed shape"
+    open(os.path.join(OUT, "cycle-clock", "index.html"), "w", encoding="utf-8").write(
+        page("Market cycle clock · Tyler Horn", "Where is the U.S. economy in its cycle, and what has that meant for stocks? An open-source rebuild of RenMac's Market Cycle Clock, updated weekly.",
+             "/cycle-clock/", f'<main class="occ">{frag}</main>', "/cycle-clock/"))
+except Exception as e:
+    print("WARNING: cycle clock skipped:", e)
+    shutil.rmtree(os.path.join(OUT, "cycle-clock"), ignore_errors=True)
+
 # ---------- front page ----------
 facts = json.load(open(os.path.join(ROOT, "data", "facts.json")))
 ed = json.load(open(os.path.join(ROOT, "data", "editorial.json")))["copy"]
@@ -376,6 +394,7 @@ home_body = f"""<style>
   <div class="es"><h2>Essays <a href="/blog/">all →</a></h2><ul>{newest}</ul></div>
   <div><h2>Running</h2><ul>
     <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">weekly</span><span class="dk">Tests the latest U.S. data every Saturday. This week: {esc(facts["verdict"]).lower()}.</span></li>
+    <li><a href="/cycle-clock/">Market cycle clock</a> <span class="mono dt">weekly</span><span class="dk">Where the U.S. sits in its cycle and what that has meant for stocks.{f" Now: {esc(occ_cell)}." if occ_cell else ""}</span></li>
     <li><a href="/japan/">Japan's economic vitals</a> <span class="mono dt">weekly</span><span class="dk">Growth, jobs, wages, prices, the BOJ and markets on one page. A Japan take on Jason's Econvitals.</span></li>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>

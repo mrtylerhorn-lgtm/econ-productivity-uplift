@@ -4,6 +4,7 @@ name: Deploy theimbalance.net
 # theimbalance.net:  /            front page (tools/site.py)
 #                    /china/      the essay (site/imbalance/china/index.html)
 #                    /productivity/  the tracker (tools/build.py)
+#                    /cycle-clock/   the market cycle clock (built in its own repo, cloned here)
 # Needs one repository secret, CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers");
 # the account id is in wrangler.jsonc. Without it the job builds and checks the site but skips the deploy.
 
@@ -45,6 +46,8 @@ jobs:
           python-version: "3.12"
       - name: Get the Japan data
         run: git clone --depth 1 https://github.com/mrtylerhorn-lgtm/econ-vitals-japan-data jp
+      - name: Get the market cycle clock
+        run: git clone --depth 1 https://github.com/mrtylerhorn-lgtm/mrtylerhorn-lgtm-open-cycle-clock occ || echo "::warning::cycle clock repo not reachable; page skipped"
       - name: Build the tracker
         run: python3 tools/build.py
       - name: Assemble the site
