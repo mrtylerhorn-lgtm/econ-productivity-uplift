@@ -161,7 +161,7 @@ main{{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,64px) max(18px,env(sa
 h1{{font-size:clamp(2.4rem,7vw,3.4rem);line-height:1.05;margin:14px 0 6px}}
 .who{{display:flex;align-items:center;gap:clamp(16px,4vw,28px);margin-bottom:26px}}.who img{{width:clamp(104px,24vw,168px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--line)}}.who .role{{margin:0}}
 .role{{font:500 1rem/1.4 Inter,system-ui,sans-serif;color:var(--muted);margin:0 0 26px}}
-.bio p{{margin:0 0 14px;max-width:62ch}}.bio a{{color:var(--red)}}
+.bio p{{margin:0 0 14px;max-width:62ch}}.hire{{font:600 1rem/1.5 Inter,system-ui,sans-serif;border-left:3px solid var(--red);padding:2px 0 2px 12px}}.hire a{{white-space:nowrap}}.bio a{{color:var(--red)}}
 h2{{font:600 .85rem/1 Inter,system-ui,sans-serif;color:var(--muted);margin:44px 0 12px;padding-top:12px;border-top:3px solid var(--ink)}}
 .work{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}}
 .card{{display:grid;gap:8px;align-content:start;border:1px solid var(--line);border-top:4px solid var(--red);padding:16px 18px 18px;color:inherit;text-decoration:none}}
@@ -184,6 +184,7 @@ footer{{margin-top:48px;font:400 .82rem/1.5 Inter,system-ui,sans-serif;color:var
 <p class="role">Economics teacher in Tokyo</p></div></div>
 <section class="bio">
 <p>I've taught economics for almost 20 years. Here I write with Claude on trade, productivity, philosophy, economics and AI. I also built <a href="https://practicedojo.net/">Practice Dojo</a>.</p>
+<p class="hire">Open to professional opportunities: <a href="mailto:tyler@theimbalance.net">tyler@theimbalance.net</a></p>
 </section>
 <h2>Work</h2>
 <div class="work">
@@ -193,7 +194,7 @@ footer{{margin-top:48px;font:400 .82rem/1.5 Inter,system-ui,sans-serif;color:var
 </div>
 <h2>Contact</h2>
 <div class="contact">
-<p>For teaching, writing and speaking opportunities:</p>
+<p>For jobs, teaching, writing and speaking:</p>
 <p><a href="mailto:tyler@theimbalance.net">tyler@theimbalance.net</a></p>
 </div>
 <footer>© Tyler Horn. Everything here is written and built with Claude. Tracker data come from BLS, BEA, the Federal Reserve and FRED.</footer>
