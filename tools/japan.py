@@ -435,6 +435,12 @@ def render(d):
              f'and the BOJ has moved above inflation (real policy rate {_sg(pol_real)}%).')
     short = f'{gpart}, {ipart}, {wpart}, {bpart}'
     as_of = _dlab(today)
+    try:
+        stj = json.load(open(os.path.join(os.path.dirname(os.path.normpath(d)), 'status.json')))
+        fetched = _dlab(stj['run_date_jst'])
+        stale_note = (' Not updated in the latest fetch: ' + ', '.join(stj['stale_sources']) + '.') if stj.get('stale_sources') else ''
+    except Exception:
+        fetched, stale_note = as_of, ''
     nav = ' · '.join(f'<a href="#{a}">{b}</a>' for a, b in [('gdp', 'GDP'), ('labor', 'Labor'), ('wages', 'Wages'), ('inflation', 'Inflation'),
                                                               ('boj', 'BOJ & markets'), ('activity', 'Activity'), ('external', 'Current account')])
     sec = lambda i, t, inner: f'<section class="js" id="{i}"><h2>{esc(t)} <a class="pil" href="#{i}" aria-label="Link to this section">¶</a></h2>{inner}</section>'
@@ -442,7 +448,7 @@ def render(d):
 <header class="jh"><span class="k">Data · Japan · 日本経済</span><h1>Japan's economic vitals</h1>
 <p class="lede">A running read on the health of Japan's economy, on one page, refreshed every day from the official sources.</p>
 <p class="short"><b>The short version.</b> {esc(short)}</p>
-<p class="asof">As of {esc(as_of)} · <span class="jnav">{nav}</span></p></header>
+<p class="asof">Data fetched {esc(fetched)}{esc(stale_note)} · <span class="jnav">{nav}</span></p></header>
 <section class="js" id="key"><h2>Key indicators <a class="pil" href="#key">¶</a></h2><div class="jgrid">{tile_html}</div>
 {f'<p class="up"><b>Coming up:</b> {coming}</p>' if coming else ''}</section>
 <section class="js" id="four"><h2>Japan's economy in four questions <a class="pil" href="#four">¶</a></h2><div class="qs">{q_html}</div></section>

@@ -21,10 +21,19 @@ UA = {"User-Agent": "econ-productivity-uplift/1.0 (+https://github.com/mrtylerho
 today = dt.datetime.now(ZoneInfo("Asia/Tokyo")).date()
 log, problems = [], []
 
-def get(url, timeout=60):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read(), dict(r.headers)
+import time, urllib.error
+def get(url, timeout=60, tries=4):
+    """Polite download: retries rate limits (403/429) and server errors with growing waits."""
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read(), dict(r.headers)
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 429, 500, 502, 503, 504) or k == tries - 1: raise
+        except (urllib.error.URLError, TimeoutError):
+            if k == tries - 1: raise
+        time.sleep((10, 30, 60)[min(k, 2)])
 
 # ---------------- FRED ----------------
 def idx_of(freq, start, date):
@@ -40,7 +49,16 @@ def label(freq, start, i):
     if freq == "M": y0, m0 = map(int, start.split("-")); k = y0 * 12 + m0 - 1 + i; return f"{k // 12}-{k % 12 + 1:02d}"
     return str(int(start) + i)
 
+FRED_KEY = os.environ.get("FRED_API_KEY", "").strip()
 def fred_csv(fid, extra=""):
+    time.sleep(0.5)   # stay well under FRED's rate limit
+    if FRED_KEY and not extra:   # the official API when a key is set (repo secret FRED_API_KEY)
+        try:
+            raw, _ = get(f"https://api.stlouisfed.org/fred/series/observations?series_id={fid}&api_key={FRED_KEY}&file_type=json")
+            obs = json.loads(raw)["observations"]
+            return [(o["date"], o["value"]) for o in obs]
+        except Exception:
+            pass   # fall back to the public CSV below
     raw, _ = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fid}{extra}")
     rows = list(csv.reader(io.StringIO(raw.decode())))
     assert rows and len(rows[0]) == 2, f"unexpected CSV header {rows[:1]}"

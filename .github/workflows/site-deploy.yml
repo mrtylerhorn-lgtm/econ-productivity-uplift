@@ -28,6 +28,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: site-deploy
@@ -61,3 +62,8 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "::warning::CLOUDFLARE_API_TOKEN not set; site built but not deployed."; exit 0; fi
           npx --yes wrangler@4 deploy
+      - name: Freshness check (opens a "Site data check" issue if a source is stale; closes it when fresh)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/health.py || true
