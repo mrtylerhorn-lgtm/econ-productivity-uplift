@@ -34,6 +34,8 @@ jobs:
         run: python3 tools/calendar.py || true
       - name: G20 vitals data (OECD and BIS; keeps last run's series for a source that fails)
         run: python3 tools/g20_fetch.py || true
+      - name: National statistics for Brazil, China and India (keeps the last good figures if a source fails)
+        run: python3 tools/national.py || true
       - name: Compute facts, scorecard and verdict
         run: python3 tools/build.py --data-only --log-history
       - name: Commit if anything changed
