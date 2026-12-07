@@ -159,16 +159,17 @@ def india():
     # consumer prices, new 2024 base: food and the general index, all India, combined
     gen, food = {}, {}
     for yr in (date.today().year - 1, date.today().year):
-        for div, dest in ((0, gen), (1, food)):
-            for lim in (300, 150, 60):
-                j = m.data("CPI", base_year="2024", series="Current", year=yr, state_code=1, sector_code=3, division_code=div, limit=lim)
-                if "error" not in j: break
-            for r in _rows(j):
-                if r.get("group") or r.get("class") or r.get("item"): continue
-                p = _period(r); v = _num(r, "inflation", "inflation_rate", "Inflation (%)", "inflation_percent")
-                if p and v is not None: dest[p] = v
+        for mo in range(1, 13):
+            if yr == date.today().year and mo > date.today().month: break
+            for div, dest in ((0, gen), (1, food)):
+                j = m.data("CPI", base_year="2024", series="Current", year=yr, month_code=mo, state_code=1, sector_code=3, division_code=div, limit=100)
+                if "error" in j: continue
+                for r in _rows(j):
+                    if r.get("group") or r.get("class") or r.get("item"): continue
+                    p = _period(r); v = _num(r, "inflation", "inflation_rate", "Inflation (%)", "inflation_percent")
+                    if p and v is not None: dest[p] = v
     put("food", c, food)
-    if gen: S.setdefault("_ind_cpi", {})[c] = gen
+    if gen: S.setdefault("cpi_yy", {})[c] = {"freq": "M", "method": "N", "data": dict(sorted(gen.items()))}
     # wholesale prices
     wpi = {}
     for yr in (date.today().year - 2, date.today().year - 1, date.today().year):

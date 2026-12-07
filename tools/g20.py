@@ -148,7 +148,9 @@ def _merge_national(G, today):
             new = v["data"] if isinstance(v, dict) and "data" in v else v
             cur = (S.get(key) or {}).get(a); cur_d = cur["data"] if isinstance(cur, dict) and "data" in cur else cur
             if new and (not cur_d or max(new) >= max(cur_d)):
-                S.setdefault(key, {})[a] = v
+                # national figures win where they overlap; older history from the OECD or BIS is kept
+                merged = dict(sorted({**(cur_d or {}), **new}.items())) if key in ("cpi_yy",) else new
+                S.setdefault(key, {})[a] = {**v, "data": merged} if isinstance(v, dict) and "data" in v else merged
                 S.setdefault("nat_src", {}).setdefault(a, set()).add(key)
 
 def redirect_page(code, name):
