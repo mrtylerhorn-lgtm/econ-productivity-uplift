@@ -14,6 +14,14 @@ on:
         description: "Copy the essay currently live at theimbalance.net/ into the repo first (one-off)"
         type: boolean
         default: false
+      snapshot_url:
+        description: "Optional: a page to copy into the repo as-is (e.g. a Substack post)"
+        type: string
+        default: ""
+      snapshot_path:
+        description: "Where to save it, e.g. site/imbalance/pears/source.html"
+        type: string
+        default: ""
   workflow_run:
     workflows: ["Weekly data update"]
     types: [completed]
@@ -52,6 +60,20 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/imbalance/china/index.html
           if git diff --cached --quiet; then echo "No change"; else git commit -m "Snapshot the live essay into the repo"; git push; fi
+      - name: Snapshot a page (one-off)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.snapshot_url != '' && inputs.snapshot_path != '' }}
+        env:
+          URL: ${{ inputs.snapshot_url }}
+          OUT: ${{ inputs.snapshot_path }}
+        run: |
+          case "$OUT" in site/imbalance/*) ;; *) echo "path must be under site/imbalance/"; exit 1;; esac
+          mkdir -p "$(dirname "$OUT")"
+          curl -fsSL -A "Mozilla/5.0 (site-deploy)" "$URL" -o "$OUT"
+          git config user.name "data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull -q --rebase || true
+          git add "$OUT"
+          if git diff --cached --quiet; then echo "No change"; else git commit -m "Snapshot $URL"; git push; fi
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
