@@ -14,7 +14,7 @@ SITE = "https://theimbalance.net"
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap">'
 
 def bar(active):
-    items = [("/", "About"), ("/china/", "China"), ("/productivity/", "AI productivity")]
+    items = [("/", "About"), ("/china/", "China"), ("/pears/", "Pears"), ("/productivity/", "Productivity")]
     links = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{t}</a>' for h, t in items)
     return ('<style>.ib-bar{font:500 14px/1.2 Inter,system-ui,sans-serif;background:#fff;border-bottom:1px solid #d7dadd;'
             'display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px max(16px,env(safe-area-inset-left,0px))}'
@@ -30,6 +30,7 @@ def after_body(doc, snippet):
 
 os.makedirs(os.path.join(OUT, "china"), exist_ok=True)
 os.makedirs(os.path.join(OUT, "productivity"), exist_ok=True)
+os.makedirs(os.path.join(OUT, "pears"), exist_ok=True)
 
 # ---- essay ----
 essay = open(os.path.join(ROOT, "site", "imbalance", "china", "index.html"), encoding="utf-8").read()
@@ -48,6 +49,55 @@ tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            f'</head><body>{bar("/productivity/")}{page}{red}</body></html>')
 tracker = tracker.replace("<title>Econ Productivity Uplift</title>", "<title>AI and productivity · The Imbalance</title>").replace("<b>Econ Productivity Uplift</b>", "<b>AI and productivity</b>")
 open(os.path.join(OUT, "productivity", "index.html"), "w", encoding="utf-8").write(tracker)
+
+
+# ---- Pears (from site/imbalance/pears/pears.txt, Ty's Stolen Pears post of Apr 29, 2026) ----
+raw = open(os.path.join(ROOT, "site", "imbalance", "pears", "pears.txt"), encoding="utf-8").read().strip().split("\n")
+paras = [x.strip() for x in raw if x.strip()]
+parts = []
+for x in paras:
+    e = html.escape(x, quote=False)
+    if x.startswith("Preface:"):
+        parts.append(f'<p class="pre"><i>{e}</i></p>')
+    elif x.startswith("\u201c") and len(x) > 120:
+        parts.append(f"<blockquote>{e}</blockquote>")
+    elif x.startswith("*"):
+        parts.append(f'<p class="fn">{e}</p>')
+    else:
+        parts.append(f"<p>{e}</p>")
+pears = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pears · The Imbalance</title>
+<meta name="description" content="Even granting solutions to standard alignment problems, there is another residual failure mode: pear theft.">
+<meta name="author" content="Tyler Horn"><meta property="og:site_name" content="The Imbalance"><meta property="og:type" content="article">
+<meta property="og:title" content="Pears"><meta property="og:url" content="{SITE}/pears/">
+<link rel="canonical" href="https://stolenpears.substack.com/p/stolen-pears">
+<meta name="theme-color" content="#e3120b">{FONTS}
+<style>
+:root{{color-scheme:light dark;--bg:light-dark(#fff,#111315);--ink:light-dark(#15181c,#eceef0);--muted:light-dark(#5b6168,#a9b0b7);--line:light-dark(#d7dadd,#2c3135);--red:light-dark(#e3120b,#ff6b5e)}}
+*{{box-sizing:border-box;min-width:0}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 "Source Serif 4",Georgia,serif;overflow-x:clip}}
+article{{max-width:680px;margin:0 auto;padding:clamp(28px,6vw,64px) max(18px,env(safe-area-inset-left,0px)) 64px}}
+.tab{{display:inline-block;background:var(--red);color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 10px}}
+h1{{font-size:clamp(2.6rem,8vw,3.6rem);line-height:1.02;margin:14px 0 6px}}
+.by{{font:500 .9rem/1.4 Inter,system-ui,sans-serif;color:var(--muted);margin:0 0 28px}}
+.by a{{color:var(--red)}}
+p{{margin:0 0 1.05em}}
+.pre{{color:var(--muted);border-left:3px solid var(--red);padding-left:14px}}
+blockquote{{margin:1.4em 0;padding:0 0 0 18px;border-left:3px solid var(--line);font-style:italic}}
+.fn{{font-size:.85em;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:2em}}
+.end{{font:500 .9rem/1.5 Inter,system-ui,sans-serif;color:var(--muted);margin-top:28px}}
+.end a{{color:var(--red)}}
+</style></head><body>
+{bar("/pears/")}
+<article>
+<span class="tab">Stolen Pears</span>
+<h1>Pears</h1>
+<p class="by">Tyler Horn · April 29, 2026 · first published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a></p>
+{"".join(parts)}
+<p class="end">Subscribe to <a href="https://stolenpears.substack.com/">Stolen Pears</a> for the next essay.</p>
+</article></body></html>'''
+open(os.path.join(OUT, "pears", "index.html"), "w", encoding="utf-8").write(pears)
 
 # ---- about (front page) ----
 facts = json.load(open(os.path.join(ROOT, "data", "facts.json")))
@@ -76,7 +126,7 @@ h1{{font-size:clamp(2.4rem,7vw,3.4rem);line-height:1.05;margin:14px 0 6px}}
 .role{{font:500 1rem/1.4 Inter,system-ui,sans-serif;color:var(--muted);margin:0 0 26px}}
 .bio p{{margin:0 0 14px;max-width:62ch}}.bio a{{color:var(--red)}}
 h2{{font:600 .85rem/1 Inter,system-ui,sans-serif;color:var(--muted);margin:44px 0 12px;padding-top:12px;border-top:3px solid var(--ink)}}
-.work{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+.work{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}}
 .card{{display:grid;gap:8px;align-content:start;border:1px solid var(--line);border-top:4px solid var(--red);padding:16px 18px 18px;color:inherit;text-decoration:none}}
 .card:hover,.card:focus-visible{{border-color:var(--red);outline:none}}
 .card .k{{font:600 .78rem/1.2 Inter,system-ui,sans-serif;color:var(--red)}}
@@ -101,6 +151,7 @@ footer{{margin-top:48px;font:400 .82rem/1.5 Inter,system-ui,sans-serif;color:var
 <div class="work">
 <a class="card" href="/productivity/"><span class="k">Live tracker · updated weekly</span><h3>Is AI lifting U.S. productivity?</h3><span class="v">{verdict}.</span><p>{headline}</p><span class="go">See the evidence →</span></a>
 <a class="card" href="/china/"><span class="k">Essay</span><h3>China's surplus starts at home</h3><p>China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make.</p><span class="go">Read the essay →</span></a>
+<a class="card" href="/pears/"><span class="k">Essay · Stolen Pears</span><h3>Pears</h3><p>Even if we solve alignment, Augustine's pear theft points to another way it fails: a mind that knows the good and chooses against it.</p><span class="go">Read the essay →</span></a>
 </div>
 <h2>Contact</h2>
 <div class="contact">
