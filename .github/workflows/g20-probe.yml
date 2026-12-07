@@ -1,0 +1,12 @@
+name: G20 probe
+on:
+  push:
+    branches: [g20-probe2]
+    paths: ["tools/g20_probe.py", ".github/workflows/g20-probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/g20_probe.py
