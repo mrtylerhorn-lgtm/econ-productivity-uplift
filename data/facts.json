@@ -11105,5 +11105,12 @@
    "effNextQForClear": 19.1,
    "effMaxQ0419": 10.7
   }
+ },
+ "weekly": {
+  "head": "No new data this week, so the answer stands.",
+  "body": "No new releases since last week.",
+  "next": "Next: Productivity and Costs (BLS) on Dec 8 (output per hour, both measures; labor share). Not updated this week: emp_finance (CES5552000001); awh_finance (AWHAEFA); emp_pst (CES6054000001); awh_pst (AWHAEPBS); ai_occ_1 (RPSGENAIUSAGESHAREOCC1); ai_occ_2 (RPSGENAIUSAGESHAREOCC2); ai_occ_3 (RPSGENAIUSAGESHAREOCC3); ai_occ_4 (RPSGENAIUSAGESHAREOCC4); ai_occ_5 (RPSGENAIUSAGESHAREOCC5); ai_occ_6 (RPSGENAIUSAGESHAREOCC6); ai_occ_7 (RPSGENAIUSAGESHAREOCC7); ai_occ_8 (RPSGENAIUSAGESHAREOCC8); ai_occ_9 (RPSGENAIUSAGESHAREOCC9); ai_occ_10 (RPSGENAIUSAGESHAREOCC10); ai_occ_11 (RPSGENAIUSAGESHAREOCC11); ai_occ_12 (RPSGENAIUSAGESHAREOCC12); ai_occ_13 (RPSGENAIUSAGESHAREOCC13); ai_occ_14 (RPSGENAIUSAGESHAREOCC14); ai_occ_15 (RPSGENAIUSAGESHAREOCC15); ai_occ_16 (RPSGENAIUSAGESHAREOCC16); ai_occ_17 (RPSGENAIUSAGESHAREOCC17); ai_occ_18 (RPSGENAIUSAGESHAREOCC18); ai_occ_19 (RPSGENAIUSAGESHAREOCC19); ai_occ_20 (RPSGENAIUSAGESHAREOCC20); ai_occ_21 (RPSGENAIUSAGESHAREOCC21); ai_occ_22 (RPSGENAIUSAGESHAREOCC22); occ_prof (LNU02032203); occ_service (LNU02032204); occ_sales (LNU02032206); occ_constr (LNU02032210); occ_install (LNU02032211); occ_prod (LNU02032213); occ_transport (LNU02032214); DFII10.",
+  "moved": [],
+  "new": []
  }
 }
