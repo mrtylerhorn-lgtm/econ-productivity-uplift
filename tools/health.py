@@ -32,6 +32,14 @@ try:
     if bad and age(cal["asOf"]) <= 2: problems.append("Release calendar: " + "; ".join(bad))
 except Exception: pass
 
+# 1b. G20 data
+try:
+    g = json.load(open(os.path.join(ROOT, "data", "g20.json")))
+    if age(g["asOf"]) > 2: problems.append(f"G20 vitals: data last fetched {g['asOf']}.")
+    if g.get("problems"): problems.append("G20 vitals: " + "; ".join(g["problems"]))
+except Exception as e:
+    problems.append(f"G20 vitals: could not read the data ({e}).")
+
 # 2. Japan data
 try:
     st = json.load(open(os.path.join(JP, "status.json")))
