@@ -79,8 +79,9 @@ CHROME_CSS = """
 """
 
 def header(active):
-    items = [("/blog/", "Essays"), ("/productivity/", "AI productivity"), ("/japan/", "Japan vitals"), ("/g20/", "G20"), ("/cycle-clock/", "Cycle clock"),
+    items = [("/blog/", "Essays"), ("/productivity/", "AI productivity"), ("/g20/", "G20 Ledger"), ("/cycle-clock/", "Cycle clock"),
              ("https://practicedojo.net/", "Practice Dojo ↗"), ("/#contact", "Contact")]
+    if active == "/japan/": active = "/g20/"   # Japan's deeper page lives under the G20 Ledger
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{l}</a>' for h, l in items)
     return (f'<style>{CHROME_CSS}</style><header class="th-h"><div class="th-in">'
             f'<a class="th-brand" href="/" aria-label="Tyler Horn, home">{SEAL}<b>Tyler Horn</b><em>The Imbalance</em></a>'
@@ -295,7 +296,7 @@ def keep_live(path):
 try:
     jp_body, jp_asof = japan.render(JP)
     open(os.path.join(OUT, "japan", "index.html"), "w", encoding="utf-8").write(
-        page("Japan's economic vitals · Tyler Horn", "Japan's economy on one page: growth, jobs, wages, prices, the Bank of Japan and markets, refreshed daily from official sources. Inspired by Jason's Econvitals.",
+        page("Japan in depth · G20 Ledger · Tyler Horn", "Japan's economy on one page: growth, jobs, wages, prices, the Bank of Japan and markets, refreshed daily from official sources. Inspired by Jason's Econvitals.",
              "/japan/", jp_body, "/japan/"))
 except Exception as e:
     print("Japan page failed:", repr(e)); keep_live("/japan/")
@@ -420,9 +421,8 @@ home_body = f"""<style>
   <div class="es"><h2>Essays <a href="/blog/">all →</a></h2><ul>{newest}</ul></div>
   <div><h2>Running</h2><ul>
     <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Tests the latest U.S. data every day. Right now: {esc(facts["verdict"]).lower()}.</span></li>
-    <li><a href="/g20/">G20 economic vitals</a> <span class="mono dt">daily</span><span class="dk">Growth, inflation, rates and currencies for every G20 economy, side by side, with a page for each.</span></li>
+    <li><a href="/g20/">The G20 Ledger</a> <span class="mono dt">daily</span><span class="dk">Growth, inflation, rates and currencies for every G20 economy, side by side, with a page for each and <a href="/japan/">Japan in depth</a>.</span></li>
     <li><a href="/cycle-clock/">Market cycle clock</a> <span class="mono dt">weekly</span><span class="dk">Where the U.S. sits in its cycle and what that has meant for stocks.{f" Now: {esc(occ_cell)}." if occ_cell else ""}</span></li>
-    <li><a href="/japan/">Japan's economic vitals</a> <span class="mono dt">daily</span><span class="dk">Growth, jobs, wages, prices, the BOJ and markets on one page. A Japan take on Jason's Econvitals.</span></li>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>

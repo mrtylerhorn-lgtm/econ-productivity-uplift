@@ -1,4 +1,4 @@
-"""G20 economic vitals: an overview table for every G20 member plus the EU, and one page per country,
+"""The G20 Ledger: an overview table for every G20 member plus the EU, and one page per country,
 in the Econvitals style. Built from data/g20.json (tools/g20_fetch.py). Nothing typed by hand.
 
 render(G, chart, spark) -> list of (path, title, description, body_html)
@@ -162,7 +162,7 @@ rs.sort((x,y)=>{const a=val(x),c=val(y);if(i===0)return asc?c.localeCompare(a):a
 rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
     latest = max((M[c]["gdp_p"] for c in order if M[c].get("gdp_p")), default="")
     body = PICK_CSS + f"""<main class="wrap g20">
-<header class="jh"><span class="k">Data · G20 · 世界経済</span><h1>G20 economic vitals</h1>
+<header class="jh"><span class="k">Data · G20 · 世界経済</span><h1>The G20 Ledger</h1>
 <p class="lede">The numbers that matter for every G20 economy, side by side: growth, inflation, jobs, interest rates, currencies and stocks. Refreshed every day from the OECD and the Bank for International Settlements. Pick an economy for its own page.</p>
 <p class="asof">Data fetched {esc(_plab(G['asOf']))}</p></header>
 {picker(order, G)}
@@ -171,7 +171,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
 <p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK). Unemployment: OECD harmonised rates, published for OECD members only. Policy rates: BIS, latest. Real policy rate: policy rate less inflation. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's.</p></section>
 <div class="credit"><b>Credit where it's due.</b> Built in the spirit of Jason's <a href="https://econvitals.org/">Econvitals</a>, whose International table is the model for this page. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
-    pages.append(("/g20/", "G20 economic vitals · Tyler Horn",
+    pages.append(("/g20/", "The G20 Ledger · Tyler Horn",
                   "Growth, inflation, jobs, interest rates, currencies and stocks for every G20 economy, side by side, refreshed daily from the OECD and the BIS.", body))
 
     # ---------- one page per economy ----------
@@ -215,12 +215,12 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
         if m.get("y10_series") and not m.get("y10_stale"): rs.append(("10-year yield", "var(--ink)", yrs(m["y10_series"], "2019"), False))
         if rs: charts.append(chart(rs, lambda v: f'{v:g}%', "Interest rates, %"))
         more = ""
-        if c == "JPN": more = '<p class="cnote">Japan has a fuller page: <a href="/japan/">Japan\'s economic vitals →</a> (wages, the Tankan, BOJ markets, GDP components and more).</p>'
+        if c == "JPN": more = '<p class="cnote">Japan has a fuller page: <a href="/japan/">Japan in depth →</a> (wages, the Tankan, BOJ markets, GDP components and more).</p>'
         if c == "USA": more = '<p class="cnote">For far more on the U.S., see Jason\'s <a href="https://econvitals.org/">Econvitals →</a>, and this site\'s <a href="/productivity/">AI productivity tracker</a>.</p>'
         notes = "".join(f'<p class="cnote">{esc(x)}</p>' for x in m["notes"])
         sv = short(m)
         body = PICK_CSS + f"""<main class="wrap jp g20c">
-<header class="jh"><span class="k">G20 vitals · <a href="/g20/" style="color:inherit">all economies</a></span><h1>{FLAGS.get(c, "")} {esc(m['name'])}</h1>
+<header class="jh"><span class="k">The G20 Ledger · <a href="/g20/" style="color:inherit">all economies</a></span><h1>{FLAGS.get(c, "")} {esc(m['name'])}</h1>
 {f'<p class="short"><b>The short version.</b> {esc(sv)}</p>' if sv else ''}
 <p class="asof">Data fetched {esc(_plab(G['asOf']))}</p></header>
 {picker(order, G, c)}
@@ -228,6 +228,6 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
 {f'<section class="js" id="charts"><h2>Charts <a class="pil" href="#charts">¶</a></h2><div class="jcs">{"".join(charts)}</div></section>' if charts else ''}
 <p class="gnote">Sources: OECD (GDP, consumer prices{', unemployment' if m.get('unemp') is not None else ''}, 10-year yield, share prices) and the Bank for International Settlements (policy rate, exchange rate). Inflation is the {esc(m.get('cpi_method', 'consumer price index'))}. Built in the spirit of Jason's <a href="https://econvitals.org/">Econvitals</a>.</p>
 </main>"""
-        pages.append((f"/g20/{c.lower()}/", f"{m['name']} · G20 economic vitals · Tyler Horn",
+        pages.append((f"/g20/{c.lower()}/", f"{m['name']} · The G20 Ledger · Tyler Horn",
                       f"{m['name']}'s economy on one page: growth, inflation, jobs, interest rates, the currency and stocks, refreshed daily from official sources.", body))
     return pages
