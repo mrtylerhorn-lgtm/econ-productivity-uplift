@@ -285,10 +285,20 @@ open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import japan
 JP = os.environ.get("JP_DATA", os.path.join(ROOT, "jp", "data"))
-jp_body, jp_asof = japan.render(JP)
-open(os.path.join(OUT, "japan", "index.html"), "w", encoding="utf-8").write(
-    page("Japan's economic vitals · Tyler Horn", "Japan's economy on one page: growth, jobs, wages, prices, the Bank of Japan and markets, refreshed weekly from official sources. Inspired by Jason's Econvitals.",
-         "/japan/", jp_body, "/japan/"))
+def keep_live(path):
+    """If a page's source breaks, keep the copy that is live now so the rest of the site still updates."""
+    import urllib.request
+    html_live = urllib.request.urlopen(urllib.request.Request(SITE + path, headers={"User-Agent": "theimbalance-deploy"}), timeout=30).read().decode("utf-8")
+    assert "<html" in html_live.lower()
+    open(os.path.join(OUT, path.strip("/"), "index.html"), "w", encoding="utf-8").write(html_live)
+    print(f"::warning::{path} kept the live copy because its source failed")
+try:
+    jp_body, jp_asof = japan.render(JP)
+    open(os.path.join(OUT, "japan", "index.html"), "w", encoding="utf-8").write(
+        page("Japan's economic vitals · Tyler Horn", "Japan's economy on one page: growth, jobs, wages, prices, the Bank of Japan and markets, refreshed daily from official sources. Inspired by Jason's Econvitals.",
+             "/japan/", jp_body, "/japan/"))
+except Exception as e:
+    print("Japan page failed:", repr(e)); keep_live("/japan/")
 
 # ---------- market cycle clock (built weekly by its own repo; the deploy clones it into occ/) ----------
 OCC = os.environ.get("OCC_DIR", os.path.join(ROOT, "occ"))
@@ -305,8 +315,10 @@ try:
         page("Market cycle clock · Tyler Horn", "Where is the U.S. economy in its cycle, and what has that meant for stocks? An open-source rebuild of RenMac's Market Cycle Clock, updated weekly.",
              "/cycle-clock/", f'<main class="occ">{frag}</main>', "/cycle-clock/"))
 except Exception as e:
-    print("WARNING: cycle clock skipped:", e)
-    shutil.rmtree(os.path.join(OUT, "cycle-clock"), ignore_errors=True)
+    print("Cycle clock page failed:", repr(e))
+    try: keep_live("/cycle-clock/")
+    except Exception as e2:
+        print("::warning::cycle clock skipped:", e2); shutil.rmtree(os.path.join(OUT, "cycle-clock"), ignore_errors=True)
 
 # ---------- front page ----------
 facts = json.load(open(os.path.join(ROOT, "data", "facts.json")))
@@ -393,9 +405,9 @@ home_body = f"""<style>
 <section class="idx" aria-label="Index">
   <div class="es"><h2>Essays <a href="/blog/">all →</a></h2><ul>{newest}</ul></div>
   <div><h2>Running</h2><ul>
-    <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">weekly</span><span class="dk">Tests the latest U.S. data every Saturday. This week: {esc(facts["verdict"]).lower()}.</span></li>
+    <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Tests the latest U.S. data every day. Right now: {esc(facts["verdict"]).lower()}.</span></li>
     <li><a href="/cycle-clock/">Market cycle clock</a> <span class="mono dt">weekly</span><span class="dk">Where the U.S. sits in its cycle and what that has meant for stocks.{f" Now: {esc(occ_cell)}." if occ_cell else ""}</span></li>
-    <li><a href="/japan/">Japan's economic vitals</a> <span class="mono dt">weekly</span><span class="dk">Growth, jobs, wages, prices, the BOJ and markets on one page. A Japan take on Jason's Econvitals.</span></li>
+    <li><a href="/japan/">Japan's economic vitals</a> <span class="mono dt">daily</span><span class="dk">Growth, jobs, wages, prices, the BOJ and markets on one page. A Japan take on Jason's Econvitals.</span></li>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
@@ -406,7 +418,7 @@ home_body = f"""<style>
 
 <section class="ledger" aria-labelledby="live-h">
   <div>
-    <span class="k">Live tracker · updated every Saturday</span>
+    <span class="k">Live tracker · updated daily</span>
     <h2 id="live-h">Is AI lifting U.S. productivity?</h2>
     <p class="v">{esc(facts["verdict"])}.</p>
     <p class="hl">{esc(ed.get("headline", ""))}</p>
