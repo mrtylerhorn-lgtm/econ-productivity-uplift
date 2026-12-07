@@ -539,7 +539,7 @@ def country_page(G, m, order, chart, spark, today):
     gap = {k: y10[k] - us10[k] for k in y10 if us10 and k in us10} if y10 and us10 and code != "USA" else None
     fxd = 4 if (m.get("fx") or 0) < 2 else 2 if (m.get("fx") or 0) < 200 else 0
     mk_rows = ['Rates', drow("Policy rate", pol_d) if pol_d else None, mrow_("Overnight interbank rate", call), mrow_("3-month rate", r3m), mrow_("10-year government yield", y10),
-               mrow_(f"{name} minus U.S., 10-year", gap) if gap else None,
+               mrow_(f"{name} minus U.S., 10-year", gap, 2, " pt") if gap else None,
                'Currency and stocks', drow(f'{cur} per dollar', fx_d, fxd, '', True) if fx_d else None, mrow_("Share prices (index)", stk, 1, '', True) if stk else None]
     if reer:
         p, v = _last(reer); a_ = _ago(reer, p, 12); mk_rows.append(['Real effective exchange rate' + per(p), f'{v:.1f}', '–', f'{_sg((v / a_ - 1) * 100)}% y/y' if a_ else '–'])
@@ -567,6 +567,9 @@ def country_page(G, m, order, chart, spark, today):
 
     # activity
     def arow(lab, ix, yy):
+        if ix:   # some indexes are not continuous series; skip any that jump more than 8% in a month
+            ks = sorted(ix)[-7:]
+            if any(abs(ix[b] / ix[a] - 1) > 0.08 for a, b in zip(ks, ks[1:]) if _mshift(a, 1) == b): ix = None
         if ix:
             p, v = _last(ix); a1, a12 = ix.get(_mshift(p, -1)), ix.get(_mshift(p, -12))
             return [lab + per(p), f'{v:.1f}', sp((v / a1 - 1) * 100 if a1 else None), sp((v / a12 - 1) * 100 if a12 else None)]
