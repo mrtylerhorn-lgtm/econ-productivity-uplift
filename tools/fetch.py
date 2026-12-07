@@ -8,7 +8,7 @@
 - The SF Fed's quarterly TFP file: quarterly growth accounting, four-quarter averages, and the
   period averages used on the page, all computed from one vintage of the file.
 A source that fails or looks wrong is left as it was and the problem is written to
-data/fetch-log.md, which the Claude task reads when it writes the commentary.
+data/fetch-log.md, and data/news.json, which the page uses for its weekly note.
 """
 import csv, io, json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DP = os.path.join(ROOT, "data", "data.json")
 D = json.load(open(DP))
+PREV_TFP_Q = ((D.get("tfp") or {}).get("quarters") or [[None]])[-1][0]
 UA = {"User-Agent": "econ-productivity-uplift/1.0 (+https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift)"}
 today = dt.datetime.now(ZoneInfo("Asia/Tokyo")).date()
 log, problems = [], []
@@ -214,6 +215,29 @@ try:
 except Exception as e:
     problems.append(f"- **SF Fed TFP**: not updated: {e}")
 open(os.path.join(ROOT, "data", "sffed-file-structure.txt"), "w").write("\n".join(diag) + "\n")
+
+# ---------------- what came out this week, in release names a reader knows ----------------
+RELEASES = [(r"^(OPHNFB|PRS)", "BLS productivity report"), (r"^MFP", "BLS total factor productivity"),
+            (r"^(GDPC1|GDP$|A191|A261|Y034|B985|B852|COE)", "BEA GDP report"), (r"^RVA", "BEA GDP by industry"),
+            (r"^(CES|AWH|USPRIV|USINFO|LNS|LNU|CGBD|UNRATE)", "BLS jobs report"), (r"^JTS", "BLS job openings (JOLTS)"),
+            (r"^LEU", "BLS weekly earnings"), (r"^RPSGENAI", "St. Louis Fed AI-use survey"), (r"^BAHBA", "Census business applications")]
+news = []
+for line in log:
+    m = re.match(r"^- \*\*[^*]+\*\* \(([^)]+)\): (.*)$", line)
+    if not m or "new observation" not in m.group(2): continue
+    lab = next((name for pat, name in RELEASES if re.match(pat, m.group(1))), None)
+    if lab and lab not in news: news.append(lab)
+try:
+    if D["tfp"]["quarters"][-1][0] != PREV_TFP_Q: news.append("SF Fed productivity file")
+except Exception: pass
+try:   # a rerun mid-week keeps what earlier runs that week found
+    old = json.load(open(os.path.join(ROOT, "data", "news.json")))
+    if old.get("since") and (today - dt.date.fromisoformat(old["since"])).days < 6:
+        news = old["new"] + [x for x in news if x not in old["new"]]; since = old["since"]
+    else: since = str(today)
+except Exception: since = str(today)
+json.dump({"asOf": str(today), "since": since, "new": news, "problems": [re.sub(r"\*\*|^- ", "", p) for p in problems]},
+          open(os.path.join(ROOT, "data", "news.json"), "w"), ensure_ascii=False, indent=1)
 
 # ---------------- write ----------------
 D["asOf"] = str(today)
