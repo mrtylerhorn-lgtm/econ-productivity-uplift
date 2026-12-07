@@ -42,7 +42,7 @@ open(os.path.join(OUT, "china", "index.html"), "w", encoding="utf-8").write(essa
 
 # ---- tracker ----
 page = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
-red = '<style>:root{--accent:light-dark(#c8100a,#ff6b5e)}</style>'
+red = '<style>:root{--accent:light-dark(#c8100a,#ff6b5e)}</style><p style="max-width:1040px;margin:0 auto;padding:0 16px 40px;font:400 .84rem/1.5 Inter,system-ui,sans-serif;color:#6b7178">Built by Tyler Horn with Claude. Claude writes the weekly summary; every number is computed from official data by fixed rules.</p>'
 tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            '<meta name="viewport" content="width=device-width,initial-scale=1">'
            '<meta name="description" content="Is AI lifting U.S. productivity? A tracker that tests the latest data every week, by Tyler Horn.">'
@@ -71,7 +71,7 @@ pears = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pears · The Imbalance</title>
 <meta name="description" content="Even granting solutions to standard alignment problems, there is another residual failure mode: pear theft.">
-<meta name="author" content="Tyler Horn"><meta property="og:site_name" content="The Imbalance"><meta property="og:type" content="article">
+<meta name="author" content="Tyler Horn, with Claude"><meta property="og:site_name" content="The Imbalance"><meta property="og:type" content="article">
 <meta property="og:title" content="Pears"><meta property="og:url" content="{SITE}/pears/">
 <link rel="canonical" href="https://stolenpears.substack.com/p/stolen-pears">
 <meta name="theme-color" content="#e3120b">{FONTS}
@@ -95,7 +95,7 @@ blockquote{{margin:1.4em 0;padding:0 0 0 18px;border-left:3px solid var(--line);
 <article>
 <span class="tab">Stolen Pears</span>
 <h1>Pears</h1>
-<p class="by">Tyler Horn · April 29, 2026 · first published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a></p>
+<p class="by">By Tyler Horn, written with Claude · April 29, 2026 · first published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a></p>
 {"".join(parts)}
 <p class="end">Subscribe to <a href="https://stolenpears.substack.com/">Stolen Pears</a> for the next essay.</p>
 </article></body></html>'''
@@ -107,7 +107,7 @@ POSTS = [  # newest first
     ("/china/", "China's surplus starts at home", "China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make."),
     ("/pears/", "Pears", "Even if we solve alignment, Augustine's pear theft points to another way it fails: a mind that knows the good and chooses against it."),
 ]
-items_html = "".join(f'<li><a href="{h}"><h2>{html.escape(t)}</h2><p>{html.escape(d)}</p></a></li>' for h, t, d in POSTS)
+items_html = "".join(f'<li><a href="{h}"><h2>{html.escape(t)}</h2><p>{html.escape(d)}</p><p class="cr">Tyler Horn with Claude</p></a></li>' for h, t, d in POSTS)
 blog = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blog · The Imbalance</title>
@@ -124,11 +124,12 @@ ul{{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}}
 li a{{display:block;padding:18px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}}
 li a:hover h2,li a:focus-visible h2{{color:var(--red)}}
 li h2{{font-size:1.5rem;line-height:1.15;margin:0 0 6px}}
-li p{{margin:0;color:var(--muted)}}
+li p{{margin:0;color:var(--muted)}}li p.cr{{font:500 .8rem/1.4 Inter,system-ui,sans-serif;margin-top:6px}}
 .sub{{margin-top:24px;font:500 .9rem/1.5 Inter,system-ui,sans-serif;color:var(--muted)}}.sub a{{color:var(--red)}}
 </style></head><body>
 {bar("/blog/")}
 <main><span class="tab">The Imbalance</span><h1>Blog</h1><ul>{items_html}</ul>
+<p class="sub">Every piece here is written with Claude: I bring the argument and edit; Claude researches and drafts.</p>
 <p class="sub">Philosophy essays also go out on <a href="https://stolenpears.substack.com/">Stolen Pears</a>.</p></main></body></html>'''
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(blog)
 
@@ -191,7 +192,7 @@ footer{{margin-top:48px;font:400 .82rem/1.5 Inter,system-ui,sans-serif;color:var
 <p>For teaching, writing and speaking opportunities:</p>
 <p><a href="mailto:tyler@theimbalance.net">tyler@theimbalance.net</a></p>
 </div>
-<footer>© Tyler Horn. Data on the tracker come from BLS, BEA, the Federal Reserve and FRED.</footer>
+<footer>© Tyler Horn. Everything here is written and built with Claude. Tracker data come from BLS, BEA, the Federal Reserve and FRED.</footer>
 </main></body></html>'''
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(about)
 print("assembled", OUT, sorted(os.listdir(OUT)))
