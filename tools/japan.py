@@ -88,7 +88,8 @@ def chart(series, y_fmt, title, zero=None, band=None, x0=None):
     pad = (hi_y - lo_y) * 0.1 or 1; lo_y -= pad; hi_y += pad
     sx = lambda x: L + (x - lo_x) / (hi_x - lo_x) * (W - L - R)
     sy = lambda y: T + (hi_y - y) / (hi_y - lo_y) * (H - T - B)
-    step = [0.25, 0.5, 1, 2, 5, 10, 20, 50][next(i for i, s in enumerate([0.25, 0.5, 1, 2, 5, 10, 20, 50]) if (hi_y - lo_y) / s <= 6)]
+    STEPS = [0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]
+    step = next((s for s in STEPS if (hi_y - lo_y) / s <= 6), STEPS[-1])
     g = ''
     t = (int(lo_y / step) - 1) * step
     while t <= hi_y:

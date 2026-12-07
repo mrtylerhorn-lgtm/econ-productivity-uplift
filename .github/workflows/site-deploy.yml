@@ -4,6 +4,7 @@ name: Deploy theimbalance.net
 # theimbalance.net:  /            front page (tools/site.py)
 #                    /china/      the essay (site/imbalance/china/index.html)
 #                    /productivity/  the tracker (tools/build.py)
+#                    /g20/           G20 vitals (data/g20.json, tools/g20.py)
 #                    /cycle-clock/   the market cycle clock (built in its own repo, cloned here)
 # Needs one repository secret, CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers");
 # the account id is in wrangler.jsonc. Without it the job builds and checks the site but skips the deploy.
@@ -23,6 +24,8 @@ on:
       - "tools/build.py"
       - "tools/site.py"
       - "tools/japan.py"
+      - "tools/g20.py"
+      - "data/g20.json"
       - "wrangler.jsonc"
       - ".github/workflows/site-deploy.yml"
 

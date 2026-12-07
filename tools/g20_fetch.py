@@ -53,7 +53,9 @@ def get_csv(url, tries=4):
             time.sleep((10, 30, 60)[min(k, 2)])
 
 def num(v):
-    try: return round(float(v), 4)
+    try:
+        x = float(v)
+        return round(x, 4) if x == x and abs(x) != float("inf") else None   # drop NaN and infinities
     except (TypeError, ValueError): return None
 
 def collect(rows, area_key, want, keep_areas):
