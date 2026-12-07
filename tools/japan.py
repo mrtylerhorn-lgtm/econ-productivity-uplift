@@ -337,29 +337,29 @@ def render(d):
     def byy(lab, s):
         if not s: return None
         ks = sorted(s); p_ = ks[-1]; a = s.get(f'{int(p_[:4]) - 1}{p_[4:]}')
-        return [lab + f' <span class="per">· {_mlab(p_)}</span>', n(None if a is None else (s[p_] / a - 1) * 100, sign=True)]
+        return [lab + f' <span class="per">· {_mlab(p_)}</span>', n(None if a is None else (s[p_] / a - 1) * 100, 1, True, '%')]
     pipe_rows += [byy('Producer prices (CGPI)', CG.get('PRCG20_2200000000')), byy('Import prices, in yen', CG.get('PRCG20_2600000000')),
                   byy('Services producer prices', SP.get('PRCS20_5200000000'))]
     for code, lab in [('TK99F0000204HCQ00000', 'Firms expect, 1 year ahead'), ('TK99F0000205HCQ00000', 'Firms expect, 3 years ahead'),
                       ('TK99F0000206HCQ00000', 'Firms expect, 5 years ahead')]:
-        if TK.get(code): q_, v_ = _last(TK[code]); pipe_rows.append([lab + f' <span class="per">· Tankan {tkq(q_)}</span>', n(v_) + ' a year'])
+        if TK.get(code): q_, v_ = _last(TK[code]); pipe_rows.append([lab + f' <span class="per">· Tankan {tkq(q_)}</span>', n(v_) + '% a year'])
     # ---- BOJ & markets ----
     def mrow(lab, s, unit='%', dgt=2, pct=False):
         if not s: return None
         dd, v = _last(s); w, y0 = wk_ago(s, dd), _on_or_before(s, ystart)
         ch = (lambda a: n(None if a is None else (v / a - 1) * 100, 1, True, '%')) if pct else (lambda a: n(None if a is None else (v - a) * 100, 0, True, ' bp'))
-        return [lab + f' <span class="per">· {_dlab(dd, False)}</span>', (f'{v:,.{dgt}f}' + unit), ch(w), ch(y0)]
+        return [lab + f' <span class="per">· {_dlab(dd, False)}</span>', n(v, dgt) + unit, ch(w), ch(y0)]
     J = lambda k: {x: y[k] for x, y in JGB.items() if y[k] is not None}
     spread = {x: US[x] - J('10Y')[x] for x in US if x in J('10Y')}
     mk_rows = ['Rates', mrow('BOJ policy rate', POL), mrow('2-year JGB', J('2Y')), mrow('10-year JGB', J('10Y')), mrow('30-year JGB', J('30Y')),
-               mrow('U.S. minus Japan, 10-year', spread),
+               mrow('U.S. minus Japan, 10-year', spread, ' pt'),
                'Yen and stocks', mrow('USD/JPY (yen per dollar)', FX, '', 1, True), mrow('Nikkei 225', NK, '', 0, True)]
     reer = RE.get('FX180110002')
     if reer:
         rp, rv = _last(reer); ra = reer.get(f'{int(rp[:4]) - 1}{rp[4:]}')
         mk_rows.append([f'Real effective yen (2020 = 100) <span class="per">· {_mlab(rp)}</span>', f'{rv:.1f}', '–', n(None if ra is None else (rv / ra - 1) * 100, 1, True, '% y/y')])
     fed_line = (f'The policy rate is {pv:.2f}%, after {len(steps) - 1} hikes since August 2024. With core-core inflation at {ccv:.1f}%, the real policy rate is about {n(pol_real, 1)}%: '
-                f'{"still below zero, so money is still cheap in real terms" if pol_real < 0 else "above zero, so policy is now holding the economy back a little"}.'
+                f'{"still below zero, so money is still cheap in real terms" if pol_real < 0 else "above zero, so borrowing now costs more than inflation"}.'
                 + (f' Next decision: {_dlab(MPM[0])}.' if MPM else ''))
     # ---- activity ----
     def arow(lab, s, kind='idx', dgt=1, scale=1, unit=''):
