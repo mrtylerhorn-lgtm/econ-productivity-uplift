@@ -1,7 +1,7 @@
 """Assemble theimbalance.net into a folder (default: dist/).
 
-  /                 front page: who Tyler is, the live tracker, writing, projects, contact
-  /blog/            writing index
+  /                 front page: who Tyler is, the live tracker, essays, projects, contact
+  /blog/            essays index
   /china/           essay (site/imbalance/china/index.html), wrapped in the site header and footer
   /pears/           essay (site/imbalance/pears/pears.txt)
   /china-spillover/ post (site/imbalance/spillover/body.html)
@@ -54,7 +54,8 @@ CHROME_CSS = """
 .th-nav a.th-cta:hover{background:var(--th-ink);color:var(--th-bg)}
 .th-h a:focus-visible,.th-f a:focus-visible{outline:2px solid var(--th-red);outline-offset:3px}
 .th-s{display:none}
-@media (max-width:720px){.th-brand span{display:none}.th-nav{gap:14px}.th-l{display:none}.th-s{display:inline}}
+@media (max-width:880px){.th-brand span{display:none}}
+@media (max-width:720px){.th-nav{gap:14px}.th-l{display:none}.th-s{display:inline}}
 @media (max-width:430px){.th-nav a.th-cta{display:none}}
 @media (max-width:380px){.th-in{gap:12px}.th-nav{gap:10px}.th-nav a{font-size:13px}.th-nav a.th-cta{padding:7px 8px}.th-brand b{font-size:16px}}
 .th-f{background:var(--th-bg);border-top:1px solid var(--th-line);color:var(--th-mut);font-size:13px;line-height:1.6}
@@ -64,7 +65,7 @@ CHROME_CSS = """
 """
 
 def header(active):
-    items = [("/blog/", "Writing", "Writing"), ("/productivity/", "AI tracker", "AI"), ("/japan/", "Japan", "Japan"),
+    items = [("/blog/", "Essays", "Essays"), ("/productivity/", "AI productivity", "AI"), ("/japan/", "Japan vitals", "Japan"),
              ("https://practicedojo.net/", "Practice Dojo ↗", "Dojo ↗")]
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}><span class="th-l">{l}</span><span class="th-s">{s}</span></a>' for h, l, s in items)
     nav += '<a class="th-cta" href="/#contact">Contact</a>'
@@ -171,7 +172,7 @@ pears_body = """<style>
 <h1>Pears</h1>
 <p class="meta">By Tyler Horn, written with Claude · April 29, 2026 · First published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a></p>
 <div class="body">{"".join(parts)}</div>
-<p class="next">More philosophy essays go out on <a href="https://stolenpears.substack.com/">Stolen Pears</a>. Everything else is on the <a href="/blog/">Writing</a> page.</p>
+<p class="next">More philosophy essays go out on <a href="https://stolenpears.substack.com/">Stolen Pears</a>. Everything else is on the <a href="/blog/">Essays</a> page.</p>
 </main>"""
 open(os.path.join(OUT, "pears", "index.html"), "w", encoding="utf-8").write(
     page("Pears · Tyler Horn", "Even granting solutions to standard alignment problems, there is another residual failure mode: pear theft.",
@@ -220,12 +221,12 @@ POST_CSS = """<style>
 
 blog_body = POST_CSS + f"""<style>.bl{{padding-top:clamp(36px,7vw,84px);padding-bottom:72px}}.bl h1{{font-size:clamp(2.6rem,7vw,3.8rem);line-height:1;margin:12px 0 10px}}
 .bl .lede{{color:var(--mut);max-width:60ch;margin:0 0 30px}}.bl .note{{margin-top:26px;color:var(--mut);font-size:15px}}.bl .note a{{color:var(--red)}}</style>
-<main class="wrap bl"><span class="k">Writing</span><h1>Essays</h1>
+<main class="wrap bl"><span class="k">The Imbalance</span><h1>Essays</h1>
 <p class="lede">Arguments I care about, made at full strength. I bring the argument and edit; Claude researches and drafts.</p>
 <div class="posts">{post_rows()}</div>
 <p class="note">Philosophy essays also go out on <a href="https://stolenpears.substack.com/">Stolen Pears</a>.</p></main>"""
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
-    page("Writing · Tyler Horn", "Essays by Tyler Horn, written with Claude, on things that interest him.", "/blog/", blog_body, "/blog/"))
+    page("Essays · Tyler Horn", "Essays by Tyler Horn, written with Claude, on things that interest him.", "/blog/", blog_body, "/blog/"))
 
 # ---------- Japan vitals ----------
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -310,7 +311,7 @@ home_body = POST_CSS + f"""<style>
     <h1>Tyler Horn</h1>
     <p class="lede">Economics teacher in Tokyo, writing with Claude on things that interest me.</p>
     <p class="facts">Almost 20 years teaching economics · Built <a href="https://practicedojo.net/">Practice Dojo</a></p>
-    <div class="cta"><a class="btn p" href="mailto:{EMAIL}">Email me</a><a class="btn" href="/blog/">Read the writing</a></div>
+    <div class="cta"><a class="btn p" href="#contact">Work with me</a></div>
   </div>
   <div class="ph"><img src="/assets/tyler.jpg" alt="Tyler Horn" width="640" height="640"></div>
 </div></section>
@@ -327,7 +328,7 @@ home_body = POST_CSS + f"""<style>
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sh"><h2>Writing</h2><a href="/blog/">All writing →</a></div>
+  <div class="sh"><h2>Essays</h2><a href="/blog/">All essays →</a></div>
   <div class="posts">{post_rows()}</div>
 </div></section>
 
@@ -335,13 +336,12 @@ home_body = POST_CSS + f"""<style>
   <div class="sh"><h2>Projects</h2></div>
   <div class="proj">
     <a class="pc" href="https://practicedojo.net/"><span class="k">Website</span><h3>Practice Dojo</h3><p>AP exam practice I built and run.</p><span class="go">practicedojo.net ↗</span></a>
-    <a class="pc" href="/productivity/"><span class="k">Data · US</span><h3>AI productivity tracker</h3><p>Every Saturday it pulls the latest U.S. data and tests whether AI is showing up in productivity.</p><span class="go">Open the tracker →</span></a>
-    <a class="pc" href="/japan/"><span class="k">Data · Japan</span><h3>Japan's economic vitals</h3><p>Growth, jobs, wages, prices, the BOJ and markets on one page, refreshed weekly. A Japan take on Jason's Econvitals.</p><span class="go">See Japan →</span></a>
+    <a class="pc" href="/japan/"><span class="k">Data · Japan</span><h3>Japan's economic vitals</h3><p>Growth, jobs, wages, prices, the BOJ and markets on one page, refreshed weekly. A Japan take on Jason's Econvitals.</p><span class="go">See the vitals →</span></a>
   </div>
 </div></section>
 
 <section class="contact" id="contact" aria-labelledby="c-h"><div class="wrap">
-  <span class="k">Contact</span>
+  <span class="k">Work with me</span>
   <h2 id="c-h">Open to professional opportunities.</h2>
   <p>Teaching, writing, speaking or research: I'd like to hear from you.</p>
   <a class="mail" href="mailto:{EMAIL}">{EMAIL}</a>
