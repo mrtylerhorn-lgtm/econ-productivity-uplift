@@ -52,6 +52,7 @@ CHROME_CSS = """
 .th-h a:focus-visible,.th-f a:focus-visible{outline:2px solid var(--th-red);outline-offset:3px}
 .th-s{display:none}
 @media (max-width:720px){.th-brand span{display:none}.th-nav{gap:14px}.th-l{display:none}.th-s{display:inline}}
+@media (max-width:430px){.th-nav a.th-cta{display:none}}
 @media (max-width:380px){.th-in{gap:12px}.th-nav{gap:10px}.th-nav a{font-size:13px}.th-nav a.th-cta{padding:7px 8px}.th-brand b{font-size:16px}}
 .th-f{background:var(--th-bg);border-top:1px solid var(--th-line);color:var(--th-mut);font-size:13px;line-height:1.6}
 .th-f .th-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;padding-top:22px;padding-bottom:max(26px,env(safe-area-inset-bottom,0px))}
@@ -60,7 +61,7 @@ CHROME_CSS = """
 """
 
 def header(active):
-    items = [("/blog/", "Writing", "Writing"), ("/productivity/", "Tracker", "Tracker"),
+    items = [("/blog/", "Writing", "Writing"), ("/productivity/", "AI tracker", "AI"), ("/japan/", "Japan", "Japan"),
              ("https://practicedojo.net/", "Practice Dojo ↗", "Dojo ↗")]
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}><span class="th-l">{l}</span><span class="th-s">{s}</span></a>' for h, l, s in items)
     nav += '<a class="th-cta" href="/#contact">Contact</a>'
@@ -115,7 +116,7 @@ def page(title, desc, path, body, active, extra_head="", og_type="website"):
 </body></html>"""
 
 os.makedirs(OUT, exist_ok=True)
-for d in ("china", "productivity", "pears", "blog"):
+for d in ("china", "productivity", "pears", "blog", "japan"):
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
 
@@ -187,7 +188,7 @@ POST_CSS = """<style>
 .post:hover h3{color:var(--red)}
 </style>"""
 
-blog_body = POST_CSS + f"""<style>.bl{{padding:clamp(36px,7vw,84px) 0 72px}}.bl h1{{font-size:clamp(2.6rem,7vw,3.8rem);line-height:1;margin:12px 0 10px}}
+blog_body = POST_CSS + f"""<style>.bl{{padding-top:clamp(36px,7vw,84px);padding-bottom:72px}}.bl h1{{font-size:clamp(2.6rem,7vw,3.8rem);line-height:1;margin:12px 0 10px}}
 .bl .lede{{color:var(--mut);max-width:60ch;margin:0 0 30px}}.bl .note{{margin-top:26px;color:var(--mut);font-size:15px}}.bl .note a{{color:var(--red)}}</style>
 <main class="wrap bl"><span class="k">Writing</span><h1>Essays</h1>
 <p class="lede">Arguments I care about, made at full strength. I bring the argument and edit; Claude researches and drafts.</p>
@@ -195,6 +196,15 @@ blog_body = POST_CSS + f"""<style>.bl{{padding:clamp(36px,7vw,84px) 0 72px}}.bl 
 <p class="note">Philosophy essays also go out on <a href="https://stolenpears.substack.com/">Stolen Pears</a>.</p></main>"""
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
     page("Writing · Tyler Horn", "Essays by Tyler Horn, written with Claude, on trade, productivity, philosophy, economics and AI.", "/blog/", blog_body, "/blog/"))
+
+# ---------- Japan vitals ----------
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import japan
+JP = os.environ.get("JP_DATA", os.path.join(ROOT, "jp", "data"))
+jp_body, jp_asof = japan.render(JP)
+open(os.path.join(OUT, "japan", "index.html"), "w", encoding="utf-8").write(
+    page("Japan's economic vitals · Tyler Horn", "Japan's economy on one page: growth, jobs, wages, prices, the Bank of Japan and markets, refreshed weekly from official sources. Inspired by Jason's Econvitals.",
+         "/japan/", jp_body, "/japan/"))
 
 # ---------- front page ----------
 facts = json.load(open(os.path.join(ROOT, "data", "facts.json")))
@@ -249,11 +259,11 @@ home_body = POST_CSS + f"""<style>
 .sh{{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:18px}}
 .sh h2{{font-size:clamp(1.8rem,4vw,2.5rem)}}
 .sh a{{font:600 14px/1 Inter,system-ui,sans-serif;color:var(--red);text-decoration:none;white-space:nowrap}}
-.proj{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.proj{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}}
 .pc{{display:grid;gap:8px;align-content:start;padding:24px;border:1px solid var(--line);text-decoration:none;color:inherit;transition:border-color .15s}}
 .pc:hover{{border-color:var(--ink)}}
 .pc h3{{font-size:1.5rem}}.pc p{{margin:0;color:var(--mut)}}.pc .go{{font:600 14px/1 Inter,system-ui,sans-serif;color:var(--red);margin-top:6px}}
-@media (max-width:640px){{.proj{{grid-template-columns:1fr}}}}
+
 .contact{{background:#d7140c;color:#fff}}
 .contact .wrap{{padding-top:clamp(44px,7vw,84px);padding-bottom:clamp(44px,7vw,84px)}}
 .contact .k{{color:#fff;opacity:.85}}
@@ -295,7 +305,8 @@ home_body = POST_CSS + f"""<style>
   <div class="sh"><h2>Projects</h2></div>
   <div class="proj">
     <a class="pc" href="https://practicedojo.net/"><span class="k">Website</span><h3>Practice Dojo</h3><p>AP exam practice I built and run.</p><span class="go">practicedojo.net ↗</span></a>
-    <a class="pc" href="/productivity/"><span class="k">Data</span><h3>AI productivity tracker</h3><p>Every Saturday it pulls the latest U.S. data and tests whether AI is showing up in productivity.</p><span class="go">Open the tracker →</span></a>
+    <a class="pc" href="/productivity/"><span class="k">Data · US</span><h3>AI productivity tracker</h3><p>Every Saturday it pulls the latest U.S. data and tests whether AI is showing up in productivity.</p><span class="go">Open the tracker →</span></a>
+    <a class="pc" href="/japan/"><span class="k">Data · Japan</span><h3>Japan's economic vitals</h3><p>Growth, jobs, wages, prices, the BOJ and markets on one page, refreshed weekly. A Japan take on Jason's Econvitals.</p><span class="go">See Japan →</span></a>
   </div>
 </div></section>
 
