@@ -446,7 +446,7 @@ def render(d):
                                                               ('boj', 'BOJ & markets'), ('activity', 'Activity'), ('external', 'Current account')])
     sec = lambda i, t, inner: f'<section class="js" id="{i}"><h2>{esc(t)} <a class="pil" href="#{i}" aria-label="Link to this section">¶</a></h2>{inner}</section>'
     body = JP_CSS + f"""<main class="wrap jp">
-<header class="jh"><span class="k">The G20 Ledger · <a href="/g20/" style="color:inherit">all economies</a> · 日本経済</span><h1>Japan in depth</h1>
+<header class="jh"><span class="k">The Big Economies · <a href="/g20/" style="color:inherit">overview</a> · 日本経済</span><h1>Japan in depth</h1>
 <p class="lede">A running read on the health of Japan's economy, on one page, refreshed every day from the official sources.</p>
 <p class="short"><b>The short version.</b> {esc(short)}</p>
 <p class="asof">Data fetched {esc(fetched)}{esc(stale_note)} · <span class="jnav">{nav}</span></p></header>

@@ -35,16 +35,16 @@ except Exception: pass
 # 1b. G20 data
 try:
     g = json.load(open(os.path.join(ROOT, "data", "g20.json")))
-    if age(g["asOf"]) > 2: problems.append(f"G20 vitals: data last fetched {g['asOf']}.")
-    if g.get("problems"): problems.append("G20 vitals: " + "; ".join(g["problems"]))
+    if age(g["asOf"]) > 2: problems.append(f"Big Economies: data last fetched {g['asOf']}.")
+    if g.get("problems"): problems.append("Big Economies: " + "; ".join(g["problems"]))
 except Exception as e:
-    problems.append(f"G20 vitals: could not read the data ({e}).")
+    problems.append(f"Big Economies: could not read the data ({e}).")
 try:
     n = json.load(open(os.path.join(ROOT, "data", "national.json")))
-    if age(n["asOf"]) > 2: problems.append(f"G20 Ledger national data (Brazil, China, India): last fetched {n['asOf']}.")
-    if n.get("problems"): problems.append("G20 Ledger national data: " + "; ".join(n["problems"]))
+    if age(n["asOf"]) > 2: problems.append(f"Big Economies national data (Brazil, China, India): last fetched {n['asOf']}.")
+    if n.get("problems"): problems.append("Big Economies national data: " + "; ".join(n["problems"]))
 except Exception as e:
-    problems.append(f"G20 Ledger national data: could not read it ({e}).")
+    problems.append(f"Big Economies national data: could not read it ({e}).")
 
 # 2. Japan data
 try:

@@ -1,4 +1,4 @@
-"""G20 vitals: download the official series for every G20 member and the EU into data/g20.json.
+"""Big Economies: download the official series for every G20 member and the EU into data/g20.json.
 
 Sources (all official, no keys):
   OECD  Quarterly real GDP growth, G20 countries   OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_G20
@@ -16,7 +16,7 @@ from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "g20.json")
-UA = {"User-Agent": "theimbalance.net G20 Ledger (tyler@theimbalance.net)", "Accept": "text/csv,*/*"}
+UA = {"User-Agent": "theimbalance.net Big Economies (tyler@theimbalance.net)", "Accept": "text/csv,*/*"}
 today = date.today()
 
 # code: (name, OECD area, OECD CPI area, OECD 10y area, BIS area, currency, BIS policy area)
