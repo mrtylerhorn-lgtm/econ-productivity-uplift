@@ -225,7 +225,7 @@ blog_body = POST_CSS + f"""<style>.bl{{padding-top:clamp(36px,7vw,84px);padding-
 <div class="posts">{post_rows()}</div>
 <p class="note">Philosophy essays also go out on <a href="https://stolenpears.substack.com/">Stolen Pears</a>.</p></main>"""
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
-    page("Writing · Tyler Horn", "Essays by Tyler Horn, written with Claude, on trade, productivity, philosophy, economics and AI.", "/blog/", blog_body, "/blog/"))
+    page("Writing · Tyler Horn", "Essays by Tyler Horn, written with Claude, on things that interest him.", "/blog/", blog_body, "/blog/"))
 
 # ---------- Japan vitals ----------
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -308,7 +308,7 @@ home_body = POST_CSS + f"""<style>
   <div>
     <span class="k">Economics · Tokyo</span>
     <h1>Tyler Horn</h1>
-    <p class="lede">Economics teacher in Tokyo, writing with Claude on trade, productivity, philosophy, economics and AI.</p>
+    <p class="lede">Economics teacher in Tokyo, writing with Claude on things that interest me.</p>
     <p class="facts">Almost 20 years teaching economics · Built <a href="https://practicedojo.net/">Practice Dojo</a></p>
     <div class="cta"><a class="btn p" href="mailto:{EMAIL}">Email me</a><a class="btn" href="/blog/">Read the writing</a></div>
   </div>
@@ -348,5 +348,5 @@ home_body = POST_CSS + f"""<style>
 </div></section>
 </main>"""
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
-    page("Tyler Horn · The Imbalance", "Tyler Horn, economics teacher in Tokyo, writing with Claude on trade, productivity, philosophy, economics and AI.", "/", home_body, "/"))
+    page("Tyler Horn · The Imbalance", "Tyler Horn, economics teacher in Tokyo, writing with Claude on things that interest him.", "/", home_body, "/"))
 print("assembled", OUT, sorted(os.listdir(OUT)))
