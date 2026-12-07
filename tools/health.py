@@ -62,11 +62,11 @@ except Exception as e:
 # 3. Market cycle clock
 try:
     c = json.load(open(os.path.join(OCC, "output", "clock.json")))
-    if age(c["generated"]) > 9: problems.append(f"Cycle clock: last built {c['generated']}. Check the 'Weekly update' workflow in mrtylerhorn-lgtm-open-cycle-clock.")
+    if age(c["generated"]) > 9: problems.append(f"Open Cycle Clock: last built {c['generated']}. Check the 'Weekly update' workflow in mrtylerhorn-lgtm-open-cycle-clock.")
     lm = c["latest_month"]; months = (today.year - int(lm[:4])) * 12 + today.month - int(lm[5:7])
-    if months > 3: problems.append(f"Cycle clock: latest economic data is from {lm}.")
+    if months > 3: problems.append(f"Open Cycle Clock: latest economic data is from {lm}.")
 except Exception as e:
-    problems.append(f"Cycle clock: could not read its build ({e}).")
+    problems.append(f"Open Cycle Clock: could not read its build ({e}).")
 
 TITLE = "Site data check"
 body = (f"Checked {today} (Tokyo) after the deploy.\n\n" + "\n".join(f"- {p}" for p in problems) +
