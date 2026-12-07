@@ -1,6 +1,6 @@
 # Econ Productivity Uplift
 
-A tracker for one question: **is AI lifting U.S. productivity?** The page opens with the answer and three signal meters (pace since 2023, working smarter, AI users vs hands-on industries), then a grid of vital signs and four charts; jobs, pay and the full test list fold under "More evidence". It separates working smarter (underlying efficiency) from working harder (utilization) and compares today with the 1996–2003 boom. Layout redesigned 2026-12-07; verdict rules unchanged.
+A tracker for one question: **is AI lifting U.S. productivity?** The page opens with the answer and a one-line thesis written by the page from the tests, a five-stage pipeline, then three numbered reasons (pace, working smarter, AI users vs hands-on industries), each with one chart, and what would change the answer. The weekly note and the fine print (case each way, claims check, every test, rules) sit below. Layout redesigned 2026-12-07; verdict rules unchanged.
 
 ## How it updates
 1. **GitHub Action, every Saturday 06:17 Tokyo** (`.github/workflows/weekly-data.yml`):

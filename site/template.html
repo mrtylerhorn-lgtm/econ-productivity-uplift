@@ -1,580 +1,296 @@
-<title>Econ Productivity Uplift</title>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap">
+<title>Is AI lifting U.S. productivity?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* VOICE: a statistical agency's vital-signs sheet, calm and exact. One question, answered at the top.
-   IDEA: a lab report for one patient: the answer, three signal meters, a grid of vital signs, then four charts.
-   PICTURE: three needles on a noise scale (no signal / suggestive / clear), then the indicators grid.
-   COLOUR and TYPE: white ground, near-black ink, deep navy accent, orange for "now"; Source Serif 4 for figures and titles, Inter for labels.
-   LAYOUT: one column to 1040px; grid of 4 tiles (2 on phones); charts full width; everything secondary folds into "More evidence". */
-:root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#111315);--panel:light-dark(#ffffff,#171a1d);--ink:light-dark(#15181c,#eceef0);--muted:light-dark(#5b6168,#a9b0b7);--faint:light-dark(#8b9197,#7c838a);
-  --line:light-dark(#d7dadd,#2c3135);--rec:light-dark(#eef0f2,#1f2327);--accent:light-dark(#1f3f8f,#8fb0ff);
-  --s1:light-dark(#2556c4,#6f9bff);--s2:light-dark(#e2702a,#f08a48);--s3:light-dark(#2a9466,#3dbb85);--s4:light-dark(#c99400,#e0b22e);--ref:light-dark(#9aa0a6,#6f767d);
-  --clear:light-dark(#2e7d32,#5cc163);--sugg:light-dark(#b8740a,#e9a43f);--none:light-dark(#8b9197,#7c838a);--up:light-dark(#3f8f22,#6cc24a);--down:light-dark(#c0392b,#ef7466);
-  --serif:"Source Serif 4",Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE  an economist taking a position and showing the work: answer first, then the reasons, then the fine print
+   IDEA   an argued brief: verdict, one-sentence thesis, three numbered reasons, what would change the answer
+   PICTURE the pipeline: adoption and money have arrived, output hasn't
+   COLOUR paper and ink, warm greys, one vermilion for the thing that matters (working smarter, since 2023)
+   TYPE   Source Serif 4 throughout with small caps for structure; Plex Mono for data
+   LAYOUT one 760px column; each reason is a numbered block with one chart; fine print folds away */
+:root{color-scheme:light dark;--bg:#fbfaf6;--ink:#1b1a18;--mut:#6b665e;--line:#d9d4ca;--soft:#f3f0e9;--red:#c4361f;--g1:#3d3a35;--g2:#9b958a;--g3:#cfc9bd;
+  --serif:"Source Serif 4",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--ink:#e9e5dd;--mut:#a29c90;--line:#36332d;--soft:#1d1c19;--red:#e2613f;--g1:#c9c3b8;--g2:#7d776d;--g3:#45413a}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
-.wrap{max-width:1040px;margin:0 auto;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:grid;gap:44px}
-h1,h2,h3{font-family:var(--serif);text-wrap:balance;margin:0;line-height:1.12;font-weight:700}
-a{color:var(--accent)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.62 var(--serif);font-variant-numeric:oldstyle-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.tk{max-width:760px;margin:0 auto;padding:clamp(30px,6vw,64px) max(18px,env(safe-area-inset-left,0px)) 56px}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--red)}
+.k{font:600 15px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;color:var(--red)}
+.mono{font-family:var(--mono);font-variant-numeric:lining-nums tabular-nums}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;text-wrap:balance}
+/* the answer */
+.ans{text-align:center;padding-bottom:8px}
+.ans h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.2;margin:10px 0 6px;font-weight:600}
+.ans .v{font:italic 600 clamp(3.4rem,13vw,6rem)/1 var(--serif);color:var(--red);margin:0 0 18px;letter-spacing:-.01em}
+.ans .thesis{font:400 clamp(1.2rem,3vw,1.45rem)/1.5 var(--serif);margin:0 auto;max-width:36em;text-wrap:pretty}
+.ans .asof{font-size:15px;color:var(--mut);margin:16px 0 0}
+/* pipeline */
+.pipe{margin:clamp(30px,5vw,44px) 0 0;padding:20px 0 6px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.pipe .cap{font:600 16px/1.3 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.08em;text-align:center;margin:0 0 16px}
+.stg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.st{position:relative;padding:0 8px 14px;text-align:center}
+.st+.st::before{content:"→";position:absolute;left:-7px;top:6px;color:var(--mut);font-size:15px}
+.st .dot{width:26px;height:26px;margin:0 auto 8px;border-radius:50%;border:2px solid var(--g2);display:flex;align-items:center;justify-content:center;font:700 14px/1 var(--serif)}
+.st.on .dot{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.st.part .dot{border-color:var(--red);color:var(--red)}
+.st.off .dot{color:var(--mut)}
+.st b{display:block;font-weight:600;font-size:16px;line-height:1.2}
+.st .s{display:block;font-size:15px;font-style:italic;color:var(--mut);line-height:1.3;margin-top:2px}
+.st.on .s{color:var(--ink)}
+.st .r{display:block;font:400 11.5px/1.35 var(--mono);color:var(--mut);margin-top:4px}
+@media (max-width:620px){.stg{grid-template-columns:1fr}.st{display:grid;grid-template-columns:34px 1fr;text-align:left;gap:0 10px;padding:0 0 12px}.st .dot{grid-row:span 3;margin:0}.st+.st::before{content:none}}
+/* reasons */
+.why{margin-top:clamp(40px,6vw,60px)}
+.sec-h{font:600 15px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.1em;color:var(--mut);border-bottom:1px solid var(--ink);padding-bottom:6px;margin:0 0 6px}
+.rsn{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 14px;padding:26px 0 30px;border-bottom:1px solid var(--line)}
+.rsn .n{font:600 2.6rem/1 var(--serif);color:var(--red);font-variant-numeric:lining-nums}
+.rsn h2{font-size:clamp(1.4rem,3.6vw,1.75rem);line-height:1.2;margin:2px 0 8px}
+.tag{display:inline-block;font:600 14px/1 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;padding:4px 7px 5px;border:1px solid currentColor;border-radius:2px;margin-bottom:10px;color:var(--mut)}
+.tag.for{color:var(--bg);background:var(--ink);border-color:var(--ink)}.tag.mixed{color:var(--red)}
+.rsn p{margin:0 0 14px}
+@media (max-width:560px){.rsn{grid-template-columns:1fr}.rsn .n{font-size:2rem;margin-bottom:6px}}
+/* bar charts, all horizontal so they read on a phone */
+.ch{margin:16px 0 0}
+.ch .ct{font:600 15px/1.3 var(--serif);margin:0 0 2px}
+.ch .lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--mut);margin:0 0 10px}
+.ch .lg i{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px}
+.br{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:4px 10px;align-items:center;padding:3px 0;font-size:15px}
+.br .l{line-height:1.25;text-align:right}
+.br .l small{display:block;font-size:12.5px;color:var(--mut);font-style:italic}
+.br .t{position:relative;height:18px}
+.br .t>i{position:absolute;top:0;bottom:0}
+.br .t .z{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--mut)}
+.br .val{font:500 13px/1 var(--mono);text-align:right;color:var(--mut)}
+.br.hi .l,.br.hi .val{color:var(--ink);font-weight:600}
+@media (max-width:560px){.br{grid-template-columns:minmax(0,1fr) 3.4em}.br .l{grid-column:1/-1;text-align:left}}
+.ch .note{font-size:14px;color:var(--mut);font-style:italic;margin:8px 0 0}
+/* what would change it */
+.chg{margin-top:clamp(40px,6vw,60px)}
+.chg ul{list-style:none;margin:14px 0 0;padding:0}
+.chg li{padding:12px 0 14px 28px;border-bottom:1px dotted var(--line);position:relative}
+.chg li::before{content:"◇";position:absolute;left:2px;top:12px;color:var(--red)}
+.cal{margin:18px 0 0;font-size:16px;width:100%;border-collapse:collapse}
+.cal td{padding:7px 0;border-bottom:1px dotted var(--line);vertical-align:top}
+.cal td:first-child{font:500 13px/1.6 var(--mono);color:var(--mut);white-space:nowrap;padding-right:16px;width:1%}
+.cal td span{display:block;font-size:14px;color:var(--mut);font-style:italic}
+/* weekly note */
+.note-w{margin-top:clamp(40px,6vw,56px);padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--red)}
+.note-w p{margin:0 0 10px}.note-w p:last-child{margin:0;font-size:16px;color:var(--mut)}
+.note-w .hl{font-weight:600}
+/* fine print */
+.fine{margin-top:clamp(40px,6vw,56px)}
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--ink)}
+summary{cursor:pointer;padding:14px 0;font:600 18px/1.3 var(--serif);list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--red);font-weight:400}
+details[open] summary::after{content:"−"}
+summary span{font-weight:400;font-style:italic;color:var(--mut);font-size:15px;margin-left:auto;text-align:right}
+.dbody{padding:0 0 22px;font-size:16.5px}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:640px){.cases{grid-template-columns:1fr}}
+.cases h3{font:600 15px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.cases ol{margin:0;padding-left:1.2em}.cases li{margin:0 0 10px}
+.claim{padding:12px 0;border-bottom:1px dotted var(--line)}.claim:last-child{border:0}
+.claim .who{font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--mut);font-size:16px}
+.claim blockquote{margin:4px 0 6px;font-style:italic}
+.claim b{color:var(--red)}
+.grp{font:600 15px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;color:var(--red);margin:18px 0 4px}
+.row{padding:10px 0;border-bottom:1px dotted var(--line)}
+.row h4{margin:0;font:600 16.5px/1.35 var(--serif);display:flex;justify-content:space-between;gap:12px}
+.row h4 .rd{font:500 13px/1.6 var(--mono);color:var(--mut);white-space:nowrap}
+.row .pl{font-weight:400;font-variant-caps:all-small-caps;letter-spacing:.07em;color:var(--mut);font-size:15px}
+.row .pl.for{color:var(--ink);font-weight:600}.row .pl.mixed{color:var(--red)}
+.row p{margin:4px 0 0;color:var(--mut);font-size:15.5px}
+.src{width:100%;border-collapse:collapse;font-size:13.5px}
+.src td,.src th{padding:4px 6px 4px 0;border-bottom:1px dotted var(--line);text-align:left;vertical-align:top}
+.src td:last-child,.src th:last-child{text-align:right;white-space:nowrap}
+.foot{font-size:15px;color:var(--mut);font-style:italic;margin:26px 0 0;text-align:center}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 </style>
 
 <script type="application/json" id="tracker-data">__DATA__</script>
-
-<div class="wrap">
-<style>
-.mast{display:flex;align-items:center;gap:12px;padding:14px 0 12px;border-bottom:1px solid var(--line);margin-bottom:-20px}
-.logo{width:40px;height:40px;border-radius:9px;background:var(--accent);display:grid;place-items:center;flex:none}
-.mast b{display:block;font-family:var(--serif);font-size:1.35rem;line-height:1.1}
-.mast span{color:var(--muted);font-family:var(--serif);font-size:.95rem}
-.answer{display:grid;gap:14px}
-.answer .q{font-family:var(--serif);font-size:1.15rem;color:var(--muted)}
-.answer .v{font-family:var(--serif);font-weight:700;font-size:clamp(2.4rem,7vw,3.4rem);line-height:1}
-.answer .hl{margin:0;font-family:var(--serif);font-size:1.2rem;line-height:1.35;max-width:46ch}
-.meters{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
-.meter{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 96px;gap:6px 18px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
-.meter:first-child{border-top:0}
-.meter .nm{font-weight:600;font-size:.95rem;line-height:1.3}
-.meter .nm small{display:block;font-weight:400;color:var(--muted);font-size:.82rem}
-.scale{position:relative;height:30px}
-.scale .z{position:absolute;top:10px;height:8px}
-.scale .z1{left:0;width:50%;background:var(--rec);border-radius:4px 0 0 4px}
-.scale .z2{left:50%;width:30%;background:color-mix(in srgb,var(--sugg) 28%,transparent)}
-.scale .z3{left:80%;width:20%;background:color-mix(in srgb,var(--clear) 30%,transparent);border-radius:0 4px 4px 0}
-.scale .nd{position:absolute;top:5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line)}
-.scale .tk{position:absolute;top:21px;font-size:.68rem;color:var(--faint);transform:translateX(-50%)}
-.meter .tier{font-weight:600;font-size:.88rem;text-align:right;white-space:nowrap}
-.meter .tier small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
-.rule{margin:0;color:var(--muted);font-size:.86rem}
-@media (max-width:640px){.meter{grid-template-columns:minmax(0,1fr) auto}.meter .scale{grid-column:1/-1;order:3}}
-</style>
-<header class="mast">
-  <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="3" y="14" width="4" height="9" fill="#fff" opacity=".85"/><rect x="11" y="9" width="4" height="14" fill="#fff" opacity=".85"/><rect x="19" y="4" width="4" height="19" fill="#fff" opacity=".85"/><path d="M2 17 L9 12 L13 15 L24 5" stroke="#f08a48" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div><b>Econ Productivity Uplift</b><span id="asof"></span></div>
+</head><body>
+<main class="tk">
+<header class="ans">
+  <span class="k">Live tracker · updated every Saturday</span>
+  <h1>Is AI lifting U.S. productivity?</h1>
+  <p class="v" id="verdict"></p>
+  <p class="thesis" id="thesis"></p>
+  <p class="asof" id="asof"></p>
 </header>
 
-<section class="answer" aria-labelledby="verdict">
-  <div class="q">Is AI lifting U.S. productivity?</div>
-  <div class="v" id="verdict"></div>
-  <p class="hl" id="headline"></p>
-  <div class="meters" id="meters"></div>
-  <p class="rule">Each meter asks how often chance alone would produce a reading this strong. The answer moves to "Early signs" when two of the three are clear signals (5% or less), and to "Showing up" when all three are.</p>
+<section class="pipe" aria-labelledby="pipe-h"><p class="cap" id="pipe-h"></p><div class="stg" id="stages"></div></section>
+
+<section class="why" aria-labelledby="why-h">
+  <h2 class="sec-h" id="why-h">Why: three tests, scored against chance</h2>
+  <div id="reasons"></div>
 </section>
 
-<style>
-.vit h2,.sec h2{font-size:clamp(1.35rem,3vw,1.75rem)}
-.vit .rule-h{border-bottom:3px solid var(--ink);padding-bottom:10px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.grp-h{grid-column:1/-1;padding:10px 16px;font-size:.8rem;font-weight:600;color:var(--muted);background:var(--rec);border-top:1px solid var(--line)}
-.grp-h:first-child{border-top:0}
-.t{padding:14px 16px 12px;border-top:1px solid var(--line);border-left:1px solid var(--line);display:grid;gap:2px;align-content:start}
-.t:nth-child(5n+2){border-left:0}
-.t .l{font-size:.7rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);line-height:1.3}
-.t .n{font-family:var(--serif);font-weight:700;font-size:clamp(1.7rem,4vw,2.1rem);line-height:1.1;white-space:nowrap}
-.t .n small{font-size:.5em;font-weight:600;margin-left:3px}
-.t .p{font-family:var(--serif);color:var(--muted);font-size:.92rem}
-.t .c{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.84rem;margin-top:2px}
-.t .c b{font-weight:600;white-space:nowrap}
-.up{color:var(--up)}.down{color:var(--down)}
-.t svg{display:block;width:100%;height:26px;margin-top:6px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
-@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.t:nth-child(5n+2){border-left:1px solid var(--line)}.grp-h+.t,.grp-h+.t+.t+.t{border-left:0}}
-.bl{margin:16px 0 0;font-family:var(--serif);font-size:1.08rem;max-width:68ch}
-.chg{margin:8px 0 0;color:var(--muted);font-size:.88rem;max-width:72ch}
-</style>
-<section class="vit" aria-labelledby="vit-h">
-  <h2 class="rule-h" id="vit-h">Vital signs</h2>
-  <div class="grid" id="grid"></div>
-  <p class="bl" id="bottom"></p>
-  <p class="chg" id="changed"></p>
+<section class="chg" aria-labelledby="chg-h">
+  <h2 class="sec-h" id="chg-h">What would change the answer</h2>
+  <ul id="flip"></ul>
+  <table class="cal" id="cal"></table>
 </section>
 
-<style>
-.sec{display:grid;gap:8px}
-.sec .k{font-size:.8rem;font-weight:600;color:var(--accent)}
-.sec h2{max-width:34ch}
-.sec .sub{margin:0;max-width:66ch;color:var(--muted);font-size:.95rem}
-.fig{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 8px 6px;margin-top:6px}
-.fig svg.plot{display:block;width:100%;height:auto;touch-action:pan-y}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.78rem;color:var(--muted);padding:0 8px 8px}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{display:inline-block;width:14px;height:2px;background:var(--c)}
-.legend i.box{width:10px;height:10px;border-radius:2px}
-.legend i.dot{width:9px;height:9px;border-radius:50%}
-.legend i.hollow{width:9px;height:9px;border-radius:50%;background:none;border:2px solid var(--c)}
-.legend i.dash{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
-.legend i.wash{width:14px;height:10px;background:var(--c);opacity:.18}
-.src{margin:0;color:var(--faint);font-size:.8rem}
-svg text{font-family:var(--sans);font-size:11px;fill:var(--muted)}
-svg text.lab{fill:var(--ink)}
-svg text.halo{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
-svg .grid{stroke:var(--line);stroke-width:1}
-svg .zero{stroke:var(--faint);stroke-width:1}
-.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:.78rem;color:var(--muted);box-shadow:0 4px 14px rgba(0,0,0,.12);min-width:150px;display:none;z-index:2}
-.tip .th{color:var(--ink);font-weight:600;margin-bottom:4px}
-.tip .tr{display:flex;align-items:center;gap:8px;justify-content:space-between}
-.tip .tr b{color:var(--ink);font-weight:500}
-.tip .tr i{display:inline-block;width:12px;height:2px;background:var(--c);margin-right:6px}
-details.data summary{font-size:.82rem;color:var(--accent);cursor:pointer;padding:6px 0;min-height:32px}
-details.data .foot{margin:4px 0 10px;max-width:72ch;color:var(--muted);font-size:.88rem}
-summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tbl{overflow-x:auto}
-table{border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums;width:100%}
-th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{color:var(--muted);font-weight:500}
-/* industry bars */
-.ind{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px 14px;margin-top:6px}
-.ig{font-size:.8rem;font-weight:600;color:var(--muted);padding:10px 0 4px}
-.ir{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.6em;gap:10px;align-items:center;padding:3px 0;font-size:.88rem}
-.ir .tr2{position:relative;height:16px}
-.ir .ax{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--faint)}
-.ir .br{position:absolute;top:2px;height:12px;border-radius:2px}
-.ir .vv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.ir.dim{color:var(--muted)}.ir.dim .vv{font-weight:400}
-.gapline{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:.92rem}
-@media (max-width:520px){.ir{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.2em;font-size:.82rem}}
-</style>
+<section class="note-w" aria-label="This week"><p class="hl" id="headline"></p><p id="bottom"></p><p id="changed"></p></section>
 
-<section class="sec" id="ch1">
-  <span class="k">1 · Pace</span>
-  <h2 id="h1"></h2>
-  <p class="sub">Output per hour in the nonfarm business sector: average growth over the previous three years, with each era's average and the range noise alone produces around the 2004–19 trend (shaded).</p>
-  <div class="fig"><div class="legend" id="lg1"></div><svg class="plot" id="c1"></svg><div class="tip"></div></div>
-  <p class="src" id="s1"></p>
-  <details class="data"><summary>Notes and numbers</summary><p class="foot" id="f1"></p><div class="tbl" id="t1"></div></details>
+<section class="fine" aria-label="Fine print">
+  <details><summary>The strongest case each way <span>argue with it</span></summary><div class="dbody cases"><div><h3>AI is already lifting productivity</h3><ol id="caseFor"></ol></div><div><h3>Not yet, or not AI</h3><ol id="caseAgainst"></ol></div></div></details>
+  <details><summary>Claims check <span>what others say, scored</span></summary><div class="dbody" id="claims"></div></details>
+  <details><summary>Every test and reading <span>jobs, pay, investment, more</span></summary><div class="dbody" id="score"></div></details>
+  <details><summary>How the answer is scored <span>rules and sources</span></summary><div class="dbody"><div id="rules"></div><p><b>Efficiency data:</b> <span id="vint"></span></p><table class="src" id="srcTbl"></table></div></details>
 </section>
-
-<section class="sec" id="ch2">
-  <span class="k">2 · Smarter or harder?</span>
-  <h2 id="h2"></h2>
-  <p class="sub">Where the growth comes from, points a year in each era. AI should show up as IT capital and, above all, as underlying efficiency (working smarter). Utilization (working harder) fades.</p>
-  <div class="fig"><div class="legend" id="lg2"></div><svg class="plot" id="c2"></svg><div class="tip"></div></div>
-  <p class="src" id="s2"></p>
-  <details class="data"><summary>Notes and numbers</summary><p class="foot" id="f2"></p><div class="tbl" id="t2"></div></details>
-</section>
-
-<section class="sec" id="ch3">
-  <span class="k">3 · Where it shows up</span>
-  <h2 id="h3i"></h2>
-  <p class="sub">How much faster each industry's output per hour has grown since the end of 2023 than in its own 2010–19 pace. If AI is doing the work, office-heavy services should pull ahead of hands-on industries.</p>
-  <div class="ind" id="ind"></div>
-  <p class="src" id="s3"></p>
-</section>
-
-<section class="sec" id="ch4">
-  <span class="k">4 · The bet</span>
-  <h2 id="h4"></h2>
-  <p class="sub">Contribution to real GDP growth from business investment in information-processing equipment and software, points a year. All tech investment, not only AI.</p>
-  <div class="fig"><div class="legend" id="lg4"></div><svg class="plot" id="c4"></svg><div class="tip"></div></div>
-  <p class="src" id="s4"></p>
-  <details class="data"><summary>Notes and numbers</summary><p class="foot" id="f4"></p><div class="tbl" id="t4"></div></details>
-</section>
-
-<style>
-.watch{display:grid;gap:10px}
-.wl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.wl li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
-.wl .d{font-family:var(--serif);font-weight:700;white-space:nowrap}
-.wl .w{font-size:.92rem}.wl .w b{font-weight:600}
-.wl .w span{display:block;color:var(--muted);font-size:.86rem}
-.more{display:grid;gap:10px}
-details.ap{border:1px solid var(--line);border-radius:10px;padding:0 16px;background:var(--panel)}
-details.ap>summary{cursor:pointer;padding:14px 0;font-family:var(--serif);font-weight:600;font-size:1.05rem;min-height:44px}
-details.ap .body{padding-bottom:16px;font-size:.95rem;display:grid;gap:10px}
-details.ap .body>p,details.ap .body li{max-width:72ch}
-details.ap h3{font-size:1.1rem;margin-top:10px}
-.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.cases h3{font-size:1rem;margin-bottom:6px}
-.cases ol{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:.9rem}
-@media (max-width:760px){.cases{grid-template-columns:1fr}}
-.claim{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:4px}
-.claim .who{font-size:.8rem;font-weight:600;color:var(--muted)}
-.claim blockquote{margin:0;font-family:var(--serif);font-size:1rem;line-height:1.4}
-.claim .chk{font-size:.9rem;max-width:72ch}
-.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.stage{border:1px solid var(--line);border-radius:6px;padding:10px;display:grid;gap:3px}
-.stage .nm{font-size:.78rem;font-weight:600;color:var(--muted)}
-.stage .stt{font-family:var(--serif);font-weight:700}
-.stage .rd{font-size:.78rem;color:var(--muted)}
-@media (max-width:760px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.row{display:grid;grid-template-columns:minmax(0,1.2fr) 110px minmax(0,2.4fr);gap:4px 18px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
-.row h3{font-size:.95rem;font-weight:600;margin:0;font-family:var(--sans)}
-.row .rd{font-family:var(--serif);font-size:1.05rem;white-space:nowrap;font-weight:600}
-.row .dt{margin:0;font-size:.88rem}
-.row .tr{display:block;margin-top:3px;font-size:.78rem;color:var(--muted)}
-.grp{padding:14px 0 4px;font-size:.8rem;font-weight:600;color:var(--muted)}
-.pill{font-size:.72rem;padding:1px 7px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;margin-left:6px;font-weight:500}
-.k-for{color:var(--clear)}.k-against{color:var(--none)}.k-mixed{color:var(--sugg)}.k-caution{color:var(--sugg)}.k-context,.k-pass{color:var(--muted)}
-@media (max-width:760px){.row{grid-template-columns:1fr}}
-footer{font-size:.84rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
-</style>
-<section class="watch" aria-labelledby="w-h">
-  <h2 id="w-h" style="font-size:clamp(1.35rem,3vw,1.75rem)">What could change the answer</h2>
-  <ul class="wl" id="watch"></ul>
-</section>
-
-<section class="more" aria-labelledby="m-h">
-  <h2 id="m-h" style="font-size:clamp(1.35rem,3vw,1.75rem)">More evidence</h2>
-  <details class="ap"><summary>Is AI changing jobs and pay?</summary><div class="body">
-    <p>Some economists (Imas, Koh and Legg) expect jobs and pay to move before productivity does. These charts track that; they don't count toward the answer above.</p>
-    <h3 id="h5"></h3>
-    <div class="fig"><div class="legend" id="lg5o"></div><svg class="plot" id="c5o"></svg><div class="tip"></div></div>
-    <details class="data"><summary>Notes and numbers</summary><p class="foot" id="f5o"></p><div class="tbl" id="t5o"></div></details>
-    <h3 id="h5b"></h3>
-    <div class="fig"><div class="legend" id="lg5"></div><svg class="plot" id="c5"></svg><div class="tip"></div></div>
-    <details class="data"><summary>Notes and numbers</summary><p class="foot" id="f5"></p><div class="tbl" id="t5"></div></details>
-    <h3 id="h6"></h3>
-    <div class="fig"><svg class="plot" id="c6"></svg><div class="tip"></div></div>
-    <details class="data"><summary>Notes and numbers</summary><p class="foot" id="f6"></p><div class="tbl" id="t6"></div></details>
-  </div></details>
-  <details class="ap"><summary>Industries by AI use (exploratory)</summary><div class="body">
-    <h3 id="h3"></h3>
-    <div class="fig"><div class="legend" id="lg3"></div><svg class="plot" id="c3"></svg><div class="tip"></div></div>
-    <p class="foot" id="f3" style="color:var(--muted);font-size:.88rem"></p>
-    <details class="data"><summary>Numbers</summary><div class="tbl" id="t3"></div></details>
-  </div></details>
-  <details class="ap"><summary>The strongest case each way</summary><div class="body"><div class="cases">
-    <div><h3 class="k-for">AI is already lifting productivity</h3><ol id="caseFor"></ol></div>
-    <div><h3 class="k-against">Not yet, in ways that matter</h3><ol id="caseAgainst"></ol></div>
-  </div></div></details>
-  <details class="ap"><summary>Claims check</summary><div class="body" id="claims"></div></details>
-  <details class="ap"><summary>Every test</summary><div class="body">
-    <div class="stages" id="stages"></div>
-    <div id="score"></div>
-  </div></details>
-  <details class="ap"><summary>Rules and how this could be wrong</summary><div class="body">
-    <div id="rules"></div>
-    <ul>
-      <li><b>Productivity is noisy and revised.</b> Early estimates move; three years is a short window. The noise band in chart 1 treats quarters as independent, which is rough.</li>
-      <li><b>Growth accounting relies on the SF Fed's method</b> (Basu, Fernald and Kimball; Fernald 2014), which infers how hard people and machines are worked from hours per worker. Its large utilization estimate since 2023 sits oddly with unemployment rising, so treat the split between working harder and efficiency with care.</li>
-      <li><b>Industry output is revised heavily</b>, and professional and business services is only a proxy for AI users: it includes office support and staffing.</li>
-      <li><b>Tech investment is gross.</b> It covers all information-processing equipment and software, much of the equipment is imported, and data-center buildings and power are not included.</li>
-      <li><b>GDP may miss what AI produces</b>, such as free services and quality gains, and firms adopting a general-purpose technology often see productivity dip before it rises (the J-curve; Brynjolfsson, Rock and Syverson).</li>
-    </ul>
-  </div></details>
-  <details class="ap"><summary>Release calendar</summary><div class="body"><div class="tbl"><table id="cal"></table></div><p>Data refresh every Saturday morning, Tokyo time.</p></div></details>
-  <details class="ap"><summary>Sources</summary><div class="body"><div class="tbl"><table id="srcTbl"></table></div>
-    <p>Growth accounting: <a href="https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/" target="_blank" rel="noopener">SF Fed TFP series</a> (<span id="vint"></span>). AI use: St. Louis Fed Real-Time Population Survey. Everything else from FRED. Code on <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift" target="_blank" rel="noopener">GitHub</a>.</p></div></details>
-</section>
-
-<footer id="foot"></footer>
-</div>
-
+<p class="foot" id="foot"></p>
+</main>
 <script>
 {
 const D = JSON.parse(document.getElementById('tracker-data').textContent);
-const C = D.copy, X = D.derived, S = D.series, K = X.charts;
+const X = D.derived, C = D.copy || {}, S = D.series || {};
 const $ = id => document.getElementById(id);
-const css = n => { const el=document.createElement('i'); el.style.color=`var(${n})`; document.body.appendChild(el); const c=getComputedStyle(el).color; el.remove(); return c; };
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtDate = s => new Date(s+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const last = a => a[a.length-1];
-const sgn = (v,d=1) => (v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(d);
-const neg = (v,d=1) => (v<0?'−':'')+Math.abs(v).toFixed(d);
-const qLab = s => s.replace(/(\d{4})Q(\d)/,'Q$2 $1');
-const tier = c => c==null?'no signal':c<=5?'a clear signal':c<=20?'suggestive':'within noise';
-function toX(s){ s=String(s); let m;
-  if((m=s.match(/^(\d{4})Q(\d)$/))) return +m[1]+(+m[2]-1)/4+0.125;
-  if((m=s.match(/^(\d{4})-(\d{2})/))) return +m[1]+(+m[2]-1)/12;
-  if((m=s.match(/^([A-Z][a-z]{2}) (\d{4})$/))) return +m[2]+MON.indexOf(m[1])/12+1/24;
-  return +s; }
-const OC=K.occupations, P=K.prod, A=K.acct, I=K.industries, CX=K.capex, G=K.grads, SH=K.share, W=K.watch;
-const AW=X.adopt.ai_use_work, MO=X.money, SE=X.sectors;
-const accBoom=A.eras.find(e=>e.label==='1996–2003'), accNow=last(A.eras), accEarly=A.eras.find(e=>e.label==='2004–19');
+const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const qLab = q => q ? `Q${q.slice(5)} ${q.slice(0,4)}` : '';
+const dLong = d => `${MONL[+d.slice(5,7)-1]} ${+d.slice(8,10)}, ${d.slice(0,4)}`;
+const dShort = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${MON[+d.slice(5,7)-1]} ${+d.slice(8,10)}` : d;
+const f1 = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
+const pm = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
+const L = X.outLeans;                  // pace / efficiency / industries: for | mixed | against
+const nfb = X.nfb, sf = X.sf, SE = X.sectors, K = X.charts, W = K.watch, st = Object.fromEntries(X.stages.map(s => [s.key, s]));
 
-/* ---------- answer ---------- */
-$('asof').textContent = 'As of ' + fmtDate(D.asOf);
-$('verdict').textContent = X.verdict + (/[.!?]$/.test(X.verdict)?'':'.');
+/* ---------- the answer: verdict and a thesis the page writes from the test results ---------- */
+$('verdict').textContent = X.verdict + '.';
+const inputsOn = st.adopt.status !== 'Early' && st.money.status !== 'Flat';
+const t1 = inputsOn
+  ? `The inputs have arrived: about ${Math.round(D.derived.adopt.ai_use_work.now)}% of workers use AI, and businesses are spending ${X.money.ratio.toFixed(1)}% of payroll on tech${st.money.status === 'Surging' ? ', a record' : ''}.`
+  : `AI use and tech spending are still building.`;
+const t2 = {for: 'Output per hour is growing clearly faster than its old trend,',
+            mixed: 'Output per hour is growing faster than its old trend,',
+            against: "Output per hour isn't growing faster than its old trend,"}[L.pace];
+const t3 = {for: 'and the gain comes from working smarter, the mark AI would leave.',
+            mixed: L.pace === 'against' ? 'though there are hints of working smarter.' : 'but only hints of it come from working smarter, the mark AI would leave.',
+            against: L.pace === 'against' ? 'and there is no sign of people working smarter.' : 'but the gain comes from more equipment and harder work, not from working smarter, which is the mark AI would leave.'}[L.efficiency];
+$('thesis').textContent = `${t1} ${t2} ${t3}`;
+$('asof').textContent = `Data as of ${dLong(D.asOf)}. Every number on this page is computed from official data by fixed rules.`;
+
+/* ---------- the pipeline ---------- */
+const order = ['adopt', 'money', 'output', 'work', 'gains'];
+const good = {adopt: s => s.status !== 'Early', money: s => s.status !== 'Flat', output: s => s.status === 'Showing up' || s.status === 'Early signs',
+              work: s => s.status === 'Clear shift' || s.status === 'Early signs', gains: s => s.status !== 'No clear shift'};
+const qs = {adopt: 'People using it', money: 'Firms paying for it', output: 'Output rising', work: 'Jobs and pay shifting', gains: 'Income shifting'};
+let stuck = null;
+$('stages').innerHTML = order.map((k, i) => {
+  const s = st[k], on = good[k](s), part = !on && s.tone === 'mixed';
+  if (!on && !stuck) stuck = s.name;
+  return `<div class="st ${on ? 'on' : part ? 'part' : 'off'}"><span class="dot">${on ? '✓' : part ? '~' : i + 1}</span><b>${esc(qs[k])}</b><span class="s">${esc(s.status)}</span><span class="r">${esc(s.reading)}</span></div>`;
+}).join('');
+$('pipe-h').textContent = stuck ? `Where AI is in the pipeline: stuck at ${stuck.toLowerCase()}` : 'Where AI is in the pipeline: through every stage';
+
+/* ---------- charts: plain horizontal bars ---------- */
+function bars(rows, opt) {
+  const sums = r => (r.segs || [{v: r.v}]).reduce((a, s) => (s.v > 0 ? a[1] += s.v : a[0] += s.v, a), [0, 0]);
+  const lo = Math.min(0, ...rows.map(r => sums(r)[0])), hi = Math.max(0.01, ...rows.map(r => sums(r)[1]));
+  const pos = x => (x - lo) / (hi - lo) * 100;
+  return rows.map(r => {
+    const segs = r.segs || [{v: r.v, c: r.c}];
+    let up = 0, dn = 0, h = '';
+    segs.forEach(s => {
+      if (!s.v) return;
+      const a = s.v > 0 ? up : dn + s.v, b = s.v > 0 ? up + s.v : dn;
+      s.v > 0 ? up += s.v : dn += s.v;
+      h += `<i style="left:${pos(a).toFixed(2)}%;width:${(pos(b) - pos(a)).toFixed(2)}%;background:${s.c}"></i>`;
+    });
+    if (lo < 0) h += `<span class="z" style="left:${pos(0).toFixed(2)}%"></span>`;
+    return `<div class="br${r.hi_ ? ' hi' : ''}"><span class="l">${esc(r.l)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span><span class="t">${h}</span><span class="val">${pm(r.tot ?? r.v).replace('+', opt && opt.noplus ? '' : '+')}</span></div>`;
+  }).join('');
+}
+const ink = 'var(--ink)', red = 'var(--red)', g1 = 'var(--g1)', g2 = 'var(--g2)', g3 = 'var(--g3)';
+const tierTag = l => `<span class="tag ${l}">${{for: 'Clear signal', mixed: 'Suggestive', against: 'No signal'}[l]}</span>`;
+const chanceTxt = (c, right) => !right ? 'It is moving the wrong way.' :
+  `Chance alone would produce a reading this strong about ${c}% of the time. A clear signal needs 5% or less${c <= 5 ? ', and this clears it.' : c <= 20 ? ', so this is a hint, not proof.' : ', so this is ordinary noise.'}`;
+
+// reason 1: pace
+const eras = K.prod.eras;
+const r1 = {
+  h: {for: 'Productivity is clearly growing faster.', mixed: 'Productivity is growing faster, but luck could still explain it.', against: "Productivity isn't growing faster than normal."}[L.pace],
+  p: `Output per hour has grown ${nfb.now.toFixed(1)}% a year since the end of 2023, against ${nfb.trend.toFixed(1)}% in 2004–19. ${chanceTxt(nfb.chance, nfb.now > nfb.trend)} For scale, the 1996–2003 internet boom ran at ${eras.find(e => e.label.startsWith('1996')).pace.toFixed(1)}%.`,
+  ch: `<div class="ch"><p class="ct">Output per hour, % a year</p>${bars(eras.map(e => ({l: e.label, v: e.pace, c: e.label === 'Since 2023' ? red : e.label === '2004–19' ? g1 : g3, hi_: e.label === 'Since 2023' || e.label === '2004–19'})), {noplus: 1})}<p class="note">Nonfarm business sector, BLS, through ${qLab(nfb.last)}.</p></div>`};
+
+// reason 2: working smarter
+const A = K.acct.eras, now = A.at(-1), boom = A.find(e => e.label.startsWith('1996')), base = A.find(e => e.label === '2004–19');
+const segs = e => [{v: e.eff, c: red}, {v: e.capital, c: ink}, {v: e.labor, c: g2}, {v: e.util, c: g3}];
+const r2 = {
+  h: {for: "And it's coming from working smarter.", mixed: 'There are hints of working smarter, not yet enough to trust.',
+      against: L.pace === 'against' ? 'And no one is working smarter.' : "But it isn't coming from working smarter."}[L.efficiency],
+  p: `If AI is doing the work, it should show up as underlying efficiency: more output from the same people and machines. That has grown about ${f1(sf.since2023)}% a year since the end of 2023 (likely somewhere between ${f1(sf.lo90)}% and ${f1(sf.hi90)}%), against ${f1(sf.trend)}% in 2004–19 and ${f1(boom.eff)}% in the internet boom. ${sf.since2023 > sf.trend ? chanceTxt(sf.chance, true) : 'It is running below its old average.'} What's driving growth instead is more equipment per worker (${f1(now.capital)} points) and working people and machines harder (${f1(now.util)} points), and harder work fades.`,
+  ch: `<div class="ch"><p class="ct">Where the growth comes from, points a year</p><div class="lg"><span><i style="background:${red}"></i>Working smarter</span><span><i style="background:${ink}"></i>More equipment</span><span><i style="background:${g2}"></i>Better-skilled workers</span><span><i style="background:${g3}"></i>Working harder</span></div>${bars([boom, base, now].map(e => ({l: e.label, segs: segs(e), tot: e.lp, hi_: e === now})), {noplus: 1})}<p class="note">SF Fed growth accounting through ${qLab(K.acct.last)}. The number is total growth in output per hour.</p></div>`};
+
+// reason 3: industries
+const rows = SE.rows.slice().sort((a, b) => b.diff - a.diff);
+const users = SE.rows.filter(r => r.group === 'users').map(r => r.name.toLowerCase()), hands = SE.rows.filter(r => r.group === 'handson').map(r => r.name.toLowerCase());
+const lst = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+const GL = {users: 'heavy AI user', handson: 'hands-on', producers: 'makes AI', other: 'not in the test'};
+const r3 = {
+  h: {for: 'AI-heavy industries are pulling ahead.', mixed: 'AI-heavy industries are pulling ahead, a hint.', against: "AI-heavy industries aren't pulling ahead."}[L.industries],
+  p: `If AI is behind it, the speed-up should be biggest where AI is used most. Since 2023, ${lst(users)} ${SE.gap >= 0 ? 'sped up' : 'slowed'} ${Math.abs(SE.gap).toFixed(1)} points more than hands-on ${lst(hands)}, each against its own 2010–19 pace. ${chanceTxt(SE.chance, SE.gap > 0)}`,
+  ch: `<div class="ch"><p class="ct">Speed-up in output per hour vs each industry's 2010–19 pace, points</p><div class="lg"><span><i style="background:${red}"></i>Heavy AI users</span><span><i style="background:${g1}"></i>Hands-on</span><span><i style="background:${g3}"></i>Not in the test</span></div>${bars(rows.map(r => ({l: r.name, sub: GL[r.group], v: r.diff, c: r.group === 'users' ? red : r.group === 'handson' ? g1 : g3, hi_: r.group === 'users' || r.group === 'handson'})))}<p class="note">BEA industry data through ${qLab(SE.last)}. Information makes AI rather than just using it, so the test leaves it out.</p></div>`};
+
+$('reasons').innerHTML = [[L.pace, r1], [L.efficiency, r2], [L.industries, r3]].map(([l, r], i) =>
+  `<article class="rsn"><span class="n">${i + 1}</span><div>${tierTag(l)}<h2>${esc(r.h)}</h2><p>${esc(r.p)}</p>${r.ch}</div></article>`).join('');
+
+/* ---------- what would change it ---------- */
+const flip = [];
+flip.push(nfb.chance <= 5 ? `The pace test is already a clear signal. It stays one as long as output per hour keeps growing near ${nfb.now.toFixed(1)}% a year.`
+  : `<b>For the pace test to turn clear</b>, the next quarter would need productivity growth of about ${W.nextQForClear.toFixed(1)}% at an annual rate. The latest quarter was ${K.prod.latestQ.toFixed(1)}%.`);
+flip.push(sf.chance <= 5 ? 'Working smarter is already a clear signal.'
+  : `<b>For working smarter to count even as a hint</b>, underlying efficiency would need to grow about ${W.effNextQForSuggestive.toFixed(1)}% at an annual rate next quarter${W.effMaxQ0419 && W.effNextQForSuggestive > W.effMaxQ0419 ? `, more than any single quarter in 2004–19 (the best was ${W.effMaxQ0419.toFixed(1)}%). So this answer won't flip on one good quarter. It takes a run of them` : ''}.`);
+flip.push(`<b>The rule:</b> two clear signals out of three makes it “Early signs”, and all three makes it “Showing up”. Today there ${X.testsFor === 1 ? 'is' : 'are'} ${X.testsFor} clear and ${X.testsSuggestive} suggestive.`);
+$('flip').innerHTML = flip.map(x => `<li>${x}</li>`).join('');
+const next = D.calendar.filter(r => !/^\d{4}-\d{2}-\d{2}$/.test(r[0]) || r[0] >= D.asOf).slice(0, 4);
+$('cal').innerHTML = '<caption class="sec-h" style="text-align:left;border:0;margin:18px 0 4px;padding:0">Next data</caption>' +
+  next.map(r => `<tr><td>${esc(dShort(r[0]))}</td><td>${esc(r[1])}<span>${esc(r[2])}</span></td></tr>`).join('');
+
+/* ---------- this week ---------- */
 $('headline').textContent = C.headline || '';
-const lvl = (c,right) => !right||c==null||c>20 ? ['none','No signal'] : c<=5 ? ['clear','Clear signal'] : ['sugg','Suggestive'];
-const pos = c => c==null?4:c>=100?2:c>20?2+(100-c)/80*48:c>5?50+(20-c)/15*30:80+(5-c)/5*18;
-const MT=[
-  ['Pace since 2023', `${X.nfb.now.toFixed(1)}%/yr vs ${X.nfb.trend.toFixed(1)}% in 2004–19`, X.nfb.chance, X.nfb.now>X.nfb.trend],
-  ['Working smarter', `underlying efficiency ${neg(X.sf.since2023)}%/yr vs ${X.sf.trend.toFixed(1)}%`, X.sf.chance, X.sf.since2023>X.sf.trend],
-  ['AI users pulling ahead', `office-heavy vs hands-on industries, ${sgn(SE.gap)} pts`, SE.chance, SE.gap>0]];
-$('meters').innerHTML = MT.map(([n,s,c,right])=>{const [k,t]=lvl(c,right);const p=right?pos(c):3;
-  return `<div class="meter"><div class="nm">${esc(n)}<small>${esc(s)}</small></div>
-  <div class="scale" role="img" aria-label="${esc(n)}: ${esc(t)}, chance ${c}%"><span class="z z1"></span><span class="z z2"></span><span class="z z3"></span>
-  <span class="tk" style="left:50%">20%</span><span class="tk" style="left:80%">5%</span>
-  <span class="nd" style="left:${p.toFixed(1)}%;background:var(--${k})"></span></div>
-  <div class="tier" style="color:var(--${k})">${t}<small>chance ${c}%</small></div></div>`}).join('');
+$('bottom').textContent = C.bottomLine || '';
+$('changed').textContent = C.changed || '';
 
-/* ---------- vital signs ---------- */
-const spark=(vals,color)=>{vals=vals.filter(v=>v!=null);if(vals.length<3)return '';const w=120,h=26,lo=Math.min(...vals),hi=Math.max(...vals),xs=i=>2+i*(w-6)/(vals.length-1),ys=v=>h-3-(v-lo)/((hi-lo)||1)*(h-6);
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${vals.map((v,i)=>(i?'L':'M')+xs(i).toFixed(1)+' '+ys(v).toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/><circle cx="${xs(vals.length-1)}" cy="${ys(last(vals))}" r="2.6" fill="${color}"/></svg>`};
-const chg=(d,txt,unit='')=>`<b class="${d>0?'up':d<0?'down':''}">${sgn(d)}${unit} ${esc(txt)}</b>`;
-const sig=c=>{const [k,t]=lvl(c,true);return `<span><span class="dot" style="background:var(--${k})"></span>${t}</span>`};
-function grid(){
-  const s1=css('--s1');
-  const tw=X.chances||{};
-  const T=[
-    ['h','Is it showing up in output?'],
-    ['Output per hour',X.nfb.now.toFixed(1)+'%','/yr',`since end-2023, to ${qLab(X.nfb.last)}`,chg(X.nfb.now-X.nfb.trend,'vs 2004–19'),spark(P.roll.slice(-24).map(r=>r[1]),s1)],
-    ['Latest quarter',P.latestQ.toFixed(1)+'%','ann.',qLab(P.last),`<span>${P.shareQuartersAsFast}% of 2004–19 quarters as fast</span>`,spark(P.quarters.map(r=>r[1]),s1)],
-    ['Underlying efficiency',neg(X.sf.since2023)+'%','/yr',`since end-2023, to ${qLab(X.sf.lastQ)}`,chg(X.sf.since2023-X.sf.trend,'vs 2004–19'),spark(X.decomp.map(r=>r.utilAdj),s1)],
-    ['AI users vs hands-on',sgn(SE.gap),'pts',`speed-up gap, ${qLab(SE.last)}`,chg(SE.gap-SE.gapYearAgo,'vs a year ago'),''],
-    ['h','Is AI being put to work?'],
-    ['Workers using AI',Math.round(AW.now)+'%','',MON[+AW.date.slice(5,7)-1]+' '+AW.date.slice(0,4),chg(AW.avg2-AW.yearAgoAvg2,'y/y',' pts'),spark(AW.series.map(r=>r[1]),s1)],
-    ['Tech investment / payroll',MO.ratio.toFixed(1)+'%','',`${qLab(MO.last)}${MO.ratio>MO.maxPre2023?', record':''}`,chg(MO.ratio-MO.yearAgo,'y/y',' pts'),spark(MO.series.slice(-60).map(r=>r[1]),s1)],
-    ['IT capital per hour',accNow.itcap!=null?accNow.itcap.toFixed(1):'n/a','pts/yr',`added to growth since end-2023`,accNow.itcap!=null&&accEarly.itcap!=null?chg(accNow.itcap-accEarly.itcap,'vs 2004–19'):'',''],
-    ['Tech investment → GDP',(CX.last4.ipe+CX.last4.sw).toFixed(1),'pts',`of growth, 4 qtrs to ${qLab(CX.last)}`,`<span>dot-com peak ${CX.peak4q90s.toFixed(1)}</span>`,spark(CX.years.slice(-20).map(y=>(y.ipe||0)+(y.sw||0)),s1)],
-  ];
-  $('grid').innerHTML=T.map(r=>r[0]==='h'?`<div class="grp-h">${esc(r[1])}</div>`:`<div class="t"><span class="l">${esc(r[0])}</span><span class="n">${esc(r[1])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><span class="p">${esc(r[3])}</span><span class="c">${r[4]}</span>${r[5]}</div>`).join('');
-}
-$('bottom').textContent = C.bottomLine;
-$('changed').textContent = C.changed;
-
-/* ---------- chart words ---------- */
-$('h1').textContent = `Three-year growth is ${P.latest3y.toFixed(1)}% a year: ${P.latest3y>P.trend?'faster than 2004–19':'no faster than 2004–19'}${P.latest3y>P.bandHi?', and beyond normal swings':', but within normal swings'}`;
-$('s1').textContent = `Source: BLS via FRED, through ${qLab(P.last)}.`;
-$('f1').textContent = `${qLab(P.last)}: ${P.latestQ.toFixed(1)}% at an annual rate; ${P.shareQuartersAsFast}% of quarters in 2004–19 were at least as fast, so one quarter says little on its own. Since the end of 2023 growth has averaged ${P.since2023.toFixed(1)}% a year, against ${P.trend.toFixed(1)}% in 2004–19, ${P.boom.toFixed(1)}% in the 1996–2003 boom and ${P.golden.toFixed(1)}% in 1948–73. Chance alone would produce a gap that size above the old trend about ${P.chance}% of the time (${tier(P.chance)}).`;
-const itUp=(accNow.itcap!=null&&accEarly.itcap!=null)?accNow.itcap-accEarly.itcap:null;
-$('h2').textContent = accNow.capital+accNow.util>0.6*accNow.lp ? `Since 2023, more capital and harder work explain most of the gain; working smarter is too noisy to read` : `Since 2023, working smarter accounts for ${Math.round(accNow.eff/accNow.lp*100)}% of the gains`;
-$('s2').textContent = `Source: SF Fed (Fernald), through ${qLab(A.last)}.`;
-$('f2').textContent = `Since the end of 2023: ${accNow.lp.toFixed(1)}% a year = ${accNow.capital.toFixed(1)} more capital per hour (${accNow.itcap!=null?`${accNow.itcap.toFixed(1)} IT, ${accNow.othcap.toFixed(1)} other`:''}) + ${accNow.labor.toFixed(1)} workforce skills + ${neg(accNow.util)} utilization + ${neg(accNow.eff)} underlying efficiency. IT capital added ${accEarly.itcap!=null?accEarly.itcap.toFixed(1):'n/a'} in 2004–19 and ${accBoom.itcap!=null?accBoom.itcap.toFixed(1):'n/a'} in the 1996–2003 boom, when efficiency added ${accBoom.eff.toFixed(1)}. Efficiency's 90% range since 2023 is ${neg(X.sf.lo90)} to ${neg(X.sf.hi90)}% a year. The SF Fed's output measure averages the product and income sides of GDP, so its total differs a little from chart 1.`;
-/* industry bars: the counted test */
-{ const rows=SE.rows, G2=[['users','AI users (proxy): professional & business services',1],['handson','Hands-on industries',1],['other','Other, not counted',0],['producers','Builds and sells AI, shown apart',0]];
-  const mx=Math.max(...rows.map(r=>Math.abs(r.diff)))*1.05, x=v=>50+v/mx*50;
-  const s1=css('--s1'),s2=css('--s2'),ref=css('--ref');
-  let h='';G2.forEach(([g,lab,counted])=>{const rr=rows.filter(r=>r.group===g).sort((a,b)=>b.diff-a.diff);if(!rr.length)return;h+=`<div class="ig">${esc(lab)}</div>`;
-    rr.forEach(r=>{const a=Math.min(x(0),x(r.diff)),w=Math.abs(x(r.diff)-x(0));const c=g==='users'?s1:g==='handson'?s2:ref;
-      h+=`<div class="ir${counted?'':' dim'}"><span>${esc(r.name)}</span><span class="tr2"><span class="ax" style="left:50%"></span><span class="br" style="left:${a.toFixed(1)}%;width:${Math.max(w,.6).toFixed(1)}%;background:${c}${counted?'':';opacity:.55'}"></span></span><span class="vv">${sgn(r.diff)}</span></div>`});});
-  const [k,t]=lvl(SE.chance,SE.gap>0);
-  h+=`<p class="gapline"><b>AI users minus hands-on average: ${sgn(SE.gap)} points</b> (${sgn(SE.gapYearAgo)} a year ago). Only ${SE.shareWider}% of 2010–19 stretches showed a gap this wide: <b style="color:var(--${k})">${t.toLowerCase()}</b>. Dropping any one hands-on industry still leaves ${sgn(SE.gapLeaveOneOut)}.</p>`;
-  $('ind').innerHTML=h;
-  $('h3i').textContent = SE.gap>0 ? (SE.chance<=5?`Office-heavy services are speeding up more than hands-on industries`:SE.chance<=20?`Office-heavy services are speeding up more than hands-on industries: suggestive, not yet clear`:`Office-heavy services aren't clearly pulling ahead`) : `Office-heavy services are not pulling ahead`;
-  $('s3').textContent = `Points a year, ${qLab(SE.last)}. Sources: BEA value added by industry, BLS hours, via FRED.`;
-}
-const fx=I.fitExInfo, pre=I.pre, vsp=I.vsPre;
-const rc=fx?Math.max(fx.chance,fx.robustChance??fx.chance):null, predates=pre&&vsp&&(pre.slope10>0&&(pre.chance<=20||vsp.chance>20));
-$('h3').textContent = fx ? (fx.r>0 ? (predates?`Industries that use more AI are speeding up more, but the pattern was there before AI use took off`:`Industries where more workers use AI are speeding up more`) : `Industries that use AI more are not speeding up more`) : '';
-$('f3').textContent = fx ? `Each dot is an industry: AI use at work across, speed-up vs 2010–19 up. Leaving out Information, each 10 points more AI use goes with ${sgn(fx.slope10)} points faster growth across ${fx.n} industries (chance ${fx.chance}%, up to ${fx.robustChance}% dropping one).${pre?` The same comparison for 2019–23, before AI use at work, already shows ${sgn(pre.slope10)} (chance ${pre.chance}%); against each industry's own 2019–23 pace today's slope is ${sgn(vsp.slope10)} (chance ${vsp.chance}%).`:''} Found after looking at the data, so it doesn't count.` : '';
-const L4=CX.last4, gross=L4.ipe+L4.sw;
-$('h4').textContent = gross>=CX.peak4q90s*0.9 ? `Tech investment is adding ${gross.toFixed(1)} points a year to GDP growth, about as much as at the dot-com peak` : `Tech investment added ${gross.toFixed(1)} points to GDP growth over the past year`;
-$('s4').textContent = `Source: BEA via FRED, through ${qLab(CX.last)}. Latest year (lighter) is partial.`;
-$('f4').textContent = `Over the four quarters to ${qLab(CX.last)}: equipment ${sgn(L4.ipe)} and software ${sgn(L4.sw)} points, out of ${L4.gdp.toFixed(1)}% GDP growth. The best four quarters of the late 1990s added ${CX.peak4q90s.toFixed(1)} (to ${qLab(CX.peak4q90sEnd)}). Much of the equipment is made abroad (real computer imports ${CX.importsRealYoy!=null?'up '+CX.importsRealYoy.toFixed(0)+'%':'up sharply'} over the year), so it adds less to U.S. output than the bars suggest. Data-center buildings and power are not included.`;
-const of=OC&&OC.fit, orc=of?Math.max(of.chanceNeg,of.robustChanceNeg):null;
-$('h5').textContent = of ? (of.slope10<0 && orc<=20 ? `Jobs are growing more slowly where AI use is higher` : `Jobs are not shrinking faster in occupations that use AI more`) : '';
-$('f5o').textContent = of ? `Each dot is an occupation group: AI use across, employment growth since the end of 2023 minus all groups up. Each 10 points more AI use goes with ${sgn(of.slope10,2)} points a year (correlation ${neg(of.r,2)}); chance alone would produce a slope that ${of.slope10<0?'negative':'positive'} about ${of.slope10<0?of.chanceNeg:of.chance}% of the time. Compared with all occupations because the survey's codes changed in 2020. Source: BLS household survey and St. Louis Fed survey.` : '';
-$('h5b').textContent = G ? (G.gap>G.gapMax0019 ? (G.gapDec2022>G.gapMax0019?`Young graduates' unemployment is unusually high, but the gap opened before AI use took off`:`Young graduates' unemployment is unusually high next to all workers'`) : `Young graduates' job market is within its usual range`) : '';
-$('f5').textContent = G ? `Unemployment, 12-month averages. ${G.last}: graduates 20–24 ${G.young.toFixed(1)}%, everyone 20–24 ${G.allYoung.toFixed(1)}%, all workers ${G.all.toFixed(1)}%. Graduates are ${G.gap.toFixed(1)} points above all workers (${G.gapDec2022.toFixed(1)} at the end of 2022; at most ${G.gapMax0019.toFixed(1)} in 2000–19). Their edge over other young workers has narrowed within noise (${tier(G.chance)}). Source: BLS via FRED.` : '';
-$('h6').textContent = SH.recordLow ? `Workers' share of business income is at a record low` : `Workers' share of business income is ${SH.now<SH.at2019?'below':'above'} its 2019 level`;
-$('f6').textContent = `Labor share, nonfarm business, index 2017 = 100: ${SH.now.toFixed(1)}${SH.recordLow?`, the lowest since the series began in ${SH.since}`:''}. Since the end of 2023 it has fallen ${Math.abs(SH.pace).toFixed(1)}% a year, against ${Math.abs(SH.trend).toFixed(1)}% in 2004–19 (chance ${SH.chance}%, ${tier(SH.chance)}). A fast productivity quarter pulls it down until pay catches up. Source: BLS via FRED.`;
-
-
-/* ---------- chart kit ---------- */
-let Wd=900,H=320; const narrow=()=>Wd<560;
-const scale=(d0,d1,r0,r1)=>v=>r0+(v-d0)/(d1-d0)*(r1-r0);
-const path=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-function ticks(lo,hi,step){const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(6));return t}
-function setSvg(id,inner,alt,h){const s=$(id);s.setAttribute('viewBox',`0 0 ${Wd} ${h||H}`);s.setAttribute('height',h||H);s.setAttribute('role','img');s.setAttribute('aria-label',alt);s.innerHTML=inner}
-function legend(id,items){$(id).innerHTML=items.map(([lab,c,kind])=>`<span><i class="${kind||''}" style="--c:${c}"></i>${esc(lab)}</span>`).join('')}
-function frame(M,xs,ys,xt,yt,yfmt,xfmt){
-  let g='';
-  yt.forEach(v=>{const y=ys(v);g+=`<line class="${v===0?'zero':'grid'}" x1="${M.l}" x2="${Wd-M.r}" y1="${y}" y2="${y}"/><text x="${M.l-6}" y="${y+4}" text-anchor="end">${yfmt(v)}</text>`});
-  xt.forEach(v=>{const x=xs(v);g+=`<text x="${x}" y="${H-8}" text-anchor="middle">${xfmt?xfmt(v):v}</text>`});
-  return g;
-}
-function recShade(M,xs,x0,x1){const c=css('--rec');return K.recessions.filter(r=>r[1]>x0&&r[0]<x1).map(r=>{const a=xs(Math.max(r[0],x0)),b=xs(Math.min(r[1],x1));return `<rect x="${a}" y="${M.t}" width="${Math.max(b-a,1.5)}" height="${H-M.b-M.t}" fill="${c}"/>`}).join('')}
-function tipAt(fig,html,px,py){const t=fig.querySelector('.tip');t.innerHTML=html;t.style.display='block';const fw=fig.clientWidth,tw=t.offsetWidth,th=t.offsetHeight;let x=px+14;if(x+tw>fw-4)x=px-tw-14;if(x<4)x=4;let y=py-th-10;if(y<4)y=py+14;t.style.left=x+'px';t.style.top=y+'px'}
-function tipOff(fig){fig.querySelector('.tip').style.display='none'}
-const row=(c,lab,val)=>`<div class="tr"><span><i style="--c:${c}"></i>${esc(lab)}</span><b>${esc(val)}</b></div>`;
-/* crosshair for line charts: snaps to the nearest x across all series */
-function crosshair(id,M,xs,ys,xsAll,rowsAt,headAt){
-  const svg=$(id),fig=svg.parentElement;const ns='http://www.w3.org/2000/svg';
-  const vl=document.createElementNS(ns,'line');vl.setAttribute('y1',M.t);vl.setAttribute('y2',H-M.b);vl.setAttribute('stroke',css('--faint'));vl.style.display='none';svg.appendChild(vl);
-  const hit=document.createElementNS(ns,'rect');hit.setAttribute('x',M.l);hit.setAttribute('y',M.t);hit.setAttribute('width',Wd-M.l-M.r);hit.setAttribute('height',H-M.t-M.b);hit.setAttribute('fill','transparent');svg.appendChild(hit);
-  const move=e=>{const r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)*Wd/r.width;let best=0,bd=1e9;xsAll.forEach((x,i)=>{const d=Math.abs(xs(x)-sx);if(d<bd){bd=d;best=i}});
-    const x=xs(xsAll[best]);vl.setAttribute('x1',x);vl.setAttribute('x2',x);vl.style.display='';
-    tipAt(fig,`<div class="th">${esc(headAt(best))}</div>`+rowsAt(best),(x*r.width/Wd)+(r.left-fig.getBoundingClientRect().left),e.clientY-fig.getBoundingClientRect().top)};
-  hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);
-  hit.addEventListener('pointerleave',()=>{vl.style.display='none';tipOff(fig)});
-}
-function hoverMarks(id,sel,html){const svg=$(id),fig=svg.parentElement;svg.querySelectorAll(sel).forEach(el=>{
-  const show=e=>{const fr=fig.getBoundingClientRect();tipAt(fig,html(el),e.clientX-fr.left,e.clientY-fr.top)};
-  el.addEventListener('pointermove',show);el.addEventListener('pointerdown',show);el.addEventListener('pointerleave',()=>tipOff(fig));})}
-function table(id,head,rows){$(id).innerHTML='<table><tr>'+head.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('')+'</table>'}
-const fmtQ=x=>{const y=Math.floor(x),q=Math.floor((x-y)*4)+1;return `Q${q} ${y}`};
-const fmtM=x=>{const y=Math.floor(x+1e-6),m=Math.round((x-y)*12-0.5);return `${MON[Math.max(0,Math.min(11,m))]} ${y}`};
-
-function draw(){
-  Wd=Math.max(300,Math.round($('c1').parentElement.clientWidth-16)); H=narrow()?260:340;
-  const s1=css('--s1'),s2=css('--s2'),s3=css('--s3'),s4=css('--s4'),ref=css('--ref'),ink=css('--ink'),panel=css('--panel'),muted=css('--muted');
-  grid();
-
-  /* 1. productivity, rolling 3-year */
-  { const M={l:40,r:narrow()?44:56,t:40,b:28};
-    const x0=narrow()?1990:1950; const pts=P.roll.map(([q,v])=>[toX(q),v]).filter(p=>p[0]>=x0); const x1=last(pts)[0];
-    const lo=Math.floor(Math.min(...pts.map(p=>p[1]))), hi=Math.ceil(Math.max(...pts.map(p=>p[1])));
-    const xs=scale(x0,x1,M.l,Wd-M.r), ys=scale(lo,hi,H-M.b,M.t);
-    let g=recShade(M,xs,x0,x1)+frame(M,xs,ys,ticks(x0,x1,10),ticks(lo,hi,narrow()?2:1),v=>v+'%');
-    const bandA=2004;g+=`<rect x="${xs(bandA)}" y="${ys(P.bandHi)}" width="${xs(x1)-xs(bandA)}" height="${ys(P.bandLo)-ys(P.bandHi)}" fill="${s1}" opacity=".1"/>`;
-    P.eras.filter(e=>toX(e.b)>x0).forEach(e=>{const a=Math.max(toX(e.a)+0.125,x0),b=Math.min(toX(e.b)+0.125,x1),y=ys(e.pace),xa=xs(a),xb=xs(b),xm=(xa+xb)/2;
-      g+=`<line x1="${xa}" x2="${xb}" y1="${y}" y2="${y}" stroke="${ref}" stroke-width="2"/>`;
-      g+=`<line x1="${xa}" x2="${xa}" y1="6" y2="${M.t-4}" stroke="${css('--line')}"/>`;
-      const nm=narrow()?e.label.replace('Since 2023','Now').replace(/(\d{2})(\d{2})–(\d{2,4})/,(m,a,b,c)=>"'"+b+'–'+String(c).slice(-2)):e.label;
-      const isLast=e===last(P.eras), tx=isLast?xb+M.r-4:xm, an=isLast?'end':'middle';
-      if(isLast||xb-xa>(narrow()?22:40)) g+=`<text x="${tx}" y="${M.t-22}" text-anchor="${an}">${nm}</text><text x="${tx}" y="${M.t-8}" text-anchor="${an}" class="lab">${e.pace.toFixed(1)}%</text>`;});
-    g+=`<path d="${path(pts.map(p=>[xs(p[0]),ys(p[1])]))}" fill="none" stroke="${s1}" stroke-width="2" stroke-linejoin="round"/>`;
-    const e=last(pts);g+=`<circle cx="${xs(e[0])}" cy="${ys(e[1])}" r="4.5" fill="${s1}" stroke="${panel}" stroke-width="2"/><text x="${xs(e[0])+8}" y="${ys(e[1])+4}" class="lab">${e[1].toFixed(1)}%</text>`;
-    setSvg('c1',g,`Three-year productivity growth since 1950; now ${e[1].toFixed(1)}%. Era averages: ${P.eras.map(e=>e.label+' '+e.pace+'%').join(', ')}.`);
-    legend('lg1',[['3-year growth',s1],['Era average (labeled above)',ref],['Normal range around the 2004–19 trend',s1,'wash'],['Recession',css('--faint'),'wash']]);
-    crosshair('c1',M,xs,ys,pts.map(p=>p[0]),i=>row(s1,'3-year growth',pts[i][1].toFixed(1)+'%')+row(ref,'Era average',(P.eras.find(e=>toX(e.a)<pts[i][0]&&pts[i][0]<=toX(e.b)+0.25)||{pace:NaN}).pace.toFixed(1)+'%'),i=>'3 years to '+qLab(P.roll[i][0]));
-    table('t1',['Era','From','To','Growth, %/yr'],P.eras.map(e=>[e.label,qLab(e.a),qLab(e.b),e.pace.toFixed(2)]));
-  }
-
-  /* 2. growth accounting, stacked by era */
-  { const M={l:40,r:12,t:22,b:narrow()?40:28}; const comps=[['eff','Underlying efficiency',s1],['itcap','IT capital per hour',s2],['othcap','Other capital per hour',ref],['labor','Workforce skills',s3],['util','Utilization (working harder)',s4]];
-    const E=A.eras; let top=0,bot=0;E.forEach(e=>{let u=0,d=0;comps.forEach(([k])=>{e[k]>=0?u+=e[k]:d+=e[k]});top=Math.max(top,u,e.lp);bot=Math.min(bot,d)});
-    const lo=Math.floor(bot*2)/2, hi=Math.ceil(top+0.3); const band=(Wd-M.l-M.r)/E.length, bw=Math.min(narrow()?28:46,band*0.55);
-    const ys=scale(lo,hi,H-M.b,M.t); let g='';
-    ticks(lo,hi,1).forEach(v=>{const y=ys(v);g+=`<line class="${v===0?'zero':'grid'}" x1="${M.l}" x2="${Wd-M.r}" y1="${y}" y2="${y}"/><text x="${M.l-6}" y="${y+4}" text-anchor="end">${v}</text>`});
-    E.forEach((e,i)=>{const cx=M.l+band*(i+0.5),x=cx-bw/2;let u=0,d=0;
-      comps.forEach(([k,lab,c],j)=>{const v=e[k];if(Math.abs(v)<0.005)return;let y0,y1;if(v>=0){y0=ys(u+v);y1=ys(u);u+=v}else{y0=ys(d);y1=ys(d+v);d+=v}
-        const h=Math.max(y1-y0-2,1);g+=`<rect class="mk" data-i="${i}" data-k="${j}" x="${x}" y="${y0+1}" width="${bw}" height="${h}" rx="2" fill="${c}"/>`;});
-      const yt=ys(e.lp);g+=`<line x1="${x-5}" x2="${x+bw+5}" y1="${yt}" y2="${yt}" stroke="${ink}" stroke-width="2"/><text x="${cx}" y="${Math.min(yt,ys(u))-7}" text-anchor="middle" class="lab">${e.lp.toFixed(1)}</text>`;
-      const lab=narrow()?e.label.replace('Since 2023','Since\n2023').replace('–','–\n'):e.label;
-      lab.split('\n').forEach((s,k)=>{g+=`<text x="${cx}" y="${H-(narrow()?22:8)+k*13}" text-anchor="middle"${e.label==='Since 2023'?' class="lab"':''}>${s}</text>`});});
-    setSvg('c2',g,'Sources of productivity growth by era. '+E.map(e=>`${e.label}: total ${e.lp}, efficiency ${e.eff}, IT capital ${e.itcap}, other capital ${e.othcap}, skills ${e.labor}, utilization ${e.util}`).join('; '));
-    legend('lg2',[...comps.map(([,l,c])=>[l,c,'box']),['Total (output per hour)',ink]]);
-    hoverMarks('c2','.mk',el=>{const e=E[+el.dataset.i];return `<div class="th">${esc(e.label)}</div>`+comps.map(([k,l,c])=>row(c,l,neg(e[k],2))).join('')+row(ink,'Total',e.lp.toFixed(2))});
-    table('t2',['Era','Total','Efficiency','IT capital','Other capital','Skills','Utilization'],E.map(e=>[e.label,e.lp.toFixed(2),e.eff.toFixed(2),e.itcap==null?'n/a':e.itcap.toFixed(2),e.othcap==null?'n/a':e.othcap.toFixed(2),e.labor.toFixed(2),e.util.toFixed(2)]));
-  }
-
-  /* scatter kit: AI use across, change up; used by charts 3 and 5 */
-  function scatter(id,Pp,fit,o){ const M={l:40,r:16,t:14,b:34}; const Hs=narrow()?320:380, Hold=H; H=Hs;
-    const x0=Math.floor(Math.min(...Pp.map(p=>p.use))/10)*10-5, x1=Math.ceil(Math.max(...Pp.map(p=>p.use))/10)*10;
-    const lo=Math.floor(Math.min(...Pp.map(p=>p.speed))-0.5), hi=Math.ceil(Math.max(...Pp.map(p=>p.speed))+0.5);
-    const xs=scale(x0,x1,M.l,Wd-M.r), ys=scale(lo,hi,H-M.b,M.t);
-    let g=frame(M,xs,ys,ticks(x0+5,x1,10),ticks(lo,hi,1),v=>sgn(v,0),v=>v+'%');
-    g+=`<text x="${Wd-M.r}" y="${H-22}" text-anchor="end">AI use at work →</text>`;
-    if(fit){const xa=x0+2,xb=x1-2;g+=`<line x1="${xs(xa)}" x2="${xs(xb)}" y1="${ys(fit.intercept+fit.slope10/10*xa)}" y2="${ys(fit.intercept+fit.slope10/10*xb)}" stroke="${s1}" stroke-width="1.5" stroke-dasharray="5 4" opacity=".8"/>`;}
-    const dots=Pp.map(p=>[xs(p.use),ys(p.speed)]), boxes=[];
-    const hits=(b)=>boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])||dots.some(([dx,dy])=>dx>b[0]-7&&dx<b[2]+7&&dy>b[1]-7&&dy<b[3]+7)||b[0]<M.l||b[2]>Wd-2||b[1]<0||b[3]>H-M.b;
-    Pp.forEach((p,i)=>{const x=xs(p.use),y=ys(p.speed);
-      g+= p.producer?`<circle cx="${x}" cy="${y}" r="5.5" fill="${panel}" stroke="${s2}" stroke-width="2.5"/>`:`<circle cx="${x}" cy="${y}" r="5.5" fill="${s1}" stroke="${panel}" stroke-width="2"/>`;
-      g+=`<circle class="mk" data-i="${i}" cx="${x}" cy="${y}" r="14" fill="transparent"/>`;
-      const nm=narrow()&&o.short?o.short(p.name):p.name; const tw=nm.length*6.7, th=12;
-      const cands=[[x+10,y-th/2,'start'],[x-10-tw,y-th/2,'end'],[x-tw/2,y-th-9,'middle'],[x-tw/2,y+9,'middle'],[x+10,y-th-6,'start'],[x-10-tw,y-th-6,'end'],[x+10,y+6,'start'],[x-10-tw,y+6,'end'],[x+6-tw,y-th-9,'end'],[x+6-tw,y+9,'end'],[x-6,y-th-9,'start'],[x-6,y+9,'start']];
-      const c=cands.find(([bx,by])=>!hits([bx,by,bx+tw,by+th]))||cands[x<Wd*0.6?0:1];
-      dots.splice(i,1,[-99,-99]); const [bx,by,an]=c; boxes.push([bx,by,bx+tw,by+th]); dots.splice(i,1,[x,y]);
-      const tx=an==='start'?bx:an==='end'?bx+tw:bx+tw/2;
-      g+=`<text x="${tx}" y="${by+th-2}" text-anchor="${an}" class="halo lab">${esc(nm)}</text>`;});
-    setSvg(id,g,o.alt,Hs); H=Hold;
-    hoverMarks(id,'.mk',el=>{const p=Pp[+el.dataset.i];return `<div class="th">${esc(p.name)}</div>`+o.tip(p)});
-  }
-
-  /* 3. industries */
-  { const Pp=I.points;
-    scatter('c3',Pp,fx,{alt:'Industries by AI use and productivity speed-up: '+Pp.map(p=>`${p.name} ${p.use}% use, ${p.speed} points`).join('; '),
-      short:n=>n.replace('Professional, scientific & technical','Prof. & technical').replace('Transportation & warehousing','Transport').replace('Leisure & hospitality','Leisure').replace('Education & health','Educ. & health').replace(' trade',''),
-      tip:p=>row(s1,'AI use at work',p.use.toFixed(0)+'%')+row(s1,'Since 2023, %/yr',p.now.toFixed(1))+row(ref,'2019–23, %/yr',p.pre.toFixed(1))+row(ref,'2010–19, %/yr',p.trend.toFixed(1))+row(s1,'Output since 2023, %/yr',sgn(p.outG))+row(s1,'Hours since 2023, %/yr',sgn(p.hrsG))});
-    legend('lg3',[['AI-using industries',s1,'dot'],['Information (builds and sells AI)',s2,'hollow'],['Fitted line, excluding Information',s1,'dash']]);
-    table('t3',['Industry','AI use, %','Since 2023','2019–23','2010–19','Speed-up vs 2010–19','Output since 2023','Hours since 2023'],Pp.map(p=>[p.name,p.use.toFixed(1),p.now.toFixed(2),p.pre.toFixed(2),p.trend.toFixed(2),sgn(p.speed,2),sgn(p.outG,2),sgn(p.hrsG,2)]));
-  }
-
-  /* 5a. occupations */
-  if(OC&&OC.points.length>3){ const Pp=OC.points;
-    scatter('c5o',Pp,OC.fit,{alt:'Occupations by AI use and employment growth relative to trend: '+Pp.map(p=>`${p.name} ${p.use}% use, ${p.speed} points`).join('; '),
-      short:n=>n.replace('Management, business & financial','Mgmt., business & fin.').replace('Professional & related','Professional').replace('Office & admin support','Office & admin').replace('Construction & extraction','Construction').replace('Installation & repair','Repair').replace('Transportation & moving','Transport'),
-      tip:p=>row(s1,'AI use at work',p.use.toFixed(0)+'%')+row(s1,'Jobs since 2023, %/yr',sgn(p.now))+row(ref,'All groups, %/yr',sgn(p.trend))+row(s1,'Difference, pts',sgn(p.speed))});
-    legend('lg5o',[['Occupation group',s1,'dot'],['Fitted line',s1,'dash']]);
-    table('t5o',['Occupation','AI use, %','Jobs since 2023, %/yr','All groups, %/yr','Difference'],Pp.map(p=>[p.name,p.use.toFixed(1),p.now.toFixed(2),p.trend.toFixed(2),sgn(p.speed,2)]));
-  }
-
-  /* 4. AI investment contribution to GDP growth, by year */
-  { const M={l:40,r:12,t:14,b:28}; const Y=CX.years; const comps=[['ipe','Information-processing equipment',s1],['sw','Software',s2]];
-    let top=0,bot=0;Y.forEach(y=>{let u=0,d=0;comps.forEach(([k])=>{const v=y[k]||0;v>=0?u+=v:d+=v});top=Math.max(top,u);bot=Math.min(bot,d)});
-    const lo=Math.floor(bot*4)/4, hi=Math.ceil((top+0.08)*4)/4; const band=(Wd-M.l-M.r)/Y.length, bw=Math.max(3,Math.min(18,band-2));
-    const ys=scale(lo,hi,H-M.b,M.t); let g='';
-    ticks(lo,hi,0.5).forEach(v=>{const y=ys(v);g+=`<line class="${v===0?'zero':'grid'}" x1="${M.l}" x2="${Wd-M.r}" y1="${y}" y2="${y}"/><text x="${M.l-6}" y="${y+4}" text-anchor="end">${sgn(v,1)}</text>`});
-    Y.forEach((y,i)=>{const cx=M.l+band*(i+0.5),x=cx-bw/2;let u=0,d=0;
-      comps.forEach(([k,,c])=>{const v=y[k];if(v==null||Math.abs(v)<0.005)return;let y0,y1;if(v>=0){y0=ys(u+v);y1=ys(u);u+=v}else{y0=ys(d);y1=ys(d+v);d+=v}
-        g+=`<rect x="${x}" y="${y0+1}" width="${bw}" height="${Math.max(y1-y0-2,1)}" rx="1.5" fill="${c}"${y.partial?' opacity=".7"':''}/>`});
-      g+=`<rect class="mk" data-i="${i}" x="${M.l+band*i}" y="${M.t}" width="${band}" height="${H-M.t-M.b}" fill="transparent"/>`;
-      if(y.year%(narrow()?10:5)===0) g+=`<text x="${cx}" y="${H-8}" text-anchor="middle">${y.year}</text>`;});
-    setSvg('c4',g,'Contribution of tech investment to GDP growth by year. '+Y.slice(-4).map(y=>`${y.year}: equipment ${y.ipe}, software ${y.sw}`).join('; '));
-    legend('lg4',comps.map(([,l,c])=>[l,c,'box']));
-    hoverMarks('c4','.mk',el=>{const y=Y[+el.dataset.i];return `<div class="th">${y.year}${y.partial?` (${y.quarters} quarters)`:''}</div>`+comps.map(([k,l,c])=>row(c,l,neg(y[k],2))).join('')+row(ink,'Total',neg(y.ipe+y.sw,2))+row(ref,'GDP growth, %',y.gdp.toFixed(1))});
-    table('t4',['Year','Equipment','Software','Total','GDP growth'],Y.map(y=>[y.year+(y.partial?'*':''),y.ipe.toFixed(2),y.sw.toFixed(2),(y.ipe+y.sw).toFixed(2),y.gdp.toFixed(1)]));
-  }
-
-  /* 5. young graduates vs all workers */
-  if(G){ const M={l:36,r:narrow()?46:56,t:14,b:28};
-    const ser=[['Graduates 20–24',s1,1],['Everyone 20–24',s2,2],['All workers',ref,3]].map(([l,c,j])=>({l,c,pts:G.series.map(r=>[toX(r[0]),r[j]])}));
-    const all=ser.flatMap(s=>s.pts.map(p=>p[1])), x0=ser[0].pts[0][0], x1=last(ser[0].pts)[0];
-    const lo=0, hi=Math.ceil(Math.max(...all)/2)*2; const xs=scale(x0,x1,M.l,Wd-M.r), ys=scale(lo,hi,H-M.b,M.t);
-    let g=recShade(M,xs,x0,x1)+frame(M,xs,ys,ticks(Math.ceil(x0),x1,narrow()?10:5),ticks(lo,hi,narrow()?4:2),v=>v+'%');
-    ser.forEach(s=>{g+=`<path d="${path(s.pts.map(p=>[xs(p[0]),ys(p[1])]))}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"/>`});
-    const ends=ser.map(s=>({c:s.c,e:last(s.pts),y:ys(last(s.pts)[1])+4})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;
-    ser.forEach(s=>{const e=last(s.pts);g+=`<circle cx="${xs(e[0])}" cy="${ys(e[1])}" r="4" fill="${s.c}" stroke="${panel}" stroke-width="2"/>`});
-    ends.forEach(({e,y})=>{g+=`<text x="${xs(e[0])+8}" y="${y}" class="lab">${e[1].toFixed(1)}%</text>`});
-    setSvg('c5',g,`Unemployment rates, 12-month averages, since 2000. Latest: graduates 20–24 ${G.young}%, everyone 20–24 ${G.allYoung}%, all workers ${G.all}%.`);
-    legend('lg5',ser.map(s=>[s.l,s.c]));
-    crosshair('c5',M,xs,ys,ser[0].pts.map(p=>p[0]),i=>ser.map(s=>row(s.c,s.l,s.pts[i][1]==null?'n/a':s.pts[i][1].toFixed(1)+'%')).join(''),i=>'12 months to '+G.series[i][0]);
-    table('t5',['12 months to','Graduates 20–24','Everyone 20–24','All workers'],G.series.filter((_,i)=>i%12===G.series.length%12-1||i===G.series.length-1).map(r=>[r[0],r[1].toFixed(1),r[2].toFixed(1),r[3].toFixed(1)]));
-  }
-
-  /* 6. labor share */
-  { const M={l:36,r:narrow()?44:52,t:14,b:28};
-    const pts=SH.series.map(([q,v])=>[toX(q),v]); const x0=pts[0][0],x1=last(pts)[0];
-    const lo=Math.floor(Math.min(...pts.map(p=>p[1]))/5)*5, hi=Math.ceil(Math.max(...pts.map(p=>p[1]))/5)*5;
-    const xs=scale(x0,x1,M.l,Wd-M.r), ys=scale(lo,hi,H-M.b,M.t);
-    let g=recShade(M,xs,x0,x1)+frame(M,xs,ys,ticks(1950,x1,narrow()?20:10),ticks(lo,hi,5),v=>v);
-    g+=`<path d="${path(pts.map(p=>[xs(p[0]),ys(p[1])]))}" fill="none" stroke="${s1}" stroke-width="2" stroke-linejoin="round"/>`;
-    const e=last(pts);g+=`<circle cx="${xs(e[0])}" cy="${ys(e[1])}" r="4.5" fill="${s1}" stroke="${panel}" stroke-width="2"/><text x="${xs(e[0])+8}" y="${ys(e[1])+4}" class="lab">${e[1].toFixed(1)}</text>`;
-    setSvg('c6',g,`Labor share index since 1947, now ${SH.now}${SH.recordLow?', a record low':''}.`);
-    crosshair('c6',M,xs,ys,pts.map(p=>p[0]),i=>row(s1,'Labor share index',pts[i][1].toFixed(1)),i=>qLab(SH.series[i][0]));
-    table('t6',['Quarter','Index'],SH.series.filter((_,i)=>i%4===3||i===SH.series.length-1).slice(-30).map(r=>[qLab(r[0]),r[1].toFixed(1)]));
-  }
-}
-draw();
-let rT;const redraw=()=>{clearTimeout(rT);rT=setTimeout(draw,80)};
-try{new ResizeObserver(redraw).observe(document.querySelector('.wrap'));}catch(e){addEventListener('resize',redraw)}
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
-new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}
-
-/* ---------- what could change the answer ---------- */
-{ const today=D.asOf, cal=(D.calendar||[]).filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&r[0]>=today);
-  const why=r=>/Productivity/.test(r[1])?`For the pace to become a clear signal, growth would need about ${W.nextQForClear.toFixed(1)}% at an annual rate next quarter, or upward revisions.`
-    :/industry/i.test(r[1])?`The industry meter: AI users would need to pull a little further ahead of hands-on industries to become a clear signal.`
-    :/GDP/.test(r[1])?`Tech investment and its share of payroll.`
-    :/Employment/.test(r[1])?`Jobs and graduates (More evidence); hours feed next quarter's productivity.`:'';
-  const items=cal.slice(0,4).map(r=>`<li><span class="d">${esc(fmtDate(r[0]).replace(/, \d{4}$/,''))}</span><span class="w"><b>${esc(r[1])}</b><span>${esc(why(r)||r[2])}</span></span></li>`);
-  items.push(`<li><span class="d">No date</span><span class="w"><b>SF Fed efficiency update</b><span>Working smarter would need about ${W.effNextQForSuggestive.toFixed(0)}% growth in one quarter just to become suggestive${W.effMaxQ0419!=null?` (the best quarter of 2004–19 was ${W.effMaxQ0419.toFixed(0)}%)`:''}: this meter will take years, not one release.</span></span></li>`);
-  $('watch').innerHTML=items.join('');
-}
-
-/* ---------- more evidence ---------- */
-const LEAN = {for:'Clear signal',against:'No signal',mixed:'Suggestive',caution:'Caution',context:'Context',pass:'Check passed'};
-$('stages').innerHTML = X.stages.map(s=>`<div class="stage"><span class="nm">${esc(s.name)}</span><span class="stt k-${s.tone==='context'?'context':s.tone}">${esc(s.status)}</span><span class="rd">${esc(s.reading)}</span></div>`).join('');
-let html='', grp='';
-X.scorecard.forEach(r=>{
-  if(r.group!==grp){grp=r.group; html+=`<div class="grp">${esc(grp)}</div>`;}
-  const tr = r.trend ? `<span class="tr">${r.trend.dir==='up'?'▲':r.trend.dir==='down'?'▼':'■'} ${esc(r.trend.text)}</span>` : '';
-  html+=`<div class="row"><div><h3>${esc(r.name)}<span class="pill k-${r.lean}">${LEAN[r.lean]}${r.counted?' · counts':''}</span></h3></div><div class="rd">${esc(r.reading)}</div><p class="dt">${esc(r.detail)}${tr}</p></div>`;
-});
-$('score').innerHTML = html;
-['caseFor','caseAgainst'].forEach(k=>{$(k).innerHTML = C[k].map(x=>`<li><b>${esc(x.h)}</b> ${esc(x.body)}</li>`).join('');});
+/* ---------- fine print ---------- */
+['caseFor', 'caseAgainst'].forEach(k => { $(k).innerHTML = (C[k] || []).map(x => `<li><b>${esc(x.h)}</b> ${esc(x.body)}</li>`).join(''); });
 const B = X.bench;
 const claims = [
- {who:'Brynjolfsson–Gordon bet (Long Bets)', claim:'"Private nonfarm business productivity growth will average over 1.8 percent per year" from Q1 2020 through Q4 2029.', verdict:B.betPace>1.8?'Brynjolfsson is ahead.':'Gordon is ahead.', check:`Growth has averaged ${B.betPace.toFixed(1)}% a year since the end of 2019, through ${qLab(B.last)}. To lose, growth would have to average under ${B.betNeed.toFixed(1)}% a year from here to the end of 2029.`},
- ...(C.claims||[])];
-$('claims').innerHTML = claims.map(c=>`<div class="claim"><span class="who">${esc(c.who)}</span><blockquote>${esc(c.claim)}</blockquote><div class="chk">${c.verdict?`<b>${esc(c.verdict)}</b> `:''}${esc(c.check)}</div></div>`).join('');
-const tw2=c=>c==null?'no signal':c<=5?'clear':c<=20?'suggestive':'no signal';
-$('rules').innerHTML=`<p><b>Scoring.</b> Each counted test asks how often chance, or ordinary times, would produce a reading at least as strong as today's. 5% or less is a clear signal, 5–20% suggestive, above 20% no signal. They are one-sided tests on overlapping stretches, so one clear signal in a given week could be chance.</p>
-<p><b>The answer.</b> Pace since 2023 (${X.nfb.chance}%, ${tw2(X.nfb.chance)}), underlying efficiency (${X.sf.chance}%, ${tw2(X.sf.chance)}) and how much more professional and business services sped up than retail, leisure and construction (${SE.chance}%, ${tw2(SE.chance)}). Two clear signals: Early signs; three, with factory hours no longer lengthening: Showing up. Today: ${X.verdict}. Rules frozen Oct 30, 2026; scoring tiers Nov 6, 2026.</p>`;
-$('cal').innerHTML='<tr><th>Date</th><th style="text-align:left">Release</th><th style="text-align:left">What it updates</th></tr>'+D.calendar.filter(r=>!/^\d{4}-\d{2}-\d{2}$/.test(r[0])||r[0]>=D.asOf).map(r=>`<tr><td>${esc(r[0])}</td><td style="text-align:left">${esc(r[1])}</td><td style="text-align:left">${esc(r[2])}</td></tr>`).join('');
-const qIndex=s=>{const [y,q]=s.split('Q');return +y*4+(+q-1)};
-$('srcTbl').innerHTML='<tr><th>Series</th><th style="text-align:left">Source ID</th><th>Data through</th></tr>'+Object.values(S).filter(s=>s.values.length).map(s=>{const n=s.values.length-1;let end;if(s.freq==='X'){const d=s.dates.at(-1);end=`${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}`;}else if(s.freq==='Q'){const q=qIndex(s.start)+n;end=`Q${q%4+1} ${Math.floor(q/4)}`;}else if(s.freq==='M'){const [y,m]=s.start.split('-').map(Number);const k2=y*12+m-1+n;end=`${MON[k2%12]} ${Math.floor(k2/12)}`;}else end=String(+s.start+n);const t=s.title||s.id;return `<tr><td>${esc(t.length>64?t.slice(0,62)+'…':t)}</td><td style="text-align:left"><a href="https://fred.stlouisfed.org/series/${esc(s.id)}" target="_blank" rel="noopener">${esc(s.id)}</a></td><td>${end}</td></tr>`;}).join('');
-$('vint').textContent=D.tfp.vintage;
-$('foot').textContent=`Every number and chart headline is computed by fixed rules from the latest data; the summary is drafted each Saturday. Data through: output per hour ${qLab(X.nfb.last)}; efficiency ${qLab(X.sf.lastQ)}; industries ${qLab(SE.last)}; investment ${qLab(CX.last)}; AI use ${MON[+AW.date.slice(5,7)-1]} ${AW.date.slice(0,4)}.`;
+ {who: 'Brynjolfsson–Gordon bet (Long Bets)', claim: '"Private nonfarm business productivity growth will average over 1.8 percent per year" from Q1 2020 through Q4 2029.', verdict: B.betPace > 1.8 ? 'Brynjolfsson is ahead.' : 'Gordon is ahead.', check: `Growth has averaged ${B.betPace.toFixed(1)}% a year since the end of 2019, through ${qLab(B.last)}. To lose, growth would have to average under ${B.betNeed.toFixed(1)}% a year from here to the end of 2029.`},
+ ...(C.claims || [])];
+$('claims').innerHTML = claims.map(c => `<div class="claim"><span class="who">${esc(c.who)}</span><blockquote>${esc(c.claim)}</blockquote><div>${c.verdict ? `<b>${esc(c.verdict)}</b> ` : ''}${esc(c.check)}</div></div>`).join('');
+const LEAN = {for: 'Clear signal', against: 'No signal', mixed: 'Suggestive', caution: 'Caution', context: 'Context', pass: 'Check passed'};
+let html = '', grp = '';
+X.scorecard.forEach(r => {
+  if (r.group !== grp) { grp = r.group; html += `<div class="grp">${esc(grp)}</div>`; }
+  const tr = r.trend ? ` ${esc(r.trend.text)}.` : '';
+  html += `<div class="row"><h4><span>${esc(r.name)} <span class="pl ${r.lean}">· ${LEAN[r.lean]}${r.counted ? ', counted' : ''}</span></span><span class="rd">${esc(r.reading)}</span></h4><p>${esc(r.detail)}${tr}</p></div>`;
+});
+$('score').innerHTML = html;
+const tw2 = c => c == null ? 'no signal' : c <= 5 ? 'clear' : c <= 20 ? 'suggestive' : 'no signal';
+$('rules').innerHTML = `<p><b>Scoring.</b> Each counted test asks how often chance, or ordinary times, would produce a reading at least as strong as today's. 5% or less is a clear signal, 5–20% suggestive, above 20% no signal. They are one-sided tests on overlapping stretches, so one clear signal in a given week could be chance.</p>
+<p><b>The answer.</b> Pace since 2023 (${nfb.chance}%, ${tw2(nfb.chance)}), underlying efficiency (${sf.chance}%, ${tw2(sf.chance)}) and how much more the heavy AI-using industries sped up than hands-on ones (${SE.chance}%, ${tw2(SE.chance)}). Two clear signals: Early signs; three, with factory hours no longer lengthening: Showing up. Today: ${X.verdict}. Rules frozen Oct 30, 2026; scoring tiers Nov 6, 2026.</p>`;
+const qIndex = s => { const [y, q] = s.split('Q'); return +y * 4 + (+q - 1); };
+$('srcTbl').innerHTML = '<tr><th>Series</th><th>Source ID</th><th>Data through</th></tr>' + Object.values(S).filter(s => s.values && s.values.length).map(s => {
+  const n = s.values.length - 1; let end;
+  if (s.freq === 'X') { const d = s.dates.at(-1); end = `${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}`; }
+  else if (s.freq === 'Q') { const q = qIndex(s.start) + n; end = `Q${q % 4 + 1} ${Math.floor(q / 4)}`; }
+  else if (s.freq === 'M') { const [y, m] = s.start.split('-').map(Number); const k2 = y * 12 + m - 1 + n; end = `${MON[k2 % 12]} ${Math.floor(k2 / 12)}`; }
+  else end = String(+s.start + n);
+  const t = s.title || s.id;
+  return `<tr><td>${esc(t.length > 64 ? t.slice(0, 62) + '…' : t)}</td><td><a href="https://fred.stlouisfed.org/series/${esc(s.id)}" target="_blank" rel="noopener">${esc(s.id)}</a></td><td>${end}</td></tr>`;
+}).join('');
+$('vint').textContent = D.tfp.vintage;
+const AW = X.adopt.ai_use_work;
+$('foot').textContent = `By Tyler Horn with Claude. Claude drafts the weekly note; everything else is computed. Data through: output per hour ${qLab(nfb.last)}; efficiency ${qLab(sf.lastQ)}; industries ${qLab(SE.last)}; investment ${qLab(K.capex.last)}${AW && AW.date ? `; AI use ${MON[+AW.date.slice(5,7)-1]} ${AW.date.slice(0,4)}` : ''}.`;
 }
 </script>
+</body></html>

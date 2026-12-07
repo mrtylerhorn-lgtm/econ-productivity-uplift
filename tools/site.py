@@ -220,7 +220,7 @@ tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            '<meta property="og:site_name" content="The Imbalance"><meta property="og:title" content="Is AI lifting U.S. productivity?">'
            f'<meta property="og:url" content="{SITE}/productivity/"><meta property="og:image" content="{SITE}/assets/tyler.jpg">'
            f'<link rel="icon" href="{FAVICON}">{FONTS}'
-           f'</head><body>{header("/productivity/")}{tpage}{red}{credit}{footer()}</body></html>')
+           f'</head><body>{header("/productivity/")}{tpage}{footer()}</body></html>')
 open(os.path.join(OUT, "productivity", "index.html"), "w", encoding="utf-8").write(tracker)
 
 # ---------- essay: Pears ----------
