@@ -401,7 +401,8 @@ def country_page(G, m, order, chart, spark, today):
     elif cli:
         p, v = _last(cli); tile("Leading indicator", f'{v:.1f}', "", _plab(p), "100 = trend", "#activity", spark(tail(cli, 24), 100))
     if cagdp:
-        p, v = _last(cagdp); tile("Current account", f'{_sg(v)}%', "of GDP", _plab(p), "", "#external", spark(tail(cagdp, 12), 0))
+        p, v = _last(cagdp); a4 = [_ago(cagdp, p, 3 * i) for i in range(4)]
+        tile("Current account", f'{_sg(v)}%', "of GDP", _plab(p), f'{_sg(sum(a4) / 4)}% over four quarters' if None not in a4 else "latest quarter", "#external", spark(tail(cagdp, 12), 0))
     if len(T) < 12 and youth:
         p, v = _last(youth); tile("Youth unemployment", f'{v:.1f}%', "ages 15–24", _plab(p), "", "#labor", spark(tail(youth, 24)))
     if len(T) < 12 and ip_yy:
@@ -526,25 +527,26 @@ def country_page(G, m, order, chart, spark, today):
 
     # central bank and markets
     ystart = f'{today.year - 1}-12-31' if today.month > 1 else f'{today.year - 2}-12-31'
-    def drow(lab, s, dgt=2, unit='%', pctchg=False):
+    def drow(lab, s, dgt=2, unit='%', pctchg=False, inv=False):
         if not s: return None
         d, v = _last(s); w = _onb(s, (date.fromisoformat(d) - timedelta(days=7)).isoformat()); y0 = _onb(s, ystart)
+        if inv: return [lab + per(d), f'{v:,.{dgt}f}{unit}', '–' if w is None else f'{_sg((w / v - 1) * 100)}%', '–' if y0 is None else f'{_sg((y0 / v - 1) * 100)}%']
         ch = (lambda a: '–' if a is None else f'{_sg((v / a - 1) * 100)}%') if pctchg else (lambda a: '–' if a is None else bp((v - a) * 100))
         return [lab + per(d), f'{v:,.{dgt}f}{unit}', ch(w), ch(y0)]
     def mrow_(lab, s, dgt=2, unit='%', pctchg=False):
         if not s: return None
         p, v = _last(s); y0 = s.get(f'{int(ystart[:4])}-12')
         ch = (lambda a: '–' if a is None else f'{_sg((v / a - 1) * 100)}%') if pctchg else (lambda a: '–' if a is None else bp((v - a) * 100))
-        return [lab + per(p), f'{v:,.{dgt}f}{unit}', '–', ch(y0)]
+        return [lab + per(p), _n(v, dgt) + unit, '–', ch(y0)]
     gap = {k: y10[k] - us10[k] for k in y10 if us10 and k in us10} if y10 and us10 and code != "USA" else None
     fxd = 4 if (m.get("fx") or 0) < 2 else 2 if (m.get("fx") or 0) < 200 else 0
     mk_rows = ['Rates', drow("Policy rate", pol_d) if pol_d else None, mrow_("Overnight interbank rate", call), mrow_("3-month rate", r3m), mrow_("10-year government yield", y10),
                mrow_(f"{name} minus U.S., 10-year", gap, 2, " pt") if gap else None,
-               'Currency and stocks', drow(f'{cur} per dollar', fx_d, fxd, '', True) if fx_d else None, mrow_("Share prices (index)", stk, 1, '', True) if stk else None]
+               'Currency and stocks', drow(f'{cur} per dollar (changes: {cur} vs $)', fx_d, fxd, '', True, True) if fx_d else None, mrow_("Share prices (index)", stk, 1, '', True) if stk else None]
     if reer:
         p, v = _last(reer); a_ = _ago(reer, p, 12); mk_rows.append(['Real effective exchange rate' + per(p), f'{v:.1f}', '–', f'{_sg((v / a_ - 1) * 100)}% y/y' if a_ else '–'])
     mk_tbl = tbl(["Market", "Latest", "1 week", "This year"], mk_rows,
-                 "Policy rates and the dollar exchange rate: BIS, daily. Interbank, 3-month and 10-year rates and share prices: OECD, monthly averages, so they have no one-week change. Real effective exchange rate: BIS broad index; higher means a dearer currency after inflation. Changes in rates are in basis points (100 bp = 1 point).")
+                 "Policy rates and the dollar exchange rate: BIS, daily. Interbank, 3-month and 10-year rates and share prices: OECD, monthly averages, so they have no one-week change. Currency changes are the currency against the dollar, so plus means stronger. Real effective exchange rate: BIS broad index; higher means a dearer currency after inflation. Changes in rates are in basis points (100 bp = 1 point).")
     lead = ''
     if m.get("pol") is not None and not m.get("pol_stale"):
         moves = [(steps[i][0], steps[i][1] - steps[i - 1][1]) for i in range(1, len(steps))]
