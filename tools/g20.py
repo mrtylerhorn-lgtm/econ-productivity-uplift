@@ -325,6 +325,11 @@ def country_page(G, m, order, chart, spark, today):
     emp_rate = get("emp_rate", ea, 12); part = get("part_rate", ea, 12); emp_q = get("emp_q", kei_a, 12)
     earn = get("earn_yy", kei_a if not eu else "EA20", 12) or get("earn_yy", kei_a, 12); ulc = get("ulc_yy", kei_a, 12) or get("ulc_yy", "EA20", 12)
     ip_ix = get("ip_ix", kei_a, 9); ret_ix = get("retail_ix", kei_a, 9); ip_yy = get("ip_yy", kei_a, 9); ret_yy = get("retail_yy", kei_a, 9)
+    def _smooth_ok(ix):   # some indexes are not continuous series; drop any that jump more than 8% in a month
+        if not ix: return ix
+        ks = sorted(ix)[-7:]
+        return None if any(abs(ix[b] / ix[a] - 1) > 0.08 for a, b in zip(ks, ks[1:]) if _mshift(a, 1) == b) else ix
+    ip_ix, ret_ix = _smooth_ok(ip_ix), _smooth_ok(ret_ix)
     cars = get("cars_yy", kei_a, 9); permits = get("permits_yy", kei_a, 12)
     cli = get("cli", oa, 6); bconf = get("bconf", "EA20" if eu else kei_a, 6); cconf = get("cconf", "EA20" if eu else kei_a, 6)
     bts = {k: get(k, ea, 9) for k in ("bts_ob", "bts_pr", "bts_xr", "bts_em", "bts_sp", "bts_curt")}
@@ -435,8 +440,11 @@ def country_page(G, m, order, chart, spark, today):
         tile("Current account", f'{_sg(v)}%', "of GDP", _plab(p), f'{_sg(sum(a4) / 4)}% over four quarters' if None not in a4 else "latest quarter", "#external", spark(tail(cagdp, 12), 0))
     if len(T) < 12 and youth:
         p, v = _last(youth); tile("Youth unemployment", f'{v:.1f}%', "ages 15–24", _plab(p), "", "#labor", spark(tail(youth, 24)))
-    if len(T) < 12 and ip_yy:
-        p, v = _last(ip_yy); tile("Industrial production", f'{_sg(v)}%', "y/y", _plab(p), "", "#activity", spark(tail(ip_yy, 24), 0))
+    ip_tile = ip_yy
+    if ip_ix:   # the index the activity table uses, when there is one
+        ip_tile = {k: (v / ip_ix[_mshift(k, -12)] - 1) * 100 for k, v in ip_ix.items() if ip_ix.get(_mshift(k, -12))} or ip_yy
+    if len(T) < 12 and ip_tile:
+        p, v = _last(ip_tile); tile("Industrial value added" if code == "CHN" else "Industrial production", f'{_sg(v)}%', "y/y", _plab(p), "", "#activity", spark(tail(ip_tile, 24), 0))
     T = T[:12]
     tile_html = ''.join(f'<a class="jt" href="{h}"><span class="l">{esc(a)}</span><span class="n">{esc(b)}{f"<small>{esc(c)}</small>" if c else ""}</span>'
                         f'{sl}<span class="p">{esc(p_)}</span>{f"<span class=c>{esc(e)}</span>" if e else ""}</a>' for a, b, c, p_, e, h, sl in T)
@@ -701,6 +709,7 @@ def country_page(G, m, order, chart, spark, today):
             if xr: pipe.append(xr[:2])
     if any(r["sec"] == "pipeline" for r in NX):
         pipe_tbl = tbl(["Pipeline", "Latest"], pipe, f"OECD and {esc(natsrc)}. The GDP deflator covers everything produced at home, not just what consumers buy.") if pipe else ''
+    if code == "IND" and any(r["sec"] == "gdp" for r in NX): gdp_tbl = ''   # India's own accounts replace the OECD's estimates
     gdp_tbl += xtbl("gdp", ("Real growth on a year earlier, national accounts", "Latest", "Quarter before", "Year before"),
                     f"India's own quarterly accounts ({esc(natsrc)}), 2022-23 base. Quarters are calendar quarters (India's fiscal year starts in April). Not seasonally adjusted, so compare with a year earlier." if code == "IND" else '')
     lab_tbl += xtbl("labor"); inf_tbl += xtbl("inflation")
