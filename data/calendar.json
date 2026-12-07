@@ -1,0 +1,58 @@
+{
+ "asOf": "2026-12-07",
+ "rows": [
+  [
+   "2026-12-08",
+   "Productivity and Costs, Q3 revised (BLS)",
+   "Output per hour, both measures; labor share"
+  ],
+  [
+   "2026-12-23",
+   "GDP, Q3 third estimate, with GDP by industry (BEA)",
+   "AI users vs hands-on industries; investment revisions"
+  ],
+  [
+   "2027-01-08",
+   "Employment Situation, December (BLS)",
+   "Jobs, graduate unemployment, occupation data, factory hours"
+  ],
+  [
+   "2027-01-28",
+   "GDP, Q4 advance estimate (BEA)",
+   "Tech investment, payroll"
+  ],
+  [
+   "2027-02-04",
+   "Productivity and Costs, Q4 (BLS)",
+   "Output per hour, both measures; labor share"
+  ],
+  [
+   "2027-02-05",
+   "Employment Situation, January (BLS)",
+   "Jobs, graduate unemployment, occupation data, factory hours"
+  ],
+  [
+   "2027-02-25",
+   "GDP, Q4 second estimate (BEA)",
+   "Income-side check (GDI); investment and payroll revisions"
+  ],
+  [
+   "2027-03-31",
+   "GDP, Q4 third estimate, with GDP by industry (BEA)",
+   "AI users vs hands-on industries; investment revisions"
+  ],
+  [
+   "No fixed date",
+   "SF Fed TFP update",
+   "Underlying efficiency"
+  ],
+  [
+   "No fixed date",
+   "St. Louis Fed Real-Time Population Survey",
+   "AI use at work"
+  ]
+ ],
+ "notes": [
+  "seeded from the last hand-kept calendar"
+ ]
+}

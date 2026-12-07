@@ -9,7 +9,8 @@ Reads data/data.json (written by tools/fetch.py), data/editorial.json (narrative
 calendar, written by the Claude task) and site/template.html. Every derived number, the
 scorecard and the verdict are computed here from the data with fixed rules.
 """
-import json, sys, os, csv, statistics as st
+import json, sys, os, csv, re, statistics as st
+from datetime import date as _d
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_ONLY = "--data-only" in sys.argv
@@ -568,10 +569,47 @@ for k, s in S.items():
 for r in T["quarters"]: assert abs(r[2] - r[3] - r[4]) < 0.06, ("util-adj check", r)
 C = D["copy"]
 if not DATA_ONLY:
-    for k in ("bottomLine", "changed"): assert C[k], k
-    assert C["verdict"] == verdict, f"copy.verdict is {C['verdict']!r} but the rules give {verdict!r}; rewrite the copy"
     for side in ("caseFor", "caseAgainst"):
         assert 3 <= len(C[side]) <= 5 and all(x["h"] and x["body"] for x in C[side]), side
+
+# ---------- the weekly note and the calendar, written by rules (no hand-written commentary) ----------
+def _tier(c): return "no signal" if c in (None, "", "None") or float(c) > 20 else ("clear" if float(c) <= 5 else "suggestive")
+moved = []
+try:
+    hist = list(csv.DictReader(open(os.path.join(ROOT, "data", "history.csv"))))
+    from datetime import date as _d
+    a0 = _d.fromisoformat(D["asOf"])
+    prev = [r for r in hist if (a0 - _d.fromisoformat(r["asOf"])).days >= 5]
+    if prev:
+        p = prev[-1]
+        if p["verdict"] != verdict: moved.append(f"The answer moved from \u201c{p['verdict']}\u201d to \u201c{verdict}\u201d.")
+        for key, lab, now_c in [("nfbChance", "The pace test", nfb["chance"]), ("efficiencyChance", "The working-smarter test", sf["chance"]),
+                                ("industryChance", "The industry test", sectors["chance"])]:
+            if _tier(p.get(key)) != _tier(now_c): moved.append(f"{lab} moved from {_tier(p.get(key))} to {_tier(now_c)}.")
+        for key, lab in [("adoption", "Adoption"), ("money", "Money"), ("work", "Jobs and pay"), ("gains", "Who gains")]:
+            now_s = next(s["status"] for s in derived["stages"] if s["name"].startswith(lab.split()[0]) or (lab == "Jobs and pay" and s["key"] == "work"))
+            if p.get(key) and p[key] != now_s: moved.append(f"{lab} moved from {p[key].lower()} to {now_s.lower()}.")
+except Exception as e:
+    print("WARNING: weekly comparison skipped:", e)
+try: NEWS = json.load(open(os.path.join(ROOT, "data", "news.json")))
+except Exception: NEWS = {"new": [], "problems": []}
+try:
+    CAL = [r for r in json.load(open(os.path.join(ROOT, "data", "calendar.json")))["rows"] if r[0] >= D["asOf"]]
+except Exception:
+    CAL = []
+if not CAL: CAL = [r for r in D.get("calendar", []) if not re.match(r"^\d{4}-\d\d-\d\d$", r[0]) or r[0] >= D["asOf"]]
+D["calendar"] = CAL
+new = NEWS.get("new", [])
+def _lst(a): return a[0] if len(a) == 1 else ", ".join(a[:-1]) + " and " + a[-1]
+if moved: head = moved[0] if len(moved) == 1 else "Changed this week: " + " ".join(moved)
+elif new: head = "New data this week, same answer."
+else: head = "No new data this week, so the answer stands."
+body = (f"New this week: {_lst(new)}." if new else "No new releases since last week.") + (" " + " ".join(moved[1:]) if len(moved) > 1 else "")
+nxt = next((r for r in CAL if re.match(r"^\d{4}-\d\d-\d\d$", r[0])), None)
+tail = (f"Next: {nxt[1]} on {_d.fromisoformat(nxt[0]).strftime('%b')} {int(nxt[0][8:])} ({nxt[2][0].lower() + nxt[2][1:]})." if nxt else "")
+probs = NEWS.get("problems", [])
+if probs: tail += " Not updated this week: " + "; ".join(x.split(":")[0] for x in probs) + "."
+derived["weekly"] = dict(head=head, body=body, next=tail.strip(), moved=moved, new=new)
 D["derived"] = derived
 
 import io, contextlib

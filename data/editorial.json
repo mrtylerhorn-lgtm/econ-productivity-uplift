@@ -1,51 +1,48 @@
 {
  "copy": {
-  "verdict": "Not yet",
-  "headline": "Productivity has grown 2.5% a year since the end of 2023, mostly from more capital and harder work.",
-  "bottomLine": "Not yet, but two of the three tests are suggestive. Output per hour has grown about 2.5% a year since the end of 2023, against 1.6% in 2004–19, and office-heavy services have sped up more than hands-on industries; chance alone would produce those about 10% and 6% of the time. The missing piece is working smarter: underlying efficiency is about 0.3% a year (range −1.0% to 1.6%), even as tech investment hits a record 10.8% of payroll. Watch the revised productivity figures on December 8 and the industry data on December 23.",
-  "changed": "Latest releases: no new data this week; the SF Fed's efficiency file was rechecked and its figures are unchanged. The next release is the revised Q3 productivity figures (BLS, Dec 8).",
+  "written": "December 2026",
   "caseFor": [
    {
-    "h": "Output per hour is pulling away.",
-    "body": "It has grown about 2.5% a year since the end of 2023 on both main measures, against 1.6% and 1.4% in 2004–19, and at a 3.6% annual rate in Q3. Chance alone would produce a gap that large only about 10% of the time."
+    "h": "Output per hour is running ahead of its old trend.",
+    "body": "Since the end of 2023, productivity has grown faster than in the slow 2004–19 years, on both main measures. That is exactly where an AI boost would show up first."
    },
    {
-    "h": "It is tracking the 1990s boom.",
-    "body": "Eleven quarters in, output per hour is up 6.9%, close to the 7.6% at the same point in the 1990s boom and well above the 4.3% the 2004–19 trend would give. That boom only showed up clearly in the data years after the technology spread."
+    "h": "It looks like the start of the 1990s boom.",
+    "body": "The path so far tracks the early years of the internet boom more closely than the slow trend before it, and that boom only showed up clearly in the data years after the technology spread."
    },
    {
-    "h": "Office-heavy industries are pulling ahead.",
-    "body": "Professional and business services sped up 1.8 points more than retail, leisure and construction, each against its own 2010–19 pace. Only 6% of 2010–19 stretches showed a gap that wide, and it stays above 1 point whichever hands-on industry is dropped."
+    "h": "The industries that use AI most are pulling ahead.",
+    "body": "Office-heavy services, where AI use is highest, have sped up more than hands-on industries such as retail, construction and leisure, each measured against its own past pace."
    },
    {
-    "h": "The investment boom tops the dot-com peak.",
-    "body": "Over the past four quarters, information-processing equipment and software added 1.0 point of the economy's 2.3% growth, before allowing for imports, beating the best four quarters before 2003 (0.9 points). Tech investment is 10.8% of payroll, the highest since the data begin in 1959."
+    "h": "Firms are betting heavily on it.",
+    "body": "Business investment in computers, communications gear and software is at a record share of payroll. Firms rarely spend like this on a technology that isn't paying off somewhere."
    },
    {
-    "h": "Workers have adopted it fast.",
-    "body": "About 4 in 10 workers used generative AI for work in the latest survey, averaging 43% over the last two readings against 36% a year earlier. Users say it saves time equal to about 2.1% of all hours worked."
+    "h": "Workers have taken it up fast.",
+    "body": "A large and growing share of workers use generative AI on the job, and they report real time savings. Adoption this fast is unusual for a general-purpose technology."
    }
   ],
   "caseAgainst": [
    {
-    "h": "No sign of working smarter yet.",
-    "body": "Strip out more capital, more skills and harder work, and the SF Fed's figures show underlying efficiency growing about 0.3% a year since the end of 2023 (a wide range, roughly −1.0% to 1.6%), below its 0.6% average in 2004–19. In the 1996–2003 boom it grew about 2.0% a year."
+    "h": "No sign yet of working smarter.",
+    "body": "Strip out more equipment, better-skilled workers and harder work, and underlying efficiency has not sped up. That is the part AI would have to deliver, and the part that drove the 1990s boom."
    },
    {
-    "h": "More capital and harder work explain most of it.",
-    "body": "Of the 2.6% a year in the SF Fed's figures since the end of 2023, more capital per hour added 1.1 points and working people and machines harder added 1.0, which fades. IT capital added 0.6 points, only a little more than its 0.5 in 2004–19."
+    "h": "More equipment and harder work explain most of it.",
+    "body": "The recent gains come mostly from more capital per worker and from people and machines being worked harder in a hot economy. The second kind fades when the economy cools."
    },
    {
-    "h": "Nothing counted is clear of noise.",
-    "body": "None of the three productivity tests is a clear signal. Chance alone would put output per hour this far above trend about 10% of the time, and 17% of quarters in 2004–19 were as fast as Q3's 3.6%. One strong quarter and a short window prove little."
+    "h": "The signals are still within reach of chance.",
+    "body": "None of the three tests is yet a clear signal. Short windows and single strong quarters prove little; similar runs happened in ordinary years too."
    },
    {
     "h": "The spending adds less than it looks.",
-    "body": "Much of the equipment is made abroad, so it adds less to U.S. output than the spending suggests: real computer imports rose 67% over the past year. In the 1996–2003 boom IT capital added 0.8 points a year to output per hour; today it adds 0.6."
+    "body": "Much of the equipment is made abroad, so it adds less to U.S. output than the spending suggests, and much of it is data centers whose payoff, if any, comes later."
    },
    {
     "h": "The job patterns don't point to AI.",
-    "body": "Tech hiring fell as interest rates rose from 2023. Young graduates' edge over other young workers was already small at the end of 2023 and has barely moved since (−0.9 to −0.8 points). Across occupations, jobs are not shrinking faster where AI use is higher."
+    "body": "Tech hiring fell as interest rates rose from 2023. Across occupations, jobs are not shrinking faster where AI use is higher, and young graduates' standing has barely moved."
    }
   ],
   "claims": [
@@ -53,19 +50,19 @@
     "who": "Erik Brynjolfsson, Stanford (Nov 2026)",
     "claim": "\"Evidence is growing that we're turning the corner on productivity. US productivity grew at a 3.6% annual rate this past quarter. That's more than double the 1.5% average from 2007-2019.\"",
     "verdict": "Right numbers, early conclusion.",
-    "check": "Q3 was 3.6% and the 2007–19 average 1.5%. But 17% of quarters in 2004–19 were as strong, and the 2.5% pace since the end of 2023 is suggestive, not clear: chance alone would produce it about 10% of the time. Underlying efficiency is about 0.3% a year, with a wide range."
+    "check": "The quarter he cites was real. But quarters that strong were common enough in ordinary years, and the faster pace since 2023 had not cleared the bar for a clear signal when this was checked. See reasons 1 and 2."
    },
    {
     "who": "Alex Imas, Andrew Koh and Shane Legg, Google DeepMind (Oct 2026)",
     "claim": "\"Wages and job roles—not headline GDP or industry concentration—remain the earliest signals of change.\"",
     "verdict": "Not borne out yet.",
-    "check": "Computer systems design jobs are down 4.0% since late 2023 against 1.6% growth in all private jobs, which is suggestive. But across occupations, jobs are not shrinking faster where AI use is higher, young graduates' edge has barely narrowed, and management, business and financial pay has slipped relative to office support pay (−0.6%)."
+    "check": "When checked, the job and pay tests showed at most a hint: tech-services jobs had lagged, but jobs were not shrinking faster where AI use was higher, and the pay gap between managers and office support had not widened."
    },
    {
     "who": "Matthew C. Klein, The Overshoot (Aug 2026)",
     "claim": "\"The SF Fed model is showing a slowdown in underlying productivity because it is attributing almost all of the pickup in output/hour to temporary cyclical forces associated with a hot economy.\"",
     "verdict": "Still holds.",
-    "check": "Underlying efficiency has grown about 0.3% a year since the end of 2023, below its 0.6% average in 2004–19, though the estimate is noisy, and working harder added about 1.0 point a year. Professional and business services have sped up more than hands-on industries, a suggestive signal."
+    "check": "When checked, underlying efficiency was running below its 2004–19 average, and working people and machines harder accounted for a large share of the gain, as he describes. Reason 2 shows the latest split."
    }
   ]
  },

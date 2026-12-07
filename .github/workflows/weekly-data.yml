@@ -28,6 +28,8 @@ jobs:
       - run: pip install openpyxl==3.1.5
       - name: Fetch latest data
         run: python3 tools/fetch.py
+      - name: Upcoming releases from the BLS and BEA calendars (keeps last week's if a site is down)
+        run: python3 tools/calendar.py || true
       - name: Compute facts, scorecard and verdict
         run: python3 tools/build.py --data-only --log-history
       - name: Commit if anything changed

@@ -89,7 +89,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;text-wrap:balance}
 .cal td span{display:block;font-size:14px;color:var(--mut);font-style:italic}
 /* weekly note */
 .note-w{margin-top:clamp(40px,6vw,56px);padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--red)}
-.note-w p{margin:0 0 10px}.note-w p:last-child{margin:0;font-size:16px;color:var(--mut)}
+.note-w .k{display:block;margin-bottom:6px}.note-w p{margin:0 0 10px}.note-w p:last-child{margin:0;font-size:16px;color:var(--mut)}
 .note-w .hl{font-weight:600}
 /* fine print */
 .fine{margin-top:clamp(40px,6vw,56px)}
@@ -101,6 +101,7 @@ summary::after{content:"+";color:var(--red);font-weight:400}
 details[open] summary::after{content:"−"}
 summary span{font-weight:400;font-style:italic;color:var(--mut);font-size:15px;margin-left:auto;text-align:right}
 .dbody{padding:0 0 22px;font-size:16.5px}
+.wr{font-size:14.5px;color:var(--mut);font-style:italic;margin:0 0 14px}
 .cases{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media (max-width:640px){.cases{grid-template-columns:1fr}}
 .cases h3{font:600 15px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
@@ -148,11 +149,11 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offse
   <table class="cal" id="cal"></table>
 </section>
 
-<section class="note-w" aria-label="This week"><p class="hl" id="headline"></p><p id="bottom"></p><p id="changed"></p></section>
+<section class="note-w" aria-label="This week"><span class="k">This week</span><p class="hl" id="headline"></p><p id="bottom"></p><p id="changed"></p></section>
 
 <section class="fine" aria-label="Fine print">
-  <details><summary>The strongest case each way <span>argue with it</span></summary><div class="dbody cases"><div><h3>AI is already lifting productivity</h3><ol id="caseFor"></ol></div><div><h3>Not yet, or not AI</h3><ol id="caseAgainst"></ol></div></div></details>
-  <details><summary>Claims check <span>what others say, scored</span></summary><div class="dbody" id="claims"></div></details>
+  <details><summary>The strongest case each way <span>argue with it</span></summary><div class="dbody"><p class="wr" id="wr1"></p><div class="cases"><div><h3>AI is already lifting productivity</h3><ol id="caseFor"></ol></div><div><h3>Not yet, or not AI</h3><ol id="caseAgainst"></ol></div></div></div></details>
+  <details><summary>Claims check <span>what others say, scored</span></summary><div class="dbody"><p class="wr" id="wr2"></p><div id="claims"></div></div></details>
   <details><summary>Every test and reading <span>jobs, pay, investment, more</span></summary><div class="dbody" id="score"></div></details>
   <details><summary>How the answer is scored <span>rules and sources</span></summary><div class="dbody"><div id="rules"></div><p><b>Efficiency data:</b> <span id="vint"></span></p><table class="src" id="srcTbl"></table></div></details>
 </section>
@@ -271,11 +272,13 @@ $('cal').innerHTML = '<caption class="sec-h" style="text-align:left;border:0;mar
   next.map(r => `<tr><td>${esc(dShort(r[0]))}</td><td>${esc(r[1])}<span>${esc(r[2])}</span></td></tr>`).join('');
 
 /* ---------- this week ---------- */
-$('headline').textContent = C.headline || '';
-$('bottom').textContent = C.bottomLine || '';
-$('changed').textContent = C.changed || '';
+const WK = X.weekly || {};
+$('headline').textContent = WK.head || '';
+$('bottom').textContent = WK.body || '';
+$('changed').textContent = WK.next || '';
 
 /* ---------- fine print ---------- */
+['wr1', 'wr2'].forEach(k => { $(k).textContent = `Written ${C.written || 'December 2026'}. The arguments hold their shape week to week; the numbers for each are in the three reasons above, which update every Saturday.`; });
 ['caseFor', 'caseAgainst'].forEach(k => { $(k).innerHTML = (C[k] || []).map(x => `<li><b>${esc(x.h)}</b> ${esc(x.body)}</li>`).join(''); });
 const B = X.bench;
 const claims = [
@@ -305,7 +308,7 @@ $('srcTbl').innerHTML = '<tr><th>Series</th><th>Source ID</th><th>Data through</
 }).join('');
 $('vint').textContent = D.tfp.vintage;
 const AW = X.adopt.ai_use_work;
-$('foot').textContent = `By Tyler Horn with Claude. Claude drafts the weekly note; everything else is computed. Data through: output per hour ${qLab(nfb.last)}; efficiency ${qLab(sf.lastQ)}; industries ${qLab(SE.last)}; investment ${qLab(K.capex.last)}${AW && AW.date ? `; AI use ${MON[+AW.date.slice(5,7)-1]} ${AW.date.slice(0,4)}` : ''}.`;
+$('foot').textContent = `By Tyler Horn with Claude. Every number and the weekly note are computed by fixed rules; nothing is typed in by hand. Data through: output per hour ${qLab(nfb.last)}; efficiency ${qLab(sf.lastQ)}; industries ${qLab(SE.last)}; investment ${qLab(K.capex.last)}${AW && AW.date ? `; AI use ${MON[+AW.date.slice(5,7)-1]} ${AW.date.slice(0,4)}` : ''}.`;
 }
 </script>
 </body></html>
