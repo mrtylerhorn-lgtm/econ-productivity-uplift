@@ -170,7 +170,7 @@ pears_body = """<style>
 </style>""" + f"""<main class="art">
 <span class="k">Essay · AI and philosophy</span>
 <h1>Pears</h1>
-<p class="meta">By Tyler Horn, written with Claude · April 29, 2026 · First published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a></p>
+<p class="meta">Argued by <b>Tyler Horn</b> · Written by Claude · April 29, 2026 · First published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a></p>
 <div class="body">{"".join(parts)}</div>
 <p class="next">More philosophy essays go out on <a href="https://stolenpears.substack.com/">Stolen Pears</a>. Everything else is on the <a href="/blog/">Essays</a> page.</p>
 </main>"""
@@ -207,7 +207,7 @@ open(os.path.join(OUT, "china-spillover", "index.html"), "w", encoding="utf-8").
 
 # ---------- writing list (front page and /blog/) ----------
 def post_rows():
-    return "".join(f'<a class="post" href="{h}"><span class="k">{esc(k)}</span><h3>{esc(t)}</h3><p>{esc(d)}</p><span class="by">Tyler Horn with Claude</span></a>'
+    return "".join(f'<a class="post" href="{h}"><span class="k">{esc(k)}</span><h3>{esc(t)}</h3><p>{esc(d)}</p><span class="by">Argued by Tyler Horn · Written by Claude</span></a>'
                    for h, k, t, d in POSTS)
 
 POST_CSS = """<style>
