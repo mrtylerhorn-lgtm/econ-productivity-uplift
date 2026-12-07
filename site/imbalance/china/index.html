@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Imbalance</title>
+<meta name="description" content="China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make. A steelman of the case that trade imbalances begin at home.">
+<meta property="og:type" content="article">
+<meta name="author" content="Tyler Horn, with Claude">
+<meta property="article:author" content="Tyler Horn">
+<meta property="og:site_name" content="The Imbalance">
+<meta property="og:title" content="The Imbalance">
+<meta property="og:description" content="Why the world's biggest trade surplus starts with workers who can't buy what they make.">
+<meta property="og:url" content="https://theimbalance.net/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#e3120b">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a leader-page essay: one argument, made at full strength, nothing decorative
+   IDEA the weekly newspaper leader, red tab, headline, one exhibit
+   PICTURE Setser's chart redrawn: exports up ~50%, imports flat, since 2019
+   COLOUR white, ink, red for exports, ink for imports, quiet greys for context
+   TYPE Source Serif 4 for headings and body, Inter for chart and labels
+   LAYOUT one column; chart a little wider than the text; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#ece9e4);--mute:light-dark(#5e5e5e,#a3aab0);--rule:light-dark(#d9d9d9,#2c3840);--red:light-dark(#e3120b,#ff5a4f);--gold:light-dark(#b8860b,#e2b544);--grey:light-dark(#9a9a9a,#7d878f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+main{padding:0 max(5vw,16px) 64px}
+.col{max-width:680px;margin:0 auto}
+.wide{max-width:900px;margin:0 auto}
+.tab{display:block;width:56px;height:10px;background:var(--red);margin:0 0 20px}
+header{padding-top:clamp(28px,5vw,56px)}
+h1{font-weight:700;font-size:clamp(34px,5.4vw,52px);line-height:1.06;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.byline{font:500 15px/1.4 Inter,system-ui,sans-serif;color:var(--mute);margin:-4px 0 22px}
+.colophon{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font:15px/1.6 Inter,system-ui,sans-serif;color:var(--mute)}
+.colophon strong{color:var(--ink);font-weight:600}
+.g{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted color-mix(in srgb,var(--red) 70%,transparent);text-decoration-thickness:2px;text-underline-offset:4px;text-align:inherit;line-height:inherit;display:inline}
+.g:hover,.g[aria-expanded=true]{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.g:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:2px}
+#pop{position:absolute;z-index:20;max-width:340px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-top:3px solid var(--red);box-shadow:0 8px 28px rgba(0,0,0,.18);padding:14px 16px 12px;font:15px/1.5 Inter,system-ui,sans-serif;display:none}
+#pop h4{margin:0 30px 6px 0;font:600 16px/1.3 Inter,system-ui,sans-serif}
+#pop p{margin:0}
+#pop .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
+.ghint{font:13px/1.4 Inter,system-ui,sans-serif;color:var(--mute);margin:-16px 0 22px}
+@media(max-width:600px){#pop{position:fixed;left:0!important;right:0;bottom:0;top:auto!important;max-width:none;border-radius:12px 12px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}}
+.lineage{font:15px/1.5 Inter,system-ui,sans-serif;color:var(--mute);margin:-14px 0 26px;max-width:62ch}
+.dek{font-size:clamp(20px,2.4vw,24px);line-height:1.35;margin:-4px 0 14px;color:var(--ink)}
+.lede{font-size:clamp(19px,2.2vw,22px);line-height:1.5;margin:0 0 32px;color:var(--ink)}
+h2{font-weight:700;font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-.01em;margin:44px 0 12px;text-wrap:balance}
+p{margin:0 0 16px}
+.sans{font-family:Inter,system-ui,sans-serif}
+figure{margin:8px auto 8px;border-top:2px solid var(--ink);padding-top:12px}
+.fhead{font:600 17px/1.3 Inter,system-ui,sans-serif;margin:0 0 4px}
+.fsub{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 10px}
+.fig{position:relative;height:clamp(320px,48vw,440px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute)}
+svg text.end{font-weight:600;font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);padding:8px 10px;font:13px/1.45 Inter,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;white-space:nowrap}
+.tip b{display:block;margin-bottom:2px}
+.tip i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font:14px Inter,system-ui,sans-serif;color:var(--mute);margin:10px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{width:26px;height:6px}
+figcaption{font:13px/1.5 Inter,system-ui,sans-serif;color:var(--mute);margin-top:10px;border-bottom:1px solid var(--rule);padding-bottom:12px}
+.identity{font-weight:700;font-size:clamp(22px,3.2vw,28px);margin:6px 0 16px}
+blockquote{margin:24px 0;padding-left:18px;border-left:3px solid var(--red);font-size:21px;line-height:1.45}
+blockquote cite{display:block;font:14px Inter,system-ui,sans-serif;font-style:normal;color:var(--mute);margin-top:8px}
+ol.chain{padding-left:1.4em;margin:0 0 16px}
+ol.chain li{margin-bottom:8px;padding-left:4px}
+details{border-top:1px solid var(--rule)}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+details p{margin:0 0 14px}
+.sources{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute);margin-top:48px;border-top:2px solid var(--ink);padding-top:12px}
+.sources ul{padding-left:18px;margin:8px 0}
+.sources li{margin-bottom:4px}
+a{color:inherit;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<header class="col">
+ <span class="tab" aria-hidden="true"></span>
+ <h1>The Imbalance</h1>
+ <p class="dek">Why the world's biggest trade surplus starts with workers who can't buy what they make.</p>
+ <p class="byline">Argued by <strong style="color:var(--ink);font-weight:600">Tyler Horn</strong> · Written by Claude · Nov 2026</p>
+ <p class="ghint">Tap underlined terms for short explainers.</p>
+ <p class="lede">We usually explain China's <button type="button" class="g" data-g="surplus">trade surplus</button> with stories about virtue: hard-working workers, thrifty families, efficient factories. But a trade surplus isn't a measure of virtue. It is simply the amount by which a country produces more than it consumes and invests at home. That isn't a theory, it's accounting, and it changes the question entirely. The question isn't why China is so good at making things. It's why China is so bad at buying them.</p>
+ <p class="lede">The answer is that <strong>Chinese workers are paid far less than the value of what they produce.</strong> <a href="https://carnegieendowment.org/publications/80177" title="Michael Pettis, 'Why Trade Wars Are Inevitable'">Productivity has been divorced from wage growth</a>, and not by accident. It's the result of specific, deliberate policy choices. Workers can't bargain freely, savers earn artificially low interest so that borrowers can be subsidized, and a thin safety net forces families to save against illness and old age. Put simply, the people who make China's goods aren't paid enough to buy them. <button type="button" class="g" data-g="hhcons">Household consumption</button> is barely 40 percent of GDP, far below almost any other major economy. A country whose people can't consume what they produce has only two other places to put it. It can invest it, which China has done long past the point of usefulness, or it can export it. China has done both. So China doesn't run a surplus because it is winning at trade. It runs a surplus because its own people can't afford what they make, and the rest of the world has to buy it for them.</p>
+ <h2 style="margin-top:8px">The argument in brief</h2>
+ <ol class="chain">
+  <li><strong>A trade surplus is unspent income.</strong> It is what a country produces but doesn't consume or invest at home. That is accounting, not theory.</li>
+  <li><strong>The core of it: productivity has been divorced from wages, by deliberate policy.</strong> Workers are paid less than the value of what they make, so they can't buy what they make. Banned unions, repressed interest rates, <button type="button" class="g" data-g="hukou">hukou</button>, a thin safety net and a cheap yuan keep it that way.</li>
+  <li><strong>Investment absorbed the gap until it couldn't.</strong> First infrastructure, then property, then factories. Each outlet is now exhausted, and the only one left is the rest of the world.</li>
+  <li><strong>So exports outran demand.</strong> Since 2019, export volumes are up about 49% and imports about 8%. The goods surplus hit a record $1.19 trillion in 2025.</li>
+  <li><strong>China is taking share at every rung of the ladder,</strong> and its exports are growing far faster than world trade. Someone else must be losing.</li>
+  <li><strong>The US absorbs what no one else will,</strong> as debt, lost industry or asset bubbles. Tariffs only reroute the goods.</li>
+  <li><strong>It isn't really about China.</strong> Japan in the 1980s and Germany since the 2000s ran the same playbook. The conflict is between classes, not countries.</li>
+  <li><strong>Imbalances always end:</strong> through rebalancing at home, through trade war, or through crisis. The trade war isn't one president's project. It is what the system produces.</li>
+ </ol>
+</header>
+
+<figure class="wide">
+ <p class="fhead">Since 2019, China's exports have grown twice as fast as its economy. Its imports have barely moved.</p>
+ <p class="fsub">China, cumulative change in volumes since 2019, %</p>
+ <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Line chart. From 2019 to 2026, China's export volumes rose about 49 percent, world trade about 29 percent, Chinese domestic demand about 24 percent, and import volumes about 8 percent."></svg><div class="tip" id="tip"></div></div>
+ <div class="legend" id="legend"></div>
+ <figcaption>Redrawn from a chart by <a href="https://x.com/Brad_Setser">Brad Setser</a> using IMF World Economic Outlook and Chinese national data. Values read from his chart, so approximate.</figcaption>
+</figure>
+
+<article class="col">
+ <p>If China were simply getting richer, we would expect it to buy more from the world as it grew. That is what growing economies normally do. Instead, Chinese domestic demand has grown by about a quarter since 2019 while imports have grown by less than a tenth, and exports have outpaced world trade by twenty points. The economy is growing, but its people's ability to buy is not keeping up with its ability to produce. The difference has to go somewhere.</p>
+
+ <h2>Saving depends on who gets the income</h2>
+ <p class="identity"><button type="button" class="g" data-g="identity">Saving − Investment = Trade surplus</button></p>
+ <p>When economists say a country "saves too much," it sounds like a statement about thrifty families. It usually isn't. <button type="button" class="g" data-g="natsav">National saving</button> is simply everything an economy produces minus everything it consumes, and the biggest factor in how much it consumes is who receives the income. Households spend most of what they earn. Companies, banks and governments mostly don't.</p>
+ <p>Japan shows this clearly. <a href="https://carnegieendowment.org/publications/80177" title="Michael Pettis, 'Why Trade Wars Are Inevitable'">Japanese households have barely saved at all for years</a>, yet Japan still runs a large surplus, because the saving is done by its businesses. A country's saving rate isn't a measure of its virtue. It is a measure of how its income is distributed.</p>
+
+ <h2>Wages are held below productivity, and everything follows from that</h2>
+ <p>That gap isn't a natural stage of development. It is the product of specific, deliberate policy choices, none of them hidden, and each moves income the same way, from households to producers:</p>
+ <ul>
+  <li><strong><button type="button" class="g" data-g="finrep">Financial repression</button>.</strong> Deposit rates are held down, so household savers quietly subsidize state firms and favored industries.</li>
+  <li><strong><button type="button" class="g" data-g="hukou">Hukou</button>.</strong> About 300 million migrant workers lack urban social rights, so they save defensively.</li>
+  <li><strong>No independent labor.</strong> Workers can't form free unions, so wages trail productivity.</li>
+  <li><strong>A thin safety net.</strong> Families must save against illness and old age themselves.</li>
+  <li><strong>A cheap currency.</strong> An <button type="button" class="g" data-g="underval">undervalued yuan</button>, about 20% by IMF estimates and <a href="https://www.cfr.org/articles/the-pboc-the-state-banks-and-backdoor-intervention" title="Brad Setser, CFR">held there by state-bank dollar buying</a>, makes everything households import more expensive and everything firms export cheaper.</li>
+ </ul>
+ <h2>The road has run out</h2>
+ <p>For nearly two decades, China has handled weak consumption the same way: by finding something else to absorb what households couldn't buy. After the 2008 crisis cut its surplus by about 7% of GDP, the answer was infrastructure. When infrastructure slowed, it was property, fueled by household borrowing at prices already at record highs relative to incomes. When property collapsed in 2021 and 2022, it was manufacturing. Each time, the growth target was met. Because consumption can't be raised by decree, a GDP <button type="button" class="g" data-g="target">growth target</button> is <a href="https://carnegieendowment.org/china-financial-markets/2026/04/is-chinas-high-quality-investment-output-economically-viable" title="Michael Pettis, Carnegie, Apr 2026">really an investment target</a>.</p>
+ <p>The usual reply is that China's investment produced remarkable things: high-speed rail, modern ports, world-leading electric vehicles. That's true, and it doesn't matter. <button type="button" class="g" data-g="overinv">Overinvestment</button> doesn't mean investment produces nothing. It means it produces less than it costs. A project that uses 100 yuan of resources to create 80 yuan of value can be beautiful and still lose 20, and the loss doesn't disappear. It sits on someone's balance sheet as debt. World-class infrastructure, soaring debt and record surpluses aren't contradictory. They are the same process.</p>
+ <p>Now every outlet is used up. Infrastructure and property are saturated, and manufacturing is so overbuilt that firms are destroying each other on price, which Beijing itself calls "<button type="button" class="g" data-g="involution">involution</button>." The losses have to be paid by someone. The last time, during the bank cleanup of the 2000s, <a href="https://carnegieendowment.org/china-financial-markets/2026/08/who-paid-for-chinas-last-debt-cleanup-and-who-will-pay-for-the-next" title="Michael Pettis, Carnegie, Aug 2026">households paid without knowing it</a>: deposit rates were held below growth, transferring as much as 5% of GDP a year from savers to borrowers. That is a big part of how household consumption got so low. It can't be done twice. Squeezing households again would deepen the very problem it's meant to solve.</p>
+ <p>That leaves two kinds of payer at home. Businesses can pay through higher wages, higher interest rates, a stronger yuan and fewer subsidies, which means lower profits and slower growth. Or the government can absorb the losses directly. The one outlet that spares everyone at home is the rest of the world, which is why exports surged just as the domestic economy stalled. But the rest of the world is now closing its doors. That is what the end of the road means: Beijing can no longer choose whether China adjusts, only how painful the adjustment will be and who bears it.</p>
+
+ <h2>Why the surplus doesn't fix itself</h2>
+ <p>In textbook economics, a large surplus corrects itself. Foreign buyers need the exporter's currency, so it rises. Exports get dearer, imports get cheaper, and wages and prices at home climb until the gap closes. That is how a market is supposed to hand the gains from trade back to the people who did the work. In China, each of those corrections is blocked:</p>
+ <ul>
+  <li><strong>The currency.</strong> Instead of letting the yuan rise, <a href="https://www.cfr.org/articles/the-pboc-the-state-banks-and-backdoor-intervention" title="Brad Setser, CFR">state banks buy up the dollars exporters earn</a>. The IMF puts the yuan about 20% below where it should be.</li>
+  <li><strong>Wages.</strong> In a normal economy, a booming export sector bids up wages until workers can buy more of what they make. In China, hukou keeps a vast pool of migrant labor without bargaining power, and workers can't organize to claim their share.</li>
+  <li><strong>Prices.</strong> A surplus country's prices should rise relative to its trading partners'. China's have fallen. <a href="https://tradingeconomics.com/china/producer-prices-change/news/524790" title="Trading Economics, NBS data">Factory-gate prices fell for more than three years straight</a> from late 2022, and the broadest measure of prices in the economy <a href="https://www.bofit.fi/en/monitoring/weekly/2026/vw202608_2/" title="Bank of Finland BOFIT">fell about 1% in 2025</a>. Falling prices make Chinese exports cheaper even when the yuan doesn't move. It is a devaluation by the back door.</li>
+ </ul>
+ <p>Every channel that should pass the gains from trade to Chinese households has been shut. So the surplus doesn't shrink. It compounds.</p>
+
+ <h2>China is taking share at every rung of the ladder</h2>
+ <p>Development normally works like a ladder. A poor country starts with textiles and toys, climbs toward cars and chips, and leaves the lower rungs for the next poor country. Japan, Korea and Taiwan all did this, and Southeast Asia climbed up behind them.</p>
+ <p>China has climbed without letting go. <a href="https://www.federalreserve.gov/econres/notes/feds-notes/china-shock-2-0-how-china-ongoing-export-surge-differs-from-the-early-2000s-20260529.html" title="Federal Reserve FEDS Note, May 2026">Its share of world goods exports rose from 13.1% in 2018 to 16.3% in 2024</a>. The new growth is in electric vehicles, batteries and machinery, so its exports increasingly compete with those of rich countries. Yet it <a href="https://www.piie.com/sites/default/files/2026-05/wp26-7.pdf" title="PIIE Working Paper 26-7">still holds a historically unusual share of low-skill manufacturing</a>, a squeeze that costs poorer countries hundreds of billions of dollars in exports they never get to make.</p>
+ <p>Then there is the arithmetic. China's exports are forecast to grow about 4% in 2026, while world trade grows about 0.5%. If the total barely grows and one country's share grows eight times faster, everyone else's share must shrink. China isn't simply riding global growth. It is taking it from others, at the top of the ladder and the bottom at the same time.</p>
+
+ <h2>This isn't really about China</h2>
+ <p>If the argument were only about China, it would be easy to dismiss as a story about communism or state capitalism. It isn't. Two rich democracies have run the same playbook.</p>
+ <p><strong>Japan in the 1980s</strong> held household income down through a labor bargain that traded wage restraint for lifetime employment, along with high business saving and tightly managed finance. Its <button type="button" class="g" data-g="ca">current account</button> surplus reached 3.6% of GNP in 1985, and it became the target of America's trade anger, much as China is today. The <button type="button" class="g" data-g="plaza">Plaza Accord</button> that year sent the yen from 240 to the dollar to below 150 within two years. That was meant to be the cure: a stronger yen raises households' purchasing power, and Japan's own <button type="button" class="g" data-g="maekawa">Maekawa Report</button> of 1986 called for exactly that shift toward domestic demand. But when exports fell and growth slowed, <a href="https://carnegieendowment.org/china-financial-markets/2026/09/the-plaza-accord-and-its-relevance-for-china" title="Michael Pettis, Carnegie, Sept 2026">Tokyo flinched</a>. The Bank of Japan halved its discount rate, cheap credit poured into property and factories, and investment climbed from about 30% of GDP to 35%. The adjustment was postponed, not avoided. When the bubble burst in 1990, Japan paid with decades of stagnation. China has been running Tokyo's response, more credit and more investment instead of higher household income, since 2008, and its excess investment may be larger than Japan's ever was.</p>
+ <p><strong>Germany since the 2000s</strong> held wages back through <button type="button" class="g" data-g="hartz">labor reforms</button> and years of restraint, while <button type="button" class="g" data-g="euro">the euro</button> gave it a currency far too cheap for its productivity. Its current account surplus reached around 8% of GDP in the mid-2010s and was still €203 billion in 2025. But where China over-invested, Germany under-invested: firms had little reason to build at home when German households weren't going to buy much more. Capital stock per worker fell, and infrastructure decayed. The same disease produced the opposite symptom.</p>
+ <p>The common thread isn't a political system. It is an economy in which households receive too small a share of what they produce.</p>
+
+ <h2>The US doesn't overspend. It is forced to absorb.</h2>
+ <p>Excess savings need a home, and the US has the deepest, most open and most trusted capital markets in the world. Foreigners bought a record $1.55 trillion of US securities in 2025. To buy American assets, foreigners first need dollars, and that demand pushes the dollar up. A stronger dollar makes American exports more expensive abroad and imports cheaper at home, so American factories lose business and the trade deficit widens. The inflow must show up somewhere inside the US: as more household debt, more government debt, inflated stock and housing prices, or more unemployment.</p>
+ <p>So Americans don't save little because they are profligate. They save little because <a href="https://carnegieendowment.org/china-financial-markets/2018/08/the-us-trade-deficit-isnt-caused-by-low-american-savings" title="Michael Pettis, Carnegie, 2018">the US has to absorb everyone else's excess saving</a>. The deficit is the other side of other countries' surpluses.</p>
+ <p>That is also why tariffs on one country fail. They move the deficit to other countries without shrinking it, as the objections below show in detail. The imbalance lives in the <button type="button" class="g" data-g="capacct">capital account</button>, and that is where a fix has to work.</p>
+ <p>What would that look like? In 2019, Senators Tammy Baldwin and Josh Hawley proposed a <button type="button" class="g" data-g="mac">"market access charge"</button>: a small, variable fee on foreign purchases of US assets, set by the Federal Reserve and raised whenever inflows far exceed outflows. Because the capital account and the trade balance must always match, <a href="https://carnegieendowment.org/posts/2019/08/5-smart-reasons-to-tax-foreign-capital" title="Michael Pettis, Bloomberg/Carnegie, 2019">curbing net capital inflows curbs the trade deficit</a> without picking fights with individual countries, and the charge could fall hardest on short-term speculative money rather than productive investment. The bill went nowhere, but it targeted the right thing.</p>
+
+ <h2>Exports are the cost of trade. Imports are the payoff.</h2>
+ <blockquote>"The benefit which is derived from exchanging one commodity for another, arises, in all cases, from the commodity received, not from the commodity given."<cite>James Mill, Elements of Political Economy, 1821</cite></blockquote>
+ <p>This is free-trade orthodoxy, from Mill to Friedman to Krugman. A country exports so that it can import. A chronic surplus country pays the cost of trade and refuses the payoff: its workers ship real goods abroad and receive financial claims in return. It produces too much only in one sense, which is relative to what its own people are allowed to buy.</p>
+
+ <h2>A conflict between classes, not countries</h2>
+ <p>Seen this way, <a href="https://www.degruyterbrill.com/document/doi/10.12987/9780300252750/html" title="Matthew Klein and Michael Pettis, Trade Wars Are Class Wars (2020)">the trade war isn't China against America</a>. Chinese workers are paid less than they produce. American workers lose factory jobs, or borrow to keep spending. Exporters, state banks and the owners of financial assets do well on both sides of the Pacific. The losers on both sides are workers.</p>
+ <p>That is also why rebalancing keeps failing to happen. Moving income to households means lower profits for state firms, less revenue for local governments and slower growth, perhaps 2 to 3% a year for some time. The losers are concentrated and powerful. The winners are hundreds of millions of households with no lobby.</p>
+ <p>And rebalancing isn't a disaster for ordinary Chinese. It's the opposite. GDP growth would slow, but household income would grow faster than GDP, because households would get a bigger share of it. A family whose income rises 4% a year in an economy growing 3% is better off than one whose income rises 3% in an economy growing 5% (illustrative numbers). Slower growth with a fairer split is how Chinese workers finally get to buy what they make. Beijing first promised to rebalance in 2007. The household share is where it was then.</p>
+ <p>Beijing doesn't dispute the diagnosis. In 2026, for the first time, it <a href="https://www.caixinglobal.com/2026-03-30/cover-story-china-targets-income-growth-to-rebalance-its-economy-102428741.html" title="Caixin, Mar 2026">wrote a dedicated plan to raise household incomes</a> into its top-level Five-Year Plan, acknowledging that households receive too small a share of national income. Chinese officials and economists have been saying some version of this for nearly twenty years. Knowing what to do was never the problem. Doing it means taking income from the corporations, state banks and local governments that the current model rewards, and those are the most powerful interests in the system. A plan to raise household incomes is a plan to lower someone else's.</p>
+
+ <h2>Imbalances always end. The question is who pays.</h2>
+ <p><a href="https://carnegieendowment.org/publications/80177" title="Michael Pettis, 'Why Trade Wars Are Inevitable'">The trade war isn't Trump's invention</a>, and it won't end with him. When surplus countries won't spend and deficit countries can no longer absorb, conflict is the system's default outcome, whoever sits in the White House. Protectionism is a symptom of the imbalance, not its cause. There are only three ways out:</p>
+ <ol class="chain">
+  <li><strong>Rebalancing at home.</strong> Surplus countries raise household income through wages, a stronger currency, a real safety net and hukou reform. Their consumption rises, their surpluses shrink, and everyone's markets grow. This is the only good ending.</li>
+  <li><strong>Deficit countries stop absorbing.</strong> Tariffs, quotas and <button type="button" class="g" data-g="capcontrols">capital controls</button>. The US has started, and Europe, Mexico and Brazil are following on EVs and steel. Each country that closes its door pushes the surplus onto whoever is still open, until no one is.</li>
+  <li><strong>Crisis.</strong> <a href="https://www.foreignaffairs.com/united-states/great-rebalancing-coming" title="Michael Pettis, Foreign Affairs, Aug 2026">Past episodes of extreme imbalance ended badly</a>: the Great Depression, the Latin American debt crisis, Japan in 1990, Asia in 1997, the eurozone after 2008.</li>
+ </ol>
+ <p>Europe is living through the second exit right now. As US tariffs rose, Chinese goods went elsewhere: Chinese exports of products hit by the first round of US tariffs <a href="https://www.bruegel.org/newsletter/europes-trade-problem-china-becoming-more-measurable" title="Bruegel, Apr 2026">fell about 30% to America within fifteen months while rising 14% to the EU</a>. The EU now absorbs 31% of China's entire goods surplus, and China's surplus with the EU recently <a href="https://europeanbusinessmagazine.com/fitch-china-eu-trade/" title="Fitch, via European Business Magazine, Aug 2026">overtook its surplus with the US for the first time in thirty years of data</a>. Since 2021, Chinese exports to the EU have grown about 6% a year while its imports from the EU have shrunk about 2.5% a year. Europe faces the choice the US faced: keep absorbing, or close the door and push the surplus somewhere else.</p>
+ <p>The last time imbalances this large unwound without cooperation was the 1930s. The US was the great surplus country then, and when the adjustment came it was hit hardest. World trade collapsed under tariffs and <button type="button" class="g" data-g="beggar">competitive devaluations</button>, and economic nationalism hardened into a scramble for markets and resources that ended in war. A century ago, <button type="button" class="g" data-g="hobson">Hobson</button> argued that underconsumption at home drives countries to fight for markets abroad. It isn't a comfortable precedent.</p>
+ <p>None of this denies China's achievement. Suppressing consumption to build capital helped lift hundreds of millions out of poverty. The model has simply outlived its usefulness, and running it now harms Chinese households and everyone else.</p>
+
+ <h2>The strongest objections, and why the thesis survives them</h2>
+ <p>Serious economists disagree with this argument. Here are the best versions of their objections, stated as fairly as possible, with the replies.</p>
+
+ <details><summary>"America's deficit is made in America. Cut the budget deficit and the trade deficit shrinks."</summary>
+ <p><strong>The objection.</strong> This is the mainstream "twin deficits" view. The US government borrows around 6% of GDP a year, and households save little. A country that spends more than it produces must import the difference. Blaming China for that is blaming the shopkeeper for your shopping. Fix the budget and the trade deficit follows.</p>
+ <p><strong>The reply.</strong> The identity says US saving and the trade deficit move together. It doesn't say which one moves first. If foreigners are determined to send hundreds of billions of dollars of excess saving to the US every year, that money arrives whatever Washington does. If the government cut its deficit, the inflow wouldn't vanish. It would push down US saving some other way: through a stronger dollar and lost factory jobs, through household borrowing, or through asset bubbles. Low American saving is mostly the result of the inflow, not its cause. Ask what happens if the US balances its budget tomorrow while China, Germany, Japan, Korea and Taiwan keep running surpluses. The surplus countries still need someone to sell to, and the US is still the most open market for their capital. Foreigners bought a record $1.55 trillion of US securities in 2025. That money still has to go somewhere. The fiscal deficit is often how the US keeps unemployment from rising while it absorbs the world's surplus, which is why <a href="https://carnegieendowment.org/china-financial-markets/2018/08/the-us-trade-deficit-isnt-caused-by-low-american-savings" title="Michael Pettis, Carnegie, 2018">cutting it alone won't close the gap</a>.</p></details>
+
+ <details><summary>"It's the dollar. The world needs dollar assets, so the US must run deficits."</summary>
+ <p><strong>The objection.</strong> The dollar is the world's reserve currency. Central banks, companies and savers everywhere want safe dollar assets, and the only way the world can get them is for the US to run deficits. This is the old "Triffin dilemma," and it has nothing to do with Chinese wages.</p>
+ <p><strong>The reply.</strong> This is the thesis viewed from the other side. Foreign demand for dollar assets is exactly the capital inflow that forces the US deficit. The question is why foreigners have so much excess saving to park in the first place, and the answer is the suppressed household income described above. The reserve role isn't an <button type="button" class="g" data-g="exorbitant">exorbitant privilege</button> here. It's an exorbitant burden: the US is the world's sink for everyone else's imbalances. And the inflows aren't mostly central banks buying reserves any more. In 2025 private foreign investors bought more than $650 billion of US stocks alone, while Chinese state banks quietly <a href="https://www.cfr.org/articles/the-pboc-the-state-banks-and-backdoor-intervention" title="Brad Setser, CFR">bought up to $100 billion of foreign exchange in a single month</a> to keep the yuan from rising. That isn't the world's demand for safe assets. It's surplus countries recycling surpluses.</p></details>
+
+ <details><summary>"China is just better at making things. That's comparative advantage."</summary>
+ <p><strong>The objection.</strong> China has scale, supply chains, engineers and infrastructure no one can match. It wins because it makes things cheaper and better. Interfering with that is protectionism dressed up as economics, and it would make everyone poorer.</p>
+ <p><strong>The reply.</strong> This confuses <button type="button" class="g" data-g="compadv">comparative advantage</button> with competitive advantage. Comparative advantage is about relative efficiency: each country specializes in what it does relatively best and imports the rest. It implies roughly balanced trade, because you export in order to import. No country can have a comparative advantage in nearly everything. A competitive advantage across the board is different. It can be manufactured by holding down wages, subsidizing credit and keeping the currency cheap, all paid for by households. That's what China has, which is why it gains share in almost every industry while its imports stay flat. A country that keeps gaining share at every rung of the ladder while importing little isn't specializing. <a href="https://carnegieendowment.org/china-financial-markets/2024/02/can-trade-intervention-lead-to-freer-trade" title="Michael Pettis, Carnegie, 2024">A surplus built on transfers from households distorts comparative advantage. It isn't an expression of it.</a></p></details>
+
+ <details><summary>"The first China shock made America richer overall."</summary>
+ <p><strong>The objection.</strong> Several careful studies find that the 2000s surge of Chinese imports produced net gains for the US. Consumers got cheaper goods, and the losses, though real, were smaller than the gains. Why expect the second shock to be different?</p>
+ <p><strong>The reply.</strong> Aggregate totals hide who paid. The losses fell on specific towns and workers, and part of the "gain" was consumption financed by rising household debt during the 2000s. Many of these models also assume the economy stays at full employment, the very thing the thesis disputes. And this shock is different in kind: it hits rich-country advanced industry and poor-country light industry at the same time, while growing faster than world trade. There is less room for anyone to move into.</p></details>
+
+ <details><summary>"Chinese consumption is undercounted. The 40% figure is a statistical artifact."</summary>
+ <p><strong>The objection.</strong> China's statistics undercount services, cash transactions and especially housing, where the imputed rent on owner-occupied homes is badly understated. Careful adjustments raise the household consumption share by 5 to 15 percentage points. The imbalance is smaller than it looks.</p>
+ <p><strong>The reply.</strong> Take the objection at its strongest. One of the most generous adjustments <a href="https://www.piie.com/index%2Ephp/blogs/china-economic-watch/ignore-noise-why-chinese-household-consumption-still-too-low" title="PIIE China Economic Watch">raised China's 2010 household consumption share from 35.3% to 44.2%</a>. That is still below the 48% average of upper-middle-income peers and nowhere near the US. Even the largest upward adjustments leave China's consumption share far below its peers. More importantly, the trade data aren't affected by how consumption is measured. Exports up roughly 49% since 2019 and imports up roughly 8% is a gap between production and domestic demand however the domestic side is labeled. Whatever the true consumption share, Chinese demand isn't absorbing Chinese output.</p></details>
+
+ <details><summary>"Surpluses are about demographics. Aging societies save more."</summary>
+ <p><strong>The objection.</strong> China, Germany and Japan are all aging fast. Older societies save for retirement and invest less, so they run surpluses. That's life-cycle economics, not wage suppression.</p>
+ <p><strong>The reply.</strong> Japan is the oldest of the three, and its households save almost nothing, yet it still runs a surplus. The saving is done by businesses and the state, not retirees. China's surplus also jumped exactly when policy changed, after 2008 and again after the property collapse. Demographics move slowly. These surpluses moved with policy.</p></details>
+
+ <details><summary>"A trade deficit is just a capital surplus. Foreign investment is a vote of confidence."</summary>
+ <p><strong>The objection.</strong> Every dollar of US trade deficit comes back as foreign investment in American assets. Foreigners are choosing to invest in the US because it's the best place to put money. That builds factories and funds innovation. The deficit is a sign of strength.</p>
+ <p><strong>The reply.</strong> That's true when foreign capital funds investment the US would otherwise lack. But the US isn't short of capital. Its firms are flush and its interest rates aren't set by a shortage of savers. When foreign money arrives regardless of whether there are productive uses for it, it doesn't raise US investment. It pushes up asset prices and debt instead. US investment didn't rise as the inflows grew. Consumption financed by borrowing did.</p></details>
+
+ <details><summary>"If the problem is China, tariffs on China fix it."</summary>
+ <p><strong>The objection.</strong> If China is cheating, punish China. Tariffs make Chinese goods more expensive, bring production home and force Beijing to change course.</p>
+ <p><strong>The reply.</strong> Tariffs on one country move the deficit to other countries. After the 2018 tariffs, China's overall surplus and America's overall deficit both kept rising, as goods rerouted through Vietnam and Mexico. The pattern has repeated under the newer tariffs. In 2025 China's surplus with the US <a href="https://www.caixinglobal.com/2026-01-28/commentary-chinas-record-119-trillion-trade-surplus-marks-economic-pivot-102408690.html" title="Caixin, Jan 2026">fell 22% to $280 billion</a>, while its total surplus rose 20% to a record $1.19 trillion. China now runs a surplus with 196 of its 249 trading partners. The US share of imports from China has <a href="https://www.federalreserve.gov/econres/notes/feds-notes/china-shock-2-0-how-china-ongoing-export-surge-differs-from-the-early-2000s-20260529.html" title="Federal Reserve FEDS Note, May 2026">fallen since 2007</a>. The overall US deficit has not. As long as surplus countries can park their saving in the US, the US deficit has to persist somewhere. Only measures that affect the overall balance, such as broad tariffs, limits on capital inflows or a coordinated deal, can change that.</p></details>
+
+ <details><summary>"An economy that builds the world's best EVs isn't overinvesting."</summary>
+ <p><strong>The objection.</strong> Look at what China has built: high-speed rail, world-class ports, the best batteries and electric cars anywhere. An economy producing results like these can't be wasting money.</p>
+ <p><strong>The reply.</strong> Overinvestment doesn't mean producing nothing. It means producing less value than the resources consumed. The Soviet Union in the 1960s led the world in aerospace. Brazil in the 1970s built superb infrastructure. Japan in the 1980s had the world's best factories and was expected to overtake America. All three ended in debt crises or long stagnation. Impressive output and unsustainable debt aren't opposites. <a href="https://carnegieendowment.org/china-financial-markets/2026/04/is-chinas-high-quality-investment-output-economically-viable" title="Michael Pettis, Carnegie, Apr 2026">They are often the same process.</a></p></details>
+
+ <details><summary>"China's surplus is small relative to its GDP."</summary>
+ <p><strong>The objection.</strong> China's current account surplus is around 3 to 4% of GDP, less than Germany's or Japan's at their peaks and well within normal ranges. It's the bilateral numbers that look big.</p>
+ <p><strong>The reply.</strong> What matters for everyone else is the surplus relative to the rest of the world, and China is so large that its surplus has <a href="https://www.federalreserve.gov/econres/notes/feds-notes/china-shock-2-0-how-china-ongoing-export-surge-differs-from-the-early-2000s-20260529.html" title="Federal Reserve FEDS Note, May 2026">exceeded 1% of the rest of the world's GDP since 2018</a>, double its 2007 peak and above anything Germany or Japan ever reached. In many parts of Africa, South America and developing Asia, imports from China are now 20 to 40% or more of all imports. And the reported figure probably understates it: <a href="https://bcf.princeton.edu/?p=50050" title="Brad Setser, July 2026">Setser estimates the true current account near 5.5% of GDP</a> once undercounted state-bank and offshore income is included.</p></details>
+
+ <details><summary>"People have predicted this rebalancing for over a decade. It hasn't happened."</summary>
+ <p><strong>The objection.</strong> Pessimists have been forecasting a Chinese reckoning since at least 2013. China keeps growing, keeps exporting and keeps proving them wrong.</p>
+ <p><strong>The reply.</strong> The thesis never said Beijing would choose to rebalance. It said rebalancing is politically very hard, and that if it's delayed, growth will slow, debt will rise and the surplus will grow. That is exactly what has happened: growth has roughly halved, debt has soared, property has crashed and the surplus is the largest in history. The prediction wasn't that China would fix this. It was what would happen if it didn't.</p></details>
+
+ <details><summary>"Cheap imports are a gift. Just say thank you."</summary>
+ <p><strong>The objection.</strong> If China wants to sell Americans goods below cost and subsidized by Chinese taxpayers, Americans should take the deal. Consumers win.</p>
+ <p><strong>The reply.</strong> The "gift" isn't free. It's paid for by Chinese workers who are underpaid, and in the US by lost industry and rising debt as the inflows are absorbed. If productivity gains were shared normally, they would show up as higher Chinese household income and more Chinese imports, which would benefit everyone. The chart shows they haven't.</p></details>
+
+
+ <div class="sources">
+  <strong>Sources</strong> (figures as of November 2026)
+  <ul>
+   <li>Brad Setser, <a href="https://www.cfr.org/series/follow-the-money">Follow the Money</a> (CFR); <a href="https://bcf.princeton.edu/?p=50050">Markus' Academy talk</a>, July 2026</li>
+   <li><a href="https://www.federalreserve.gov/econres/notes/feds-notes/china-shock-2-0-how-china-ongoing-export-surge-differs-from-the-early-2000s-20260529.html">Fed FEDS Note, "China Shock 2.0"</a> (May 2026)</li>
+   <li><a href="https://www.piie.com/sites/default/files/2026-05/wp26-7.pdf">PIIE WP 26-7</a> on low-skill manufacturing; <a href="https://www.oedevelopment.oxfordeconomics.com/resource/up-the-value-chain-and-deeper-into-export-markets/">Oxford Economics</a> on zero-sum export competition</li>
+   <li><a href="https://www.caixinglobal.com/2025-12-23/commentary-chinas-export-engine-is-shifting-not-sputtering-102396474.html">Caixin</a> on 2026 export growth; <a href="https://www.caixinglobal.com/2026-01-28/commentary-chinas-record-119-trillion-trade-surplus-marks-economic-pivot-102408690.html">Caixin</a> on the 2025 surplus</li>
+   <li><a href="https://stephenroach.substack.com/p/chinas-failed-rebalancing">Stephen Roach</a>, <a href="https://www.piie.com/sites/default/files/2025-12/pb25-7.pdf">PIIE PB 25-7</a> and <a href="https://centerforchinaanalysis.asiasociety.org/p/can-beijing-truly-pivot-toward-a">Asia Society</a> on consumption shares</li>
+   <li><a href="https://www.piie.com/blogs/realtime-economics/2026/chinas-undervalued-currency-driving-its-trade-surplus-higher">PIIE</a> on the yuan; <a href="https://www.thestar.com.my/business/insight/2026/02/26/squaring-sell-america-with-record-foreign-inflows">Reuters</a> on 2025 foreign inflows</li>
+   <li><a href="https://publikationen.bundesbank.de/content/991186">Bundesbank</a> on Germany's 2025 surplus; <a href="https://data.consilium.europa.eu/doc/document/ST-9015-2025-INIT/en/pdf">EU in-depth review</a> on German investment</li>
+   <li><a href="https://carnegieendowment.org/china-financial-markets/2026/04/is-chinas-high-quality-investment-output-economically-viable">"Is China's High-Quality Investment Output Economically Viable?"</a> (Apr 2026); <a href="https://carnegieendowment.org/china-financial-markets/2026/08/who-paid-for-chinas-last-debt-cleanup-and-who-will-pay-for-the-next">"Who Paid for China's Last Debt Cleanup, and Who Will Pay for the Next?"</a> (Aug 2026); <a href="https://carnegieendowment.org/china-financial-markets/2026/09/the-plaza-accord-and-its-relevance-for-china">"The Plaza Accord and Its Relevance for China"</a> (Sept 2026)</li>
+   <li><a href="https://carnegieendowment.org/publications/80177">"Why Trade Wars Are Inevitable"</a> (2019); <a href="https://carnegieendowment.org/posts/2024/11/would-us-tariffs-shift-beijings-focus-to-consumption">Carnegie</a> on the 2018 tariffs; <a href="https://www.foreignaffairs.com/united-states/great-rebalancing-coming">"A Great Rebalancing Is Coming"</a>, Foreign Affairs (Aug 2026)</li>
+   <li>Counterpoint: <a href="https://jzmazlish.substack.com/p/should-we-be-scared-of-chinas-surpluses">Mazlish, "Should we be scared of China's surpluses?"</a></li>
+  </ul>
+ </div>
+ <p class="colophon"><strong>How this was made.</strong> Tyler Horn chose the argument, set the framing and edited it, pushing back until it said what he meant. Claude did the research and wrote the words. The ideas themselves belong to a long tradition: Adam Smith, Hobson, Keynes, Joan Robinson, Kalecki and Wynne Godley, and today Michael Pettis, Matthew Klein, Brad Setser and, in Beijing, <a href="https://www.scmp.com/economy/china-economy/article/3332805/chinese-economist-lu-feng-why-time-ripe-consumption-rebalance" title="Lu Feng, Peking University, interviewed in SCMP">Lu Feng</a>.</p>
+</article>
+</main>
+<div id="pop" role="dialog" aria-modal="false" aria-labelledby="poph"><button type="button" class="x" aria-label="Close">×</button><h4 id="poph"></h4><p id="popb"></p></div>
+
+<script>
+{
+ const years=[2019,2020,2021,2022,2023,2024,2025,2026];
+ const series=[
+  {n:'Exports',c:'var(--red)',w:4,d:'',v:[0,-2.2,14.6,12.9,16.2,29.6,38.8,49.1]},
+  {n:'World trade',c:'var(--gold)',w:2.5,d:'2 5',v:[0,1.8,12.5,15.3,14.9,18.4,23.6,29.0]},
+  {n:'Chinese domestic demand',c:'var(--grey)',w:2.5,d:'8 5',v:[0,1.5,8.5,11.3,17.3,20.8,24.2,24.2]},
+  {n:'Imports',c:'var(--ink)',w:4,d:'',v:[0,0.7,7.5,0.1,2.3,3.7,3.8,7.7]}
+ ];
+ const short={'Exports':'Exports','World trade':'World trade','Chinese domestic demand':'Domestic demand','Imports':'Imports'};
+ const s=document.getElementById('chart'),fig=document.getElementById('fig'),tip=document.getElementById('tip');
+ document.getElementById('legend').innerHTML=series.map(x=>`<span><svg viewBox="0 0 26 6"><line x1="0" y1="3" x2="26" y2="3" stroke="${x.c}" stroke-width="${Math.min(x.w,3.5)}" stroke-dasharray="${x.d}"/></svg>${x.n}</span>`).join('');
+ const lo=-10,hi=60;
+ let geo=null;
+ const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,narrow=W<520;
+  const m={l:34,r:narrow?92:140,t:10,b:28};
+  const X=i=>m.l+i*(W-m.l-m.r)/(years.length-1);
+  const Y=v=>m.t+(hi-v)*(H-m.t-m.b)/(hi-lo);
+  geo={X,Y,m,W,H};
+  let g='';
+  for(let t=lo;t<=hi;t+=10){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)" stroke-width="${t===0?1.5:1}"${t===0?' style="stroke:var(--mute)"':''}/><text x="${m.l-8}" y="${Y(t)+4}" text-anchor="end">${t}</text>`}
+  years.forEach((y,i)=>{if(narrow&&i%2)return;g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${narrow?"'"+String(y).slice(2):y}</text>`});
+  series.slice().reverse().forEach(x=>{g+=`<polyline fill="none" stroke="${x.c}" stroke-width="${x.w}" stroke-dasharray="${x.d}" stroke-linejoin="round" stroke-linecap="round" points="${x.v.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`});
+  const ends=series.map(x=>({x,y:Y(x.v[x.v.length-1])})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<18)ends[i].y=ends[i-1].y+18;
+  ends.forEach(e=>{const v=e.x.v[e.x.v.length-1];g+=`<text class="end" x="${X(years.length-1)+8}" y="${e.y+5}" style="fill:${e.x.c}">${narrow?'+'+Math.round(v)+'%':short[e.x.n]+' +'+Math.round(v)+'%'}</text>`});
+  g+=`<line id="cross" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-width="1" style="display:none"/>`;
+  s.innerHTML=g;
+ };
+ const ro=new ResizeObserver(draw);ro.observe(s);
+ const move=e=>{
+  if(!geo)return;
+  const r=s.getBoundingClientRect(),px=e.clientX-r.left;
+  const step=(geo.W-geo.m.l-geo.m.r)/(years.length-1);
+  const i=Math.max(0,Math.min(years.length-1,Math.round((px-geo.m.l)/step)));
+  const cx=geo.X(i),cr=s.querySelector('#cross');
+  if(cr){cr.setAttribute('x1',cx);cr.setAttribute('x2',cx);cr.style.display=''}
+  tip.innerHTML=`<b>${years[i]}</b>`+series.map(x=>`<div><i style="background:${x.c}"></i>${x.n}: ${x.v[i]>0?'+':''}${x.v[i].toFixed(1)}%</div>`).join('');
+  tip.style.display='block';
+  const tw=tip.offsetWidth;
+  tip.style.left=Math.min(Math.max(0,cx+12),r.width-tw)+'px';
+  tip.style.top=(geo.m.t+4)+'px';
+ };
+ const out=()=>{tip.style.display='none';const cr=s.querySelector('#cross');if(cr)cr.style.display='none'};
+ fig.addEventListener('pointermove',move);
+ fig.addEventListener('pointerleave',out);
+}
+
+{
+ const G={
+  surplus:["Trade surplus","When a country sells more goods and services abroad than it buys. The broadest version is the current account surplus. A surplus country must lend the difference to the rest of the world, usually by buying foreign assets."],
+  hhcons:["Household consumption share","What families spend on goods and services, as a share of everything the economy produces (GDP). About 40% in China, roughly 48% in other upper-middle-income countries, and close to 70% in the US."],
+  hukou:["Hukou","China's household registration system. Public schooling, healthcare and pensions depend on where you are registered, usually where your family is from. About 300 million migrant workers live in cities without those benefits, so they save heavily and send money home instead of spending."],
+  identity:["Why this is always true","It's an accounting identity, true by definition, like assets = liabilities + equity. Whatever a country produces and doesn't consume or invest at home must go abroad. Economists argue about what causes what, but never about whether the equation holds."],
+  natsav:["National saving","Not just families' savings accounts. It's all the income in an economy, earned by households, companies and the government, that isn't spent on consumption. If firms and the state receive most of the income, national saving is high even if families have little."],
+  finrep:["Financial repression","Holding the interest paid on bank deposits artificially low, often below inflation. Savers, mostly ordinary households, lose income. Borrowers such as state firms, local governments and property developers get cheap money. It works like a hidden tax on households."],
+  underval:["Undervalued currency","A currency priced below what a country's trade and productivity would justify. A cheap yuan makes Chinese exports cheaper abroad and imports more expensive at home, quietly shifting income from households, who buy imports, to exporters."],
+  target:["Growth target","Beijing sets an annual GDP growth goal, around 5% in recent years, and local officials are judged on hitting it. Since consumption can't be ordered up, the reliable way to hit the number is to boost investment, whether or not it pays off."],
+  overinv:["Overinvestment","Investment whose output is worth less than what it cost. The bridge or factory can be real and even impressive, but if it creates less value than it consumed, the difference becomes bad debt that someone eventually has to absorb."],
+  involution:["Involution (neijuan)","A Chinese term for self-defeating competition: too many firms chasing too little demand, slashing prices until no one makes money. Beijing now uses it to describe overcapacity in industries like EVs, solar panels and steel."],
+  ca:["Current account","The broadest measure of a country's trade: goods, services and income earned on investments abroad. A surplus means the country earns more from the world than it spends there, and must lend the difference abroad."],
+  plaza:["Plaza Accord (1985)","An agreement by the US, Japan, West Germany, France and the UK to push the dollar down, mainly against the yen and the mark, to shrink America's deficits and Japan's and Germany's surpluses. The yen nearly doubled in value within about two years."],
+  maekawa:["Maekawa Report (1986)","A report commissioned by Japan's prime minister calling for the country to move away from export-led growth toward domestic demand: higher household income, more imports and less incentive to save. Tokyo largely didn't follow it."],
+  hartz:["Hartz reforms","Germany's 2003 to 2005 labor-market reforms. They cut unemployment benefits and loosened rules for low-wage and part-time work. Unemployment fell, but wage growth was held down for years, boosting German competitiveness at the expense of German consumption."],
+  euro:["The euro and Germany","Germany shares one currency with weaker economies like Italy and Spain. On its own, a booming German economy would have seen the deutschmark rise, making exports dearer and imports cheaper. Inside the euro, that correction couldn't happen."],
+  capacct:["Capital account","The other side of the current account: a country's purchases and sales of financial assets abroad. A trade surplus must be matched by buying foreign assets, and a trade deficit by selling assets to foreigners. The two always balance."],
+  beggar:["Beggar-thy-neighbor","Policies that boost one country's economy by taking demand from others, such as devaluing your currency to make exports cheaper or raising tariffs to block imports. When everyone does it, as in the 1930s, world trade collapses."],
+  hobson:["J.A. Hobson","An English economist who argued in 1902 that when income is concentrated among the rich, workers can't buy what they produce. Capital then pushes abroad in search of markets, which he saw as a root cause of imperialism and conflict."],
+  capcontrols:["Capital controls","Limits on money flowing into or out of a country, such as a tax on foreign purchases of domestic assets. One proposed way for deficit countries to stop absorbing other countries' excess saving without blanket tariffs."],
+  exorbitant:["Exorbitant privilege","A phrase from 1960s France for the advantages the US gets from issuing the world's reserve currency, such as borrowing cheaply. Critics of the imbalance view argue it's closer to a burden: the US must absorb the world's excess saving."],
+  mac:["Market access charge","A proposed fee on foreigners buying US assets such as stocks, bonds and property. The rate would rise when foreign money pours in much faster than Americans invest abroad, and fall to zero when the flows balance. It targets the capital inflows that drive the deficit, not particular countries' goods."],
+  compadv:["Comparative advantage","David Ricardo's idea: every country gains by specializing in what it does relatively best and trading for the rest. Because you export in order to pay for imports, trade driven by comparative advantage tends to balance over time."]
+ };
+ const pop=document.getElementById('pop'),ph=document.getElementById('poph'),pb=document.getElementById('popb');
+ let cur=null;
+ const close=()=>{pop.style.display='none';if(cur){cur.setAttribute('aria-expanded','false');cur=null}};
+ const open=b=>{
+  const d=G[b.dataset.g];if(!d)return;
+  if(cur===b){close();return}
+  if(cur)cur.setAttribute('aria-expanded','false');
+  cur=b;b.setAttribute('aria-expanded','true');
+  ph.textContent=d[0];pb.textContent=d[1];pop.style.display='block';
+  if(window.innerWidth>600){
+   const r=b.getBoundingClientRect(),w=pop.offsetWidth;
+   let left=r.left+window.scrollX;left=Math.min(left,window.scrollX+document.documentElement.clientWidth-w-16);left=Math.max(16,left);
+   pop.style.left=left+'px';pop.style.top=(r.bottom+window.scrollY+8)+'px';
+  }
+ };
+ document.querySelectorAll('.g').forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-haspopup','dialog');b.addEventListener('click',e=>{e.stopPropagation();open(b)})});
+ pop.querySelector('.x').addEventListener('click',close);
+ pop.addEventListener('click',e=>e.stopPropagation());
+ document.addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ window.addEventListener('resize',close);
+}
+</script>
+</body>
+</html>
