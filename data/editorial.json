@@ -2,8 +2,8 @@
  "copy": {
   "verdict": "Not yet",
   "headline": "Productivity has grown 2.5% a year since the end of 2023, mostly from more capital and harder work.",
-  "bottomLine": "Not yet, but two of the three tests are suggestive. Output per hour has grown about 2.5% a year since the end of 2023, against 1.6% in 2004–19, and office-heavy services have sped up more than hands-on industries; chance alone would produce those about 10% and 6% of the time. The missing piece is working smarter: underlying efficiency is about 0.3% a year (range −1.0% to 1.6%), even as tech investment hits a record 10.8% of payroll. Watch the productivity revision on December 8 and the industry data on December 23.",
-  "changed": "Latest releases: the November jobs report (BLS, Dec 4) put factory production workers' week at 41.9 hours, against 41.3 a year earlier, and put computer systems design jobs 4.0% below December 2023 while all private jobs rose 1.6%. No meter or the verdict moved; the page was redesigned around the productivity question.",
+  "bottomLine": "Not yet, but two of the three tests are suggestive. Output per hour has grown about 2.5% a year since the end of 2023, against 1.6% in 2004–19, and office-heavy services have sped up more than hands-on industries; chance alone would produce those about 10% and 6% of the time. The missing piece is working smarter: underlying efficiency is about 0.3% a year (range −1.0% to 1.6%), even as tech investment hits a record 10.8% of payroll. Watch the revised productivity figures on December 8 and the industry data on December 23.",
+  "changed": "Latest releases: no new data this week; the SF Fed's efficiency file was rechecked and its figures are unchanged. The next release is the revised Q3 productivity figures (BLS, Dec 8).",
   "caseFor": [
    {
     "h": "Output per hour is pulling away.",
@@ -104,6 +104,11 @@
    "2027-02-25",
    "GDP, Q4 second estimate (BEA)",
    "Income-side check (GDI); investment and payroll revisions"
+  ],
+  [
+   "2027-03-31",
+   "GDP, Q4 third estimate, with GDP by industry (BEA)",
+   "AI users vs hands-on industries; investment revisions"
   ],
   [
    "No fixed date",
