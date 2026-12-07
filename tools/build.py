@@ -601,10 +601,10 @@ if not CAL: CAL = [r for r in D.get("calendar", []) if not re.match(r"^\d{4}-\d\
 D["calendar"] = CAL
 new = NEWS.get("new", [])
 def _lst(a): return a[0] if len(a) == 1 else ", ".join(a[:-1]) + " and " + a[-1]
-if moved: head = moved[0] if len(moved) == 1 else "Changed this week: " + " ".join(moved)
-elif new: head = "New data this week, same answer."
-else: head = "No new data this week, so the answer stands."
-body = (f"New this week: {_lst(new)}." if new else "No new releases since last week.") + (" " + " ".join(moved[1:]) if len(moved) > 1 else "")
+if moved: head = moved[0] if len(moved) == 1 else "Changed in the past week: " + " ".join(moved)
+elif new: head = "New data in the past week, same answer."
+else: head = "No new data in the past week, so the answer stands."
+body = (f"New in the past week: {_lst(new)}." if new else "No new releases in the past week.") + (" " + " ".join(moved[1:]) if len(moved) > 1 else "")
 nxt = next((r for r in CAL if re.match(r"^\d{4}-\d\d-\d\d$", r[0])), None)
 tail = (f"Next: {nxt[1]} on {_d.fromisoformat(nxt[0]).strftime('%b')} {int(nxt[0][8:])} ({nxt[2][0].lower() + nxt[2][1:]})." if nxt else "")
 probs = NEWS.get("problems", [])

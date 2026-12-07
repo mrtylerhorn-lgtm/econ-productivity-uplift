@@ -10,7 +10,7 @@ name: Deploy theimbalance.net
 
 on:
   schedule:
-    - cron: "17 4 * * 6"   # Saturdays 13:17 Tokyo, after the Japan data fetch (about 10:07–11:30)
+    - cron: "17 4 * * *"   # every day 13:17 Tokyo, after the Japan data fetch (about 10:07–11:30) and the cycle clock (Saturdays)
   workflow_dispatch:
   workflow_run:
     workflows: ["Weekly data update"]

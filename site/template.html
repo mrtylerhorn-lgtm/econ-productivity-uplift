@@ -128,7 +128,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offse
 </head><body>
 <main class="tk">
 <header class="ans">
-  <span class="k">Live tracker · updated every Saturday</span>
+  <span class="k">Live tracker · updated daily</span>
   <h1>Is AI lifting U.S. productivity?</h1>
   <p class="v" id="verdict"></p>
   <p class="thesis" id="thesis"></p>
@@ -188,7 +188,7 @@ const t3 = {for: 'and the gain comes from working smarter, the mark AI would lea
             mixed: L.pace === 'against' ? 'though there are hints of working smarter.' : 'but only hints of it come from working smarter, the mark AI would leave.',
             against: L.pace === 'against' ? 'and there is no sign of people working smarter.' : 'but the gain comes from more equipment and harder work, not from working smarter, which is the mark AI would leave.'}[L.efficiency];
 $('thesis').textContent = `${t1} ${t2} ${t3}`;
-$('asof').textContent = `Data as of ${dLong(D.asOf)} · updated every Saturday. Every number is computed from official data by fixed rules; a test counts as clear when chance would explain it 5% of the time or less.`;
+$('asof').textContent = `Data as of ${dLong(D.asOf)} · updated every morning. Every number is computed from official data by fixed rules; a test counts as clear when chance would explain it 5% of the time or less.`;
 
 /* ---------- the pipeline ---------- */
 const order = ['adopt', 'money', 'output', 'work', 'gains'];
@@ -278,7 +278,7 @@ $('bottom').textContent = WK.body || '';
 $('changed').textContent = WK.next || '';
 
 /* ---------- fine print ---------- */
-['wr1', 'wr2'].forEach(k => { $(k).textContent = `Written ${C.written || 'December 2026'}. The arguments hold their shape week to week; the numbers for each are in the three reasons above, which update every Saturday.`; });
+['wr1', 'wr2'].forEach(k => { $(k).textContent = `Written ${C.written || 'December 2026'}. The arguments hold their shape week to week; the numbers for each are in the three reasons above, which update as new data come out.`; });
 ['caseFor', 'caseAgainst'].forEach(k => { $(k).innerHTML = (C[k] || []).map(x => `<li><b>${esc(x.h)}</b> ${esc(x.body)}</li>`).join(''); });
 const B = X.bench;
 const claims = [

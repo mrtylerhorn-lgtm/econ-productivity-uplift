@@ -440,7 +440,7 @@ def render(d):
     sec = lambda i, t, inner: f'<section class="js" id="{i}"><h2>{esc(t)} <a class="pil" href="#{i}" aria-label="Link to this section">¶</a></h2>{inner}</section>'
     body = JP_CSS + f"""<main class="wrap jp">
 <header class="jh"><span class="k">Data · Japan · 日本経済</span><h1>Japan's economic vitals</h1>
-<p class="lede">A running read on the health of Japan's economy, on one page, refreshed every Saturday from the official sources.</p>
+<p class="lede">A running read on the health of Japan's economy, on one page, refreshed every day from the official sources.</p>
 <p class="short"><b>The short version.</b> {esc(short)}</p>
 <p class="asof">As of {esc(as_of)} · <span class="jnav">{nav}</span></p></header>
 <section class="js" id="key"><h2>Key indicators <a class="pil" href="#key">¶</a></h2><div class="jgrid">{tile_html}</div>
@@ -456,7 +456,7 @@ def render(d):
                 + (tbl(['Tankan business conditions (good minus bad, % of firms)', 'Latest', 'Survey before', 'Year before', 'Next quarter, expected'], tk_rows, f'Bank of Japan Tankan, {tkq(tk_last)} survey. Positive means more firms say conditions are good than bad.') if tk_rows else ''))}
 {sec('external', 'Current account', tbl(['% of GDP', 'Latest', 'A year before'], ca_rows, ca_note) if ca_rows else '')}
 <div class="credit"><b>Credit where it's due.</b> This page is a Japan version of Jason's <a href="https://econvitals.org/">Econvitals</a>, the U.S. original; its structure, from the key indicators to the four questions and the section tables, follows his. Built by Tyler Horn with Claude.<br>
-<span class="src">Every number comes straight from the official files, fetched every Saturday; nothing is typed by hand, and if a source looks wrong the page keeps last week's numbers. Sources: Statistics Bureau, Cabinet Office (ESRI), MHLW, METI, MLIT and the Ministry of Finance via the Statistics Dashboard and their own sites; Bank of Japan; JILPT; Nikkei Inc.; U.S. Treasury.</span></div>
+<span class="src">Every number comes straight from the official files, fetched every morning; nothing is typed by hand, and if a source looks wrong the page keeps last week's numbers. Sources: Statistics Bureau, Cabinet Office (ESRI), MHLW, METI, MLIT and the Ministry of Finance via the Statistics Dashboard and their own sites; Bank of Japan; JILPT; Nikkei Inc.; U.S. Treasury.</span></div>
 </main>"""
     return body, as_of
 

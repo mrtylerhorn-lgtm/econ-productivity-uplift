@@ -4,11 +4,11 @@ A tracker for one question: **is AI lifting U.S. productivity?** The page opens 
 
 ## How it updates
 Everything runs on GitHub; there is no hand-written weekly commentary.
-1. **Weekly data update, Saturdays 06:17 Tokyo** (`.github/workflows/weekly-data.yml`):
-   - `tools/fetch.py` downloads every series from FRED and the SF Fed's quarterly TFP file into `data/data.json`, logs what changed in `data/fetch-log.md`, and lists the releases that came out that week in `data/news.json`.
+1. **Data update, every day 06:17 Tokyo** (`.github/workflows/weekly-data.yml`):
+   - `tools/fetch.py` downloads every series from FRED and the SF Fed's quarterly TFP file into `data/data.json`, logs what changed in `data/fetch-log.md`, and lists the releases that came out in the past week in `data/news.json`.
    - `tools/calendar.py` reads the BLS and BEA calendar files into `data/calendar.json` (keeps last week's rows for an agency whose file can't be read).
    - `tools/build.py --data-only --log-history` computes every number, test and the verdict, writes `data/facts.txt` and `data/facts.json`, and appends a row to `data/history.csv`.
-2. **Site deploy** (`.github/workflows/site-deploy.yml`) runs after it and every Saturday 13:17 Tokyo: `tools/build.py` writes the page, including the weekly note (what came out, whether any test or the answer moved since a week earlier, and the next release), and `tools/site.py` assembles theimbalance.net, Japan vitals included.
+2. **Site deploy** (`.github/workflows/site-deploy.yml`) runs after it and every day at 13:17 Tokyo (after the Japan fetch at 10:07): `tools/build.py` writes the page, including the weekly note (what came out, whether any test or the answer moved since a week earlier, and the next release), and `tools/site.py` assembles theimbalance.net, Japan vitals included.
 
 The case each way and the claims check in `data/editorial.json` are dated, number-free text, refreshed by hand when the argument changes.
 
