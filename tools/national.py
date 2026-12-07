@@ -272,6 +272,18 @@ def china():
                 mu = re.search(r"In " + mname + r",? the (?:national )?(?:urban surveyed|surveyed urban) unemployment rate (?:was|stood at|registered) ([\d.]+)", t)
                 if mu: hist.setdefault("unemp", {})[p] = float(mu.group(1))
                 if DEBUG: dbg.append(f"NE {p}: " + " | ".join(re.findall(r"[^.]*(?:unemployment rate|retail sales of consumer goods reached|fixed assets)[^.]*\.", t)[:4]))
+            elif title.startswith("Households’ Income") or title.startswith("Households' Income"):
+                qm = {"First Quarter": 1, "First Half": 2, "First Three Quarters": 3}
+                k_ = next((k for k in qm if k.lower() in title.lower()), None)
+                yr_ = re.search(r"(20\d\d)", title)
+                if title.lower().find("of 20") >= 0 and not k_: k_ = "Year"
+                if not yr_: continue
+                qn = qm.get(k_, 4); p = f"{yr_.group(1)}-Q{qn}"; t = text(NBS + u)
+                mn = re.search(r"per capita disposable income[^.]{0,200}?nominal (?:growth|increase) of ([\d.]+)", t) or re.search(r"per capita disposable income[^.]{0,200}?(?:up|increased|grew) by ([\d.]+)\s*(?:%|percent)", t)
+                mr = re.search(r"real (?:growth|increase) of ([\d.]+)\s*(?:%|percent)", t)
+                if mn: hist.setdefault("inc_nom", {})[p] = float(mn.group(1))
+                if mr: hist.setdefault("inc_real", {})[p] = float(mr.group(1))
+                if DEBUG: dbg.append(f"INC {p}: " + " | ".join(re.findall(r"[^.]*per capita disposable income[^.]*\.[^.]*\.", t)[:2]))
             else:
                 continue
             seen.add(u); time.sleep(0.4)
@@ -287,6 +299,8 @@ def china():
     extra(c, "activity", "Fixed-asset investment, year to date on a year earlier", hist.get("fai"), "ytd", "NBS")
     extra(c, "activity", "Property investment, year to date on a year earlier", hist.get("prop"), "ytd", "NBS")
     extra(c, "pipeline", "Factory-gate prices (PPI), on a year earlier", hist.get("ppi"), "yy", "NBS")
+    extra(c, "wages", "Disposable income per person, nominal", hist.get("inc_nom"), "ytd", "NBS")
+    extra(c, "wages", "Disposable income per person, after inflation", hist.get("inc_real"), "ytd", "NBS")
 
 section("brazil", brazil)
 section("india", india)

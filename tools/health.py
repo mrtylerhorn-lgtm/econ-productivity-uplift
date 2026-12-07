@@ -39,6 +39,12 @@ try:
     if g.get("problems"): problems.append("G20 vitals: " + "; ".join(g["problems"]))
 except Exception as e:
     problems.append(f"G20 vitals: could not read the data ({e}).")
+try:
+    n = json.load(open(os.path.join(ROOT, "data", "national.json")))
+    if age(n["asOf"]) > 2: problems.append(f"G20 Ledger national data (Brazil, China, India): last fetched {n['asOf']}.")
+    if n.get("problems"): problems.append("G20 Ledger national data: " + "; ".join(n["problems"]))
+except Exception as e:
+    problems.append(f"G20 Ledger national data: could not read it ({e}).")
 
 # 2. Japan data
 try:

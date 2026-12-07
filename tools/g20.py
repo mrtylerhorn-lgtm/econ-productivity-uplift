@@ -404,11 +404,11 @@ def country_page(G, m, order, chart, spark, today):
         p, v = _last(emp_rate); a_ = _ago(emp_rate, p, 12)
         tile("Employment rate", f'{v:.1f}%', "ages 15–64", _plab(p), f'{_sg(v - a_)} pt on a year earlier' if a_ is not None else "", "#labor", spark(tail(emp_rate, 12)))
     if realw:
-        p, v = _last(realw); tile("Real wages", f'{_sg(v)}%', "y/y", _plab(p), "hourly earnings less inflation", "#wages", spark(tail(realw, 12), 0))
+        p, v = _last(realw); tile("Real wages", f'{_sg(v)}%', "y/y", _plab(p), "average earnings less inflation" if code == "BRA" else "hourly earnings less inflation", "#wages", spark(tail(realw, 12), 0))
     if cpi:
         p, v = _last(cpi); tile("Inflation", f'{v:.1f}%', "y/y", _plab(p), f'target {tgt[0]:g}%' if tgt else "no formal target", "#inflation", spark(tail(cpi, 24), tgt[0] if tgt else None))
     if core:
-        p, v = _last(core); tile("Core inflation", f'{v:.1f}%', "y/y", _plab(p), "less food and energy", "#inflation", spark(tail(core, 24), tgt[0] if tgt else None))
+        p, v = _last(core); tile("Core inflation", f'{v:.1f}%', "y/y", _plab(p), "BCB trimmed mean" if code == "BRA" else "less food and energy", "#inflation", spark(tail(core, 24), tgt[0] if tgt else None))
     steps = []
     if pol_d:
         for k in sorted(pol_d):
@@ -451,7 +451,7 @@ def country_page(G, m, order, chart, spark, today):
     Q = []
     if tgt:
         Q.append(q(f'Is inflation back to {tgt[0]:g}%?', [(f'{infl_lab.capitalize()}, past 12 months', pct(iv)), ('Recent pace (3-month, annualized)', pct(i3)), ('Target', f'{tgt[0]:g}%')],
-                   f'The central bank aims for {tgt[0]:g}% inflation. ' + ('Core leaves out food and energy, so it is the cleaner read on the trend. ' if core else '') + 'The 12-month rate says where inflation has been; the recent pace says where it is heading.', '#inflation', 'Inflation'))
+                   f'The central bank aims for {tgt[0]:g}% inflation. ' + (('Core strips out the most volatile prices, so it is the cleaner read on the trend. ' if code == "BRA" else 'Core leaves out food and energy, so it is the cleaner read on the trend. ') if core else '') + 'The 12-month rate says where inflation has been; the recent pace says where it is heading.', '#inflation', 'Inflation'))
     else:
         Q.append(q('Is inflation cooling?', [('Inflation, past 12 months', pct(iv)), ('Recent pace (3-month, annualized)', pct(i3)), ('Six months earlier', pct(_ago(infl_key, ip_, 6)) if infl_key else None)],
                    'There is no formal inflation target here. Compare the past year with the recent pace, and with where it stood six months ago.', '#inflation', 'Inflation'))
@@ -521,16 +521,17 @@ def country_page(G, m, order, chart, spark, today):
     UNOTE = {"BRA": "Unemployment: IBGE's PNAD Contínua, rolling three months, ages 14+. ", "CHN": "Unemployment: NBS urban surveyed rate (cities only). ",
              "IND": "Unemployment: MoSPI's monthly PLFS, current weekly status, ages 15+, rural and urban. "}
     lab_tbl = tbl(["Measure", "Latest", "Period before", "Year before"], lab_rows,
-                  UNOTE.get(code, "") + "OECD labour force statistics, seasonally adjusted. Monthly rates where the country publishes them, quarterly otherwise; the employment and participation rates are quarterly.")
+                  UNOTE.get(code, "") + ("Employment and participation: " if code in UNOTE else "") + "OECD labour force statistics, seasonally adjusted. Monthly rates where the country publishes them, quarterly otherwise; the employment and participation rates are quarterly.")
 
     # wages
     wrow = lambda lab, s: lvl(lab, s, lambda v: sp(v))
     wage_tbl = tbl(["% change on a year earlier", "Latest", "Period before", "Year before"],
-                   [wrow("Hourly earnings", earn), wrow("<b>Real hourly earnings</b> (less inflation)", realw), wrow("Unit labour costs", ulc)],
-                   "OECD key economic indicators: hourly earnings (manufacturing or the whole economy, depending on the country) and unit labour costs. Real earnings deflate by consumer prices over the same months.")
+                   [wrow("Average monthly earnings (PNAD)" if code == "BRA" else "Hourly earnings", earn),
+                    wrow("<b>Real earnings</b> (less inflation)" if code == "BRA" else "<b>Real hourly earnings</b> (less inflation)", realw), wrow("Unit labour costs", ulc)],
+                   ("IBGE's PNAD Contínua: average usual monthly earnings of all workers, rolling three months. " if code == "BRA" else "") + "OECD key economic indicators: hourly earnings (manufacturing or the whole economy, depending on the country) and unit labour costs. Real earnings deflate by consumer prices over the same months.")
     wl = []
     if realw: wl.append(("Real hourly earnings", "var(--red)", _yrs(sorted(realw.items()), "2019"), False))
-    if earn: wl.append(("Hourly earnings", "var(--ink)", _yrs(sorted(earn.items()), "2019"), False))
+    if earn: wl.append(("Average earnings" if code == "BRA" else "Hourly earnings", "var(--ink)", _yrs(sorted(earn.items()), "2019"), False))
     wage_chart = chart(wl, lambda t: f'{t:g}%', "Wages, % change on a year earlier", zero=0) if wl else ''
 
     # inflation
@@ -706,7 +707,8 @@ def country_page(G, m, order, chart, spark, today):
     ca_tbl += xtbl("external")
     sec = lambda i, t, inner: f'<section class="js" id="{i}"><h2>{esc(t)} <a class="pil" href="#{i}" aria-label="Link to this section">¶</a></h2>{inner}</section>' if inner.strip() else ''
     two = lambda a, b: (f'<div class="two">{a}<div>{b}</div></div>' if a and b else (a or b))
-    blocks = [("gdp", "GDP", two(gdp_chart, gdp_tbl)), ("labor", "Labor market", lab_tbl), ("wages", "Wages", two(wage_chart, wage_tbl)),
+    blocks = [("gdp", "GDP", two(gdp_chart, gdp_tbl)), ("labor", "Labor market", lab_tbl), ("wages", "Wages" if code != "CHN" else "Incomes", two(wage_chart, wage_tbl) + xtbl("wages", ("Household income, year to date on a year earlier", "Latest", "Quarter before", "Year before"),
+                                                f"Source: {esc(natsrc)}. Per person disposable income, cumulative from January." if code == "CHN" else '')),
               ("inflation", "Inflation", two(inf_chart, inf_tbl + pipe_tbl)),
               ("markets", "Central bank and markets", (f'<p class="lead">{esc(lead)}</p>' if lead else '') + two(mk_chart, mk_tbl) if (mk_tbl or mk_chart) else ''),
               ("activity", "Activity and business mood", act_tbl + bts_tbl), ("credit", "Credit and housing", cr_tbl),
