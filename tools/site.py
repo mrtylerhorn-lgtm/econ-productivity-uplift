@@ -57,7 +57,7 @@ headline = html.escape(ed.get("headline", ""))
 about = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tyler Horn · The Imbalance</title>
-<meta name="description" content="Tyler Horn teaches economics in Tokyo and writes about trade imbalances and whether AI is lifting productivity.">
+<meta name="description" content="Tyler Horn, economics teacher in Tokyo, writing with Claude on trade, productivity, philosophy, economics and AI.">
 <meta name="author" content="Tyler Horn"><meta property="og:site_name" content="The Imbalance">
 <meta property="og:title" content="Tyler Horn · The Imbalance"><meta property="og:url" content="{SITE}/">
 <meta name="theme-color" content="#e3120b">{FONTS}
@@ -74,7 +74,7 @@ main{{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,64px) max(18px,env(sa
 .tab{{display:inline-block;background:var(--red);color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 10px}}
 h1{{font-size:clamp(2.4rem,7vw,3.4rem);line-height:1.05;margin:14px 0 6px}}
 .role{{font:500 1rem/1.4 Inter,system-ui,sans-serif;color:var(--muted);margin:0 0 26px}}
-.bio p{{margin:0 0 14px;max-width:62ch}}
+.bio p{{margin:0 0 14px;max-width:62ch}}.bio a{{color:var(--red)}}
 h2{{font:600 .85rem/1 Inter,system-ui,sans-serif;color:var(--muted);margin:44px 0 12px;padding-top:12px;border-top:3px solid var(--ink)}}
 .work{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
 .card{{display:grid;gap:8px;align-content:start;border:1px solid var(--line);border-top:4px solid var(--red);padding:16px 18px 18px;color:inherit;text-decoration:none}}
@@ -93,10 +93,9 @@ footer{{margin-top:48px;font:400 .82rem/1.5 Inter,system-ui,sans-serif;color:var
 <main>
 <span class="tab">The Imbalance</span>
 <h1>Tyler Horn</h1>
-<p class="role">Economics teacher in Tokyo · writing on trade, productivity and AI</p>
+<p class="role">Economics teacher in Tokyo</p>
 <section class="bio">
-<p>I teach AP Macroeconomics, AP Microeconomics and Personal Finance at the International School of the Sacred Heart in Tokyo, where I'm in my tenth year. I've taught for seventeen years in all, including four at QSI International School of Ljubljana in Slovenia, and I lived in Almaty, Kazakhstan, before that. I studied economics at the University of Kansas.</p>
-<p>This site is where I work through questions I think are badly explained elsewhere: why the world's biggest trade surplus starts with workers who can't afford what they make, and whether AI is actually showing up in U.S. productivity yet. I build the pieces with Claude, and every number links back to its source.</p>
+<p>I've taught economics for almost 20 years. Here I write with Claude on trade, productivity, philosophy, economics and AI. I also built <a href="https://practicedojo.net/">Practice Dojo</a>, free practice for AP exams.</p>
 </section>
 <h2>Work</h2>
 <div class="work">
