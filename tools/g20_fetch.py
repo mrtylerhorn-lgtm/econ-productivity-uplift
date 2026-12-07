@@ -277,6 +277,16 @@ for name, fn in (("kei", kei), ("cli", cli), ("prices", prices_detail), ("bop", 
         problems.append(f"{name}: not updated ({e})")
     time.sleep(2)
 source("youth", lambda: une("Y15T24"))
+def bis_cpi():
+    rows = get_csv(BIS + f"WS_LONG_CPI/M.{bis2}.771+628/all?startPeriod=2015-01&format=csv")
+    return {"bis_cpi_yy": collect(rows, "REF_AREA", {"FREQ": "M", "UNIT_MEASURE": "771"}, set(bis2.split("+"))),
+            "bis_cpi_ix": collect(rows, "REF_AREA", {"FREQ": "M", "UNIT_MEASURE": "628"}, set(bis2.split("+")))}
+try:
+    for k, v in bis_cpi().items():
+        if v: S[k] = v
+        else: gaps.append(f"bis_cpi/{k}: no matching series")
+except Exception as e:
+    problems.append(f"BIS consumer prices: not updated ({e})")
 for name, fn in (("reer", bis_eer), ("house_real_yy", bis_spp), ("credit_gdp", bis_tc), ("dsr", bis_dsr)):
     source(name, fn)
 
