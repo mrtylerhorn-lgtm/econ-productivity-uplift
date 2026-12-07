@@ -598,7 +598,8 @@ def country_page(G, m, order, chart, spark, today):
     def brow(lab, s, unit=''):
         if not s: return None
         p, v = _last(s); a1, a12 = _ago(s, p, 1 if 'Q' not in p else 3), _ago(s, p, 12)
-        f = lambda x: '–' if x is None else (f'{x:.1f}{unit}' if unit else _sg(x, 0))
+        if unit and v < 40: unit, lab = '', lab.replace(', %', ', net balance')   # some countries publish a balance, not a rate
+        f = lambda x: '–' if x is None else (_n(x, 1) + unit if unit else _sg(x, 0))
         return [lab + per(p), f(v), f(a1), f(a12)]
     bts_tbl = tbl(["Manufacturing survey (net balance of firms)", "Latest", "Period before", "Year before"],
                   [brow("Order books", bts["bts_ob"]), brow("Export orders", bts["bts_xr"]), brow("Production trend", bts["bts_pr"]),
