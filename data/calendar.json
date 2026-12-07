@@ -48,7 +48,7 @@
   ]
  ],
  "notes": [
-  "BLS: 1 upcoming",
-  "BEA: 8 upcoming"
+  "BLS: not read (cannot access submodule 'request' of module 'urllib' (most likely due to a circular import)); kept 1 rows from last week",
+  "BEA: not read (cannot access submodule 'request' of module 'urllib' (most likely due to a circular import)); kept 8 rows from last week"
  ]
 }
