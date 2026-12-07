@@ -167,7 +167,7 @@ const nfb = X.nfb, sf = X.sf, SE = X.sectors, K = X.charts, W = K.watch, st = Ob
 $('verdict').textContent = X.verdict + '.';
 const inputsOn = st.adopt.status !== 'Early' && st.money.status !== 'Flat';
 const t1 = inputsOn
-  ? `The inputs have arrived: about ${Math.round(D.derived.adopt.ai_use_work.now)}% of workers use AI, and businesses are spending ${X.money.ratio.toFixed(1)}% of payroll on tech${st.money.status === 'Surging' ? ', a record' : ''}.`
+  ? `The inputs have arrived: about ${Math.round(D.derived.adopt.ai_use_work.now)}% of workers use AI, and business investment in tech equals ${X.money.ratio.toFixed(1)}% of payroll${st.money.status === 'Surging' ? ', a record' : ''}.`
   : `AI use and tech spending are still building.`;
 const t2 = {for: 'Output per hour is growing clearly faster than its old trend,',
             mixed: 'Output per hour is growing faster than its old trend,',
@@ -228,7 +228,7 @@ const r2 = {
   h: {for: "And it's coming from working smarter.", mixed: 'There are hints of working smarter, not yet enough to trust.',
       against: L.pace === 'against' ? 'And no one is working smarter.' : "But it isn't coming from working smarter."}[L.efficiency],
   p: `If AI is doing the work, it should show up as underlying efficiency: more output from the same people and machines. That has grown about ${f1(sf.since2023)}% a year since the end of 2023 (likely somewhere between ${f1(sf.lo90)}% and ${f1(sf.hi90)}%), against ${f1(sf.trend)}% in 2004–19 and ${f1(boom.eff)}% in the internet boom. ${sf.since2023 > sf.trend ? chanceTxt(sf.chance, true) : 'It is running below its old average.'} What's driving growth instead is more equipment per worker (${f1(now.capital)} points) and working people and machines harder (${f1(now.util)} points), and harder work fades.`,
-  ch: `<div class="ch"><p class="ct">Where the growth comes from, points a year</p><div class="lg"><span><i style="background:${red}"></i>Working smarter</span><span><i style="background:${ink}"></i>More equipment</span><span><i style="background:${g2}"></i>Better-skilled workers</span><span><i style="background:${g3}"></i>Working harder</span></div>${bars([boom, base, now].map(e => ({l: e.label, segs: segs(e), tot: e.lp, hi_: e === now})), {noplus: 1})}<p class="note">SF Fed growth accounting through ${qLab(K.acct.last)}. The number is total growth in output per hour.</p></div>`};
+  ch: `<div class="ch"><p class="ct">Where the growth comes from, points a year</p><div class="lg"><span><i style="background:${red}"></i>Working smarter</span><span><i style="background:${ink}"></i>More equipment</span><span><i style="background:${g2}"></i>Better-skilled workers</span><span><i style="background:${g3}"></i>Working harder</span></div>${bars([boom, base, now].map(e => ({l: e.label, segs: segs(e), tot: e.lp, hi_: e === now})), {noplus: 1})}<p class="note">SF Fed growth accounting through ${qLab(K.acct.last)}. The number is total growth in output per hour; the SF Fed measures it slightly differently from the BLS figure in reason 1.</p></div>`};
 
 // reason 3: industries
 const rows = SE.rows.slice().sort((a, b) => b.diff - a.diff);
