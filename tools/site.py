@@ -14,13 +14,14 @@ SITE = "https://theimbalance.net"
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap">'
 
 def bar(active):
-    items = [("/", "About"), ("/china/", "China"), ("/pears/", "Pears"), ("/productivity/", "Productivity")]
-    links = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{t}</a>' for h, t in items)
+    items = [("/", "About"), ("/blog/", "Blog"), ("/productivity/", "Productivity"), ("https://practicedojo.net/", "Practice Dojo")]
+    links = "".join(f'<a href="{h}"{" class=ib-about" if h == "/" else ""}{" aria-current=page" if h == active else ""}>{t}</a>' for h, t in items)
     return ('<style>.ib-bar{font:500 14px/1.2 Inter,system-ui,sans-serif;background:#fff;border-bottom:1px solid #d7dadd;'
             'display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px max(16px,env(safe-area-inset-left,0px))}'
             '.ib-bar b{font:700 17px/1 "Source Serif 4",Georgia,serif;color:#e3120b;margin-right:auto;text-decoration:none}'
             '.ib-bar a{color:#15181c;text-decoration:none;padding:6px 0}.ib-bar a[aria-current]{box-shadow:inset 0 -2px #e3120b}'
             '.ib-bar a:focus-visible{outline:2px solid #e3120b;outline-offset:2px}'
+            '@media (max-width:600px){.ib-bar{gap:6px 14px}.ib-about{display:none}.ib-bar b{font-size:16px}}'
             '@media (prefers-color-scheme:dark){.ib-bar{background:#111315;border-color:#2c3135}.ib-bar a{color:#eceef0}}</style>'
             f'<nav class="ib-bar" aria-label="Site"><b><a href="/" style="color:inherit;padding:0">The Imbalance</a></b>{links}</nav>')
 
@@ -31,11 +32,12 @@ def after_body(doc, snippet):
 os.makedirs(os.path.join(OUT, "china"), exist_ok=True)
 os.makedirs(os.path.join(OUT, "productivity"), exist_ok=True)
 os.makedirs(os.path.join(OUT, "pears"), exist_ok=True)
+os.makedirs(os.path.join(OUT, "blog"), exist_ok=True)
 
 # ---- essay ----
 essay = open(os.path.join(ROOT, "site", "imbalance", "china", "index.html"), encoding="utf-8").read()
 essay = essay.replace('content="https://theimbalance.net/"', 'content="https://theimbalance.net/china/"')
-essay = after_body(essay, bar("/china/"))
+essay = after_body(essay, bar("/blog/"))
 open(os.path.join(OUT, "china", "index.html"), "w", encoding="utf-8").write(essay)
 
 # ---- tracker ----
@@ -89,7 +91,7 @@ blockquote{{margin:1.4em 0;padding:0 0 0 18px;border-left:3px solid var(--line);
 .end{{font:500 .9rem/1.5 Inter,system-ui,sans-serif;color:var(--muted);margin-top:28px}}
 .end a{{color:var(--red)}}
 </style></head><body>
-{bar("/pears/")}
+{bar("/blog/")}
 <article>
 <span class="tab">Stolen Pears</span>
 <h1>Pears</h1>
@@ -98,6 +100,37 @@ blockquote{{margin:1.4em 0;padding:0 0 0 18px;border-left:3px solid var(--line);
 <p class="end">Subscribe to <a href="https://stolenpears.substack.com/">Stolen Pears</a> for the next essay.</p>
 </article></body></html>'''
 open(os.path.join(OUT, "pears", "index.html"), "w", encoding="utf-8").write(pears)
+
+
+# ---- blog index ----
+POSTS = [  # newest first
+    ("/china/", "China's surplus starts at home", "China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make."),
+    ("/pears/", "Pears", "Even if we solve alignment, Augustine's pear theft points to another way it fails: a mind that knows the good and chooses against it."),
+]
+items_html = "".join(f'<li><a href="{h}"><h2>{html.escape(t)}</h2><p>{html.escape(d)}</p></a></li>' for h, t, d in POSTS)
+blog = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blog · The Imbalance</title>
+<meta name="description" content="Essays by Tyler Horn on trade, productivity, philosophy, economics and AI.">
+<meta property="og:site_name" content="The Imbalance"><meta property="og:url" content="{SITE}/blog/"><meta name="theme-color" content="#e3120b">{FONTS}
+<style>
+:root{{color-scheme:light dark;--bg:light-dark(#fff,#111315);--ink:light-dark(#15181c,#eceef0);--muted:light-dark(#5b6168,#a9b0b7);--line:light-dark(#d7dadd,#2c3135);--red:light-dark(#e3120b,#ff6b5e)}}
+*{{box-sizing:border-box;min-width:0}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}}
+main{{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,64px) max(18px,env(safe-area-inset-left,0px)) 64px}}
+.tab{{display:inline-block;background:var(--red);color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 10px}}
+h1{{font-size:clamp(2.4rem,7vw,3.4rem);line-height:1.05;margin:14px 0 24px}}
+ul{{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}}
+li a{{display:block;padding:18px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}}
+li a:hover h2,li a:focus-visible h2{{color:var(--red)}}
+li h2{{font-size:1.5rem;line-height:1.15;margin:0 0 6px}}
+li p{{margin:0;color:var(--muted)}}
+.sub{{margin-top:24px;font:500 .9rem/1.5 Inter,system-ui,sans-serif;color:var(--muted)}}.sub a{{color:var(--red)}}
+</style></head><body>
+{bar("/blog/")}
+<main><span class="tab">The Imbalance</span><h1>Blog</h1><ul>{items_html}</ul>
+<p class="sub">Philosophy essays also go out on <a href="https://stolenpears.substack.com/">Stolen Pears</a>.</p></main></body></html>'''
+open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(blog)
 
 # ---- about (front page) ----
 facts = json.load(open(os.path.join(ROOT, "data", "facts.json")))
