@@ -14,7 +14,10 @@ CB = {"XM": "European Central Bank", "US": "Federal Reserve", "JP": "Bank of Jap
       "KR": "Bank of Korea", "ID": "Bank Indonesia", "TR": "Central Bank of the Republic of Türkiye", "ZA": "South African Reserve Bank",
       "SA": "Saudi Central Bank", "RU": "Bank of Russia", "AR": "Central Bank of Argentina"}
 
-def _sg(x, d=1): return '–' if x is None else ('+' if x > 0 else '−' if x < 0 else '') + f'{abs(x):.{d}f}'
+def _sg(x, d=1):
+    if x is None: return '–'
+    x = round(x, d) + 0.0
+    return ('+' if x > 0 else '−' if x < 0 else '') + f'{abs(x):.{d}f}'
 def _n(x, d=1, unit=''): return '–' if x is None else ('−' if x < 0 else '') + f'{abs(x):,.{d}f}' + unit
 def _plab(p):
     if 'Q' in p: return f'Q{p[-1]} {p[:4]}'
@@ -174,60 +177,230 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
     pages.append(("/g20/", "The G20 Ledger · Tyler Horn",
                   "Growth, inflation, jobs, interest rates, currencies and stocks for every G20 economy, side by side, refreshed daily from the OECD and the BIS.", body))
 
-    # ---------- one page per economy ----------
-    def tk(lab, val, unit, per, note, sp, href=None):
+    # ---------- one page per economy: Econvitals' structure ----------
+    for c in order:
+        pages.append(country_page(G, M[c], order, chart, spark, today))
+    return pages
+
+# ======================= country pages =======================
+ISO2 = {"FRA": "FR", "DEU": "DE", "ITA": "IT", "EU": "XM"}
+
+def _ser(S, key, area, today, max_age=12):
+    s = (S.get(key) or {}).get(area)
+    if not s: return None
+    s = {k: v for k, v in s.items() if v == v}
+    if not s: return None
+    p = max(s)
+    if _months_old(p, today) > max_age: return None
+    return s
+
+def _row_cols(s, months_back):
+    """latest, and the values `months_back` before it, from a monthly or quarterly series"""
+    p = max(s); vals = [s[p]] + [_ago(s, p, k) for k in months_back]
+    return p, vals
+
+def country_page(G, m, order, chart, spark, today):
+    S = G["series"]; code = m["code"]; name, oa, ca, ya, ba, cur, pa = G["countries"][code]
+    b2 = ISO2.get(code, ba); bop_a = "EU27_2020" if code == "EU" else oa; kei_a = "EU" if code == "EU" else oa
+    GDP = S.get("gdp", {})
+    get = lambda key, area, age=12: _ser(S, key, area, today, age)
+    gget = lambda key: _ser(GDP, key, oa, today, 12)
+    core = get("core", ca); food = get("food", ca); serv = get("serv", ca); energy = get("energy", ca)
+    ip = get("ip_yy", kei_a); retail = get("retail_yy", kei_a); earn = get("earn_yy", kei_a)
+    cli = get("cli", oa, 6); bconf = get("bconf", kei_a if code != "EU" else "EA20", 6); cconf = get("cconf", kei_a if code != "EU" else "EA20", 6)
+    exp_ = get("exports", kei_a); imp_ = get("imports", kei_a)
+    cagdp = get("ca_gdp", bop_a, 15); goods = get("goods_bal", bop_a, 15)
+    reer = get("reer", b2); house = get("house_real_yy", b2, 15); credit = get("credit_gdp", b2, 15); dsr = get("dsr", b2, 15)
+    r3m = get("r3m", ya, 6); y10 = get("y10", ya, 6)
+    pct = lambda v, d=1: '–' if v is None else f'{v:.{d}f}%'
+    sp = lambda v, d=1: '–' if v is None else f'{_sg(v, d)}%'
+    per = lambda p: f'<span class="per">· {_plab(p)}</span>'
+
+    def tk(lab, val, unit, period, note, sl):
         return (f'<div class="jt"><span class="l">{esc(lab)}</span><span class="n">{esc(val)}{f"<small>{esc(unit)}</small>" if unit else ""}</span>'
-                f'{sp}<span class="p">{esc(per)}</span>{f"<span class=c>{esc(note)}</span>" if note else ""}</div>')
+                f'{sl}<span class="p">{esc(period)}</span>{f"<span class=c>{esc(note)}</span>" if note else ""}</div>')
+    tail = lambda s, n: [v for _, v in sorted(s.items())][-n:]
+    T = []
+    if m.get("gdp_ann") is not None:
+        T.append(tk("Real GDP", f'{_sg(m["gdp_ann"])}%', "q/q ann.", _plab(m["gdp_p"]), f'{_sg(m.get("gdp_yy"))}% on a year earlier' if m.get("gdp_yy") is not None else "", spark([v for _, v in m["gdp_series"][-12:]], 0)))
+    if m.get("cpi") is not None:
+        T.append(tk("Inflation", f'{m["cpi"]:.1f}%', "y/y", _plab(m["cpi_p"]), f'{m["cpi_yago"]:.1f}% a year earlier' if m.get("cpi_yago") is not None else "", spark([v for _, v in m["cpi_series"][-24:]], 2)))
+    if core:
+        p, v = _last(core); T.append(tk("Core inflation", f'{v:.1f}%', "y/y", _plab(p), "less food and energy", spark(tail(core, 24), 2)))
+    if m.get("unemp") is not None:
+        T.append(tk("Unemployment", f'{m["unemp"]:.1f}%', "", _plab(m["unemp_p"]), f'{m["unemp_yago"]:.1f}% a year earlier' if m.get("unemp_yago") is not None else "", spark([v for _, v in m["unemp_series"][-24:]])))
+    if m.get("pol") is not None:
+        ch = (m["pol"] - m["pol_yago"]) * 100 if m.get("pol_yago") is not None else None
+        T.append(tk("Policy rate", f'{m["pol"]:.2f}%', "", _plab(m["pol_p"]) + (" · last set" if m.get("pol_stale") else ""),
+                    m["cb"] if m.get("pol_stale") or ch is None else f'{_sg(ch, 0)} bp on a year earlier', spark([v for _, v in m.get("pol_series", [])[-24:]])))
+    if m.get("y10") is not None:
+        T.append(tk("10-year yield", f'{m["y10"]:.2f}%', "", _plab(m["y10_p"]) + " avg", f'{_sg(m["y10_ytd"], 0)} bp this year' if m.get("y10_ytd") is not None else "", spark([v for _, v in m["y10_series"][-24:]])))
+    curve = None
+    if y10 and r3m:
+        common = sorted(set(y10) & set(r3m))
+        if common:
+            curve = {k: (y10[k] - r3m[k]) * 100 for k in common}
+            p, v = _last(curve); T.append(tk("10y – 3m spread", f'{v:+.0f} bp', "", _plab(p), "negative = inverted curve", spark(tail(curve, 24), 0)))
+    if m.get("fx") is not None:
+        T.append(tk(f'{m["cur"]} per dollar', f'{m["fx"]:,.{4 if m["fx"] < 2 else 2 if m["fx"] < 200 else 0}f}', "", _plab(m["fx_p"]),
+                    f'{m["cur"]} {_sg(m["fx_ytd"])}% vs $ this year' if m.get("fx_ytd") is not None else "", spark([v for _, v in m["fx_series"][::5]])))
+    if m.get("stk_12") is not None:
+        T.append(tk("Share prices", f'{_sg(m["stk_12"])}%', "12 mo", _plab(m["stk_p"]) + " avg", "", spark([v for _, v in m["stk_series"][-24:]])))
+    if cagdp:
+        p, v = _last(cagdp); ya_ = _ago(cagdp, p, 12)
+        T.append(tk("Current account", f'{_sg(v)}%', "of GDP", _plab(p), f'{_sg(ya_)}% a year earlier' if ya_ is not None else "", spark(tail(cagdp, 12), 0)))
+    if cli:
+        p, v = _last(cli); a3 = _ago(cli, p, 3)
+        T.append(tk("Leading indicator", f'{v:.1f}', "", _plab(p), ("rising" if a3 is not None and v > a3 else "falling" if a3 is not None and v < a3 else "flat") + " · 100 = trend", spark(tail(cli, 24), 100)))
+    if ip and len(T) < 12:
+        p, v = _last(ip); T.append(tk("Industrial production", f'{_sg(v)}%', "y/y", _plab(p), "", spark(tail(ip, 24), 0)))
+
+    # ---- four questions ----
+    def q(title, rows, txt, href, link):
+        rows = [(a, b) for a, b in rows if b not in (None, '–')]
+        if len(rows) < 2: return ''
+        return (f'<div class="q"><h3>{esc(title)}</h3><dl>' + ''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in rows) +
+                f'</dl><p>{esc(txt)}</p><a href="{href}">{esc(link)} →</a></div>')
+    cpi_s = dict(m.get("cpi_series", []))
+    cpi6 = _ago(cpi_s, m["cpi_p"], 6) if m.get("cpi_p") else None
+    trade12 = None
+    if exp_ and imp_:
+        ks = sorted(set(exp_) & set(imp_))[-12:]
+        if len(ks) == 12: trade12 = sum(exp_[k] - imp_[k] for k in ks)
+    reer_y = None
+    if reer:
+        p, v = _last(reer); a = _ago(reer, p, 12); reer_y = (v / a - 1) * 100 if a else None
+    cli_dir = None
+    if cli:
+        p, v = _last(cli); a3 = _ago(cli, p, 3)
+        cli_dir = f'{v:.1f}, ' + ("rising" if a3 is not None and v > a3 else "falling" if a3 is not None and v < a3 else "flat")
+    Q = [
+        q("Is inflation cooling?", [("Inflation, past 12 months", pct(m.get("cpi"))), ("Six months earlier", pct(cpi6)),
+                                    ("Core, less food and energy", pct(_last(core)[1]) if core else None)],
+          "Headline inflation includes food and energy, which swing. Core leaves them out and shows the trend. Now against six months ago shows the direction.", "#prices", "Prices"),
+        q("Is the economy growing or slowing?", [("GDP, last quarter (ann.)", sp(m.get("gdp_ann"))), ("Past four quarters", sp(m.get("gdp_yy"))),
+                                                ("OECD leading indicator", cli_dir)],
+          "One quarter is noisy and often revised. The OECD's leading indicator is built to turn six to nine months before the economy does; above 100 means growth above trend.", "#gdp", "GDP"),
+        q("Is money tight or loose?", [("Policy rate", pct(m.get("pol"), 2) if not m.get("pol_stale") else None), ("Less inflation (real rate)", sp(m.get("real"))),
+                                       ("10-year less 3-month", f'{_last(curve)[1]:+.0f} bp' if curve else None)],
+          "A policy rate above inflation squeezes borrowing; below it, money is cheap after inflation. A negative 10-year less 3-month spread, an inverted curve, has often come before slowdowns.", "#markets", "Money and markets"),
+        q("How does it stand with the world?", [("Current account, % of GDP", sp(_last(cagdp)[1]) if cagdp else None),
+                                                ("Goods trade, past 12 months", f'{"+" if trade12 >= 0 else "−"}${abs(trade12):,.0f} bn' if trade12 is not None else None),
+                                                ("Real exchange rate, on a year earlier", sp(reer_y))],
+          "A current account surplus means the country sells the world more than it buys and lends the difference abroad; a deficit means it borrows. One country's surplus is another's deficit.", "#world", "The rest of the world"),
+    ]
+    q_html = "".join(x for x in Q if x)
+
+    def tbl(cols, rows, note=''):
+        rows = [r for r in rows if r and any(v not in ('–', None, '') for v in r[1:])]
+        if not rows: return ''
+        h = '<tr>' + ''.join(f'<th>{esc(x)}</th>' for x in cols) + '</tr>'
+        for r in rows: h += '<tr>' + ''.join(f'<td>{v}</td>' if i == 0 else f'<td>{esc(v)}</td>' for i, v in enumerate(r)) + '</tr>'
+        return f'<div class="tw"><table class="vt">{h}</table></div>' + (f'<p class="tn">{note}</p>' if note else '')
+    def lvl_row(lab, s, fmt, months=(6, 12)):
+        if not s: return None
+        p, vals = _row_cols(s, months); return [lab + ' ' + per(p)] + [fmt(v) for v in vals]
     def yrs(series, y0):
         return [(int(p[:4]) + ((int(p[-1]) - 1) / 4 if 'Q' in p else (int(p[5:7]) - 1) / 12 if len(p) == 7 else 0), v) for p, v in series if p[:4] >= y0]
-    for c in order:
-        m = M[c]; t = []
-        if m.get("gdp_ann") is not None:
-            t.append(tk("Real GDP", f'{_sg(m["gdp_ann"])}%', "q/q ann.", _plab(m["gdp_p"]) + (" · latest available" if m.get("gdp_stale") else ""),
-                        f'{_sg(m.get("gdp_yy"))}% on a year earlier' if m.get("gdp_yy") is not None else "", spark([v for _, v in m["gdp_series"][-12:]], 0)))
-        if m.get("cpi") is not None:
-            t.append(tk("Inflation", f'{m["cpi"]:.1f}%', "y/y", _plab(m["cpi_p"]) + (" · latest available" if m.get("cpi_stale") else ""),
-                        f'{m["cpi_yago"]:.1f}% a year earlier' if m.get("cpi_yago") is not None else "", spark([v for _, v in m["cpi_series"][-24:]], 2)))
-        if m.get("unemp") is not None:
-            t.append(tk("Unemployment", f'{m["unemp"]:.1f}%', "", _plab(m["unemp_p"]),
-                        f'{m["unemp_yago"]:.1f}% a year earlier' if m.get("unemp_yago") is not None else "", spark([v for _, v in m["unemp_series"][-24:]])))
-        if m.get("pol") is not None:
-            ch = (m["pol"] - m["pol_yago"]) * 100 if m.get("pol_yago") is not None else None
-            t.append(tk("Policy rate", f'{m["pol"]:.2f}%', "", _plab(m["pol_p"]) + (" · last set" if m.get("pol_stale") else ""),
-                        (m["cb"] if m.get("pol_stale") or ch is None else f'{_sg(ch, 0)} bp on a year earlier'), spark([v for _, v in m.get("pol_series", [])[-24:]])))
-        if m.get("real") is not None:
-            t.append(tk("Real policy rate", f'{_sg(m["real"])}%', "", "policy rate less inflation", "", ""))
-        if m.get("y10") is not None:
-            t.append(tk("10-year yield", f'{m["y10"]:.2f}%', "", _plab(m["y10_p"]) + " avg" + (" · latest available" if m.get("y10_stale") else ""),
-                        f'{_sg(m["y10_ytd"], 0)} bp this year' if m.get("y10_ytd") is not None else "", spark([v for _, v in m["y10_series"][-24:]])))
-        if m.get("fx") is not None:
-            t.append(tk(f'{m["cur"]} per dollar', f'{m["fx"]:,.{4 if m["fx"] < 2 else 2 if m["fx"] < 200 else 0}f}', "", _plab(m["fx_p"]),
-                        f'{m["cur"]} {_sg(m["fx_ytd"])}% vs $ this year' if m.get("fx_ytd") is not None else "", spark([v for _, v in m["fx_series"][::5]])))
-        if m.get("stk_12") is not None:
-            t.append(tk("Share prices", f'{_sg(m["stk_12"])}%', "12 mo", _plab(m["stk_p"]) + " avg", "OECD share price index", spark([v for _, v in m["stk_series"][-24:]])))
-        charts = []
-        if m.get("cpi_series"):
-            charts.append(chart([("Inflation", "var(--red)", yrs(m["cpi_series"], "2019"), False)], lambda v: f'{v:g}%', "Inflation, % on a year earlier", zero=0))
-        if m.get("gdp_yy_series") and not m.get("gdp_stale"):
-            charts.append(chart([("Real GDP, on a year earlier", "var(--red)", yrs(m["gdp_yy_series"], "2019"), False)], lambda v: f'{v:g}%', "Real GDP, % on a year earlier", zero=0))
-        rs = []
-        if m.get("pol_series"): rs.append(("Policy rate", "var(--red)", yrs(m["pol_series"], "2019"), True))
-        if m.get("y10_series") and not m.get("y10_stale"): rs.append(("10-year yield", "var(--ink)", yrs(m["y10_series"], "2019"), False))
-        if rs: charts.append(chart(rs, lambda v: f'{v:g}%', "Interest rates, %"))
-        more = ""
-        if c == "JPN": more = '<p class="cnote">Japan has a fuller page: <a href="/japan/">Japan in depth →</a> (wages, the Tankan, BOJ markets, GDP components and more).</p>'
-        if c == "USA": more = '<p class="cnote">For far more on the U.S., see Jason\'s <a href="https://econvitals.org/">Econvitals →</a>, and this site\'s <a href="/productivity/">AI productivity tracker</a>.</p>'
-        notes = "".join(f'<p class="cnote">{esc(x)}</p>' for x in m["notes"])
-        sv = short(m)
-        body = PICK_CSS + f"""<main class="wrap jp g20c">
-<header class="jh"><span class="k">The G20 Ledger · <a href="/g20/" style="color:inherit">all economies</a></span><h1>{FLAGS.get(c, "")} {esc(m['name'])}</h1>
+
+    # GDP
+    comp = [("<b>Real GDP</b>", "qq", "yy"), ("Household spending", "hh_qq", "hh_yy"), ("Government spending", "gov_qq", "gov_yy"),
+            ("Investment", "inv_qq", "inv_yy"), ("Exports", "exp_qq", "exp_yy"), ("Imports", "imp_qq", "imp_yy")]
+    grows = []
+    for lab, kq, ky in comp:
+        sq, sy = gget(kq), gget(ky)
+        if not sq: continue
+        p, v = _last(sq); grows.append([lab + ' ' + per(p), sp(((1 + v / 100) ** 4 - 1) * 100), sp(sy.get(p) if sy else None)])
+    gdp_tbl = tbl(["Real growth, %", "Last quarter (ann.)", "Past year"], grows, "OECD quarterly national accounts, seasonally adjusted. Components are growth rates, not contributions.")
+    gdp_chart = chart([("Real GDP, on a year earlier", "var(--red)", yrs(m["gdp_yy_series"], "2019"), False)], lambda v: f'{v:g}%', "Real GDP, % on a year earlier", zero=0) if m.get("gdp_yy_series") else ''
+    # prices
+    prow = [lvl_row("<b>All items</b>", dict(m["cpi_series"]) if m.get("cpi_series") else None, lambda v: pct(v)),
+            lvl_row("Core (less food and energy)", core, lambda v: pct(v)), lvl_row("Food", food, lambda v: pct(v)),
+            lvl_row("Energy", energy, lambda v: pct(v)), lvl_row("Services", serv, lambda v: pct(v))]
+    p_tbl = tbl(["Consumer prices, % on a year earlier", "Latest", "6 months earlier", "A year earlier"], prow,
+                f"OECD consumer price statistics ({esc(m.get('cpi_method', 'consumer price index'))}). Where a component is missing, the country doesn't report it to the OECD on this basis.")
+    pl = []
+    if m.get("cpi_series"): pl.append(("All items", "var(--red)", yrs(m["cpi_series"], "2019"), False))
+    if core: pl.append(("Core", "var(--ink)", yrs(sorted(core.items()), "2019"), False))
+    p_chart = chart(pl, lambda v: f'{v:g}%', "Inflation, % on a year earlier", zero=0) if pl else ''
+    # jobs and activity
+    arow = [lvl_row("Unemployment rate", dict(m["unemp_series"]) if m.get("unemp_series") else None, lambda v: pct(v)),
+            lvl_row("Hourly earnings, on a year earlier", earn, lambda v: sp(v)),
+            lvl_row("Industrial production, on a year earlier", ip, lambda v: sp(v)),
+            lvl_row("Retail sales volume, on a year earlier", retail, lambda v: sp(v)),
+            lvl_row("Business confidence (100 = average)", bconf, lambda v: _n(v)),
+            lvl_row("Consumer confidence (100 = average)", cconf, lambda v: _n(v)),
+            lvl_row("OECD leading indicator (100 = trend)", cli, lambda v: _n(v))]
+    a_tbl = tbl(["Measure", "Latest", "6 months earlier", "A year earlier"], arow,
+                "OECD key economic indicators and composite leading indicators. Confidence and the leading indicator are scaled so 100 is the long-run average or trend.")
+    # money and markets
+    def mk(lab, s, fmt):
+        if not s: return None
+        p, vals = _row_cols(s, (3, 12)); return [lab + ' ' + per(p)] + [fmt(v) for v in vals]
+    pol_s = dict(m["pol_series"]) if m.get("pol_series") and not m.get("pol_stale") else None
+    stk_s = None
+    if m.get("stk_series"):
+        st = dict(m["stk_series"]); stk_s = {k: (v / _ago(st, k, 12) - 1) * 100 for k, v in st.items() if _ago(st, k, 12)}
+    fx_m = None
+    if m.get("fx_series"):
+        fx_m = {}
+        for d, v in m["fx_series"]: fx_m[d[:7]] = v
+    mrows = [mk("Policy rate", pol_s, lambda v: pct(v, 2)), mk("3-month rate", r3m, lambda v: pct(v, 2)), mk("10-year yield", y10, lambda v: pct(v, 2)),
+             mk("10-year less 3-month", curve, lambda v: f'{v:+.0f} bp'), mk("Share prices, 12-month change", stk_s, lambda v: sp(v)),
+             mk(f'{m["cur"]} per dollar', fx_m, lambda v: f'{v:,.{4 if v < 2 else 2 if v < 200 else 0}f}') if code != "USA" else None,
+             mk("Real effective exchange rate (2020 = 100)", reer, lambda v: _n(v))]
+    m_tbl = tbl(["Market", "Latest", "3 months earlier", "A year earlier"], mrows,
+                "Policy rates and exchange rates: BIS (monthly figures here; the key indicators above use the latest daily reading). 3-month and 10-year rates and share prices: OECD, monthly averages. Real effective exchange rate: BIS broad index; higher means a stronger currency after inflation.")
+    rs = []
+    if m.get("pol_series"): rs.append(("Policy rate", "var(--red)", yrs(m["pol_series"], "2019"), True))
+    if y10: rs.append(("10-year yield", "var(--ink)", yrs(sorted(y10.items()), "2019"), False))
+    if r3m: rs.append(("3-month rate", "var(--g2)", yrs(sorted(r3m.items()), "2019"), False))
+    m_chart = chart(rs, lambda v: f'{v:g}%', "Interest rates, %") if rs else ''
+    # credit and housing
+    crow = [lvl_row("Private credit, % of GDP", credit, lambda v: _n(v), (3, 12)), lvl_row("Debt service ratio, % of income", dsr, lambda v: _n(v), (3, 12)),
+            lvl_row("Real house prices, on a year earlier", house, lambda v: sp(v), (3, 12))]
+    c_tbl = tbl(["BIS measure", "Latest", "A quarter earlier", "A year earlier"], crow,
+                "Bank for International Settlements: credit to households and firms from all lenders, the share of income they spend on interest and principal, and house prices after inflation.")
+    # the rest of the world
+    wrows = []
+    bn = lambda x: f'{"+" if x >= 0 else "−"}${abs(x):,.0f} bn'
+    if cagdp:
+        p, vals = _row_cols(cagdp, (12,)); wrows.append(["<b>Current account, % of GDP</b> " + per(p)] + [sp(v) for v in vals])
+    if goods:
+        ks = sorted(goods)
+        if len(ks) >= 8: wrows.append(["Goods balance, last 4 quarters " + per(ks[-1]), bn(sum(goods[k] for k in ks[-4:]) / 1000), bn(sum(goods[k] for k in ks[-8:-4]) / 1000)])
+    if exp_ and imp_:
+        ks = sorted(set(exp_) & set(imp_))
+        if len(ks) >= 24:
+            for lab, s_ in (("Exports", exp_), ("Imports", imp_)):
+                wrows.append([f"{lab}, past 12 months " + per(ks[-1]), f'${sum(s_[k] for k in ks[-12:]):,.0f} bn', f'${sum(s_[k] for k in ks[-24:-12]):,.0f} bn'])
+    w_tbl = tbl(["Measure", "Latest", "A year earlier"], wrows,
+                "Current account and goods balance: OECD balance of payments. Exports and imports: OECD monthly trade in goods, US dollars.")
+    w_chart = chart([("Current account, % of GDP", "var(--red)", yrs(sorted(cagdp.items()), "2017"), False)], lambda v: f'{v:g}%', "Current account balance, % of GDP", zero=0) if cagdp else ''
+
+    more = ""
+    if code == "JPN": more = '<p class="cnote">Japan has a fuller page: <a href="/japan/">Japan in depth →</a> (wages, the Tankan, GDP components from the Cabinet Office, BOJ markets and the release calendar).</p>'
+    if code == "USA": more = '<p class="cnote">For far more on the U.S., see Jason\'s <a href="https://econvitals.org/">Econvitals →</a>, and this site\'s <a href="/productivity/">AI productivity tracker</a>.</p>'
+    notes = "".join(f'<p class="cnote">{esc(x)}</p>' for x in m["notes"])
+    sec = lambda i, t, inner: f'<section class="js" id="{i}"><h2>{esc(t)} <a class="pil" href="#{i}">¶</a></h2>{inner}</section>' if inner.strip() else ''
+    two = lambda a, b: f'<div class="two">{a}<div>{b}</div></div>' if a else b
+    nav = ' · '.join(f'<a href="#{a}">{b}</a>' for a, b, ok in [("gdp", "GDP", grows), ("prices", "Prices", p_tbl), ("activity", "Jobs and activity", a_tbl),
+                                                                  ("markets", "Money and markets", m_tbl), ("credit", "Credit and housing", c_tbl), ("world", "The world", w_tbl or w_chart)] if ok)
+    sv = short(m)
+    body = PICK_CSS + f"""<main class="wrap jp g20c">
+<header class="jh"><span class="k">The G20 Ledger · <a href="/g20/" style="color:inherit">all economies</a></span><h1>{FLAGS.get(code, "")} {esc(name)}</h1>
 {f'<p class="short"><b>The short version.</b> {esc(sv)}</p>' if sv else ''}
-<p class="asof">Data fetched {esc(_plab(G['asOf']))}</p></header>
-{picker(order, G, c)}
-<section class="js" id="key"><h2>Key indicators <a class="pil" href="#key">¶</a></h2><div class="jgrid">{''.join(t)}</div>{notes}{more}</section>
-{f'<section class="js" id="charts"><h2>Charts <a class="pil" href="#charts">¶</a></h2><div class="jcs">{"".join(charts)}</div></section>' if charts else ''}
-<p class="gnote">Sources: OECD (GDP, consumer prices{', unemployment' if m.get('unemp') is not None else ''}, 10-year yield, share prices) and the Bank for International Settlements (policy rate, exchange rate). Inflation is the {esc(m.get('cpi_method', 'consumer price index'))}. Built in the spirit of Jason's <a href="https://econvitals.org/">Econvitals</a>.</p>
+<p class="asof">Data fetched {esc(_plab(G['asOf']))} · <span class="jnav">{nav}</span></p></header>
+{picker(order, G, code)}
+<section class="js" id="key"><h2>Key indicators <a class="pil" href="#key">¶</a></h2><div class="jgrid">{''.join(T)}</div>{notes}{more}</section>
+{sec("four", f"{name} in four questions", f'<div class="qs">{q_html}</div>') if q_html else ''}
+{sec("gdp", "GDP", two(gdp_chart, gdp_tbl))}
+{sec("prices", "Prices", two(p_chart, p_tbl))}
+{sec("activity", "Jobs and activity", a_tbl)}
+{sec("markets", "Money and markets", two(m_chart, m_tbl))}
+{sec("credit", "Credit and housing", c_tbl)}
+{sec("world", "The rest of the world", two(w_chart, w_tbl))}
+<p class="gnote">Sources: OECD (national accounts, prices, labour, key economic and leading indicators, financial markets, balance of payments) and the Bank for International Settlements (policy rates, exchange rates, credit, debt service and property prices). Readings more than a year old are left out. Built in the spirit of Jason's <a href="https://econvitals.org/">Econvitals</a>.</p>
 </main>"""
-        pages.append((f"/g20/{c.lower()}/", f"{m['name']} · The G20 Ledger · Tyler Horn",
-                      f"{m['name']}'s economy on one page: growth, inflation, jobs, interest rates, the currency and stocks, refreshed daily from official sources.", body))
-    return pages
+    return (f"/g20/{code.lower()}/", f"{name} · The G20 Ledger · Tyler Horn",
+            f"{name}'s economy on one page: growth, prices, jobs, money and markets, credit and the rest of the world, refreshed daily from official sources.", body)
