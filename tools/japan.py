@@ -78,7 +78,7 @@ def load(d):
 # ---------- small SVG line chart, drawn at a fixed viewBox that scales to any width ----------
 def chart(series, y_fmt, title, zero=None, band=None, x0=None):
     """series: list of (label, color, [(x, y), ...], step) with x as a float year."""
-    W, H, L, R, T, B = 640, 300, 44, 14, 14, 30
+    W, H, L, R, T, B = 640, 320, 64, 14, 16, 38
     xs = [x for _, _, pts, _ in series for x, _ in pts]; ys = [y for _, _, pts, _ in series for _, y in pts]
     if band: ys += list(band)
     lo_x, hi_x = (x0 if x0 is not None else min(xs)), max(xs)
@@ -91,15 +91,19 @@ def chart(series, y_fmt, title, zero=None, band=None, x0=None):
     t = (int(lo_y / step) - 1) * step
     while t <= hi_y:
         if t >= lo_y:
-            g += f'<line x1="{L}" x2="{W - R}" y1="{sy(t):.1f}" y2="{sy(t):.1f}" class="gl"/><text x="{L - 6}" y="{sy(t) + 4:.1f}" text-anchor="end">{esc(y_fmt(t))}</text>'
+            g += f'<line x1="{L}" x2="{W - R}" y1="{sy(t):.1f}" y2="{sy(t):.1f}" class="gl"/><text x="{L - 6}" y="{sy(t) + 7:.1f}" text-anchor="end">{esc(y_fmt(t))}</text>'
         t += step
     if band:
         g += f'<rect x="{L}" width="{W - L - R}" y="{sy(band[1]):.1f}" height="{sy(band[0]) - sy(band[1]):.1f}" class="band"/>'
     if zero is not None and lo_y < zero < hi_y:
         g += f'<line x1="{L}" x2="{W - R}" y1="{sy(zero):.1f}" y2="{sy(zero):.1f}" class="zl"/>'
+    last_right = -1e9  # skip a year label that would run into the one before it (labels are about 48 units wide)
     for yr in range(int(lo_x), int(hi_x) + 1):
         if yr < lo_x - 0.08: continue
         yr = max(yr, lo_x)
+        left = sx(yr) if yr == lo_x else sx(yr) - 24
+        if left < last_right + 10: continue
+        last_right = left + 48
         g += f'<text x="{sx(yr):.1f}" y="{H - 8}" text-anchor="{"start" if yr == lo_x else "middle"}">{int(yr)}</text><line x1="{sx(yr):.1f}" x2="{sx(yr):.1f}" y1="{H - B}" y2="{H - B + 4}" class="gl"/>'
     for label, color, pts, is_step in series:
         pts = [(x, y) for x, y in pts if x >= lo_x]
@@ -192,9 +196,9 @@ def render(d):
 .jc .lg{{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut);margin:6px 0 4px}}
 .jc .lg i{{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}}
 .jc svg{{display:block;width:100%;height:auto}}
-.jc text{{font:11px Inter,system-ui,sans-serif;fill:var(--mut)}}
+.jc text{{font:21px Inter,system-ui,sans-serif;fill:var(--mut)}}
 .jc .gl{{stroke:var(--line)}}.jc .zl{{stroke:var(--mut);stroke-width:1}}.jc .band{{fill:var(--red);opacity:.12}}
-@media (max-width:700px){{.jc text{{font-size:19px}}}}
+
 .credit{{margin-top:36px;padding:20px 22px;background:var(--soft);font-size:15px;line-height:1.6}}
 .credit a{{color:var(--red);font-weight:600}}
 </style>
