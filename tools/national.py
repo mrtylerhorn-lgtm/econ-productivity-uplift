@@ -160,7 +160,9 @@ def india():
     gen, food = {}, {}
     for yr in (date.today().year - 1, date.today().year):
         for div, dest in ((0, gen), (1, food)):
-            j = m.data("CPI", base_year="2024", series="Current", year=yr, state_code=1, sector_code=3, division_code=div, limit=600)
+            for lim in (300, 150, 60):
+                j = m.data("CPI", base_year="2024", series="Current", year=yr, state_code=1, sector_code=3, division_code=div, limit=lim)
+                if "error" not in j: break
             for r in _rows(j):
                 if r.get("group") or r.get("class") or r.get("item"): continue
                 p = _period(r); v = _num(r, "inflation", "inflation_rate", "Inflation (%)", "inflation_percent")

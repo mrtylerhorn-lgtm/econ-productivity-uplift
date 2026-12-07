@@ -132,10 +132,34 @@ def picker(codes, G, current=None):
         items.append(f'<a href="/g20/{c.lower()}/"{" aria-current=page" if c == current else ""}>{FLAGS.get(c, "")} {esc(G["countries"][c][0])}</a>')
     return '<nav class="gp" aria-label="Choose a country">' + "".join(items) + '</nav>'
 
+# the ten largest economies get a full page (largest first), plus the EU; the rest appear in the overview table
+DEEP = ["USA", "CHN", "DEU", "JPN", "IND", "GBR", "FRA", "ITA", "CAN", "BRA", "EU"]
+NAT_SRC = {"BRA": "Banco Central do Brasil and IBGE", "IND": "MoSPI (India's statistics ministry)", "CHN": "the National Bureau of Statistics of China"}
+
+def _merge_national(G, today):
+    """Brazil, India and China from their own statistics offices (data/national.json), where the OECD has nothing or older figures"""
+    import json as _j, os as _o
+    try: N = _j.load(open(_o.path.join(_o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))), "data", "national.json")))
+    except Exception: return
+    S = G["series"]; G["national"] = N
+    for key, areas in (N.get("series") or {}).items():
+        if key.startswith("_"): continue
+        for a, v in areas.items():
+            new = v["data"] if isinstance(v, dict) and "data" in v else v
+            cur = (S.get(key) or {}).get(a); cur_d = cur["data"] if isinstance(cur, dict) and "data" in cur else cur
+            if new and (not cur_d or max(new) >= max(cur_d)):
+                S.setdefault(key, {})[a] = v
+                S.setdefault("nat_src", {}).setdefault(a, set()).add(key)
+
+def redirect_page(code, name):
+    body = (f'<meta http-equiv="refresh" content="0; url=/g20/"><script>location.replace("/g20/")</script><main class="wrap">'
+            f'<p>The G20 Ledger now has full pages for the ten largest economies and the EU. {esc(name)} is in the <a href="/g20/">overview table</a>.</p></main>')
+    return (f"/g20/{code.lower()}/", f"{name} · The G20 Ledger · Tyler Horn", f"{name} in the G20 Ledger overview table.", body)
+
 def render(G, chart, spark, today=None):
     today = today or date.today()
     order = sorted([c for c in G["countries"] if c != "EU"], key=lambda c: G["countries"][c][0]) + ["EU"]
-    _merge_eurostat(G); _merge_bis_cpi(G, today)
+    _merge_eurostat(G); _merge_bis_cpi(G, today); _merge_national(G, today)
     M = {c: metrics(G, c, today) for c in order}
     pages = []
 
@@ -150,7 +174,8 @@ def render(G, chart, spark, today=None):
     head = "".join(f'<th scope="col" data-k="{i}">{esc(t)}</th>' for i, (t, _) in enumerate(cols))
     rows = ""
     for c in order:
-        m = M[c]; tds = f'<td><a href="/g20/{c.lower()}/">{FLAGS.get(c, "")} {esc(m["name"])}</a></td>'
+        m = M[c]; tds = (f'<td><a href="/g20/{c.lower()}/">{FLAGS.get(c, "")} {esc(m["name"])}</a></td>' if c in DEEP
+                         else f'<td>{FLAGS.get(c, "")} {esc(m["name"])}</td>')
         for _, k in cols[1:]:
             v = m.get(k)
             if k == "fx_ytd" and c == "USA": tds += '<td data-v="">$</td>'; continue
@@ -167,12 +192,12 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
     latest = max((M[c]["gdp_p"] for c in order if M[c].get("gdp_p")), default="")
     body = PICK_CSS + f"""<main class="wrap g20">
 <header class="jh"><span class="k">Data · G20 · 世界経済</span><h1>The G20 Ledger</h1>
-<p class="lede">The numbers that matter for every G20 economy, side by side: growth, inflation, jobs, interest rates, currencies and stocks. Refreshed every day from the OECD and the Bank for International Settlements. Pick an economy for its own page.</p>
+<p class="lede">The numbers that matter for every G20 economy, side by side: growth, inflation, jobs, interest rates, currencies and stocks, refreshed every day from official sources. The ten largest economies and the EU each get a full page.</p>
 <p class="asof">Data fetched {esc(_plab(G['asOf']))}</p></header>
-{picker(order, G)}
+{picker(DEEP, G)}
 <section class="js" id="table"><h2>The G20 at a glance <a class="pil" href="#table">¶</a></h2>
 <div class="tw"><table class="gt"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>
-<p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK). Unemployment: OECD harmonised rates, published for OECD members only. Policy rates: BIS, latest. Real policy rate: policy rate less core inflation where it is published, headline otherwise; a rough, backward-looking gauge, since what matters is expected inflation and each economy's neutral rate. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's.</p></section>
+<p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK). Unemployment: OECD harmonised rates; for Brazil, China and India the national measure (Brazil's PNAD, China's urban surveyed rate, India's monthly PLFS), which are not strictly comparable. Policy rates: BIS, latest. Real policy rate: policy rate less core inflation where it is published, headline otherwise; a rough, backward-looking gauge, since what matters is expected inflation and each economy's neutral rate. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's.</p></section>
 <div class="credit"><b>Credit where it's due.</b> Built in the spirit of Jason's <a href="https://econvitals.org/">Econvitals</a>, whose International table is the model for this page. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
     pages.append(("/g20/", "The G20 Ledger · Tyler Horn",
@@ -180,7 +205,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
 
     # ---------- one page per economy: Econvitals' structure ----------
     for c in order:
-        pages.append(country_page(G, M[c], order, chart, spark, today))
+        pages.append(country_page(G, M[c], DEEP, chart, spark, today) if c in DEEP else redirect_page(c, G["countries"][c][0]))
     return pages
 
 # ======================= country pages, Japan-in-depth style =======================
@@ -493,8 +518,10 @@ def country_page(G, m, order, chart, spark, today):
         p = max(emp_q); a1, a4, a8 = emp_q.get(qsh(p, 1)), emp_q.get(qsh(p, 4)), emp_q.get(qsh(p, 8))
         lab_rows.append(['Employment, change on a year earlier' + per(p), sp((emp_q[p] / a4 - 1) * 100 if a4 else None),
                          sp((a1 / emp_q.get(qsh(p, 5)) - 1) * 100 if a1 and emp_q.get(qsh(p, 5)) else None), sp((a4 / a8 - 1) * 100 if a4 and a8 else None)])
+    UNOTE = {"BRA": "Unemployment: IBGE's PNAD Contínua, rolling three months, ages 14+. ", "CHN": "Unemployment: NBS urban surveyed rate (cities only). ",
+             "IND": "Unemployment: MoSPI's monthly PLFS, current weekly status, ages 15+, rural and urban. "}
     lab_tbl = tbl(["Measure", "Latest", "Period before", "Year before"], lab_rows,
-                  "OECD labour force statistics, seasonally adjusted. Monthly rates where the country publishes them, quarterly otherwise; the employment and participation rates are quarterly.")
+                  UNOTE.get(code, "") + "OECD labour force statistics, seasonally adjusted. Monthly rates where the country publishes them, quarterly otherwise; the employment and participation rates are quarterly.")
 
     # wages
     wrow = lambda lab, s: lvl(lab, s, lambda v: sp(v))
@@ -590,8 +617,8 @@ def country_page(G, m, order, chart, spark, today):
         p, v = _last(s); a1, a12 = _ago(s, p, 1 if 'Q' not in p else 3), _ago(s, p, 12)
         pt = lambda a: '–' if a is None else f'{_sg(v - a)} pt'
         return [lab + per(p), f'{v:.1f}', pt(a1), pt(a12)]
-    act_rows = ['Output', arow("Industrial production (index)", ip_ix, ip_yy), yrow("Car registrations", cars), yrow("Building permits for homes", permits),
-                'Spending', arow("Retail sales volume (index)", ret_ix, ret_yy),
+    act_rows = ['Output', arow("Industrial value added" if code == "CHN" else "Industrial production (index)", ip_ix, ip_yy), yrow("Car registrations", cars), yrow("Building permits for homes", permits),
+                'Spending', arow("Retail sales, value (not adjusted for prices)" if code == "CHN" else "Retail sales volume (index)", ret_ix, ret_yy),
                 'Cycle and mood (100 = long-run average)', crow("OECD leading indicator", cli), crow("Business confidence", bconf), crow("Consumer confidence", cconf)]
     act_tbl = tbl(["Measure", "Latest", "1 month", "12 months"], act_rows,
                   "Changes are percent, except the survey indexes, which are in points. OECD key economic indicators and composite leading indicators, seasonally adjusted. Where only the change on a year earlier is published, that is all that is shown.")
@@ -642,6 +669,41 @@ def country_page(G, m, order, chart, spark, today):
     more = ""
     if code == "JPN": more = '<p class="cnote">Japan has an even fuller page built from Japanese sources: <a href="/japan/">Japan in depth →</a> (wages by type, the Tankan, Cabinet Office GDP, daily JGB yields and the release calendar).</p>'
     if code == "USA": more = '<p class="cnote">For far more on the U.S., see Jason\'s <a href="https://econvitals.org/">Econvitals →</a>, the original this page follows, and this site\'s <a href="/productivity/">AI productivity tracker</a>.</p>'
+    # ---- figures from the national statistics office (Brazil, China, India) ----
+    NX = [r for r in ((G.get("national") or {}).get("extra") or {}).get(code, []) if r.get("data")]
+    natsrc = NAT_SRC.get(code)
+    def xrow(r):
+        d = {k: v for k, v in r["data"].items() if v is not None}
+        if not d: return None
+        p = max(d)
+        if r["kind"] != "focus" and _months_old(p, today) > 12: return None
+        q_ = 'Q' in p
+        b1 = _ago(d, p, 3 if q_ else 1); b12 = _ago(d, p, 12)
+        if r["kind"] == "ix":
+            v = d[p]; return [esc(r["label"]) + per(p), _n(v, 1), sp((v / b1 - 1) * 100 if b1 else None), sp((v / b12 - 1) * 100 if b12 else None)]
+        f = (lambda x: '–' if x is None else _n(x, 1) + r.get("unit", "%")) if r["kind"] == "lvl" else (lambda x: sp(x))
+        return [esc(r["label"]) + per(p), f(d[p]), f(b1), f(b12)]
+    def xtbl(secname, cols=("From the national statistics", "Latest", "Period before", "Year before"), note=''):
+        rows = [xrow(r) for r in NX if r["sec"] == secname]
+        rows = [r for r in rows if r]
+        if not rows: return ''
+        return tbl(list(cols), rows, note or f'Source: {esc(natsrc)}.')
+    for r in NX:
+        if r["sec"] != "pipeline": continue
+        if r["kind"] == "focus":
+            yrs_ = sorted(k for k in r["data"] if k >= str(today.year))[:2]
+            for y_ in yrs_: pipe.append([f'Economists expect inflation in {y_} (BCB Focus survey, median) <span class="per">· {esc(_plab(r.get("asof", "")))}</span>', pct(r["data"][y_])])
+        else:
+            xr = xrow(r)
+            if xr: pipe.append(xr[:2])
+    if any(r["sec"] == "pipeline" for r in NX):
+        pipe_tbl = tbl(["Pipeline", "Latest"], pipe, f"OECD and {esc(natsrc)}. The GDP deflator covers everything produced at home, not just what consumers buy.") if pipe else ''
+    gdp_tbl += xtbl("gdp", ("Real growth on a year earlier, national accounts", "Latest", "Quarter before", "Year before"),
+                    f"India's own quarterly accounts ({esc(natsrc)}), 2022-23 base. Quarters are calendar quarters (India's fiscal year starts in April). Not seasonally adjusted, so compare with a year earlier." if code == "IND" else '')
+    lab_tbl += xtbl("labor"); inf_tbl += xtbl("inflation")
+    act_tbl += xtbl("activity", ("From the national statistics", "Latest", "Month before", "Year before"),
+                    f"Source: {esc(natsrc)}. Year-to-date figures compare the months so far this year with the same months last year." if code == "CHN" else '')
+    ca_tbl += xtbl("external")
     sec = lambda i, t, inner: f'<section class="js" id="{i}"><h2>{esc(t)} <a class="pil" href="#{i}" aria-label="Link to this section">¶</a></h2>{inner}</section>' if inner.strip() else ''
     two = lambda a, b: (f'<div class="two">{a}<div>{b}</div></div>' if a and b else (a or b))
     blocks = [("gdp", "GDP", two(gdp_chart, gdp_tbl)), ("labor", "Labor market", lab_tbl), ("wages", "Wages", two(wage_chart, wage_tbl)),
@@ -660,7 +722,7 @@ def country_page(G, m, order, chart, spark, today):
 {sec("four", f"{name}'s economy in four questions" if not eu else "The EU economy in four questions", f'<div class="qs">{q_html}</div>') if q_html else ''}
 {''.join(sec(i, t, inner) for i, t, inner in blocks)}
 <div class="credit"><b>Credit where it's due.</b> This page follows Jason's <a href="https://econvitals.org/">Econvitals</a>, the U.S. original: the key indicators, the four questions and the section tables are his structure. Built by Tyler Horn with Claude.<br>
-<span class="src">Every number comes straight from the official files, fetched every morning; nothing is typed by hand, and readings more than a year old are left out. Sources: OECD (national accounts, prices, labour, key economic and leading indicators, business surveys, financial markets, balance of payments), Eurostat (EU consumer prices), and the Bank for International Settlements (policy rates, exchange rates, credit, debt service, property prices).</span></div>
+<span class="src">Every number comes straight from the official files, fetched every morning; nothing is typed by hand, and readings more than a year old are left out. Sources: OECD (national accounts, prices, labour, key economic and leading indicators, business surveys, financial markets, balance of payments), Eurostat (EU consumer prices), {esc(natsrc) + ", " if natsrc else ""}and the Bank for International Settlements (policy rates, exchange rates, credit, debt service, property prices).</span></div>
 </main>"""
     return (f"/g20/{code.lower()}/", f"{name} · The G20 Ledger · Tyler Horn",
             f"{name}'s economy on one page: growth, jobs, wages, inflation, the central bank and markets, activity, credit and the current account, refreshed daily from official sources.", body)
