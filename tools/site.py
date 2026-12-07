@@ -95,7 +95,7 @@ footer{{margin-top:48px;font:400 .82rem/1.5 Inter,system-ui,sans-serif;color:var
 <h1>Tyler Horn</h1>
 <p class="role">Economics teacher in Tokyo</p>
 <section class="bio">
-<p>I've taught economics for almost 20 years. Here I write with Claude on trade, productivity, philosophy, economics and AI. I also built <a href="https://practicedojo.net/">Practice Dojo</a>, free practice for AP exams.</p>
+<p>I've taught economics for almost 20 years. Here I write with Claude on trade, productivity, philosophy, economics and AI. I also built <a href="https://practicedojo.net/">Practice Dojo</a>.</p>
 </section>
 <h2>Work</h2>
 <div class="work">
