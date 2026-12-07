@@ -33,6 +33,8 @@ os.makedirs(os.path.join(OUT, "china"), exist_ok=True)
 os.makedirs(os.path.join(OUT, "productivity"), exist_ok=True)
 os.makedirs(os.path.join(OUT, "pears"), exist_ok=True)
 os.makedirs(os.path.join(OUT, "blog"), exist_ok=True)
+import shutil
+shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
 
 # ---- essay ----
 essay = open(os.path.join(ROOT, "site", "imbalance", "china", "index.html"), encoding="utf-8").read()
@@ -143,7 +145,7 @@ about = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>Tyler Horn · The Imbalance</title>
 <meta name="description" content="Tyler Horn, economics teacher in Tokyo, writing with Claude on trade, productivity, philosophy, economics and AI.">
 <meta name="author" content="Tyler Horn"><meta property="og:site_name" content="The Imbalance">
-<meta property="og:title" content="Tyler Horn · The Imbalance"><meta property="og:url" content="{SITE}/">
+<meta property="og:title" content="Tyler Horn · The Imbalance"><meta property="og:url" content="{SITE}/"><meta property="og:image" content="{SITE}/assets/tyler.jpg">
 <meta name="theme-color" content="#e3120b">{FONTS}
 <style>
 /* VOICE a newspaper's author page: plain, exact, a little warm
@@ -157,6 +159,7 @@ body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif
 main{{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,64px) max(18px,env(safe-area-inset-left,0px)) 64px}}
 .tab{{display:inline-block;background:var(--red);color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 10px}}
 h1{{font-size:clamp(2.4rem,7vw,3.4rem);line-height:1.05;margin:14px 0 6px}}
+.who{{display:flex;align-items:center;gap:clamp(16px,4vw,28px);margin-bottom:26px}}.who img{{width:clamp(104px,24vw,168px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--line)}}.who .role{{margin:0}}
 .role{{font:500 1rem/1.4 Inter,system-ui,sans-serif;color:var(--muted);margin:0 0 26px}}
 .bio p{{margin:0 0 14px;max-width:62ch}}.bio a{{color:var(--red)}}
 h2{{font:600 .85rem/1 Inter,system-ui,sans-serif;color:var(--muted);margin:44px 0 12px;padding-top:12px;border-top:3px solid var(--ink)}}
@@ -175,9 +178,10 @@ footer{{margin-top:48px;font:400 .82rem/1.5 Inter,system-ui,sans-serif;color:var
 </style></head><body>
 {bar("/")}
 <main>
+<div class="who"><img src="/assets/tyler.jpg" alt="Tyler Horn" width="640" height="640"><div>
 <span class="tab">The Imbalance</span>
 <h1>Tyler Horn</h1>
-<p class="role">Economics teacher in Tokyo</p>
+<p class="role">Economics teacher in Tokyo</p></div></div>
 <section class="bio">
 <p>I've taught economics for almost 20 years. Here I write with Claude on trade, productivity, philosophy, economics and AI. I also built <a href="https://practicedojo.net/">Practice Dojo</a>.</p>
 </section>
