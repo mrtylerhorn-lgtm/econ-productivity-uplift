@@ -8,6 +8,8 @@ name: Deploy theimbalance.net
 # the account id is in wrangler.jsonc. Without it the job builds and checks the site but skips the deploy.
 
 on:
+  schedule:
+    - cron: "17 4 * * 6"   # Saturdays 13:17 Tokyo, after the Japan data fetch (about 10:07–11:30)
   workflow_dispatch:
   workflow_run:
     workflows: ["Weekly data update"]
@@ -19,6 +21,7 @@ on:
       - "site/**"
       - "tools/build.py"
       - "tools/site.py"
+      - "tools/japan.py"
       - "wrangler.jsonc"
       - ".github/workflows/site-deploy.yml"
 
@@ -40,9 +43,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Get the Japan data
+        run: git clone --depth 1 https://github.com/mrtylerhorn-lgtm/econ-vitals-japan-data jp
       - name: Build the tracker
         run: python3 tools/build.py
       - name: Assemble the site
+        env:
+          JP_DATA: jp/data
         run: python3 tools/site.py dist
       - name: Deploy to Cloudflare
         env:
