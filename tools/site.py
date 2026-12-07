@@ -4,6 +4,7 @@
   /blog/            writing index
   /china/           essay (site/imbalance/china/index.html), wrapped in the site header and footer
   /pears/           essay (site/imbalance/pears/pears.txt)
+  /china-spillover/ post (site/imbalance/spillover/body.html)
   /productivity/    the tracker (site/index.html; run tools/build.py first), wrapped and restyled red
 
 Usage: python3 tools/site.py [outdir]
@@ -20,6 +21,8 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap">')
 
 POSTS = [  # newest first: (url, kicker, title, dek)
+    ("/china-spillover/", "Post · Trade", "China Is Growing at Somebody's Expense",
+     "Goldman Sachs says China's growth now drags on the rest of the world. That isn't crank economics. It's basic math that fits on an index card."),
     ("/china/", "Essay · Trade", "China's surplus starts at home",
      "China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make."),
     ("/pears/", "Essay · AI and philosophy", "Pears",
@@ -116,7 +119,7 @@ def page(title, desc, path, body, active, extra_head="", og_type="website"):
 </body></html>"""
 
 os.makedirs(OUT, exist_ok=True)
-for d in ("china", "productivity", "pears", "blog", "japan"):
+for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover"):
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
 
@@ -173,6 +176,33 @@ pears_body = """<style>
 open(os.path.join(OUT, "pears", "index.html"), "w", encoding="utf-8").write(
     page("Pears · Tyler Horn", "Even granting solutions to standard alignment problems, there is another residual failure mode: pear theft.",
          "/pears/", pears_body, "/blog/", '<link rel="canonical" href="https://stolenpears.substack.com/p/stolen-pears">', "article"))
+
+# ---------- post: China spillover ----------
+sp_body = """<style>
+.art{max-width:700px;margin:0 auto;padding:clamp(36px,7vw,84px) max(18px,env(safe-area-inset-left,0px)) 72px}
+.art h1{font-size:clamp(2.4rem,7vw,3.6rem);line-height:1.04;margin:12px 0 18px}
+.meta{font:500 14px/1.5 Inter,system-ui,sans-serif;color:var(--mut);padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:34px}
+.body{font:19px/1.68 "Source Serif 4",Georgia,serif}
+.body p,.body ul{margin:0 0 1.05em}
+.body ul{padding-left:1.2em}
+.body li{margin-bottom:.4em}
+.body h2{font-size:clamp(1.5rem,4vw,1.9rem);line-height:1.15;margin:1.7em 0 .6em}
+.body .eq{font:600 17px/1.5 Inter,system-ui,sans-serif;background:var(--soft);border-left:3px solid var(--red);padding:12px 16px;margin:1.2em 0}
+.body figure{margin:1.6em 0}
+.body figure img{width:100%;height:auto;display:block;border:1px solid var(--line);background:#fff}
+.body figcaption{font:400 13px/1.5 Inter,system-ui,sans-serif;color:var(--mut);margin-top:8px}
+.made{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font:400 15px/1.55 Inter,system-ui,sans-serif;color:var(--mut)}
+</style>""" + f"""<main class="art">
+<span class="k">Post · Trade</span>
+<h1>China Is Growing at Somebody's Expense</h1>
+<p class="meta">Argued by <b>Tyler Horn</b> · Written by Claude · December 7, 2026</p>
+<div class="body">{open(os.path.join(ROOT, "site", "imbalance", "spillover", "body.html"), encoding="utf-8").read()}</div>
+<p class="made"><b>How this was made:</b> Tyler Horn chose the argument, set the framing and edited it. Claude did the research and wrote the words.</p>
+</main>"""
+open(os.path.join(OUT, "china-spillover", "index.html"), "w", encoding="utf-8").write(
+    page("China Is Growing at Somebody's Expense · Tyler Horn",
+         "Goldman Sachs says China's growth now drags on the rest of the world. Here's the basic math behind it.",
+         "/china-spillover/", sp_body, "/blog/", "", "article"))
 
 # ---------- writing list (front page and /blog/) ----------
 def post_rows():
