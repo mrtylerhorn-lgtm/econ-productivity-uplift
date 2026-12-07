@@ -162,6 +162,7 @@ def india():
         for div, dest in ((0, gen), (1, food)):
             j = m.data("CPI", base_year="2024", series="Current", year=yr, state_code=1, sector_code=3, division_code=div, limit=50)
             for r in _rows(j):
+                if r.get("group") or r.get("class") or r.get("item"): continue
                 p = _period(r); v = _num(r, "inflation", "inflation_rate", "Inflation (%)", "inflation_percent")
                 if p and v is not None: dest[p] = v
     put("food", c, food)
@@ -177,16 +178,20 @@ def india():
     # quarterly GDP and spending, real, on a year earlier
     for code_, lab in ((5, "Real GDP"), (10, "Household consumption"), (11, "Government consumption"), (9, "Fixed investment"), (14, "Exports"), (15, "Imports")):
         j = m.data("NAS", base_year="2022-23", series="Current", frequency_code="Quarterly", indicator_code=code_, limit=60)
-        q = {}
+        real, nom = {}, {}
         for r in _rows(j):
             yr = str(r.get("year") or ""); qt = r.get("quarter") or r.get("quarterly_code") or r.get("Quarter")
-            v = _num(r, "constant_price_growth", "growth_constant", "constant_growth", "real_growth")
-            if yr and qt and v is not None:
-                qn = int(re.sub(r"\D", "", str(qt))[:1] or 0)
-                if qn:      # India's fiscal year starts in April: Q1 of 2025-26 is Apr–Jun 2025
-                    y0 = int(yr[:4]); cal = (y0, qn + 1) if qn <= 3 else (y0 + 1, 1)
-                    q[f"{cal[0]}-Q{cal[1]}"] = v
-        extra(c, "gdp", lab, q, "yyq", "MoSPI")
+            v = _num(r, "constant_price"); n_ = _num(r, "current_price")
+            qn = int((re.sub(r"\D", "", str(qt)) or "0")[:1]) if qt else 0
+            if yr and qn and v is not None:
+                y0 = int(yr[:4]); cal = (y0, qn + 1) if qn <= 3 else (y0 + 1, 1)   # fiscal year starts in April
+                real[f"{cal[0]}-Q{cal[1]}"] = v
+                if n_ is not None: nom[f"{cal[0]}-Q{cal[1]}"] = n_
+        g = {k: round((v / real[f"{int(k[:4]) - 1}{k[4:]}"] - 1) * 100, 2) for k, v in real.items() if real.get(f"{int(k[:4]) - 1}{k[4:]}")}
+        extra(c, "gdp", lab, g, "yyq", "MoSPI")
+        if code_ == 5 and nom:
+            d = {k: nom[k] / real[k] for k in real if k in nom}
+            extra(c, "pipeline", "GDP price deflator, on a year earlier (MoSPI)", {k: round((v / d[f"{int(k[:4]) - 1}{k[4:]}"] - 1) * 100, 2) for k, v in d.items() if d.get(f"{int(k[:4]) - 1}{k[4:]}")}, "yyq", "MoSPI")
 
 # ======================= China =======================
 NBS = "https://www.stats.gov.cn/english/PressRelease/"
@@ -200,7 +205,7 @@ def chg(t, anchor, window=260):
     if i < 0: return None
     seg = t[i:i + window]
     if re.match(r"[^.]{0,120}?(remained unchanged|was flat|kept flat|stayed flat)", seg): return 0.0
-    m = re.search(r"(increased|increase|rose|grew|went up|up|decreased|decrease|fell|dropped|declined|went down|down)\s+(?:by\s+)?(-?[\d.]+)\s*(?:%|percent)", seg)
+    m = re.search(r"(increased|increase|rose|grew|went up|up|decreased|decrease|fell|dropped|declined|went down|down)\s+(?:by\s+|of\s+)?(-?[\d.]+)\s*(?:%|percent)", seg)
     if not m: return None
     v = float(m.group(2)); return -v if m.group(1) in ("decreased", "decrease", "fell", "dropped", "declined", "went down", "down") else v
 def level(t, anchor, window=200):
@@ -227,9 +232,11 @@ def china():
         try:
             if title.startswith("Consumer Price Index in") and mm:
                 p = f"{mm.group(2)}-{MONTHS.index(mm.group(1)) + 1:02d}"; t = text(NBS + u)
-                for k, a in (("cpi", "(CPI) "), ("food", "the price index for food"), ("serv", "that for services"), ("core", "excluding food and energy")):
+                for k, a in (("cpi", "(CPI) "), ("food", "the price index for food"), ("serv", "that for services")):
                     v = chg(t, a)
                     if v is not None: hist.setdefault(k, {})[p] = v
+                mc = re.search(r"(?:core CPI|excluding (?:the prices of )?food and energy)[^.]{0,160}?(increased|rose|went up|grew|up|decreased|fell|went down|down|declined)\s+(?:by\s+)?([\d.]+)\s*(?:%|percent)", t)
+                if mc: hist.setdefault("core", {})[p] = float(mc.group(2)) * (-1 if mc.group(1) in ("decreased", "fell", "went down", "down", "declined") else 1)
                 if DEBUG: dbg.append(f"CPI {p}: " + " | ".join(re.findall(r"[^.]*excluding food and energy[^.]*\.", t)[:2]))
             elif title.startswith("Industrial Producer Price Index") and mm:
                 p = f"{mm.group(2)}-{MONTHS.index(mm.group(1)) + 1:02d}"; t = text(NBS + u)
@@ -241,7 +248,7 @@ def china():
                 p = f"{mm.group(2)}-{MONTHS.index(mm.group(1)) + 1:02d}"; t = text(NBS + u)
                 v = level(t, "purchasing managers’ index (PMI) of China’s manufacturing industry") or level(t, "manufacturing industry was")
                 if v is not None: hist.setdefault("pmi_m", {})[p] = v
-                v = level(t, "business activity index for non-manufacturing")
+                v = level(t, "non-manufacturing business activity index") or level(t, "business activity index for non-manufacturing")
                 if v is not None: hist.setdefault("pmi_nm", {})[p] = v
                 if DEBUG: dbg.append(f"PMI {p}: " + " | ".join(re.findall(r"[^.]*non-manufacturing[^.]*\.", t)[:2]))
             elif title.startswith("National Economy") or title.startswith("National Economy"):
@@ -252,13 +259,15 @@ def china():
                 if not mo: continue
                 mon = MONTHS.index(mo.group(1)) + 1; y = int(yr) - (1 if mon == 12 and u[4:6] == "01" else 0)
                 p = f"{y}-{mon:02d}"
+                mname = MONTHS[mon - 1]
                 for k, a in (("ip", "value added of industrial enterprises above the designated size grew"), ("ip", "value added of industrial enterprises above the designated size"),
                              ("isp", "Index of Services Production grew"), ("isp", "Index of Services Production"),
-                             ("retail", "total retail sales of consumer goods reached"), ("fai", "investment in fixed assets"), ("prop", "investment in real estate development")):
+                             ("retail", f"In {mname}, the total retail sales of consumer goods reached"), ("fai", "investment in fixed assets (excluding rural households) reached"),
+                             ("prop", "that in real estate development"), ("prop", "investment in real estate development")):
                     if k in hist and p in hist[k]: continue
                     v = chg(t, a, 400)
                     if v is not None: hist.setdefault(k, {})[p] = v
-                v = level(t, "surveyed urban unemployment rate", 160)
+                v = level(t, "urban surveyed unemployment rate", 160) or level(t, "surveyed urban unemployment rate", 160)
                 if v is not None: hist.setdefault("unemp", {})[p] = v
                 if DEBUG: dbg.append(f"NE {p}: " + " | ".join(re.findall(r"[^.]*(?:unemployment rate|retail sales of consumer goods reached|fixed assets)[^.]*\.", t)[:4]))
             else:
