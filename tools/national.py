@@ -160,7 +160,7 @@ def india():
     gen, food = {}, {}
     for yr in (date.today().year - 1, date.today().year):
         for div, dest in ((0, gen), (1, food)):
-            j = m.data("CPI", base_year="2024", series="Current", year=yr, state_code=1, sector_code=3, division_code=div, limit=50)
+            j = m.data("CPI", base_year="2024", series="Current", year=yr, state_code=1, sector_code=3, division_code=div, limit=600)
             for r in _rows(j):
                 if r.get("group") or r.get("class") or r.get("item"): continue
                 p = _period(r); v = _num(r, "inflation", "inflation_rate", "Inflation (%)", "inflation_percent")
@@ -267,8 +267,8 @@ def china():
                     if k in hist and p in hist[k]: continue
                     v = chg(t, a, 400)
                     if v is not None: hist.setdefault(k, {})[p] = v
-                v = level(t, "urban surveyed unemployment rate", 160) or level(t, "surveyed urban unemployment rate", 160)
-                if v is not None: hist.setdefault("unemp", {})[p] = v
+                mu = re.search(r"In " + mname + r",? the (?:national )?(?:urban surveyed|surveyed urban) unemployment rate (?:was|stood at|registered) ([\d.]+)", t)
+                if mu: hist.setdefault("unemp", {})[p] = float(mu.group(1))
                 if DEBUG: dbg.append(f"NE {p}: " + " | ".join(re.findall(r"[^.]*(?:unemployment rate|retail sales of consumer goods reached|fixed assets)[^.]*\.", t)[:4]))
             else:
                 continue
