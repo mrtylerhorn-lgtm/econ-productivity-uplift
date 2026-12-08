@@ -108,6 +108,7 @@ def short(m):
     return s[0].upper() + s[1:] if s else ""
 
 PICK_CSS = """<style>
+.gt td .per{color:var(--mut);font-size:.74em;margin-left:2px;font-variant-numeric:tabular-nums}
 .gp{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
 .gp a{display:inline-flex;gap:6px;align-items:center;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:15px;text-decoration:none;color:var(--ink);background:var(--bg);white-space:nowrap}
 .gp a:hover{border-color:var(--red);color:var(--ink)}

@@ -484,7 +484,7 @@ print("assembled", OUT, sorted(os.listdir(OUT)))
 
 # ---------- 404: served by the Worker for any address that doesn't exist (wrangler.jsonc not_found_handling) ----------
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(page("Page not found · Tyler Horn", "This page doesn't exist.", "/404.html",
-    '<main class="wrap" style="padding:clamp(48px,10vw,120px) 0;max-width:640px"><span class="k">404</span><h1>Page not found</h1>'
+    '<main class="wrap" style="padding-top:clamp(48px,10vw,120px);padding-bottom:clamp(48px,10vw,120px)"><span class="k">404</span><h1>Page not found</h1>'
     '<p>That address doesn\'t exist, or has moved.</p><p><a href="/">Home</a> · <a href="/blog/">Essays</a> · <a href="/productivity/">AI productivity</a> · '
     '<a href="/g20/">The Big Economies</a> · <a href="/cycle-clock/">Open Cycle Clock</a></p></main>', "").replace('<link rel="canonical" href="https://theimbalance.net/404.html">\n', ""))
 
