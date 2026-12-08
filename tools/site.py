@@ -295,6 +295,10 @@ def keep_live(path):
     print(f"::warning::{path} kept the live copy because its source failed")
 try:
     jp_body, jp_asof = japan.render(JP)
+    import g20 as _g20
+    _GJ = {"countries": {c: (n,) for c, n in [("USA", "United States"), ("CHN", "China"), ("DEU", "Germany"), ("JPN", "Japan"), ("IND", "India"),
+           ("GBR", "United Kingdom"), ("FRA", "France"), ("ITA", "Italy"), ("CAN", "Canada"), ("BRA", "Brazil"), ("EU", "European Union")]}}
+    jp_body = jp_body.replace("</header>", "</header>" + _g20.PICK_CSS + _g20.picker(_g20.DEEP, _GJ, "JPN"), 1)
     open(os.path.join(OUT, "japan", "index.html"), "w", encoding="utf-8").write(
         page("Japan in depth · The Big Economies · Tyler Horn", "Japan's economy on one page: growth, jobs, wages, prices, the Bank of Japan and markets, refreshed daily from official sources. Inspired by Jason's Econvitals.",
              "/japan/", jp_body, "/japan/"))

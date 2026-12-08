@@ -246,6 +246,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
 <header class="jh"><span class="k">Data · 世界のインフレ</span><h1>Global Inflation</h1>
 <p class="lede">Consumer prices in the ten largest economies, side by side: headline and core, the last three months against the last twelve, each against its central bank's target. Refreshed every day from official sources.</p>
 <p class="asof">Data fetched {esc(_plab(G['asOf']))} · <a href="#table">Table</a> · <a href="#trend">The trend</a> · <a href="#each">Each economy</a> · <a href="#sources">Sources</a></p></header>
+{g20.picker(DEEP, G, "inflation")}
 <p class="short"><b>The short version.</b> {short}</p>
 <div class="big">{big}</div>
 <section class="js" id="table"><h2>Where each economy stands <a class="pil" href="#table">¶</a></h2>{table}</section>
@@ -318,8 +319,9 @@ FERT_CSS = """<style>
 </style>"""
 
 
-def render_fertility(W, chart, spark, today=None):
+def render_fertility(W, chart, spark, today=None, G=None):
     today = today or date.today()
+    _G = G or {"countries": {c: (NAMES[c],) for c in DEEP}}
     wb = (W.get("wb") or {}).get("tfr") or {}
     un = ((W.get("un_tfr") or {}).get("val") or {})
     un_est, un_proj = un.get("est") or {}, un.get("proj") or {}
@@ -447,6 +449,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
 <header class="jh"><span class="k">Data · 出生率</span><h1>Fertility</h1>
 <p class="lede">How many children women are having in the ten largest economies: the latest official figures, the long decline since 1960, and the UN's projections. Refreshed every day from official sources.</p>
 <p class="asof">Data fetched {esc(_plab(W.get('asOf', today.isoformat())[:7]))} · <a href="#table">Table</a> · <a href="#trend">The trend</a> · <a href="#each">Each economy</a> · <a href="#latest">Latest signals</a> · <a href="#sources">Sources</a></p></header>
+{g20.picker(DEEP, _G, "fertility")}
 <p class="short"><b>The short version.</b> {short}</p>
 <div class="big">{big}</div>
 <section class="js" id="table"><h2>Where each economy stands <a class="pil" href="#table">¶</a></h2>{table}</section>
