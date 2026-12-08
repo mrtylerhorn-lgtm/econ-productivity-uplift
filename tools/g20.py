@@ -214,7 +214,6 @@ const asc=th.getAttribute('aria-sort')==='descending';t.querySelectorAll('th').f
 const val=r=>{if(i===0)return r.cells[0].textContent;const v=r.cells[i].dataset.v;return v===''?null:+v};
 rs.sort((x,y)=>{const a=val(x),c=val(y);if(i===0)return asc?c.localeCompare(a):a.localeCompare(c);if(a===null)return 1;if(c===null)return -1;return asc?a-c:c-a});
 rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
-    latest = max((M[c]["gdp_p"] for c in DEEP if M[c].get("gdp_p")), default="")
     body = PICK_CSS + f"""<main class="wrap g20">
 <header class="jh"><span class="k">Data · 世界経済</span><h1>The Big Economies</h1>
 <p class="lede">The ten largest economies and the EU, side by side: growth, inflation, jobs, interest rates, currencies and stocks, refreshed every day from official sources. Pick one for its full page.</p>
@@ -222,7 +221,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
 {picker(DEEP, G)}
 <section class="js" id="table"><h2>At a glance <a class="pil" href="#table">¶</a></h2>
 <div class="tw"><table class="gt"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>
-<p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK). Unemployment: OECD harmonised rates; for Brazil, China and India the national measure (Brazil's PNAD, China's urban surveyed rate, India's monthly PLFS), which are not strictly comparable. Policy rates: BIS, latest. Real policy rate: policy rate less core inflation where it is published, headline otherwise; a rough, backward-looking gauge, since what matters is expected inflation and each economy's neutral rate. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's. TFR: total fertility rate, children per woman; the latest official national figure (England and Wales for the UK; the CDC's latest 12 months for the US); China publishes none, so its figure is the UN's estimate via the World Bank. Replacement is about 2.1.</p></section>
+<p class="gnote">Click a column to sort. Sources: OECD and BIS, with national offices for Brazil, China and India, whose jobless rates aren't strictly comparable. Real rate is the policy rate less core inflation where published. TFR is children per woman; replacement is about 2.1. * means more than a few months old; – means not published.</p></section>
 <div class="credit"><b>Credit where it's due.</b> Built in the spirit of Jason's <a href="https://econvitals.org/">Econvitals</a>, whose International table is the model for this page. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
     pages.append(("/g20/", "The Big Economies · Tyler Horn",

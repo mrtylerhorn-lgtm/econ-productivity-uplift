@@ -246,11 +246,10 @@ P = {u: (k, t, d, dt) for u, k, t, d, dt, _ in POSTS}
 k, t, d, dt = P["/pears/"]
 pears_body = article(k, t, d, dt,
                      first_dropcap("".join(parts)),
-                     '<p class="next">First published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a>, where more philosophy essays go out. '
-                     'Everything else is in the <a href="/blog/">essays</a>.</p>')
+                     '<p class="next">More in the <a href="/blog/">essays</a>.</p>')
 open(os.path.join(OUT, "pears", "index.html"), "w", encoding="utf-8").write(
     page("Pears · Tyler Horn", "Even granting solutions to standard alignment problems, there is another residual failure mode: pear theft.",
-         "/pears/", pears_body, "/blog/", '<link rel="canonical" href="https://stolenpears.substack.com/p/stolen-pears">', "article"))
+         "/pears/", pears_body, "/blog/", "", "article"))
 
 # ---------- post: China spillover ----------
 k, t, d, dt = P["/china-spillover/"]
@@ -295,8 +294,7 @@ blog_body = LIST_CSS + f"""<style>.bl{{max-width:860px;padding-top:clamp(34px,6v
 .bl .lede{{font-style:italic;color:var(--mut);max-width:60ch;margin:0 0 30px}}.bl .note{{color:var(--mut);text-align:center;margin:0}}</style>
 <main class="wrap bl"><span class="k">The Imbalance · 不均衡</span><h1>Essays</h1>
 <p class="lede">Arguments I care about, made at full strength. I bring the argument and edit; Claude researches and drafts.</p>
-<ul class="plist">{post_rows()}</ul>{ORN}
-<p class="note">Philosophy essays also go out on <a href="https://stolenpears.substack.com/">Stolen Pears</a>.</p></main>"""
+<ul class="plist">{post_rows()}</ul>{ORN}</main>"""
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
     page("Essays · Tyler Horn", "Essays by Tyler Horn, written with Claude, on things that interest him.", "/blog/", blog_body, "/blog/"))
 
@@ -469,7 +467,6 @@ home_body = f"""<style>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
-    <li><a href="https://stolenpears.substack.com/">Stolen Pears ↗</a><span class="dk">Philosophy essays, on Substack.</span></li>
     <li><a href="#contact">Work with me</a><span class="dk">Teaching, writing, speaking or research.</span></li>
   </ul></div>
 </section>
