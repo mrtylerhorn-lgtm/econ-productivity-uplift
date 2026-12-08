@@ -390,8 +390,15 @@ nfb, sf, se = facts["nfb"], facts["sf"], facts["sectors"]
 meters = [("Pace since 2023", f'{nfb["now"]:.1f}% a year vs {nfb["trend"]:.1f}% in 2004–19', nfb["chance"], nfb["now"] > nfb["trend"]),
           ("Working smarter", f'underlying efficiency {sf["since2023"]:.1f}% a year vs {sf["trend"]:.1f}%', sf["chance"], sf["since2023"] > sf["trend"]),
           ("AI users pulling ahead", f'office-heavy vs hands-on industries, {se["gap"]:+.1f} pts', se["chance"], se["gap"] > 0)]
+M_ = facts.get("measure", {}); P_ = M_.get("parts") or {}
+stance = (ed.get("stance") or {}).get("text", "")
+def _pts(x): return ("+" if x > 0 else "−" if x < 0 else "") + f"{abs(x):.1f}"
 meter_html = ""
-for n, sub, c, r in meters:
+if P_.get("total") is not None:   # where the extra growth comes from, in place of the three test gauges
+    for n, sub, v in [("Working harder", "hot economy; fades", P_["util"]), ("More equipment", "a lasting gain", P_["capital"]),
+                      ("Better-skilled workers", "", P_["labor"]), ("Working smarter", "where AI would show", P_["eff"])]:
+        meter_html += f'<div class="m"><div class="mt"><b>{esc(n)}</b><span class="mono">{_pts(v)} pts</span></div>' + (f'<span class="ms">{esc(sub)}</span>' if sub else '') + '</div>'
+for n, sub, c, r in (meters if not meter_html else []):
     k, t = tier(c, r)
     meter_html += (f'<div class="m"><div class="mt"><b>{esc(n)}</b><span class="t t-{k}">{t}</span></div><span class="ms mono">{esc(sub)} · chance {c}%</span>'
                    f'<div class="gauge" aria-hidden="true"><i class="z1"></i><i class="z2"></i><i class="z3"></i><em style="left:{pos(c, r):.1f}%" class="d-{k}"></em></div></div>')
@@ -462,7 +469,7 @@ home_body = f"""<style>
 <section class="idx" aria-label="Index">
   <div class="es"><h2>Essays <a href="/blog/">all →</a></h2><ul>{newest}</ul></div>
   <div><h2>Running</h2><ul>
-    <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Tests the latest U.S. data every day. Right now: {esc(facts["verdict"]).lower()}.</span></li>
+    <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Measures it from the latest U.S. data every day.{(" Right now: " + _pts(M_["excess"]) + " points a year faster than in 2004–19.") if M_ else ""}</span></li>
     <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">The ten largest economies and the EU, side by side and each on its own page, plus <a href="/japan/">Japan in depth</a>.</span></li>
     <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in the ten largest economies, against each central bank's target.</span></li>
     <li><a href="/cycle-clock/">Open Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">Where the U.S. sits in its cycle and what that has meant for stocks.{f" Now: {esc(occ_cell)}." if occ_cell else ""}</span></li>
@@ -478,11 +485,11 @@ home_body = f"""<style>
   <div>
     <span class="k">Live tracker · updated daily</span>
     <h2 id="live-h">Is AI lifting U.S. productivity?</h2>
-    <p class="v">{esc(facts["verdict"])}.</p>
-    <p class="hl">{esc(ed.get("headline", ""))}</p>
+    <p class="v">{(_pts(M_["excess"]) + " pts a year") if M_ else esc(facts["verdict"]) + "."}</p>
+    <p class="hl">{"Faster growth in output per hour since 2023 than in 2004–19." if M_ else esc(ed.get("headline", ""))}</p>{f'<p class="hl"><i>My take:</i> {esc(stance)}</p>' if M_ and stance else ""}
     <a class="btn" href="/productivity/">See the evidence →</a>
   </div>
-  <div aria-label="The three tests">{meter_html}</div>
+  <div aria-label="Where the extra growth comes from"><span class="k">Where the extra comes from, points a year</span>{meter_html}</div>
 </section>
 {ORN}
 <section class="contact" id="contact" aria-labelledby="c-h">

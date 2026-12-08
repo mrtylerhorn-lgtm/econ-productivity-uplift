@@ -561,6 +561,23 @@ charts["watch"] = dict(nextQForClear=r1(need_q), effNextQForSuggestive=r1(eff_ne
                        effMaxQ0419=r1(max(T["components"][i][5] for i in range(len(T["components"])) if "2004Q1" <= T["components"][i][0] <= "2019Q4")) if T.get("components") else None)
 derived["charts"] = charts
 
+# ---------- the measurement the page leads with (added 2026-12-08; verdict rules above unchanged) ----------
+# How much faster output per hour has grown since end-2023 than in 2004-19, with a 90% range from the same
+# noise model the pace test uses, how far that leaves the level above the old trend, and where the extra
+# comes from in the SF Fed's growth accounting (since 2023 minus 2004-19, points a year).
+_xs = nfb["now"] - nfb["trend"]
+measure = dict(last=nfb["last"], n=nfb["n"], now=nfb["now"], trend=nfb["trend"], excess=r1(_xs),
+               lo90=r1(_xs - Z95 * nfb["se"]), hi90=r1(_xs + Z95 * nfb["se"]),
+               levelGap=r1((((1 + nfb["now"] / 100) / (1 + nfb["trend"] / 100)) ** (nfb["n"] / 4) - 1) * 100))
+_acc = {e["label"]: e for e in charts.get("acct", {}).get("eras", [])}
+if "Since 2023" in _acc and "2004–19" in _acc:
+    _a, _b = _acc["Since 2023"], _acc["2004–19"]
+    _d = lambda k: None if _a.get(k) is None or _b.get(k) is None else r2(_a[k] - _b[k])
+    measure["parts"] = dict(total=_d("lp"), util=_d("util"), capital=_d("capital"), itcap=_d("itcap"), othcap=_d("othcap"),
+                            labor=_d("labor"), eff=_d("eff"), effLo=r1(sf["lo90"] - sf["trend"]), effHi=r1(sf["hi90"] - sf["trend"]),
+                            last=charts["acct"]["last"])
+derived["measure"] = measure
+
 # ---------- checks ----------
 for k, s in S.items():
     assert all(isinstance(x, (int, float)) or (x is None and s.get("allowGaps")) for x in s["values"]), k
@@ -607,7 +624,7 @@ elif new: head = "New data in the past week, same answer."
 else: head = "No new data in the past week, so the answer stands."
 body = (f"New in the past week: {_lst(new)}." if new else "No new releases in the past week.") + (" " + " ".join(moved[1:]) if len(moved) > 1 else "")
 nxt = next((r for r in CAL if re.match(r"^\d{4}-\d\d-\d\d$", r[0])), None)
-tail = (f"Next: {nxt[1]} on {_d.fromisoformat(nxt[0]).strftime('%b')} {int(nxt[0][8:])} ({nxt[2][0].lower() + nxt[2][1:]})." if nxt else "")
+tail = (f"Next: {nxt[1]} on {_d.fromisoformat(nxt[0]).strftime('%b')} {int(nxt[0][8:])} ({nxt[2] if nxt[2][1:2].isupper() else nxt[2][0].lower() + nxt[2][1:]})." if nxt else "")
 probs = NEWS.get("problems", [])
 # series that failed to update go to the site's data check, not the reader
 derived["weekly"] = dict(head=head, body=body, next=tail.strip(), moved=moved, new=new)
@@ -629,6 +646,8 @@ with contextlib.redirect_stdout(buf):
     print(f"  industries through {sectors['last']}: users-vs-hands-on speed-up gap {sectors['gap']} (year ago {sectors['gapYearAgo']}; leave-one-out min {sectors['gapLeaveOneOut']}; {sectors['shareWider']}% of 2010-19 windows as wide, max {sectors['gapMax1019']}) -> {TIER_WORD[L_sec]} (counted); chart 3's cross-industry slope is exploratory, not counted; producers {sectors['producers']}")
     for x in sectors["rows"]: print(f"     [{x['group']}] {x['name']}: {x['now']} vs 2010-19 {x['trend']} (speed-up {x['diff']}); output {x['va']}, hours {x['hrs']}")
     print(f"  investment {inv['last']}: real IPE yoy {inv['ipeYoy']}% (2y {inv['ipe2y']}%), software {inv['swYoy']}%, computer imports {inv['impYoy']}% (2y {inv['imp2y']}%), contrib to GDP growth {inv['contrib4q']}pp avg 4q")
+    _M = derived["measure"]; _P = _M.get("parts", {})
+    print(f"  MEASURE (the page's headline): output per hour {_M['now']}%/yr since 2023Q4 vs {_M['trend']} in 2004-19 = {_M['excess']:+} pts/yr (90% range {_M['lo90']} to {_M['hi90']}); level {_M['levelGap']}% above the old trend; extra growth by source (SF Fed, since 2023 minus 2004-19): total {_P.get('total')} = working harder {_P.get('util')} + equipment {_P.get('capital')} [tech {_P.get('itcap')}, other {_P.get('othcap')}] + skills {_P.get('labor')} + efficiency {_P.get('eff')} (90% range {_P.get('effLo')} to {_P.get('effHi')})")
     print(f"  STAGES: " + " | ".join(f"{s['name']}: {s['status']} ({s['reading']})" for s in derived["stages"]))
     print(f"  adoption {aw['date']}: {aw['now']}% of employed adults use genAI for work (avg of last 2 {aw['avg2']}, a year earlier {aw['yearAgoAvg2']}; first {aw['first']} in {aw['firstDate']}); previous reading {adopt_prev}; daily use {adopt['ai_daily_work']['now']}%; time saved {adopt['ai_timesave']['now']}% of work hours; computer/math {adopt['ai_use_comp']['now']}, management {adopt['ai_use_mgmt']['now']}, office {adopt['ai_use_office']['now']}, transport {adopt['ai_use_transport']['now']}")
     print(f"  money {money['last']}: tech investment (info-processing equipment + software, current $) {money['ratio']}% of payroll (year ago {money['yearAgo']}, end-2023 {money['at2023Q4']}, max before 2023 {money['maxPre2023']} in {money['maxPre2023Q']}; data from {money['since']})")

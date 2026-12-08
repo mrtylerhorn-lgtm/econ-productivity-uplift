@@ -18,6 +18,7 @@ FACTS (the narrative must agree with these):
      [other] Education & health services: 1.22 vs 2010-19 0.2 (speed-up 1.01); output 3.6, hours 2.35
      [other] Manufacturing: 2.09 vs 2010-19 0.29 (speed-up 1.79); output 1.75, hours -0.33
   investment 2026Q3: real IPE yoy 30.1% (2y 57.1%), software 16.0%, computer imports 67.0% (2y 138.9%), contrib to GDP growth 1.02pp avg 4q
+  MEASURE (the page's headline): output per hour 2.58%/yr since 2023Q4 vs 1.56 in 2004-19 = +1.0 pts/yr (90% range -0.1 to 2.2); level 2.8% above the old trend; extra growth by source (SF Fed, since 2023 minus 2004-19): total 1.1 = working harder 0.99 + equipment 0.43 [tech 0.13, other 0.3] + skills 0.0 + efficiency -0.31 (90% range -1.6 to 1.0)
   STAGES: Adoption: Spreading (41% of workers) | Money: Surging (10.8% of payroll) | Work: Not yet (0 clear · 1 suggestive) | Output: Not yet (0 clear · 2 suggestive) | Who gains: No clear shift (labor share −1.1%/yr)
   adoption 2026-07-01: 40.5% of employed adults use genAI for work (avg of last 2 42.9, a year earlier 36.2; first 33.3 in 2024-07-01); previous reading 45.2; daily use 11.5%; time saved 2.1% of work hours; computer/math 68.8, management 63.3, office 36.8, transport 23.7
   money 2026Q3: tech investment (info-processing equipment + software, current $) 10.8% of payroll (year ago 9.0, end-2023 7.9, max before 2023 8.1 in 2022Q2; data from 1959Q1)
