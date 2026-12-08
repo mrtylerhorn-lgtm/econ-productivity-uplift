@@ -101,13 +101,25 @@ def _above(r):
     return r["h"] > (hi if hi - lo > 0.5 else t[0] + 0.5)
 
 
-def _avg(M, key="head", need=8):
-    """GDP-weighted average across the ten, month by month, only where at least 8 economies have a reading"""
-    ps = sorted({p for c in TEN for p in (M[c].get(key) or {})})
+def _at(s, p):
+    """the reading for month p, or the latest of the two months before it (a country that has not yet reported, or skipped a month)"""
+    if not s: return None
+    for k in (0, -1, -2):
+        v = s.get(_mshift(p, k))
+        if v is not None: return v
+    return None
+
+
+def _avg(M, key="head", need=None):
+    """GDP-weighted average across the ten, month by month. Every economy with the series must count, so the
+    average never moves just because a big economy is missing; one that has not reported counts at its last reading."""
+    have = [c for c in TEN if M[c].get(key)]
+    ps = sorted({p for c in have for p in M[c][key]})
     out, med = {}, {}
     for p in ps:
-        vals = [(M[c][key][p], GDP_W[c]) for c in TEN if M[c].get(key) and p in M[c][key]]
-        if len(vals) < need: continue
+        vals = [(v, GDP_W[c]) for c in have for v in [_at(M[c][key], p)] if v is not None]
+        if len(vals) < len(have): continue
+        if sum(1 for c in have if p in M[c][key]) < (len(have) + 1) // 2 + 1: continue   # most must have actually reported the month
         out[p] = sum(v * w for v, w in vals) / sum(w for _, w in vals)
         vs = sorted(v for v, _ in vals); n = len(vs); med[p] = vs[n // 2] if n % 2 else (vs[n // 2 - 1] + vs[n // 2]) / 2
     return out, med
@@ -119,11 +131,11 @@ def _breadth(M):
     for p in ps:
         n = tot = 0
         for c in TEN:
-            r = M[c]; t = r["tgt"]; h = (r.get("head") or {}).get(p)
+            r = M[c]; t = r["tgt"]; h = _at(r.get("head"), p)
             if not t or h is None: continue
             tot += 1; lo, hi = t[1], t[2]
             n += h > (hi if hi - lo > 0.5 else t[0] + 0.5)
-        if tot >= 8: out[p] = (n, tot)
+        if tot == sum(1 for c in TEN if M[c]['tgt'] and M[c].get('head')): out[p] = (n, tot)
     return out
 
 
@@ -147,7 +159,7 @@ def render_inflation(G, jp_dir, W, chart, spark, today=None):
     g20._merge_eurostat(G); g20._merge_bis_cpi(G, today); g20._merge_national(G, today)
     M = inflation_data(G, jp_dir, W, today)
     avg, med = _avg(M); br = _breadth(M)
-    cavg, _ = _avg(M, "core", 7)
+    cavg, _ = _avg(M, "core")
     pct = lambda v, d=1: "–" if v is None else ("−" if v < 0 else "") + f"{abs(v):.{d}f}%"
 
     # ---------- the short version: plain facts, generated from the numbers ----------
@@ -160,7 +172,7 @@ def render_inflation(G, jp_dir, W, chart, spark, today=None):
     bits = []
     if pa:
         bits.append(f"Across the ten largest economies, weighted by the size of each economy, consumer prices were up <b>{avg[pa]:.1f}%</b> on a year earlier in {_plab(pa)}"
-                    + (f", {'up' if avg[pa] > a6 + 0.05 else 'down' if avg[pa] < a6 - 0.05 else 'little changed'} from {a6:.1f}% six months before." if a6 is not None else "."))
+                    + (f", {'up' if round(avg[pa], 1) > round(a6, 1) else 'down' if round(avg[pa], 1) < round(a6, 1) else 'the same as'} {'from ' if round(avg[pa], 1) != round(a6, 1) else ''}{a6:.1f}% six months before." if a6 is not None else "."))
     bits.append(f"{len(above)} of the {tgt_n} with an inflation target are running more than half a point above it"
                 + (f" ({', '.join(NAMES[c] for c in above)})." if above else "."))
     bits.append(f"The highest rate is {NAMES[hi_c]}'s ({pct(M[hi_c]['h'])}); the lowest is {NAMES[lo_c]}'s ({pct(M[lo_c]['h'])}).")
@@ -239,7 +251,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
 <section class="js" id="table"><h2>Where each economy stands <a class="pil" href="#table">¶</a></h2>{table}</section>
 <section class="js" id="trend"><h2>The trend <a class="pil" href="#trend">¶</a></h2>
 <div class="two">{avg_chart}{br_chart}</div>
-<p class="tn">The average weights each economy by its 2026 GDP in dollars (IMF), so the United States and China count for most of it; the median gives each economy one vote. A month is shown once at least eight of the ten have reported.</p></section>
+<p class="tn">The average weights each economy by its 2026 GDP in dollars (IMF), so the United States and China count for most of it; the median gives each economy one vote. An economy that has not yet reported the latest month counts at its most recent reading.</p></section>
 <section class="js" id="each"><h2>Each economy <a class="pil" href="#each">¶</a></h2>
 <p class="lead">Headline and core inflation since 2019, against the target (shaded). Click through for each economy's full page.</p>
 <div class="mult">{mult}</div></section>
@@ -263,7 +275,7 @@ LATEST = {
     "DEU": (1.32, 2025, 654_241, 2025, "Destatis", "https://www.destatis.de/EN/Press/2026/07/PE26_230_12.html", ""),
     "JPN": (1.14, 2025, 671_236, 2025, "Ministry of Health, Labour and Welfare", "https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/geppo/nengai25/index.html",
             "Births to Japanese nationals in Japan."),
-    "IND": (1.9, 2024, None, None, "Sample Registration System, Registrar General of India", "https://censusindia.gov.in/census.website/data/SRSSTAT", ""),
+    "IND": (1.9, 2024, None, None, "Sample Registration System, Registrar General of India", "https://censusindia.gov.in/nada/index.php/catalog/47152", ""),
     "GBR": (1.39, 2025, 585_396, 2025, "Office for National Statistics (England and Wales)",
             "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/bulletins/birthsummarytablesenglandandwales/2025finalrates",
             "England and Wales only; Scotland and Northern Ireland publish separately."),
@@ -351,7 +363,8 @@ def render_fertility(W, chart, spark, today=None):
     for c in order:
         tfr, lab, src, link, note, b, by = L[c]; h = hist(c)
         yr_ = int(str(lab)[-4:]) if lab else None
-        five = h.get(yr_ - 5) if yr_ else None
+        # the World Bank series for these four is a UN estimate, not the national series, so a change against it would mislead
+        five = h.get(yr_ - 5) if yr_ and c not in ("CHN", "IND", "BRA", "GBR") else None
         p50 = (un_proj.get(c) or {}).get("2050")
         ma = mab.get(c) or {}; mav = (ma[max(ma)], max(ma)) if ma else None
         cell = lambda v, d=2: f'<td data-v="{v:.4f}">{v:.{d}f}</td>' if v is not None else '<td data-v="">–</td>'
@@ -368,7 +381,7 @@ def render_fertility(W, chart, spark, today=None):
              f'<p class="gnote">Click a column to sort. Children per woman is the total fertility rate: the number of children a woman would have if she lived through '
              f'this year\'s birth rates at every age. Red marks rates below 1.3, which demographers call "lowest-low" fertility. "Latest" is the newest official national '
              f'figure; earlier years are the World Bank\'s series, which uses UN estimates where national figures are not available (so for China, India, Brazil and the '
-             f'United Kingdom it can differ from the national number). Average age at birth: UN estimates. {notes}</p>')
+             f'United Kingdom it can differ from the national number, and the five-year change is left out for those four). Average age at birth: UN estimates. {notes}</p>')
 
     # ---------- charts ----------
     lines = [(NAMES[c], COL[c], [(y, v) for y, v in hist(c).items() if y >= 1990], False) for c in TEN if hist(c)]
@@ -389,6 +402,7 @@ def render_fertility(W, chart, spark, today=None):
     for c in TEN:
         tfr, lab = L[c][0], L[c][1]
         pj = un_proj.get(c) or {}
+        if c in ("CHN", "IND", "BRA", "GBR"): continue
         if tfr is not None and lab and str(lab)[-4:] in pj and str(lab)[-4:] >= "2025":
             miss.append((c, pj[str(lab)[-4:]], tfr, str(lab)[-4:]))
     miss_txt = ""
