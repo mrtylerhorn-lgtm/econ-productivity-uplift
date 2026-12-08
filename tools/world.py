@@ -53,9 +53,9 @@ def inflation_data(G, jp_dir, W, today):
         if ix:   # the index sometimes runs a month ahead of the published rate
             for p, v in _yy_from_ix(ix).items():
                 if p not in head and p > max(head, default=""): head[p] = v
-        sa = _sa(ix) if ix else None
+        sa = _ser(S, "cpi_ix_sa", ca, today, 6) or (_sa(ix) if ix else None)
         core = _ser(S, "core", ca, today, 6); core_ix = _ser(S, "core_ix", ca, today, 6)
-        core_sa = _sa(core_ix) if core_ix else None
+        core_sa = _ser(S, "core_ix_sa", ca, today, 6) or (_sa(core_ix) if core_ix else None)
         if core_ix and core:
             core = dict(core)
             for p, v in _yy_from_ix(core_ix).items():
@@ -87,8 +87,10 @@ def inflation_data(G, jp_dir, W, today):
         if energy: r["e"] = energy[max(energy)]; r["ep"] = max(energy)
         m = g20.metrics(G, c, today)
         r["pol"] = m.get("pol"); r["pol_p"] = m.get("pol_p")
-        if r.get("pol") is not None and (r.get("c_") is not None or r.get("h") is not None):
-            r["real"] = r["pol"] - (r["c_"] if r.get("c_") is not None else r["h"])
+        r["real"] = m.get("real")   # same as the country pages: core PCE for the U.S., none for China's lending rate
+        if c == "USA":
+            cp = _ser(S, "core_pce_yy", ca, today, 6)
+            if cp: r.update(pce_c=cp[max(cp)], pce_cp=max(cp))
         M[c] = r
     return M
 
@@ -156,7 +158,7 @@ INF_CSS = """<style>
 
 def render_inflation(G, jp_dir, W, chart, spark, today=None):
     today = today or date.today()
-    g20._merge_eurostat(G); g20._merge_bis_cpi(G, today); g20._merge_national(G, today)
+    g20._merge_eurostat(G); g20._merge_bis_cpi(G, today); g20._merge_national(G, today); g20._merge_us(G)
     M = inflation_data(G, jp_dir, W, today)
     avg, med = _avg(M); br = _breadth(M)
     cavg, _ = _avg(M, "core")
@@ -215,7 +217,8 @@ def render_inflation(G, jp_dir, W, chart, spark, today=None):
              f'<p class="gnote">Click a column to sort. Latest months: {esc(_plab(periods[0]))} to {esc(_plab(periods[-1]))}. '
              'Red marks a 12-month rate more than half a point above the target, or above the top of a formal band. '
              'Annualised 3-month rates use seasonally adjusted indexes (adjusted here where the source does not) and are noisy; they show the direction of travel. '
-             'Real policy rate: the policy rate less core inflation where published, headline otherwise. – means not published.</p>')
+             'Real policy rate: the policy rate less core inflation where published, headline otherwise; for the United States, less core PCE inflation, the measure the Fed targets. '
+             "China's rate is the one-year loan prime rate, a lending benchmark, so it has no real policy rate. – means not published.</p>")
 
     # ---------- charts ----------
     x0 = 2015
@@ -235,6 +238,9 @@ def render_inflation(G, jp_dir, W, chart, spark, today=None):
         fig = chart(ser, lambda v: f"{v:g}%", f"{NAMES[c]}", zero=0, band=(t[1], t[2]) if t else None, x0=2019)
         mult += fig.replace(f"<figcaption>{esc(NAMES[c])}</figcaption>", f'<figcaption><a href="{link}">{FLAGS.get(c, "")} {esc(NAMES[c])} →</a></figcaption>', 1)
 
+    u = M["USA"]
+    pce_note = (f"The Federal Reserve targets the PCE price index, not the CPI shown here; core PCE inflation was {u['pce_c']:.1f}% in {_plab(u['pce_cp'])} (Bureau of Economic Analysis). "
+                if u.get("pce_c") is not None else "The Federal Reserve targets the PCE price index, not the CPI shown here. ")
     core_notes = "; ".join(f"{NAMES[c]}: {CORE_LAB[c]}" for c in DEEP if c in CORE_LAB and M[c].get("core"))
     sort_js = """<script>{const t=document.querySelector('.gt');t.querySelectorAll('th').forEach((th,i)=>{if(i===t.rows[0].cells.length-1)return;th.addEventListener('click',()=>{
 const b=t.tBodies[0],rs=[...b.rows].filter(r=>!r.classList.contains('agg')),agg=[...b.rows].filter(r=>r.classList.contains('agg'));
@@ -257,9 +263,9 @@ rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
 <p class="lead">Headline and core inflation since 2019, against the target (shaded). Click through for each economy's full page.</p>
 <div class="mult">{mult}</div></section>
 <section class="js" id="sources"><h2>Sources and definitions <a class="pil" href="#sources">¶</a></h2><ul class="sources">
-<li>Headline: each country's consumer price index; the harmonised index (HICP) for Germany, France, Italy and the EU, from Eurostat. OECD and BIS for the rest, with national figures where newer: IBGE for Brazil, MoSPI for India (CPI base 2024), the National Bureau of Statistics for China, e-Stat for Japan.</li>
+<li>Headline: each country's consumer price index; the harmonised index (HICP) for Germany, France, Italy and the EU, from Eurostat. The Bureau of Labor Statistics for the United States. OECD and BIS for the rest, with national figures where newer: IBGE for Brazil, MoSPI for India (CPI base 2024), the National Bureau of Statistics for China, e-Stat for Japan.</li>
 <li>Core: {esc(core_notes)}. China and India publish no official core measure.</li>
-<li>Targets: the central bank's stated goal. The Federal Reserve targets the PCE price index, which usually runs a little below the CPI shown here. China has no formal inflation target.</li>
+<li>Targets: the central bank's stated goal. {pce_note}China has no formal inflation target.</li>
 <li>Policy rates: BIS. Weights: IMF World Economic Outlook, October 2026, GDP at market exchange rates.</li></ul></section>
 <div class="credit">Part of <a href="/g20/">The Big Economies</a>. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""

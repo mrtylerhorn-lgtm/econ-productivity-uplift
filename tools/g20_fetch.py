@@ -7,6 +7,7 @@ Sources (all official, no keys):
   OECD  Financial market indicators: 10-year govt bond yields, share prices   OECD.SDD.STES,DSD_STES@DF_FINMARK
   BIS   Central bank policy rates                   WS_CBPOL
   BIS   US dollar exchange rates (daily)            WS_XRU
+  FRED  U.S. CPI (BLS), PCE price index (BEA), average hourly earnings and payrolls (BLS), in place of the OECD's copies
 
 Fail-soft: if a source can't be read, last run's series for that source are kept and the problem is listed
 under "problems". Never fails the workflow.
@@ -289,6 +290,33 @@ except Exception as e:
     problems.append(f"BIS consumer prices: not updated ({e})")
 for name, fn in (("reer", bis_eer), ("house_real_yy", bis_spp), ("credit_gdp", bis_tc), ("dsr", bis_dsr)):
     source(name, fn)
+
+# ---------- United States straight from BLS and BEA (via FRED) ----------
+# The OECD's copy of U.S. prices lags a month and its "less food and energy" is the OECD's own cut (it keeps restaurant
+# meals in), so it does not match the BLS core CPI. The Fed's target, the PCE price index, is not in the OECD files at all.
+US_FRED = {"cpi_nsa": "CPIAUCNS", "core_nsa": "CPILFENS", "food_nsa": "CPIUFDNS", "energy_nsa": "CPIENGNS", "serv_nsa": "CUUR0000SASLE",
+           "cpi_sa": "CPIAUCSL", "core_sa": "CPILFESL", "pce": "PCEPI", "core_pce": "PCEPILFE", "ahe": "CES0500000003", "payems": "PAYEMS"}
+def us_fred():
+    out = {}
+    for k, fid in US_FRED.items():
+        for attempt in range(3):
+            try:
+                raw = urllib.request.urlopen(urllib.request.Request(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fid}&cosd=2014-01-01",
+                                                                    headers=UA), timeout=60).read().decode()
+                break
+            except Exception:
+                if attempt == 2: raise
+                time.sleep(5 * (attempt + 1))
+        rows = list(csv.reader(io.StringIO(raw)))
+        s = {d[:7]: num(v) for d, v in rows[1:] if d and num(v) is not None}   # "." marks a month BLS did not publish
+        if len(s) < 60: raise ValueError(f"{fid}: only {len(s)} observations")
+        out[k] = dict(sorted(s.items()))
+        time.sleep(0.5)
+    return out
+try:
+    S["us"] = us_fred()
+except Exception as e:
+    problems.append(f"U.S. prices, wages and payrolls from FRED: not updated ({e})")
 
 # trim daily series to what the page uses
 for k in ("policy_d", "fx"):
