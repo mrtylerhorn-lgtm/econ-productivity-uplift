@@ -323,8 +323,8 @@ except Exception as e:
 import world
 try: WORLD = json.load(open(os.path.join(ROOT, "data", "world.json")))
 except Exception: WORLD = {}
-for _name, _build in (("/inflation/", lambda: world.render_inflation(json.load(open(os.path.join(ROOT, "data", "g20.json"))), JP, WORLD, japan.chart, japan.spark)),
-                      ("/fertility/", lambda: world.render_fertility(WORLD, japan.chart, japan.spark))):
+for _name, _build in (("/g20/inflation/", lambda: world.render_inflation(json.load(open(os.path.join(ROOT, "data", "g20.json"))), JP, WORLD, japan.chart, japan.spark)),
+                      ("/g20/fertility/", lambda: world.render_fertility(WORLD, japan.chart, japan.spark))):
     try:
         path, title, desc, body = _build()
         os.makedirs(os.path.join(OUT, path.strip("/")), exist_ok=True)
@@ -442,8 +442,8 @@ home_body = f"""<style>
   <div><h2>Running</h2><ul>
     <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Tests the latest U.S. data every day. Right now: {esc(facts["verdict"]).lower()}.</span></li>
     <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">The ten largest economies and the EU, side by side and each on its own page, plus <a href="/japan/">Japan in depth</a>.</span></li>
-    <li><a href="/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in the ten largest economies, against each central bank's target.</span></li>
-    <li><a href="/fertility/">Fertility</a> <span class="mono dt">daily</span><span class="dk">How many children women are having in the ten largest economies, and how that has changed since 1960.</span></li>
+    <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in the ten largest economies, against each central bank's target.</span></li>
+    <li><a href="/g20/fertility/">Fertility</a> <span class="mono dt">daily</span><span class="dk">How many children women are having in the ten largest economies, and how that has changed since 1960.</span></li>
     <li><a href="/cycle-clock/">Open Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">Where the U.S. sits in its cycle and what that has meant for stocks.{f" Now: {esc(occ_cell)}." if occ_cell else ""}</span></li>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>

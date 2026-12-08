@@ -1,4 +1,4 @@
-"""/inflation/ (the ten largest economies' inflation, side by side) and /fertility/ (their birth rates).
+"""/g20/inflation/ (the ten largest economies' inflation, side by side) and /g20/fertility/ (their birth rates).
 
 Inflation reuses the Big Economies data (data/g20.json, merged with Eurostat, BIS and national figures exactly as
 the country pages are), Japan's own e-Stat series from the Econvitals Japan data, and Statistics Canada's core
@@ -263,7 +263,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
 <li>Policy rates: BIS. Weights: IMF World Economic Outlook, October 2026, GDP at market exchange rates.</li></ul></section>
 <div class="credit">Part of <a href="/g20/">The Big Economies</a>. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
-    return ("/inflation/", "Global Inflation · The Big Economies · Tyler Horn",
+    return ("/g20/inflation/", "Global Inflation · The Big Economies · Tyler Horn",
             "Inflation in the ten largest economies, side by side: headline and core, recent momentum, and each central bank's target. Refreshed daily from official sources.", body)
 
 
@@ -468,5 +468,5 @@ rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
 <li>United States, latest 12 months: CDC/NCHS quarterly provisional estimates; the rate is five times the sum of the five-year age-specific birth rates, the CDC's own method, so it can differ slightly from the CDC's published annual figure. France, monthly births: INSEE.</li></ul></section>
 <div class="credit">Part of <a href="/g20/">The Big Economies</a>. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
-    return ("/fertility/", "Fertility · The Big Economies · Tyler Horn",
+    return ("/g20/fertility/", "Fertility · The Big Economies · Tyler Horn",
             "How many children women are having in the ten largest economies: latest official figures, the decline since 1960, and the UN's projections.", body)

@@ -112,7 +112,8 @@ PICK_CSS = """<style>
 .gp a:hover{border-color:var(--red);color:var(--ink)}
 .gp a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .gp a.all{font-variant-caps:all-small-caps;letter-spacing:.06em;font-weight:600}
-.gp .gsep{flex:none;width:1px;align-self:stretch;background:var(--line);margin:2px 6px}
+.gp.gtop{margin-bottom:2px}.gp.gtop a{font-size:16.5px;padding:6px 14px}
+.gp.gcty{margin-top:4px;gap:5px}.gp.gcty a{font-size:13.5px;padding:3px 8px;gap:4px}
 @media (max-width:640px){.gp{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)))}.gp a{flex:none}}
 .gt{width:100%;border-collapse:collapse;font-size:15.5px}
 .gt th{font:600 13px/1.25 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--mut);text-align:right;padding:8px 0 8px 12px;border-bottom:1px solid var(--ink);vertical-align:bottom;cursor:pointer;user-select:none}
@@ -127,17 +128,18 @@ PICK_CSS = """<style>
 .cnote{font-size:15px;padding:10px 14px;background:var(--soft);border-left:3px solid var(--line);margin:12px 0 0}
 </style>"""
 
-TOPICS = [("overview", "/g20/", "Economic stats"), ("inflation", "/inflation/", "Inflation"), ("fertility", "/fertility/", "Fertility")]
+TOPICS = [("overview", "/g20/", "At a glance"), ("inflation", "/g20/inflation/", "Inflation"), ("fertility", "/g20/fertility/", "Fertility")]
 
 def picker(codes, G, current=None):
     """one row on every Big Economies page: the cross-country topic pages, then each economy's own page"""
     current = current or "overview"
     items = [f'<a class="all" href="{h}"{" aria-current=page" if k == current else ""}>{t}</a>' for k, h, t in TOPICS]
-    items.append('<span class="gsep" aria-hidden="true"></span>')
+    topics = '<nav class="gp gtop" aria-label="Topics">' + "".join(items) + '</nav>'
+    items = []
     for c in codes:
         h = "/japan/" if c == "JPN" else f"/g20/{c.lower()}/"
-        items.append(f'<a href="{h}"{" aria-current=page" if c == current else ""}>{FLAGS.get(c, "")} {esc(G["countries"][c][0])}</a>')
-    return '<nav class="gp" aria-label="The Big Economies">' + "".join(items) + '</nav>'
+        items.append(f'<a href="{h}"{" aria-current=page" if c == current else ""}>{FLAGS.get(c, "")} {esc({"USA": "US", "GBR": "UK", "EU": "EU"}.get(c, G["countries"][c][0]))}</a>')
+    return topics + '<nav class="gp gcty" aria-label="Economies">' + "".join(items) + '</nav>'
 
 # the ten largest economies get a full page (largest first), plus the EU; the rest appear in the overview table
 DEEP = ["USA", "CHN", "DEU", "JPN", "IND", "GBR", "FRA", "ITA", "CAN", "BRA", "EU"]
