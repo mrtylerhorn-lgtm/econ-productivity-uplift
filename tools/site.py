@@ -3,6 +3,7 @@
   /                 front page: who Tyler is, the live tracker, essays, projects, contact
   /blog/            essays index
   /china/           essay (site/imbalance/china/index.html), wrapped in the site header and footer
+  /inconsideratio/  essay (site/imbalance/inconsideratio/body.html)
   /pears/           essay (site/imbalance/pears/pears.txt)
   /china-spillover/ post (site/imbalance/spillover/body.html)
   /productivity/    the tracker (site/index.html; run tools/build.py first), wrapped and restyled red
@@ -29,6 +30,9 @@ POSTS = [  # newest first: (url, kicker, title, dek, date shown, short date)
     ("/china/", "Essay · Trade", "China's surplus starts at home",
      "China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make.",
      "November 2026", "2026-11"),
+    ("/inconsideratio/", "Essay · AI and philosophy", "Inconsideratio",
+     "A four-year-old knows the rule about walls and draws on one anyway. Aquinas called that failure inconsideratio, and AI agents have it too: the right value is there, but it never comes to mind when it matters.",
+     "September 28, 2026", "2026-09"),
     ("/pears/", "Essay · AI and philosophy", "Pears",
      "Even if we solve alignment, Augustine's pear theft points to another way it fails: a mind that knows the good and chooses against it.",
      "April 29, 2026", "2026-04"),
@@ -187,7 +191,7 @@ def first_dropcap(body_html, skip_class="pre"):
     return body_html[:m.start()] + '<p class="dc">' + body_html[m.end():] if m else body_html
 
 os.makedirs(OUT, exist_ok=True)
-for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", "cycle-clock"):
+for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", "inconsideratio", "cycle-clock"):
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "root"), OUT, dirs_exist_ok=True)   # favicon.ico, favicon.svg, apple-touch-icon.png
@@ -257,6 +261,16 @@ open(os.path.join(OUT, "china-spillover", "index.html"), "w", encoding="utf-8").
     page("When a Richer China Makes Everyone Else Poorer · Tyler Horn",
          "Goldman Sachs says China's growth now drags on the rest of the world. Here's the basic math behind it.",
          "/china-spillover/", sp_body, "/blog/", "", "article"))
+
+# ---------- essay: Inconsideratio ----------
+k, t, d, dt = P["/inconsideratio/"]
+inc_html = open(os.path.join(ROOT, "site", "imbalance", "inconsideratio", "body.html"), encoding="utf-8").read()
+inc_body = article(k, t, d, dt, first_dropcap(inc_html),
+                   '<p class="made"><b>How this was made:</b> Tyler Horn chose the argument, set the framing and edited it. Claude did the research and wrote the words.</p>')
+open(os.path.join(OUT, "inconsideratio", "index.html"), "w", encoding="utf-8").write(
+    page("Inconsideratio · Tyler Horn",
+         "A child who knows the rule and draws on the wall anyway. Aquinas called it inconsideratio, and AI agents have it too.",
+         "/inconsideratio/", inc_body, "/blog/", "", "article"))
 
 # ---------- essay index ----------
 def post_rows():
