@@ -295,6 +295,10 @@ def keep_live(path):
     print(f"::warning::{path} kept the live copy because its source failed")
 try:
     jp_body, jp_asof = japan.render(JP)
+    import g20 as _g20
+    _GJ = {"countries": {c: (n,) for c, n in [("USA", "United States"), ("CHN", "China"), ("DEU", "Germany"), ("JPN", "Japan"), ("IND", "India"),
+           ("GBR", "United Kingdom"), ("FRA", "France"), ("ITA", "Italy"), ("CAN", "Canada"), ("BRA", "Brazil"), ("EU", "European Union")]}}
+    jp_body = jp_body.replace("</header>", "</header>" + _g20.PICK_CSS + _g20.picker(_g20.DEEP, _GJ, "JPN"), 1)
     open(os.path.join(OUT, "japan", "index.html"), "w", encoding="utf-8").write(
         page("Japan in depth · The Big Economies · Tyler Horn", "Japan's economy on one page: growth, jobs, wages, prices, the Bank of Japan and markets, refreshed daily from official sources. Inspired by Jason's Econvitals.",
              "/japan/", jp_body, "/japan/"))
@@ -314,6 +318,22 @@ except Exception as e:
         keep_live("/g20/")
     except Exception as e2:
         print("::warning::G20 pages skipped:", e2)
+
+# ---------- Global Inflation and Fertility (tools/world.py; data/world.json from tools/world_fetch.py) ----------
+import world
+try: WORLD = json.load(open(os.path.join(ROOT, "data", "world.json")))
+except Exception: WORLD = {}
+for _name, _build in (("/g20/inflation/", lambda: world.render_inflation(json.load(open(os.path.join(ROOT, "data", "g20.json"))), JP, WORLD, japan.chart, japan.spark)),
+                      ("/g20/fertility/", lambda: world.render_fertility(WORLD, japan.chart, japan.spark))):
+    try:
+        path, title, desc, body = _build()
+        os.makedirs(os.path.join(OUT, path.strip("/")), exist_ok=True)
+        open(os.path.join(OUT, path.strip("/"), "index.html"), "w", encoding="utf-8").write(page(title, desc, path, japan.JP_CSS + body, "/g20/"))
+    except Exception as e:
+        import traceback; traceback.print_exc()
+        print(f"{_name} failed:", repr(e))
+        try: keep_live(_name)
+        except Exception as e2: print(f"::warning::{_name} skipped:", e2)
 
 # ---------- market cycle clock (built weekly by its own repo; the deploy clones it into occ/) ----------
 OCC = os.environ.get("OCC_DIR", os.path.join(ROOT, "occ"))
@@ -422,6 +442,8 @@ home_body = f"""<style>
   <div><h2>Running</h2><ul>
     <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Tests the latest U.S. data every day. Right now: {esc(facts["verdict"]).lower()}.</span></li>
     <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">The ten largest economies and the EU, side by side and each on its own page, plus <a href="/japan/">Japan in depth</a>.</span></li>
+    <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in the ten largest economies, against each central bank's target.</span></li>
+    <li><a href="/g20/fertility/">Fertility</a> <span class="mono dt">daily</span><span class="dk">How many children women are having in the ten largest economies, and how that has changed since 1960.</span></li>
     <li><a href="/cycle-clock/">Open Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">Where the U.S. sits in its cycle and what that has meant for stocks.{f" Now: {esc(occ_cell)}." if occ_cell else ""}</span></li>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>

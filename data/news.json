@@ -2,5 +2,9 @@
  "asOf": "2026-12-08",
  "since": "2026-12-07",
  "new": [],
- "problems": []
+ "problems": [
+  "ai_use_transport (RPSGENAIUSAGESHAREOCC22): not updated: HTTP Error 404: Not Found",
+  "software_nom (B985RC1Q027SBEA): not updated: HTTP Error 404: Not Found",
+  "emp_compsys (CES6054150001): not updated: HTTP Error 404: Not Found"
+ ]
 }
