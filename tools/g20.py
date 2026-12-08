@@ -81,13 +81,15 @@ def metrics(G, code, today):
     if m.get("fx") is not None and not (m["fx"] == m["fx"]): m.pop("fx", None); m.pop("fx_ytd", None)
     if m.get("fx_ytd") is not None and not (m["fx_ytd"] == m["fx_ytd"]): m["fx_ytd"] = None
     if m.get("pol") is not None and m.get("cpi") is not None and not m.get("cpi_stale") and not m.get("pol_stale"):
-        core_ = _ser(G["series"], "core", G["countries"][code][2], today, 5)
+        core_ = _ser(G["series"], "core_pce_yy" if code == "USA" else "core", G["countries"][code][2], today, 5) or _ser(G["series"], "core", G["countries"][code][2], today, 5)
         m["real"] = m["pol"] - (_last(core_)[1] if core_ else m["cpi"])
+    if code == "CHN": m["real"] = None   # the BIS rate for China is a lending rate, not the rate the central bank steers
     if code == "RUS": m["notes"].append("The OECD stopped publishing Russia's GDP, inflation and market data in 2022, so this page shows what is still published: the Bank of Russia's rate and the rouble.")
     if code == "ARG" and m.get("pol_stale"): m["notes"].append("Argentina's central bank has set no policy rate since July 2025, so the last one is shown for reference.")
     if code == "EU": m["notes"].append("Policy rate: the European Central Bank (euro area). 10-year yield and share prices: the euro area.")
     if code in ("FRA", "DEU", "ITA"): m["notes"].append("Policy rate: the European Central Bank, which sets rates for the whole euro area.")
-    if code == "USA": m["notes"].append("Policy rate: the midpoint of the Federal Reserve's target range, as the BIS reports it.")
+    if code == "USA": m["notes"].append("Policy rate: the midpoint of the Federal Reserve's target range, as the BIS reports it, dated the day a change takes effect (the day after the FOMC announces it).")
+    if code == "CHN": m["notes"].append("Rate: the one-year loan prime rate, the benchmark for bank lending, which the BIS reports as China's policy rate. The People's Bank steers short-term money-market rates with its own, lower reverse repo rate, so no real policy rate is shown.")
     if code == "SAU": m["notes"].append("The riyal is pegged to the dollar, so Saudi rates track the Federal Reserve's.")
     return m
 
@@ -104,7 +106,7 @@ def short(m):
         tone = ("well above inflation" if r > 2 else "above inflation" if r > 0.5 else "about level with inflation" if r >= -0.5 else "below inflation")
         s += f" The {m['cb']}'s rate of {m['pol']:.2f}% is {tone} (real rate {_sg(r)}%)."
     elif m.get("pol") is not None and not m.get("pol_stale"):
-        s += f" The {m['cb']}'s policy rate is {m['pol']:.2f}%."
+        s += (f" The one-year loan prime rate is {m['pol']:.2f}%." if m["code"] == "CHN" else f" The {m['cb']}'s policy rate is {m['pol']:.2f}%.")
     return s[0].upper() + s[1:] if s else ""
 
 PICK_CSS = """<style>
@@ -172,7 +174,7 @@ def redirect_page(code, name):
 def render(G, chart, spark, today=None):
     today = today or date.today()
     order = sorted([c for c in G["countries"] if c != "EU"], key=lambda c: G["countries"][c][0]) + ["EU"]
-    _merge_eurostat(G); _merge_bis_cpi(G, today); _merge_national(G, today)
+    _merge_eurostat(G); _merge_bis_cpi(G, today); _merge_national(G, today); _merge_us(G)
     M = {c: metrics(G, c, today) for c in order}
     pages = []
 
@@ -222,7 +224,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
 {picker(DEEP, G)}
 <section class="js" id="table"><h2>At a glance <a class="pil" href="#table">¶</a></h2>
 <div class="tw"><table class="gt"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>
-<p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK). Unemployment: OECD harmonised rates; for Brazil, China and India the national measure (Brazil's PNAD, China's urban surveyed rate, India's monthly PLFS), which are not strictly comparable. Policy rates: BIS, latest. Real policy rate: policy rate less core inflation where it is published, headline otherwise; a rough, backward-looking gauge, since what matters is expected inflation and each economy's neutral rate. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's. TFR: total fertility rate, children per woman; the latest official national figure (England and Wales for the UK; the CDC's latest 12 months for the US); China publishes none, so its figure is the UN's estimate via the World Bank. Replacement is about 2.1.</p></section>
+<p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK; BLS for the U.S.). Unemployment: OECD harmonised rates; for Brazil, China and India the national measure (Brazil's PNAD, China's urban surveyed rate, India's monthly PLFS), which are not strictly comparable. Policy rates: BIS, latest. For China the BIS figure is the one-year loan prime rate, a lending benchmark, so no real rate is shown. Real policy rate: policy rate less core inflation where it is published (core PCE for the U.S., the Fed's target measure), headline otherwise; a rough, backward-looking gauge, since what matters is expected inflation and each economy's neutral rate. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's. TFR: total fertility rate, children per woman; the latest official national figure (England and Wales for the UK; the CDC's latest 12 months for the US); China publishes none, so its figure is the UN's estimate via the World Bank. Replacement is about 2.1.</p></section>
 <div class="credit"><b>Credit where it's due.</b> Built in the spirit of Jason's <a href="https://econvitals.org/">Econvitals</a>, whose International table is the model for this page. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
     pages.append(("/g20/", "The Big Economies · Tyler Horn",
@@ -240,7 +242,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
 # ======================= country pages, Japan-in-depth style =======================
 ISO2 = {"FRA": "FR", "DEU": "DE", "ITA": "IT", "EU": "XM"}
 # central bank inflation targets: (target, low, high, note). None = no formal target.
-TARGET = {"USA": (2, 1.9, 2.1, "The Fed's 2% goal is set for the PCE price index; this page shows the CPI, which usually runs a little higher."),
+TARGET = {"USA": (2, 1.9, 2.1, "The Fed's 2% goal is set for the PCE price index, so this page judges U.S. inflation by core PCE. The CPI, which comes out about two weeks earlier, is shown too."),
           "EU": (2, 1.9, 2.1, "The ECB targets 2% euro-area inflation over the medium term."),
           "FRA": (2, 1.9, 2.1, "The ECB targets 2% inflation for the euro area as a whole."), "DEU": (2, 1.9, 2.1, "The ECB targets 2% inflation for the euro area as a whole."),
           "ITA": (2, 1.9, 2.1, "The ECB targets 2% inflation for the euro area as a whole."), "JPN": (2, 1.9, 2.1, ""), "GBR": (2, 1.9, 2.1, ""),
@@ -277,6 +279,33 @@ def _merge_bis_cpi(G, today):
             S.setdefault("cpi_yy", {})[ca] = {"freq": "M", "method": "N", "data": by}; src[ca] = "BIS"
         ci = (S.get("cpi_ix") or {}).get(ca)
         if bi and (not ci or max(bi) > max(ci)): S.setdefault("cpi_ix", {})[ca] = bi
+
+def _yy(ix):
+    out = {}
+    for p, v in ix.items():
+        a = ix.get(_mshift(p, -12))
+        if a: out[p] = (v / a - 1) * 100
+    return out
+
+def _merge_us(G):
+    """U.S. prices, pay and payrolls from BLS and BEA (data/g20.json "us", fetched from FRED) in place of the OECD's copies:
+    12-month rates from the unadjusted indexes, as BLS computes them; short-run rates from BLS's own seasonally adjusted indexes;
+    and the PCE price index, which is what the Fed targets. A month BLS did not publish (October 2025) stays blank."""
+    U = G["series"].get("us") or {}
+    if not U.get("cpi_nsa") or G.get("_us_merged"): return
+    S = G["series"]; G["_us_merged"] = True
+    S.setdefault("cpi_yy", {})["USA"] = {"freq": "M", "method": "N", "data": _yy(U["cpi_nsa"])}
+    S.setdefault("cpi_src", {})["USA"] = "BLS"
+    for k, u in (("core", "core_nsa"), ("food", "food_nsa"), ("energy", "energy_nsa"), ("serv", "serv_nsa")):
+        if U.get(u): S.setdefault(k, {})["USA"] = _yy(U[u])
+    for k, u in (("cpi_ix", "cpi_nsa"), ("core_ix", "core_nsa"), ("cpi_ix_sa", "cpi_sa"), ("core_ix_sa", "core_sa"), ("pce_ix_sa", "pce"), ("core_pce_ix_sa", "core_pce")):
+        if U.get(u): S.setdefault(k, {})["USA"] = U[u]
+    for k, u in (("pce_yy", "pce"), ("core_pce_yy", "core_pce"), ("earn_yy", "ahe")):
+        if U.get(u): S.setdefault(k, {})["USA"] = _yy(U[u])
+    if U.get("payems"):
+        q = {}
+        for p, v in U["payems"].items(): q.setdefault(_q_of(p), []).append(v)
+        S.setdefault("emp_q", {})["USA"] = {k: sum(v) / 3 for k, v in sorted(q.items()) if len(v) == 3}
 
 def _ser(S, key, area, today, max_age=12):
     s = (S.get(key) or {}).get(area)
@@ -347,7 +376,9 @@ def country_page(G, m, order, chart, spark, today):
     # ---------- series ----------
     cpi = get("cpi_yy", ca, 6); core = get("core", ca, 6); food = get("food", ca, 6); energy = get("energy", ca, 6); serv = get("serv", ca, 6)
     cpi_ix = get("cpi_ix", ca, 6); core_ix = get("core_ix", ca, 6)
-    cpi_sa = _sa(cpi_ix) if cpi_ix else None; core_sa = _sa(core_ix) if core_ix else None
+    cpi_sa = get("cpi_ix_sa", ca, 6) or (_sa(cpi_ix) if cpi_ix else None); core_sa = get("core_ix_sa", ca, 6) or (_sa(core_ix) if core_ix else None)
+    official_sa = bool(get("cpi_ix_sa", ca, 6))
+    pce = get("pce_yy", ca, 6); cpce = get("core_pce_yy", ca, 6); pce_sa = get("pce_ix_sa", ca, 6); cpce_sa = get("core_pce_ix_sa", ca, 6)
     unemp = get("unemp", oa, 9); youth = get("youth", oa, 9)
     emp_rate = get("emp_rate", ea, 12); part = get("part_rate", ea, 12); emp_q = get("emp_q", kei_a, 12)
     earn = get("earn_yy", kei_a if not eu else "EA20", 12) or get("earn_yy", kei_a, 12); ulc = get("ulc_yy", kei_a, 12) or get("ulc_yy", "EA20", 12)
@@ -387,6 +418,8 @@ def country_page(G, m, order, chart, spark, today):
     infl_key = core if core else cpi      # the trend measure we judge against the target
     infl_lab = "core inflation" if core else "inflation"
     infl_sa = core_sa if core else cpi_sa
+    if cpce:   # the U.S.: the Fed's target is set for the PCE price index, so judge it by core PCE
+        infl_key, infl_lab, infl_sa = cpce, "core PCE inflation", cpce_sa
 
     # current account by part, as a share of GDP over four quarters (BOP dollars / nominal GDP in dollars)
     ca_rows, ca_note = [], ''
@@ -440,16 +473,18 @@ def country_page(G, m, order, chart, spark, today):
     if realw:
         p, v = _last(realw); tile("Real wages", f'{_sg(v)}%', "y/y", _plab(p), "average earnings less inflation" if code == "BRA" else "hourly earnings less inflation", "#wages", spark(tail(realw, 12), 0))
     if cpi:
-        p, v = _last(cpi); tile("Inflation", f'{v:.1f}%', "y/y", _plab(p), f'target {tgt[0]:g}%' if tgt else "no formal target", "#inflation", spark(tail(cpi, 24), tgt[0] if tgt else None))
+        p, v = _last(cpi); tile("Inflation", f'{v:.1f}%', "y/y", _plab(p), ("CPI; the 2% target is for PCE" if cpce else f'target {tgt[0]:g}%') if tgt else "no formal target", "#inflation", spark(tail(cpi, 24), tgt[0] if tgt else None))
     if core:
-        p, v = _last(core); tile("Core inflation", f'{v:.1f}%', "y/y", _plab(p), "BCB trimmed mean" if code == "BRA" else "less food and energy", "#inflation", spark(tail(core, 24), tgt[0] if tgt else None))
+        p, v = _last(core); tile("Core inflation", f'{v:.1f}%', "y/y", _plab(p), "BCB trimmed mean" if code == "BRA" else "CPI less food and energy" if cpce else "less food and energy", "#inflation", spark(tail(core, 24), tgt[0] if tgt else None))
+    if cpce:
+        p, v = _last(cpce); tile("Core PCE inflation", f'{v:.1f}%', "y/y", _plab(p), "the Fed's target measure", "#inflation", spark(tail(cpce, 24), tgt[0] if tgt else None))
     steps = []
     if pol_d:
         for k in sorted(pol_d):
             if not steps or pol_d[k] != steps[-1][1]: steps.append((k, pol_d[k]))
     if m.get("pol") is not None:
         note = (f'last changed {_plab(steps[-1][0])}' if len(steps) > 1 else m["cb"]) if not m.get("pol_stale") else "last set; " + m["cb"]
-        tile("Policy rate", f'{m["pol"]:.2f}%', "", _plab(m["pol_p"]), note, "#markets", spark([v for _, v in m.get("pol_series", [])[-24:]]))
+        tile("Loan prime rate, 1-yr" if code == "CHN" else "Policy rate", f'{m["pol"]:.2f}%', "", _plab(m["pol_p"]), note, "#markets", spark([v for _, v in m.get("pol_series", [])[-24:]]))
     if m.get("y10") is not None:
         tile("10-year yield", f'{m["y10"]:.2f}%', "", _plab(m["y10_p"]) + " avg", f'{_sg(m["y10_ytd"], 0)} bp this year' if m.get("y10_ytd") is not None else "", "#markets", spark([v for _, v in m["y10_series"][-24:]]))
     if m.get("fx") is not None:
@@ -479,7 +514,7 @@ def country_page(G, m, order, chart, spark, today):
     # ---------- four questions ----------
     iv = _last(infl_key)[1] if infl_key else None; ip_ = _last(infl_key)[0] if infl_key else None
     i3 = _ar(infl_sa, ip_, 3) if infl_sa and ip_ else None
-    real_rate = (m["pol"] - iv) if (m.get("pol") is not None and not m.get("pol_stale") and iv is not None) else None
+    real_rate = (m["pol"] - iv) if (m.get("pol") is not None and not m.get("pol_stale") and iv is not None and code != "CHN") else None
     def q(title, rows, txt, href, link):
         rows = [(a, b) for a, b in rows if b not in (None, '–')]
         if len(rows) < 2: return ''
@@ -487,8 +522,8 @@ def country_page(G, m, order, chart, spark, today):
                 f'</dl><p>{esc(txt)}</p><a href="{href}">{esc(link)} →</a></div>')
     Q = []
     if tgt:
-        Q.append(q(f'Is inflation back to {tgt[0]:g}%?', [(f'{infl_lab.capitalize()}, past 12 months', pct(iv)), ('Recent pace (3-month, annualized)', pct(i3)), ('Target', f'{tgt[0]:g}%')],
-                   f'The central bank aims for {tgt[0]:g}% inflation. ' + (('Core strips out the most volatile prices, so it is the cleaner read on the trend. ' if code == "BRA" else 'Core leaves out food and energy, so it is the cleaner read on the trend. ') if core else '') + 'The 12-month rate says where inflation has been; the recent pace says where it is heading.', '#inflation', 'Inflation'))
+        Q.append(q(f'Is inflation back to {tgt[0]:g}%?', [(f'{infl_lab[0].upper() + infl_lab[1:]}, past 12 months', pct(iv)), ('Recent pace (3-month, annualized)', pct(i3)), ('Target', f'{tgt[0]:g}%')],
+                   f'The central bank aims for {tgt[0]:g}% inflation. ' + ('The Fed\'s goal is set for the PCE price index, and core PCE, which leaves out food and energy, is the cleaner read on the trend. ' if cpce else (('Core strips out the most volatile prices, so it is the cleaner read on the trend. ' if code == "BRA" else 'Core leaves out food and energy, so it is the cleaner read on the trend. ') if core else '')) + 'The 12-month rate says where inflation has been; the recent pace says where it is heading.', '#inflation', 'Inflation'))
     else:
         Q.append(q('Is inflation cooling?', [('Inflation, past 12 months', pct(iv)), ('Recent pace (3-month, annualized)', pct(i3)), ('Six months earlier', pct(_ago(infl_key, ip_, 6)) if infl_key else None)],
                    'There is no formal inflation target here. Compare the past year with the recent pace, and with where it stood six months ago.', '#inflation', 'Inflation'))
@@ -553,19 +588,19 @@ def country_page(G, m, order, chart, spark, today):
                 lvl("Employment rate, ages 15–64", emp_rate, lambda v: pct(v)), lvl("Participation rate, ages 15–64", part, lambda v: pct(v))]
     if emp_q:
         p = max(emp_q); a1, a4, a8 = emp_q.get(qsh(p, 1)), emp_q.get(qsh(p, 4)), emp_q.get(qsh(p, 8))
-        lab_rows.append(['Employment, change on a year earlier' + per(p), sp((emp_q[p] / a4 - 1) * 100 if a4 else None),
+        lab_rows.append([('Payroll employment' if code == "USA" and S.get("us") else 'Employment') + ', change on a year earlier' + per(p), sp((emp_q[p] / a4 - 1) * 100 if a4 else None),
                          sp((a1 / emp_q.get(qsh(p, 5)) - 1) * 100 if a1 and emp_q.get(qsh(p, 5)) else None), sp((a4 / a8 - 1) * 100 if a4 and a8 else None)])
     UNOTE = {"BRA": "Unemployment: IBGE's PNAD Contínua, rolling three months, ages 14+. ", "CHN": "Unemployment: NBS urban surveyed rate (cities only). ",
              "IND": "Unemployment: MoSPI's monthly PLFS, current weekly status, ages 15+, rural and urban. "}
     lab_tbl = tbl(["Measure", "Latest", "Period before", "Year before"], lab_rows,
-                  UNOTE.get(code, "") + ("Employment and participation: " if code in UNOTE else "") + "OECD labour force statistics, seasonally adjusted. Monthly rates where the country publishes them, quarterly otherwise; the employment and participation rates are quarterly.")
+                  UNOTE.get(code, "") + ("Employment and participation: " if code in UNOTE else "") + "OECD labour force statistics, seasonally adjusted. Monthly rates where the country publishes them, quarterly otherwise; the employment and participation rates are quarterly." + (" Payroll employment: BLS establishment survey, quarterly average (via FRED)." if code == "USA" and S.get("us") else ""))
 
     # wages
     wrow = lambda lab, s: lvl(lab, s, lambda v: sp(v))
     wage_tbl = tbl(["% change on a year earlier", "Latest", "Period before", "Year before"],
                    [wrow("Average monthly earnings (PNAD)" if code == "BRA" else "Hourly earnings", earn),
                     wrow("<b>Real earnings</b> (less inflation)" if code == "BRA" else "<b>Real hourly earnings</b> (less inflation)", realw), wrow("Unit labour costs", ulc)],
-                   ("IBGE's PNAD Contínua: average usual monthly earnings of all workers, rolling three months. " if code == "BRA" else "") + "OECD key economic indicators: hourly earnings (manufacturing or the whole economy, depending on the country) and unit labour costs. Real earnings deflate by consumer prices over the same months.")
+                   ("IBGE's PNAD Contínua: average usual monthly earnings of all workers, rolling three months. " if code == "BRA" else "") + ("Hourly earnings: BLS average hourly earnings of all private employees (via FRED). Unit labour costs: OECD." if code == "USA" and S.get("us") else "OECD key economic indicators: hourly earnings (manufacturing or the whole economy, depending on the country) and unit labour costs.") + " Real earnings deflate by consumer prices over the same months.")
     wl = []
     if realw: wl.append(("Real hourly earnings", "var(--red)", _yrs(sorted(realw.items()), "2019"), False))
     if earn: wl.append(("Average earnings" if code == "BRA" else "Hourly earnings", "var(--ink)", _yrs(sorted(earn.items()), "2019"), False))
@@ -576,11 +611,12 @@ def country_page(G, m, order, chart, spark, today):
         if not yy: return None
         p = max(yy); return [lab + per(p), pct(_ar(sa_, p, 3)), pct(_ar(sa_, p, 6)), pct(yy[p])]
     inf_rows = [irow("All items", cpi_sa, cpi), irow("<b>Core</b> (less food and energy)", core_sa, core), irow("Food", None, food),
-                irow("Energy", None, energy), irow("Services", None, serv)]
+                irow("Energy", None, energy), irow("Services less energy services" if cpce else "Services", None, serv)]
+    if cpce: inf_rows += ["PCE price index (the Fed's target measure)", irow("All items", pce_sa, pce), irow("<b>Core</b> (less food and energy)", cpce_sa, cpce)]
     method = (S.get("cpi_yy", {}).get(ca) or {}).get("method", "N")
     inf_tbl = tbl(["Consumer prices, %", "3-mo ann.", "6-mo ann.", "12-mo"], inf_rows,
-                  ("Eurostat harmonised index (HICP). " if ca in EU_AREAS else "National consumer price index, via the Bank for International Settlements" + ("; components from the OECD. " if (food or core) else ". ") if S.get("cpi_src", {}).get(ca) == "BIS" else "OECD consumer price statistics" + (" (harmonised index). " if method == "HICP" else ". "))
-                  + "Short-run rates are annualized from the price index after this page's own seasonal adjustment (each month's typical gap from its 12-month average over the past six years), so treat them as a guide to direction.")
+                  ("Consumer price index: Bureau of Labor Statistics; PCE price index: Bureau of Economic Analysis; both via FRED. 12-month rates are from the unadjusted indexes, as BLS reports them. BLS published no October 2025 index, so October 2026 has no 12-month rate. " if S.get("cpi_src", {}).get(ca) == "BLS" else "Eurostat harmonised index (HICP). " if ca in EU_AREAS else "National consumer price index, via the Bank for International Settlements" + ("; components from the OECD. " if (food or core) else ". ") if S.get("cpi_src", {}).get(ca) == "BIS" else "OECD consumer price statistics" + (" (harmonised index). " if method == "HICP" else ". "))
+                  + ("Short-run rates are annualized from the agencies' seasonally adjusted indexes." if official_sa else "Short-run rates are annualized from the price index after this page's own seasonal adjustment (each month's typical gap from its 12-month average over the past six years), so treat them as a guide to direction."))
     pipe = []
     if defl:
         p = max(defl); a_ = defl.get(qsh(p, 4)); pipe.append(['GDP price deflator, on a year earlier' + per(p), sp((defl[p] / a_ - 1) * 100 if a_ else None)])
@@ -589,7 +625,8 @@ def country_page(G, m, order, chart, spark, today):
     pipe_tbl = tbl(["Pipeline", "Latest"], pipe, "OECD: the GDP deflator covers everything produced at home, not just what consumers buy; the business survey balance is the share of firms expecting to raise selling prices less the share expecting to cut them.") if pipe else ''
     il = []
     if cpi: il.append(("All items", "var(--g2)" if core else "var(--red)", _yrs(sorted(cpi.items()), "2019"), False))
-    if core: il.append(("Core", "var(--red)", _yrs(sorted(core.items()), "2019"), False))
+    if core: il.append(("Core CPI" if cpce else "Core", "var(--ink)" if cpce else "var(--red)", _yrs(sorted(core.items()), "2019"), False))
+    if cpce: il.append(("Core PCE", "var(--red)", _yrs(sorted(cpce.items()), "2019"), False))
     inf_chart = chart(il, lambda t: f'{t:g}%', f'Inflation, % change on a year earlier' + (f' (band: the {tgt[0]:g}% target)' if tgt else ''), zero=0,
                       band=(tgt[1], tgt[2]) if tgt else None) if il else ''
 
@@ -624,7 +661,7 @@ def country_page(G, m, order, chart, spark, today):
         rr = (f'With {infl_lab} at {iv:.1f}%, the real policy rate is about {_sg(real_rate)}%, '
               + ('well above zero.' if real_rate > 1.5 else 'above zero.' if real_rate > 0.25 else 'close to zero.' if real_rate >= -0.25 else 'below zero, so borrowing is cheap after inflation.')
               + " Whether that is tight depends on the economy's neutral rate, which nobody observes directly.") if real_rate is not None else ''
-        lead = f'The {m["cb"]} sets a policy rate of {m["pol"]:.2f}%. {last_move}{rr}'
+        lead = (f'China\'s one-year loan prime rate, the benchmark for bank lending, is {m["pol"]:.2f}%. {last_move}' if code == "CHN" else f'The {m["cb"]} sets a policy rate of {m["pol"]:.2f}%. {last_move}{rr}')
     elif m.get("pol_stale"):
         lead = m["notes"][0] if m["notes"] else ''
     rs = []
