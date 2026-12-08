@@ -36,6 +36,8 @@ jobs:
         run: python3 tools/g20_fetch.py || true
       - name: National statistics for Brazil, China and India (keeps the last good figures if a source fails)
         run: python3 tools/national.py || true
+      - name: Inflation and fertility sources (Statistics Canada, World Bank, UN, Eurostat, CDC, INSEE)
+        run: python3 tools/world_fetch.py || true
       - name: Compute facts, scorecard and verdict
         run: python3 tools/build.py --data-only --log-history
       - name: Commit if anything changed

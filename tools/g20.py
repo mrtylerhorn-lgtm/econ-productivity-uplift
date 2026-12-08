@@ -194,7 +194,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
     latest = max((M[c]["gdp_p"] for c in DEEP if M[c].get("gdp_p")), default="")
     body = PICK_CSS + f"""<main class="wrap g20">
 <header class="jh"><span class="k">Data · 世界経済</span><h1>The Big Economies</h1>
-<p class="lede">The ten largest economies and the EU, side by side: growth, inflation, jobs, interest rates, currencies and stocks, refreshed every day from official sources. Pick one for its full page.</p>
+<p class="lede">The ten largest economies and the EU, side by side: growth, inflation, jobs, interest rates, currencies and stocks, refreshed every day from official sources. Pick one for its full page. Also: <a href="/inflation/">Global Inflation</a> and <a href="/fertility/">Fertility</a> across the ten.</p>
 <p class="asof">Data fetched {esc(_plab(G['asOf']))}</p></header>
 {picker(DEEP, G)}
 <section class="js" id="table"><h2>At a glance <a class="pil" href="#table">¶</a></h2>
