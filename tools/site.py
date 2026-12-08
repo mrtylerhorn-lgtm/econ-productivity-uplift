@@ -380,19 +380,21 @@ newest = "".join(f'<li><a href="{h}">{esc(t)}</a> <span class="mono dt">{sd}</sp
 
 home_body = f"""<style>
 .home{{max-width:1040px}}
-.hero{{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,6vw,72px);align-items:center;padding:clamp(36px,7vw,84px) 0 0}}
+.hero{{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,6vw,80px);align-items:center;padding:clamp(36px,7vw,84px) 0 0}}
 .hero h1{{font-size:clamp(3rem,9vw,5.4rem);line-height:.95;font-weight:600;font-variant-caps:all-small-caps;letter-spacing:.04em;margin:10px 0 18px}}
 .hero .lede{{font:400 clamp(1.25rem,2.6vw,1.6rem)/1.45 var(--serif);margin:0 0 14px;max-width:34ch}}
 .hero .lede::first-letter{{float:left;font:600 3.2em/.82 var(--serif);color:var(--red);margin:.05em .08em 0 0}}
-.hero .facts{{color:var(--mut);margin:0 0 26px;font-size:17px}}
+.hero .facts{{color:var(--mut);margin:0 0 20px;font-size:17px}}
+.hero .cta{{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}}
+.hero .cta .em{{font:400 17px/1.3 var(--mono);color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}}.hero .cta .em:hover{{color:var(--red);border-color:var(--red)}}
 .hero .facts .sc{{font-size:18px}}
 .hero .facts a{{color:var(--ink)}}
-.ph{{position:relative;width:clamp(120px,20vw,220px);margin:0 10px 10px 0}}
+.ph{{position:relative;width:clamp(200px,32vw,400px);margin:0 10px 10px 0}}
 .ph img{{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;filter:grayscale(1) contrast(1.05);border:1px solid var(--line);padding:6px;background:var(--bg);transition:filter .3s}}
 .ph:hover img{{filter:none}}
 .ph .seal{{--th-red:var(--red);position:absolute;right:-12px;bottom:-14px;width:34px;padding:7px 0;font-size:17px;gap:2px;transform:rotate(-8deg);opacity:.93;
   box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px rgba(251,250,246,.8)}}
-@media (max-width:640px){{.hero{{grid-template-columns:1fr}}.ph{{order:-1;width:120px}}.ph .seal{{width:28px;font-size:14px;padding:5px 0}}}}
+@media (max-width:640px){{.hero{{grid-template-columns:1fr}}.ph{{order:-1;width:min(240px,62vw)}}.ph .seal{{width:28px;font-size:14px;padding:5px 0}}}}
 .idx{{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,44px)}}
 @media (max-width:860px){{.idx{{grid-template-columns:1fr 1fr}}.idx .es{{grid-column:1/-1}}}}
 @media (max-width:560px){{.idx{{grid-template-columns:1fr}}}}
@@ -432,7 +434,7 @@ home_body = f"""<style>
     <h1>Tyler Horn</h1>
     <p class="lede">Economics teacher in Tokyo, writing with Claude on things that interest me.</p>
     <p class="facts"><span class="sc">Almost 20 years teaching economics · Built <a href="https://practicedojo.net/">Practice Dojo</a></span></p>
-    <a class="btn p" href="#contact">Work with me</a>
+    <div class="cta"><a class="btn p" href="mailto:{EMAIL}?subject=Working%20together">Work with me</a><a class="em" href="mailto:{EMAIL}">{EMAIL}</a></div>
   </div>
   <div class="ph"><img src="/assets/tyler.jpg" alt="Tyler Horn" width="640" height="640">{SEAL}</div>
 </section>
