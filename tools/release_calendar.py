@@ -47,13 +47,14 @@ def bea_rows(ics):
     for d, s in events(ics):
         low = s.lower()
         if not ("gdp" in low or "gross domestic product" in low): continue
-        if ("state" in low or "county" in low or "metro" in low) and "industry" not in low: continue
+        # "industries" as well as "industry": the third estimate is titled "GDP (Third Estimate), Industries, ..., State GDP ..."
+        if ("state" in low or "county" in low or "metro" in low) and "industr" not in low: continue
         what = "Tech investment, payroll; GDI with the second estimate"
-        if "industry" in low: what = "AI users vs hands-on industries (GDP by industry); investment revisions"
+        if "industr" in low: what = "AI users vs hands-on industries (GDP by industry); investment revisions"
         est = re.search(r"(advance|second|third|initial|updated|preliminary)", low)
         q = re.search(r"(\d)(?:st|nd|rd|th) quarter.*?(\d{4})", low) or re.search(r"q(\d) (\d{4})", low)
         if est:
-            name = f"GDP, {est.group(1)} estimate" + (f" for Q{q.group(1)} {q.group(2)}" if q else "") + (", with GDP by industry" if "industry" in low else "")
+            name = f"GDP, {est.group(1)} estimate" + (f" for Q{q.group(1)} {q.group(2)}" if q else "") + (", with GDP by industry" if "industr" in low else "")
         else:
             name = re.sub(r"\s+", " ", s); name = name[:80] + "…" if len(name) > 80 else name
         out.append([d, name + " (BEA)", what])

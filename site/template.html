@@ -278,7 +278,8 @@ $('bottom').textContent = WK.body || '';
 $('changed').textContent = WK.next || '';
 
 /* ---------- fine print ---------- */
-['wr1', 'wr2'].forEach(k => { $(k).textContent = `Written ${C.written || 'December 2026'}. The arguments hold their shape week to week; the numbers for each are in the three reasons above, which update as new data come out.`; });
+$('wr1').textContent = `Written ${C.written || 'December 2026'}. The arguments hold their shape week to week; the numbers for each are in the three reasons above, which update as new data come out.`;
+$('wr2').textContent = `The bet is scored from the latest data. The other verdicts were written ${C.written || 'December 2026'} against the tests as they stood then; the three reasons above have today's numbers.`;
 ['caseFor', 'caseAgainst'].forEach(k => { $(k).innerHTML = (C[k] || []).map(x => `<li><b>${esc(x.h)}</b> ${esc(x.body)}</li>`).join(''); });
 const B = X.bench;
 const claims = [
@@ -297,7 +298,7 @@ const tw2 = c => c == null ? 'no signal' : c <= 5 ? 'clear' : c <= 20 ? 'suggest
 $('rules').innerHTML = `<p><b>Scoring.</b> Each counted test asks how often chance, or ordinary times, would produce a reading at least as strong as today's. 5% or less is a clear signal, 5–20% suggestive, above 20% no signal. They are one-sided tests on overlapping stretches, so one clear signal in a given week could be chance.</p>
 <p><b>The answer.</b> Pace since 2023 (${nfb.chance}%, ${tw2(nfb.chance)}), underlying efficiency (${sf.chance}%, ${tw2(sf.chance)}) and how much more the heavy AI-using industries sped up than hands-on ones (${SE.chance}%, ${tw2(SE.chance)}). Two clear signals: Early signs; three, with factory hours no longer lengthening: Showing up. Today: ${X.verdict}. Rules frozen Oct 30, 2026; scoring tiers Nov 6, 2026.</p>`;
 const qIndex = s => { const [y, q] = s.split('Q'); return +y * 4 + (+q - 1); };
-$('srcTbl').innerHTML = '<tr><th>Series</th><th>Source ID</th><th>Data through</th></tr>' + Object.values(S).filter(s => s.values && s.values.length).map(s => {
+$('srcTbl').innerHTML = '<tr><th>Series</th><th>Source ID</th><th>Data through</th></tr>' + Object.values(S).filter((s, i, a) => s.values && s.values.length && a.findIndex(x => x.id === s.id) === i).map(s => {
   const n = s.values.length - 1; let end;
   if (s.freq === 'X') { const d = s.dates.at(-1); end = `${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}`; }
   else if (s.freq === 'Q') { const q = qIndex(s.start) + n; end = `Q${q % 4 + 1} ${Math.floor(q / 4)}`; }

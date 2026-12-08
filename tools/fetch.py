@@ -247,19 +247,30 @@ RELEASES = [(r"^(OPHNFB|PRS)", "BLS productivity report"), (r"^MFP", "BLS total 
 news = []
 for line in log:
     m = re.match(r"^- \*\*[^*]+\*\* \(([^)]+)\): (.*)$", line)
-    if not m or "new observation" not in m.group(2): continue
+    if not m: continue
+    # a revised release (e.g. BLS's second productivity estimate) adds no quarter, only revisions: count those too
+    if "new observation" not in m.group(2) and not ("revised value" in m.group(2) and re.match(r"^(OPHNFB|PRS|GDPC1|A191|A261)", m.group(1))): continue
     lab = next((name for pat, name in RELEASES if re.match(pat, m.group(1))), None)
     if lab and lab not in news: news.append(lab)
 try:
     if D["tfp"]["quarters"][-1][0] != PREV_TFP_Q: news.append("SF Fed productivity file")
 except Exception: pass
-try:   # a rerun mid-week keeps what earlier runs that week found
+# "New in the past week" is a rolling seven days: each release is logged with the day a run first saw it,
+# so daily runs and reruns never wipe a release that came out a few days ago.
+since = str(today - dt.timedelta(days=6))
+seen = []
+try:
     old = json.load(open(os.path.join(ROOT, "data", "news.json")))
-    if old.get("since") and (today - dt.date.fromisoformat(old["since"])).days < 6:
-        news = old["new"] + [x for x in news if x not in old["new"]]; since = old["since"]
-    else: since = str(today)
-except Exception: since = str(today)
-json.dump({"asOf": str(today), "since": since, "new": news, "problems": [re.sub(r"\*\*|^- ", "", p) for p in problems]},
+    seen = [r for r in old.get("seen", []) if r[0] >= str(today - dt.timedelta(days=30))]
+    if not seen and old.get("since"):   # files written before the dated log: keep what they listed
+        seen = [[old["since"], x] for x in old.get("new", [])]
+except Exception: pass
+for x in news:
+    if not any(name == x and d >= since for d, name in seen): seen.append([str(today), x])
+news = []
+for d, name in seen:
+    if d >= since and name not in news: news.append(name)
+json.dump({"asOf": str(today), "since": since, "new": news, "seen": seen, "problems": [re.sub(r"\*\*|^- ", "", p) for p in problems]},
           open(os.path.join(ROOT, "data", "news.json"), "w"), ensure_ascii=False, indent=1)
 
 # ---------------- write ----------------

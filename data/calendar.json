@@ -7,6 +7,11 @@
    "Output per hour, both measures; labor share"
   ],
   [
+   "2026-12-23",
+   "GDP, third estimate for Q3 2026, with GDP by industry (BEA)",
+   "AI users vs hands-on industries (GDP by industry); investment revisions"
+  ],
+  [
    "2027-01-28",
    "GDP, advance estimate for Q4 2026 (BEA)",
    "Tech investment, payroll; GDI with the second estimate"
@@ -15,6 +20,11 @@
    "2027-02-25",
    "GDP, second estimate for Q4 2026 (BEA)",
    "Tech investment, payroll; GDI with the second estimate"
+  ],
+  [
+   "2027-03-31",
+   "GDP, third estimate for Q4 2026, with GDP by industry (BEA)",
+   "AI users vs hands-on industries (GDP by industry); investment revisions"
   ],
   [
    "2027-04-29",
@@ -27,6 +37,11 @@
    "Tech investment, payroll; GDI with the second estimate"
   ],
   [
+   "2027-06-25",
+   "GDP, third estimate for Q1 2027, with GDP by industry (BEA)",
+   "AI users vs hands-on industries (GDP by industry); investment revisions"
+  ],
+  [
    "2027-07-29",
    "GDP, advance estimate for Q2 2027 (BEA)",
    "Tech investment, payroll; GDI with the second estimate"
@@ -37,18 +52,18 @@
    "Tech investment, payroll; GDI with the second estimate"
   ],
   [
-   "2027-10-28",
-   "GDP, advance estimate for Q3 2027 (BEA)",
-   "Tech investment, payroll; GDI with the second estimate"
+   "2027-09-30",
+   "GDP, third estimate for Q2 2027, with GDP by industry (BEA)",
+   "AI users vs hands-on industries (GDP by industry); investment revisions"
   ],
   [
-   "2027-11-24",
-   "GDP, second estimate for Q3 2027 (BEA)",
+   "2027-10-28",
+   "GDP, advance estimate for Q3 2027 (BEA)",
    "Tech investment, payroll; GDI with the second estimate"
   ]
  ],
  "notes": [
   "BLS: 1 upcoming",
-  "BEA: 8 upcoming"
+  "BEA: 13 upcoming"
  ]
 }

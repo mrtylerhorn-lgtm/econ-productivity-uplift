@@ -1,6 +1,14 @@
 {
- "asOf": "2026-12-08",
- "since": "2026-12-07",
- "new": [],
+ "asOf": "2026-12-09",
+ "since": "2026-12-03",
+ "new": [
+  "BLS productivity report"
+ ],
+ "seen": [
+  [
+   "2026-12-09",
+   "BLS productivity report"
+  ]
+ ],
  "problems": []
 }
