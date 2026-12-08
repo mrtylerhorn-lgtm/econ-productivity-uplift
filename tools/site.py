@@ -121,8 +121,9 @@ a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 """
 
-FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2.5' y='.5' width='11' height='15' rx='2' fill='%23c4361f'/%3E"
-           "%3Crect x='4' y='2' width='8' height='12' rx='1' fill='none' stroke='%23fbfaf6' stroke-width='.9'/%3E%3Cpath d='M6 6h4M6 8.5h4M6 11h4' stroke='%23fbfaf6' stroke-width='.9'/%3E%3C/svg%3E")
+# the tilted I: real files at the site root, so Google can show it in search results (it ignores inline icons)
+ICONS = ('<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">')
 
 def page(title, desc, path, body, active, extra_head="", og_type="website"):
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -131,7 +132,7 @@ def page(title, desc, path, body, active, extra_head="", og_type="website"):
 <meta name="author" content="Tyler Horn, with Claude"><meta property="og:site_name" content="The Imbalance">
 <meta property="og:type" content="{og_type}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/assets/tyler.jpg"><meta name="twitter:card" content="summary">
-<link rel="icon" href="{FAVICON}">
+{ICONS}
 {FONTS}{extra_head}
 <style>{BASE_CSS}</style></head><body>
 {header(active)}
@@ -188,6 +189,7 @@ os.makedirs(OUT, exist_ok=True)
 for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", "cycle-clock"):
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
+shutil.copytree(os.path.join(ROOT, "site", "imbalance", "root"), OUT, dirs_exist_ok=True)   # favicon.ico, favicon.svg, apple-touch-icon.png
 
 # ---------- essay: China (its own design and glossary pop-ups, re-inked to match the site) ----------
 CHINA_INK = """<style>
@@ -204,7 +206,7 @@ main>header .ghint+.lede::first-letter{float:left;font:600 4.1em/.8 "Source Seri
 </style>"""
 essay = open(os.path.join(ROOT, "site", "imbalance", "china", "index.html"), encoding="utf-8").read()
 essay = essay.replace('content="https://theimbalance.net/"', 'content="https://theimbalance.net/china/"')
-essay = essay.replace("</head>", FONTS + CHINA_INK + "</head>", 1)
+essay = essay.replace("</head>", ICONS + FONTS + CHINA_INK + "</head>", 1)
 essay = before_body_end(after_body(essay, header("/blog/")), footer())
 open(os.path.join(OUT, "china", "index.html"), "w", encoding="utf-8").write(essay)
 
@@ -220,7 +222,7 @@ tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            '<meta name="description" content="A tracker that tests the latest U.S. data every week for signs that AI is lifting productivity. By Tyler Horn, with Claude.">'
            '<meta property="og:site_name" content="The Imbalance"><meta property="og:title" content="Is AI lifting U.S. productivity?">'
            f'<meta property="og:url" content="{SITE}/productivity/"><meta property="og:image" content="{SITE}/assets/tyler.jpg">'
-           f'<link rel="icon" href="{FAVICON}">{FONTS}'
+           f'{ICONS}{FONTS}'
            f'</head><body>{header("/productivity/")}{tpage}{footer()}</body></html>')
 open(os.path.join(OUT, "productivity", "index.html"), "w", encoding="utf-8").write(tracker)
 
