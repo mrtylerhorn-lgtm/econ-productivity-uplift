@@ -476,3 +476,20 @@ home_body = f"""<style>
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
     page("Tyler Horn · The Imbalance", "Tyler Horn, economics teacher in Tokyo, writing with Claude on things that interest him.", "/", home_body, "/"))
 print("assembled", OUT, sorted(os.listdir(OUT)))
+
+# ---------- sitemap.xml and robots.txt, for search engines: every real page, redirects left out ----------
+_urls = []
+for _dir, _subs, _files in os.walk(OUT):
+    _subs[:] = sorted(d for d in _subs if not d.startswith(("_", ".")))
+    if "index.html" not in _files: continue
+    _html = open(os.path.join(_dir, "index.html"), encoding="utf-8", errors="replace").read()
+    if 'http-equiv="refresh"' in _html or 'name="robots" content="noindex' in _html: continue
+    _rel = os.path.relpath(_dir, OUT).replace(os.sep, "/")
+    _urls.append("/" if _rel == "." else f"/{_rel}/")
+_today = __import__("datetime").date.today().isoformat()
+open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "".join(f"  <url><loc>https://theimbalance.net{u}</loc><lastmod>{_today}</lastmod></url>\n" for u in sorted(_urls))
+    + "</urlset>\n")
+open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write("User-agent: *\nAllow: /\n\nSitemap: https://theimbalance.net/sitemap.xml\n")
+print("sitemap:", len(_urls), "pages")
