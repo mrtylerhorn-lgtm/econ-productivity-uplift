@@ -1,3 +1,4 @@
+import json, os
 """The Big Economies: an overview table for every G20 member plus the EU, and one page per country,
 in the Econvitals style. Built from data/g20.json (tools/g20_fetch.py). Nothing typed by hand.
 
@@ -128,7 +129,7 @@ PICK_CSS = """<style>
 .cnote{font-size:15px;padding:10px 14px;background:var(--soft);border-left:3px solid var(--line);margin:12px 0 0}
 </style>"""
 
-TOPICS = [("overview", "/g20/", "At a glance"), ("inflation", "/g20/inflation/", "Inflation"), ("fertility", "/g20/fertility/", "Fertility")]
+TOPICS = [("overview", "/g20/", "At a glance"), ("inflation", "/g20/inflation/", "Inflation")]
 
 def picker(codes, G, current=None):
     """one row on every Big Economies page: the cross-country topic pages, then each economy's own page"""
@@ -177,11 +178,22 @@ def render(G, chart, spark, today=None):
     # ---------- overview table ----------
     cols = [("Economy", None), ("GDP, last qtr (ann.)", "gdp_ann"), ("GDP, on a year earlier", "gdp_yy"), ("Inflation, 12-mo", "cpi"),
             ("Unemployment", "unemp"), ("Policy rate", "pol"), ("Real policy rate", "real"), ("10-year yield", "y10"),
-            ("Currency vs $, YTD", "fx_ytd"), ("Stocks, 12-mo", "stk_12")]
+            ("Currency vs $, YTD", "fx_ytd"), ("Stocks, 12-mo", "stk_12"), ("Children per woman", "tfr")]
     stale_of = {"gdp_ann": "gdp_stale", "gdp_yy": "gdp_stale", "cpi": "cpi_stale", "unemp": "unemp_stale", "pol": "pol_stale",
                 "y10": "y10_stale", "stk_12": "stk_stale"}
     fmt = {"gdp_ann": lambda v: _sg(v), "gdp_yy": lambda v: _sg(v), "cpi": lambda v: _n(v), "unemp": lambda v: _n(v), "pol": lambda v: _n(v, 2),
-           "real": lambda v: _sg(v), "y10": lambda v: _n(v, 2), "fx_ytd": lambda v: _sg(v), "stk_12": lambda v: _sg(v)}
+           "real": lambda v: _sg(v), "y10": lambda v: _n(v, 2), "fx_ytd": lambda v: _sg(v), "stk_12": lambda v: _sg(v), "tfr": lambda v: f"{v:.2f}"}
+    # fertility: the latest official national figure (tools/world.py), or the World Bank's (UN) estimate where there is none
+    try:
+        import world
+        W = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world.json")))
+        wbt = (W.get("wb") or {}).get("tfr") or {}
+        for c in DEEP:
+            tfr, lab = world._latest(c, W)[:2]
+            if tfr is None and wbt.get(c): lab = max(wbt[c]); tfr = wbt[c][lab]
+            if tfr is not None: M[c]["tfr"], M[c]["tfr_p"] = tfr, str(lab)
+    except Exception as e:
+        print("::warning::fertility column skipped:", repr(e)[:200])
     head = "".join(f'<th scope="col" data-k="{i}">{esc(t)}</th>' for i, (t, _) in enumerate(cols))
     rows = ""
     for c in DEEP:
@@ -192,6 +204,7 @@ def render(G, chart, spark, today=None):
             if k == "fx_ytd" and c == "USA": tds += '<td data-v="">$</td>'; continue
             st = m.get(stale_of.get(k, ""), False)
             if v is None: tds += '<td data-v="">–</td>'
+            elif k == "tfr": tds += f'<td data-v="{v:.4f}" title="{esc(m.get("tfr_p", ""))}">{fmt[k](v)} <span class="per">{esc(m.get("tfr_p", "")[-4:])}</span></td>'
             else: tds += f'<td data-v="{v:.4f}"{" class=st" if st else ""}>{fmt[k](v)}{"*" if st else ""}</td>'
         rows += f'<tr{" class=agg" if c == "EU" else ""}>{tds}</tr>'
     sort_js = """<script>{const t=document.querySelector('.gt');t.querySelectorAll('th').forEach((th,i)=>th.addEventListener('click',()=>{
@@ -208,7 +221,7 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
 {picker(DEEP, G)}
 <section class="js" id="table"><h2>At a glance <a class="pil" href="#table">¶</a></h2>
 <div class="tw"><table class="gt"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>
-<p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK). Unemployment: OECD harmonised rates; for Brazil, China and India the national measure (Brazil's PNAD, China's urban surveyed rate, India's monthly PLFS), which are not strictly comparable. Policy rates: BIS, latest. Real policy rate: policy rate less core inflation where it is published, headline otherwise; a rough, backward-looking gauge, since what matters is expected inflation and each economy's neutral rate. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's.</p></section>
+<p class="gnote">Click a column to sort. GDP: OECD quarterly national accounts, latest quarter {esc(_plab(latest)) if latest else ''} at an annual rate, and the change on a year earlier. Inflation: consumer prices on a year earlier (the harmonised index for EU members and the UK). Unemployment: OECD harmonised rates; for Brazil, China and India the national measure (Brazil's PNAD, China's urban surveyed rate, India's monthly PLFS), which are not strictly comparable. Policy rates: BIS, latest. Real policy rate: policy rate less core inflation where it is published, headline otherwise; a rough, backward-looking gauge, since what matters is expected inflation and each economy's neutral rate. 10-year yields and share prices: OECD, monthly averages. Currencies: BIS, daily; plus means stronger against the dollar. * marks a reading more than a few months old; – means the series isn't published. For France, Germany, Italy and the EU the policy rate is the ECB's. Children per woman: the total fertility rate, the latest official national figure (England and Wales for the UK; the CDC's latest 12 months for the US); China publishes none, so its figure is the UN's estimate via the World Bank. Replacement is about 2.1.</p></section>
 <div class="credit"><b>Credit where it's due.</b> Built in the spirit of Jason's <a href="https://econvitals.org/">Econvitals</a>, whose International table is the model for this page. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
     pages.append(("/g20/", "The Big Economies · Tyler Horn",
@@ -216,6 +229,10 @@ rs.concat(agg).forEach(r=>b.appendChild(r));}));}</script>"""
 
     # ---------- one page per economy: Econvitals' structure ----------
     for c in order:
+        if c == "JPN":   # Japan has its own, fuller page; this address just forwards there
+            pages.append(("/g20/jpn/", "Japan · The Big Economies · Tyler Horn", "Japan in depth.",
+                          '<meta http-equiv="refresh" content="0; url=/japan/"><script>location.replace("/japan/")</script>'
+                          '<main class="wrap"><p><a href="/japan/">Japan in depth →</a></p></main>')); continue
         pages.append(country_page(G, M[c], DEEP, chart, spark, today) if c in DEEP else redirect_page(c, G["countries"][c][0]))
     return pages
 

@@ -132,6 +132,7 @@ def page(title, desc, path, body, active, extra_head="", og_type="website"):
 <meta name="author" content="Tyler Horn, with Claude"><meta property="og:site_name" content="The Imbalance">
 <meta property="og:type" content="{og_type}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/assets/tyler.jpg"><meta name="twitter:card" content="summary">
+{"" if 'rel="canonical"' in extra_head else f'<link rel="canonical" href="{SITE}{path}">'}
 {ICONS}
 {FONTS}{extra_head}
 <style>{BASE_CSS}</style></head><body>
@@ -206,6 +207,7 @@ main>header .ghint+.lede::first-letter{float:left;font:600 4.1em/.8 "Source Seri
 </style>"""
 essay = open(os.path.join(ROOT, "site", "imbalance", "china", "index.html"), encoding="utf-8").read()
 essay = essay.replace('content="https://theimbalance.net/"', 'content="https://theimbalance.net/china/"')
+essay = essay.replace("<title>The Imbalance</title>", '<title>The Imbalance · Tyler Horn</title><link rel="canonical" href="https://theimbalance.net/china/">', 1)
 essay = essay.replace("</head>", ICONS + FONTS + CHINA_INK + "</head>", 1)
 essay = before_body_end(after_body(essay, header("/blog/")), footer())
 open(os.path.join(OUT, "china", "index.html"), "w", encoding="utf-8").write(essay)
@@ -221,7 +223,7 @@ tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            '<title>Is AI lifting U.S. productivity? · Tyler Horn</title>'
            '<meta name="description" content="A tracker that tests the latest U.S. data every week for signs that AI is lifting productivity. By Tyler Horn, with Claude.">'
            '<meta property="og:site_name" content="The Imbalance"><meta property="og:title" content="Is AI lifting U.S. productivity?">'
-           f'<meta property="og:url" content="{SITE}/productivity/"><meta property="og:image" content="{SITE}/assets/tyler.jpg">'
+           f'<meta property="og:url" content="{SITE}/productivity/"><meta property="og:image" content="{SITE}/assets/tyler.jpg"><link rel="canonical" href="{SITE}/productivity/">'
            f'{ICONS}{FONTS}'
            f'</head><body>{header("/productivity/")}{tpage}{footer()}</body></html>')
 open(os.path.join(OUT, "productivity", "index.html"), "w", encoding="utf-8").write(tracker)
@@ -326,7 +328,9 @@ import world
 try: WORLD = json.load(open(os.path.join(ROOT, "data", "world.json")))
 except Exception: WORLD = {}
 for _name, _build in (("/g20/inflation/", lambda: world.render_inflation(json.load(open(os.path.join(ROOT, "data", "g20.json"))), JP, WORLD, japan.chart, japan.spark)),
-                      ("/g20/fertility/", lambda: world.render_fertility(WORLD, japan.chart, japan.spark))):
+                      ("/g20/fertility/", lambda: ("/g20/fertility/", "The Big Economies · Tyler Horn", "The Big Economies: the ten largest economies and the EU.",
+                           '<meta http-equiv="refresh" content="0; url=/g20/"><script>location.replace("/g20/")</script><main class="wrap">'
+                           '<p>Fertility is now a column in <a href="/g20/">The Big Economies</a> overview.</p></main>'))):
     try:
         path, title, desc, body = _build()
         os.makedirs(os.path.join(OUT, path.strip("/")), exist_ok=True)
@@ -447,7 +451,6 @@ home_body = f"""<style>
     <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Tests the latest U.S. data every day. Right now: {esc(facts["verdict"]).lower()}.</span></li>
     <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">The ten largest economies and the EU, side by side and each on its own page, plus <a href="/japan/">Japan in depth</a>.</span></li>
     <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in the ten largest economies, against each central bank's target.</span></li>
-    <li><a href="/g20/fertility/">Fertility</a> <span class="mono dt">daily</span><span class="dk">How many children women are having in the ten largest economies, and how that has changed since 1960.</span></li>
     <li><a href="/cycle-clock/">Open Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">Where the U.S. sits in its cycle and what that has meant for stocks.{f" Now: {esc(occ_cell)}." if occ_cell else ""}</span></li>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
@@ -478,6 +481,12 @@ home_body = f"""<style>
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
     page("Tyler Horn · The Imbalance", "Tyler Horn, economics teacher in Tokyo, writing with Claude on things that interest him.", "/", home_body, "/"))
 print("assembled", OUT, sorted(os.listdir(OUT)))
+
+# ---------- 404: served by the Worker for any address that doesn't exist (wrangler.jsonc not_found_handling) ----------
+open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(page("Page not found · Tyler Horn", "This page doesn't exist.", "/404.html",
+    '<main class="wrap" style="padding:clamp(48px,10vw,120px) 0;max-width:640px"><span class="k">404</span><h1>Page not found</h1>'
+    '<p>That address doesn\'t exist, or has moved.</p><p><a href="/">Home</a> · <a href="/blog/">Essays</a> · <a href="/productivity/">AI productivity</a> · '
+    '<a href="/g20/">The Big Economies</a> · <a href="/cycle-clock/">Open Cycle Clock</a></p></main>', "").replace('<link rel="canonical" href="https://theimbalance.net/404.html">\n', ""))
 
 # ---------- sitemap.xml and robots.txt, for search engines: every real page, redirects left out ----------
 _urls = []

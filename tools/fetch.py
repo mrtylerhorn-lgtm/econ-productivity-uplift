@@ -59,7 +59,12 @@ def fred_csv(fid, extra=""):
             return [(o["date"], o["value"]) for o in obs]
         except Exception:
             pass   # fall back to the public CSV below
-    raw, _ = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fid}{extra}")
+    for attempt in range(3):   # FRED sometimes answers 404 or 5xx for a few seconds; try again before giving up
+        try:
+            raw, _ = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fid}{extra}"); break
+        except Exception:
+            if attempt == 2: raise
+            time.sleep(5 * (attempt + 1))
     rows = list(csv.reader(io.StringIO(raw.decode())))
     assert rows and len(rows[0]) == 2, f"unexpected CSV header {rows[:1]}"
     return [(d, v) for d, v in rows[1:] if d]

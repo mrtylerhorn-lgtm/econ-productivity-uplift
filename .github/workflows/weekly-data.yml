@@ -31,7 +31,7 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python3 tools/fetch.py
       - name: Upcoming releases from the BLS and BEA calendars (keeps last week's if a site is down)
-        run: python3 tools/calendar.py || true
+        run: python3 tools/release_calendar.py || true
       - name: G20 vitals data (OECD and BIS; keeps last run's series for a source that fails)
         run: python3 tools/g20_fetch.py || true
       - name: National statistics for Brazil, China and India (keeps the last good figures if a source fails)
