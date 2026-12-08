@@ -1,224 +1,71 @@
 
-===== https://api.worldbank.org/v2/country/USA;CHN;DEU;JPN;IND;GBR;FRA;ITA;CAN;BRA;EUU/indicator/SP.DYN.TFRT.IN?format=json&per_page=20000&date=2015:2025
-status 200 bytes 26734
-[{"page":1,"pages":1,"per_page":20000,"total":121,"sourceid":"2","lastupdated":"2026-11-11"},[{"indicator":{"id":"SP.DYN.TFRT.IN","value":"Fertility rate, total (births per woman)"},"country":{"id":"BR","value":"Brazil"},"countryiso3code":"BRA","date":"2025","value":null,"unit":"","obs_status":"","decimal":1},{"indicator":{"id":"SP.DYN.TFRT.IN","value":"Fertility rate, total (births per woman)"},"country":{"id":"BR","value":"Brazil"},"countryiso3code":"BRA","date":"2024","value":1.614,"unit":"","obs_status":"","decimal":1},{"indicator":{"id":"SP.DYN.TFRT.IN","value":"Fertility rate, total (births per woman)"},"country":{"id":"BR","value":"Brazil"},"countryiso3code":"BRA","date":"2023","value":1.619,"unit":"","obs_status":"","decimal":1},{"indicator":{"id":"SP.DYN.TFRT.IN","value":"Fertilit
-WB latest {"BRA": ["2024", 1.614], "CAN": ["2024", 1.25], "CHN": ["2024", 1.013], "DEU": ["2024", 1.36], "EUU": ["2024", 1.34087000671597], "FRA": ["2024", 1.61], "GBR": ["2024", 1.551], "IND": ["2024", 1.962], "ITA": ["2024", 1.18], "JPN": ["2024", 1.15], "USA": ["2024", 1.6265]}
+===== https://data.cdc.gov/resource/76vv-a7x8.json?$select=topic,topic_subgroup,indicator,count(*)&$group=topic,topic_subgroup,indicator&$limit=200
+status 200 bytes 2821
+[{"topic":"Birth Rates","topic_subgroup":"Age-specific Birth Rates","indicator":"25-29 years","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Teen Birth Rates","indicator":"15-17 years","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Age-specific Birth Rates","indicator":"40-44 years","count":"40"}
+,{"topic":"Birthweight","topic_subgroup":"Low Birthweight Rates","indicator":"Low birthweight (Less than 2,500g)","count":"40"}
+,{"topic":"Source of Payment for the Delivery","topic_subgroup":"Medicaid","indicator":"Medicaid","count":"40"}
+,{"topic":"Method of Delivery","topic_subgroup":"Cesarean Delivery Rates","indicator":"Low-risk Cesarean","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Age-specific Birth Rates","indicator":"30-34 years","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Age-specific Birth Rates","indicator":"45+ years","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Age-specific Birth Rates","indicator":"10-14 years","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Age-specific Birth Rates","indicator":"20-24 years","count":"40"}
+,{"topic":"NICU Admission","topic_subgroup":"NICU Admission Rates","indicator":"NICU Admission","count":"40"}
+,{"topic":"Method of Delivery","topic_subgroup":"Vaginal Birth After Cesarean Delivery Rates","indicator":"Vaginal Birth After Cesarean Delivery","count":"40"}
+,{"topic":"Gestational Age","topic_subgroup":"Term Birth Rates","indicator":"Full term (39-40 weeks)","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Teen Birth Rates","indicator":"18-19 years","count":"40"}
+,{"topic":"Gestational Age","topic_subgroup":"Preterm Birth Rates","indicator":"Total preterm (<37 weeks)","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Teen Birth Rates","indicator":"15-19 years","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Age-specific Birth Rates","indicator":"35-39 years","count":"40"}
+,{"topic":"Method of Delivery","topic_subgroup":"Cesarean Delivery Rates","indicator":"Cesarean","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Age-specific Birth Rates","indicator":"15-19 years","count":"40"}
+,{"topic":"Gestational Age","topic_subgroup":"Term Birth Rates","indicator":"Early term (37-38 weeks)","count":"40"}
+,{"topic":"Gestational Age","topic_subgroup":"Term Birth Rates","indicator":"Late term (41 weeks)","count":"40"}
+,{"topic":"Gestational Age","topic_subgroup":"Preterm Birth Rates","indicator":"Early preterm (<34 weeks)","count":"40"}
+,{"topic":"Birth Rates","topic_subgroup":"Teen Birth Rates","indicator":"10-14 years","count":"40"}
+,{"topic":"Gestational Age","topic_subgroup":"Preterm Birth Rates","indicator":"Late preterm (34-36 weeks)","count":"40"}]
 
-===== https://ourworldindata.org/grapher/fertility-rate-with-projections.csv?v=1&csvType=full&useColumnShortNames=true
-status 200 bytes 1069511
-entity,code,year,fertility_rate__sex_all__age_all__variant_estimates,fertility_rate__sex_all__age_all__variant_medium__projected
-Afghanistan,AFG,1950,7.248,
-Afghanistan,AFG,1951,7.26,
-Afghanistan,AFG,1952,7.26,
-Afghanistan,AFG,1953,7.266,
-Afghanistan,AFG,1954,7.254,
-Afghanistan,AFG,1955,7.262,
-Afghanistan,AFG,1956,7.269,
-Afghanistan,AFG,1957,7.264,
-Afghanistan,AFG,1958,7.269,
-Afghanistan,AFG,1959,
-cols ['entity', 'code', 'year', 'fertility_rate__sex_all__age_all__variant_estimates', 'fertility_rate__sex_all__age_all__variant_medium__projected'] n=39110
-JP first [['Japan', 'JPN', '1950', '3.615', '']] last [['Japan', 'JPN', '2098', '', '1.473'], ['Japan', 'JPN', '2099', '', '1.471'], ['Japan', 'JPN', '2100', '', '1.472']]
-JP sel [['Japan', 'JPN', '2023', '1.208', ''], ['Japan', 'JPN', '2024', '', '1.217'], ['Japan', 'JPN', '2025', '', '1.225'], ['Japan', 'JPN', '2050', '', '1.349']]
 
-===== https://ourworldindata.org/grapher/children-born-per-woman.csv?v=1&csvType=full&useColumnShortNames=true
-status 200 bytes 510131
-entity,code,year,fertility_rate_hist
-Afghanistan,AFG,1950,7.248
-Afghanistan,AFG,1951,7.26
-Afghanistan,AFG,1952,7.26
-Afghanistan,AFG,1953,7.266
-Afghanistan,AFG,1954,7.254
-Afghanistan,AFG,1955,7.262
-Afghanistan,AFG,1956,7.269
-Afghanistan,AFG,1957,7.264
-Afghanistan,AFG,1958,7.269
-Afghanistan,AFG,1959,7.276
-Afghanistan,AFG,1960,7.282
-Afghanistan,AFG,1961,7.284
-Afghanistan,AFG,1962,7.292
-Afghanistan,AF
-cols ['entity', 'code', 'year', 'fertility_rate_hist'] n=19403
-JP first [['Japan', 'JPN', '1947', '4.614']] last [['Japan', 'JPN', '2021', '1.275'], ['Japan', 'JPN', '2022', '1.256'], ['Japan', 'JPN', '2023', '1.208']]
-JP sel [['Japan', 'JPN', '2023', '1.208']]
+===== https://data.cdc.gov/resource/76vv-a7x8.json?$limit=12&$order=year_and_quarter%20DESC&race_ethnicity=All%20races%20and%20origins&topic_subgroup=General%20Fertility%20Rates
+status 200 bytes 2097
+[{"year_and_quarter":"2026 Q2","topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","race_ethnicity":"All races and origins","rate":"52.7","unit":"per 1,000 population","significant":"*"}
+,{"year_and_quarter":"2026 Q1","topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","race_ethnicity":"All races and origins","rate":"53","unit":"per 1,000 population"}
+,{"year_and_quarter":"2025 Q4","topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","race_ethnicity":"All races and origins","rate":"53.3","unit":"per 1,000 population"}
+,{"year_and_quarter":"2025 Q3","topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","race_ethnicity":"All races and origins","rate":"53.6","unit":"per 1,000 population"}
+,{"year_and_quarter":"2025 Q2","topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","race_ethnicity":"All races and origins","rate":"53.7","unit":"per 1,000 population"}
+,{"year_and_quarter":"2025 Q1","topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","race_ethnicity":"All races and origins","rate":"54.5","unit":"per 1,000 population"}
+,{"year_and_quarter":"2024 Q4","topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","race_ethnicity":"All races and origins","rate":"54.6","unit":"per 1,000 population"}
+,{"year_and_quarter":"2024 Q3","topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","race_ethnicity":"All races and origins","rate":"54.6","unit":"per 1,000 population"}
+,{"year_and_quarter":"2024 Q2","topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","race_ethnicity":"All races and origins","rate":"53.9","unit":"per 1,000 population"}
+,{"year_and_quarter":"2024 Q1","topic":"Birth Rates","topic_subgroup":"General Fertility Rates","indicator":"15-44 years","race_ethnicity":"All races and origins","rate":"54.6","unit":"per 1,000 population"}]
 
-===== https://ourworldindata.org/grapher/number-of-births-per-year.csv?v=1&csvType=full&useColumnShortNames=true
-status 200 bytes 1081395
-entity,code,year,births__sex_all__age_all__variant_estimates,births__sex_all__age_all__variant_medium__projected
-Afghanistan,AFG,1950,383985,
-Afghanistan,AFG,1951,391002,
-Afghanistan,AFG,1952,397663,
-Afghanistan,AFG,1953,404666,
-Afghanistan,AFG,1954,410428,
-Afghanistan,AFG,1955,417650,
-Afghanistan,AFG,1956,425071,
-Afghanistan,AFG,1957,432044,
-Afghanistan,AFG,1958,439867,
-Afghanistan,AFG,1959,44751
-cols ['entity', 'code', 'year', 'births__sex_all__age_all__variant_estimates', 'births__sex_all__age_all__variant_medium__projected'] n=39110
-JP first [['Japan', 'JPN', '1950', '2461534', '']] last [['Japan', 'JPN', '2098', '', '560354'], ['Japan', 'JPN', '2099', '', '558423'], ['Japan', 'JPN', '2100', '', '558209']]
-JP sel [['Japan', 'JPN', '2023', '749884', ''], ['Japan', 'JPN', '2024', '', '750570'], ['Japan', 'JPN', '2025', '', '748163'], ['Japan', 'JPN', '2050', '', '727944']]
 
-===== https://ourworldindata.org/grapher/period-average-age-of-mothers.csv?v=1&csvType=full&useColumnShortNames=true
-status 200 bytes 514408
-entity,code,year,mean_age_childbearing_hist
-Afghanistan,AFG,1950,29.226
-Afghanistan,AFG,1951,29.239
-Afghanistan,AFG,1952,29.251
-Afghanistan,AFG,1953,29.264
-Afghanistan,AFG,1954,29.277
-Afghanistan,AFG,1955,29.29
-Afghanistan,AFG,1956,29.303
-Afghanistan,AFG,1957,29.317
-Afghanistan,AFG,1958,29.331
-Afghanistan,AFG,1959,29.345
-Afghanistan,AFG,1960,29.359
-Afghanistan,AFG,1961,29.374
-Afghanistan,AFG,1962,
-cols ['entity', 'code', 'year', 'mean_age_childbearing_hist'] n=18959
-JP first [['Japan', 'JPN', '1947', '30.47']] last [['Japan', 'JPN', '2021', '31.779'], ['Japan', 'JPN', '2022', '31.864'], ['Japan', 'JPN', '2023', '31.915']]
-JP sel [['Japan', 'JPN', '2023', '31.915']]
-
-===== https://ourworldindata.org/grapher/births-and-deaths-projected-to-2100.csv?v=1&csvType=full&useColumnShortNames=true
-status 200 bytes 1373069
-entity,code,year,deaths__sex_all__age_all__variant_estimates,deaths__sex_all__age_all__variant_medium__projected,births__sex_all__age_all__variant_estimates,births__sex_all__age_all__variant_medium__projected
-Afghanistan,AFG,1950,290972,,383985,
-Afghanistan,AFG,1951,288752,,391002,
-Afghanistan,AFG,1952,288059,,397663,
-Afghanistan,AFG,1953,287712,,404666,
-Afghanistan,AFG,1954,289189,,410428,
-Afghan
-cols ['entity', 'code', 'year', 'deaths__sex_all__age_all__variant_estimates', 'deaths__sex_all__age_all__variant_medium__projected', 'births__sex_all__age_all__variant_estimates', 'births__sex_all__age_all__variant_medium__projected'] n=39563
-JP first [['Japan', 'JPN', '1950', '943059', '', '2461534', '']] last [['Japan', 'JPN', '2098', '', '1018553', '', '560354'], ['Japan', 'JPN', '2099', '', '1018696', '', '558423'], ['Japan', 'JPN', '2100', '', '1016915', '', '558209']]
-JP sel [['Japan', 'JPN', '2023', '1524431', '', '749884', ''], ['Japan', 'JPN', '2024', '', '1540205', '', '750570'], ['Japan', 'JPN', '2025', '', '1551589', '', '748163'], ['Japan', 'JPN', '2050', '', '1518396', '', '727944']]
-
-===== https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?format=JSON&lang=EN&indic_de=TOTFERRT&geo=DE&geo=FR&geo=IT&geo=EU27_2020&sinceTimePeriod=2018
-status 200 bytes 3477
-{"version":"2.0","class":"dataset","label":"Fertility indicators","source":"ESTAT","updated":"2026-11-26T11:00:00+0100","value":{"7":1.57,"8":1.54,"9":1.53,"10":1.58,"11":1.46,"12":1.39,"13":1.36,"0":1.54,"1":1.53,"2":1.51,"3":1.53,"14":1.87,"15":1.86,"16":1.82,"17":1.83,"18":1.78,"19":1.66,"20":1.6
-dims {"freq": ["A"], "indic_de": ["TOTFERRT"], "geo": ["EU27_2020", "DE", "FR", "IT"], "time": ["2018", "2019", "2020", "2021", "2022", "2023", "2024"]}
-updated 2026-11-26T11:00:00+0100 nvals 25
-
-===== https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_fmonth?format=JSON&lang=EN&geo=DE&geo=FR&geo=IT&sinceTimePeriod=2024-01
-status 200 bytes 3826
-{"version":"2.0","class":"dataset","label":"Live births (total) by month","source":"ESTAT","updated":"2026-11-26T11:00:00+0100","value":{"7":54183,"8":56256,"9":54877,"10":32797,"11":30794,"13":48983,"14":52845,"15":49308,"16":29329,"17":26293,"19":53342,"20":54787,"21":53633,"22":30162,"23":28135,"
-dims {"freq": ["A"], "unit": ["NR"], "month": ["TOTAL", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12", "UNK"], "geo": ["DE", "FR", "IT"], "time": ["2024", "2025"]}
-updated 2026-11-26T11:00:00+0100 nvals 55
-
-===== https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_gind?format=JSON&lang=EN&indic_de=LBIRTH&geo=DE&geo=FR&geo=IT&sinceTimePeriod=2020
-status 200 bytes 2912
-{"version":"2.0","class":"dataset","label":"Population change - Demographic balance and crude rates at national level","source":"ESTAT","updated":"2026-11-26T11:00:00+0100","value":{"0":773144,"1":795492,"2":738819,"3":692989,"4":677117,"5":654241,"7":735775,"8":742602,"9":726533,"10":678333,"11":66
-dims {"freq": ["A"], "indic_de": ["LBIRTH"], "geo": ["DE", "FR", "IT"], "time": ["2020", "2021", "2022", "2023", "2024", "2025", "2026"]}
-updated 2026-11-26T11:00:00+0100 nvals 18
-
-===== https://data.cdc.gov/resource/76vv-a7x8.json?$limit=5&$order=year_and_quarter%20DESC&topic=Fertility%20Rate
+===== https://data.cdc.gov/resource/76vv-a7x8.json?$limit=12&$order=year_and_quarter%20DESC&race_ethnicity=All%20races%20and%20origins&indicator=Total%20Fertility%20Rate
 status 200 bytes 3
 []
 
 
-===== https://data.cdc.gov/resource/76vv-a7x8.json?$limit=3&$order=year_and_quarter%20DESC
-status 200 bytes 621
-[{"year_and_quarter":"2026 Q2","topic":"Birth Rates","topic_subgroup":"Teen Birth Rates","indicator":"10-14 years","race_ethnicity":"All races and origins","rate":"0.1","unit":"per 1,000 population","significant":"*"}
-,{"year_and_quarter":"2026 Q2","topic":"Birth Rates","topic_subgroup":"Teen Birth Rates","indicator":"10-14 years","race_ethnicity":"Hispanic","rate":"0.2","unit":"per 1,000 population","significant":"*"}
-,{"year_and_quarter":"2026 Q2","topic":"Birth Rates","topic_subgroup":"Teen Birth Rates","indicator":"10-14 years","race_ethnicity":"Non-Hispanic Black","rate":"0.3","unit":"per 1,000 population"}]
-
-
-===== https://data.cdc.gov/api/views/76vv-a7x8.json
-status 200 bytes 14002
-{
-  "id" : "76vv-a7x8",
-  "name" : "NCHS - VSRR Quarterly provisional estimates for selected birth indicators",
-  "assetType" : "dataset",
-  "attribution" : "NCHS/DVS",
-  "attributionLink" : "http://www.cdc.gov/nchs/nvss/vsrr/natality-dashboard.htm",
-  "averageRating" : 0,
-  "category" : "National Center for Health Statistics",
-  "createdAt" : 1470242282,
-  "description" : "Provisional estimates of selected reproductive indicators. Estimates are presented for: general fertility rates, age-specific birth rates, total and low risk cesarean delivery rates, preterm birth rates and other gestational age categories.",
-  "diciBackend" : false,
-  "displayType" : "table",
-  "downloadCount" : 23275,
-  "hideFromCatalog" : false,
-  "hideFromDataJson" : false,
-  "licenseId" : "USGOV_WORKS",
-  "locked" : false,
-  "newBackend" : true,
-  "numberOfComments" : 0,
-  "oid" : 38178335,
-  "provenance" : "official",
-  "publicationAppendEnabled" : false,
-  "publicationDate" : 1644382616,
-  "publicationGroup" : 12300518,
-  "publicationStage" : "published",
-  "rowsUpdatedAt" : 1789653327,
-  "rowsUpdatedBy" : "ezcu-rt7b",
-  "tableId" : 18588960,
-  "totalTimesRated" : 0,
-  "viewCount" : 31651,
-  "viewLastModified" : 1790117903,
-  "viewType" : "tabular",
-  "approvals" : [ {
-    "reviewedAt" : 1533055019,
-    "reviewedAutomatically" : true,
-    "state" : "approved",
-    "submissionId" : 4423283,
-    "submissionObject" : "public_audience_request",
-    "submissionOutcome" : "change_audience",
-    "submitted
-
-===== https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/birthsinenglandandwalesbirthregistrations
-status 200 bytes 48843
-<!DOCTYPE html>
-<html lang="en" xml:lang="en">
-  <head>
-    <title>
-      
-        Births in England and Wales: birth registrations
-      - Office for National Statistics
-    </title>
-
-    
-      <meta name="description" content="Annual live births, stillbirths, maternities, and fertility rates in England and Wales by factors including registration, place of birth, and deprivation.">
-    
-
-    <meta charset="utf-8">
-    <meta content="width=device-width,initial-scale=1.0,user-scalable=1" name="viewport">
-    <meta name="format-detection" content="telephone=no">
-    <meta name="theme-color" con
-
-===== https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/geppo/s_m/index.html
-ERR <HTTPError 404: 'Not Found'>
+===== https://www.imf.org/external/datamapper/api/v1/NGDPD/USA/CHN/DEU/JPN/IND/GBR/FRA/ITA/CAN/BRA?periods=2025,2026
+ERR <HTTPError 403: 'Forbidden'>
 
 ===== https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods
-ERR <HTTPError 405: 'Method Not Allowed'>
+status 200 bytes 2639
+[{"status":"SUCCESS","object":{"responseStatusCode":0,"productId":18100006,"coordinate":"1.1.0.0.0.0.0.0.0.0","vectorId":41690914,"vectorDataPoint":[{"refPer":"2026-08-01","refPer2":"","refPerRaw":"2026-08-01","refPerRaw2":"","value":169.4,"decimals":1,"scalarFactorCode":0,"symbolCode":0,"statusCode":0,"securityLevelCode":0,"releaseTime":"2026-10-19T08:30","frequencyCode":6},{"refPer":"2026-09-01","refPer2":"","refPerRaw":"2026-09-01","refPerRaw2":"","value":170.0,"decimals":1,"scalarFactorCode":0,"symbolCode":0,"statusCode":0,"securityLevelCode":0,"releaseTime":"2026-11-16T08:30","frequencyCode":6},{"refPer":"2026-10-01","refPer2":"","refPerRaw":"2026-10-01","refPerRaw2":"","value":170.3,"decimals":1,"scalarFactorCode":0,"symbolCode":0,"statusCode":0,"securityLevelCode":0,"releaseTime":"2026-11-16T08:30","frequencyCode":6}]}},{"status":"SUCCESS","object":{"responseStatusCode":0,"productId":18100256,"coordinate":"1.1.0.0.0.0.0.0.0.0","vectorId":108785713,"vectorDataPoint":[{"refPer":"2026-08-01","refPer2":"","refPerRaw":"2026-08-01","refPerRaw2":"","value":2.6,"decimals":1,"scalarFactorCode":0,"symbolCode":0,"statusCode":0,"securityLevelCode":0,"releaseTime":"2026-11-16T08:30","frequencyCode":6},{"refPer":"2026-09-01","refPer2":"","refPerRaw":"2026-09-01","refPerRaw2":"","value":2.4,"decimals":1,"scalarFactorCode":0,"symbolCode":0,"statusCode":0,"securityLevelCode":0,"releaseTime":"2026-11-16T08:30","frequencyCode":6},{"refPer":"2026-10-01","refPer2":"","refPerRaw":"2026-10-01","refPerRaw2":"","value":2.5,"decimals":1,"scalarFactorCode":0,"symbolCode":0,"statusCode":0,"securityLevelCode":0,"releaseTime":"2026-11-16T08:30","frequencyCode":6}]}},{"status":"SUCCESS","object":{"responseStatusCode":0,"productId":18100256,"coordinate":"1.2.0.0.0.0.0.0.0.0","vectorId":108785714,"vectorDataPoint":[{"refPer":"2026-08-01","refPer2":"","refPerRaw":"2026-08-01","refPerRaw2":"","value":2.0,"decimals":1,"scalarFactorCode":0,"symbolCode":0,"statusCode":0,"securityLevelCode":0,"releaseTime":"2026-11-16T08:30","frequencyCode":6},{"refPer":"2026-09-01","refPer2":"","refPerRaw":"2026-09-01","refPerRaw2":"","value":2.0,"decimals":1,"scalarFactorCode":0,"symbolCode":0,"statusCode":0,"securityLevelCode":0,"releaseTime":"2026-11-16T08:30","frequencyCode":6},{"refPer":"2026-10-01","refPer2":"","refPerRaw":"2026-10-01","refPerRaw2":"","value":2.0,"decimals":1,"scalarFactorCode":0,"symbolCode":0,"statusCode":0,"securityLevelCode":0,"releaseTime":"2026-11-16T08:30","frequencyCode":6}]}},{"status":"FAILED","object":{"responseStatusCode":3,"productId":0,"coordinate":".........","vectorId":41690926,"vectorDataPoint":[]}}]
 
-===== https://www150.statcan.gc.ca/t1/tbl1/en/dtl!downloadDbLoadingData-nonTraduit.action?pid=1310041801&latestN=5&startDate=&endDate=&csvLocale=en&selectedMembers=%5B%5B1%5D%2C%5B1%5D%2C%5B1%5D%5D&checkedLevels=
-status 200 bytes 163
-﻿"REF_DATE","GEO","DGUID","Characteristics","UOM","UOM_ID","SCALAR_FACTOR","SCALAR_ID","VECTOR","COORDINATE","VALUE","STATUS","SYMBOL","TERMINATED","DECIMALS"
+===== https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_fmonth?format=JSON&lang=EN&geo=DE&geo=FR&geo=IT&sinceTimePeriod=2025
+status 200 bytes 3338
+{"version":"2.0","class":"dataset","label":"Live births (total) by month","source":"ESTAT","updated":"2026-11-26T11:00:00+0100","value":{"3":54183,"4":54877,"5":30794,"6":48983,"7":49308,"8":26293,"9"
+{"freq": {"A": 0}, "unit": {"NR": 0}, "month": {"TOTAL": 0, "M01": 1, "M02": 2, "M03": 3, "M04": 4, "M05": 5, "M06": 6, "M07": 7, "M08": 8, "M09": 9, "M10": 10, "M11": 11, "M12": 12, "UNK": 13}, "geo": {"DE": 0, "FR": 1, "IT": 2}, "time": {"2025": 0}}
+{"3": 54183, "4": 54877, "5": 30794, "6": 48983, "7": 49308, "8": 26293, "9": 53342, "10": 53633, "11": 28135, "12": 51964, "13": 51732, "14": 25809, "15": 54642, "16": 53898, "17": 27137, "18": 53884, "19": 54281, "20": 28158, "21": 59101, "22": 57274, "23": 31959, "24": 59274, "25": 55452, "26": 31446, "28": 53537, "31": 55204}
 
+===== https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_gind?format=JSON&lang=EN&indic_de=LBIRTH&geo=DE&geo=FR&geo=IT&sinceTimePeriod=2023
+status 200 bytes 2736
+{"version":"2.0","class":"dataset","label":"Population change - Demographic balance and crude rates at national level","source":"ESTAT","updated":"2026-11-26T11:00:00+0100","value":{"0":692989,"1":677
+{"freq": {"A": 0}, "indic_de": {"LBIRTH": 0}, "geo": {"DE": 0, "FR": 1, "IT": 2}, "time": {"2023": 0, "2024": 1, "2025": 2, "2026": 3}}
+{"0": 692989, "1": 677117, "2": 654241, "4": 678333, "5": 661236, "6": 644343, "8": 379890, "9": 369944, "10": 355435}
 
-
-
-===== https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/000436391?lastNObservations=6
-status 200 bytes 2351
-<?xml version='1.0' encoding='UTF-8'?><message:StructureSpecificData xmlns:ss="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/structurespecific" xmlns:footer="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message/footer" xmlns:ns1="urn:sdmx:org.sdmx.infomodel.datastructure.Dataflow=FR1:SERIES_BDM(1.0):ObsLevelDim:TIME_PERIOD" xmlns:message="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message" xmlns:common="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xml="http://www.w3.org/XML/1998/namespace"><message:Header><message:ID>SERIES_BDM_1796691071658</message:ID><message:Test>false</message:Test><message:Prepared>2026-12-08T01:51:11</message:Prepared><message:Sender id="FR1"><common:Name xml:lang="fr">Institut national de la statistique et des études économiques</common:Name></message:Sender><message:Str
-
-===== https://www-genesis.destatis.de/genesisWS/rest/2020/data/tablefile?username=GAST&password=GAST&name=12612-0002&format=ffcsv&startyear=2025
-status 200 bytes 2506
-<!doctype html>
-<html lang="de">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, user-scalable=yes" />
-    <meta name="theme-color" content="#000000" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="
-      default-src 'none';
-      base-uri 'none';
-      object-src 'none';
-      font-src 'self';
-      script-src 'self' https://code.highcharts.com/12.5.0/lib/jspdf.js https://code.highcharts.com/12.5.0/lib/svg2pdf.js;
-      style-src 'self' 'sha256-IO+Y1yEBEpZphZrJXe5us6Rbf6kFWpmO1AwABrsU7rA=' 'sha256-1y5QuuM0ntDrCXrvhcsMpVtTYJn5
-
-===== https://population.un.org/dataportalapi/api/v1/data/indicators/19/locations/392/start/2023/end/2026
-ERR <HTTPError 401: 'Unauthorized'>
+===== https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/000436391?lastNObservations=4
+status 200 bytes 2153
+<?xml version='1.0' encoding='UTF-8'?><message:StructureSpecificData xmlns:ss="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/structurespecific" xmlns:footer="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message/footer" xmlns:ns1="urn:sdmx:org.sdmx.infomodel.datastructure.Dataflow=FR1:SERIES_BDM(1.0):ObsLevelDim:TIME_PERIOD" xmlns:message="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message" xmlns:common="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xml="http://www.w3.org/XML/1998/namespace"><message:Header><message:ID>SERIES_BDM_1796691136597</message:ID><message:Test>false</message:Test><message:Prepared>2026-12-08T01:52:16</message:Prepared><message:Sender id="FR1"><common:Name xml:lang="fr">Institut national de la statistique et des études économiques</common:Name></message:Sender><message:Structure structureID="FR1_SERIES_BDM_1_0" namespace="urn:sdmx:org.sdmx.infomodel.datastructure.Dataflow=FR1:SERIES_BDM(1.0):ObsLevelDim:TIME_PERIOD" dimensionAtObservation="TIME_PERIOD"><common:StructureUsage><Ref agencyID="FR1" id="SERIES_BDM" version="1.0"/></common:StructureUsage></message:Structure><message:Source xml:lang="fr">Banque de données macro-économiques</message:Source></message:Header><message:DataSet ss:dataScope="DataStructure" xsi:type="ns1:DataSetType" ss:structureRef="FR1_SERIES_BDM_1_0"><Series IDBANK="000436391" FREQ="M" TITLE_FR="Démographie - Nombre de naissances vivantes
