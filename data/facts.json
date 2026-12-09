@@ -11104,10 +11104,32 @@
    "effMaxQ0419": 10.7
   }
  },
+ "measure": {
+  "last": "2026Q3",
+  "n": 11,
+  "now": 2.58,
+  "trend": 1.56,
+  "excess": 1.0,
+  "lo90": -0.1,
+  "hi90": 2.2,
+  "levelGap": 2.8,
+  "parts": {
+   "total": 1.1,
+   "util": 0.99,
+   "capital": 0.43,
+   "itcap": 0.13,
+   "othcap": 0.3,
+   "labor": 0.0,
+   "eff": -0.31,
+   "effLo": -1.6,
+   "effHi": 1.0,
+   "last": "2026Q3"
+  }
+ },
  "weekly": {
   "head": "New data in the past week, same answer.",
   "body": "New in the past week: BLS productivity report.",
-  "next": "Next: GDP, third estimate for Q3 2026, with GDP by industry (BEA) on Dec 23 (aI users vs hands-on industries (GDP by industry); investment revisions).",
+  "next": "Next: GDP, third estimate for Q3 2026, with GDP by industry (BEA) on Dec 23 (AI users vs hands-on industries (GDP by industry); investment revisions).",
   "moved": [],
   "new": [
    "BLS productivity report"

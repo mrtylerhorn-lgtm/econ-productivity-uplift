@@ -1,6 +1,6 @@
 # Econ Productivity Uplift
 
-A tracker for one question: **is AI lifting U.S. productivity?** The page opens with the answer and a one-line thesis written by the page from the tests, a five-stage pipeline, then three numbered reasons (pace, working smarter, AI users vs hands-on industries), each with one chart, and what would change the answer. The weekly note and the fine print (case each way, claims check, every test, rules) sit below. Layout redesigned 2026-12-07; verdict rules unchanged.
+A tracker for one question: **is AI lifting U.S. productivity?** Since 2026-12-08 the page leads with a measurement, not a verdict: Tyler's dated take (`stance` in `data/editorial.json`), how many points a year faster output per hour has grown since end-2023 than in 2004–19 (with a 90% range), and where the extra comes from in the SF Fed's growth accounting (`measure` in `data/facts.json`). The three formal tests, the pipeline and the verdict sit in the fine print with their rules unchanged.
 
 ## How it updates
 Everything runs on GitHub; there is no hand-written weekly commentary.

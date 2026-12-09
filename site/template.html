@@ -87,6 +87,19 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;text-wrap:balance}
 .cal td{padding:7px 0;border-bottom:1px dotted var(--line);vertical-align:top}
 .cal td:first-child{font:500 13px/1.6 var(--mono);color:var(--mut);white-space:nowrap;padding-right:16px;width:1%}
 .cal td span{display:block;font-size:14px;color:var(--mut);font-style:italic}
+/* the measurement */
+.take{margin:22px auto 0;max-width:36em;padding:14px 18px 15px;border-left:3px solid var(--red);background:var(--soft);text-align:left;font:400 clamp(1.08rem,2.6vw,1.22rem)/1.55 var(--serif)}
+.take p{margin:0}.take cite{display:block;margin-top:8px;font:600 14px/1.2 var(--serif);font-style:normal;font-variant-caps:all-small-caps;letter-spacing:.08em;color:var(--mut)}
+.meas{margin:28px 0 6px}.meas .mk{font:600 14px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;color:var(--mut)}
+.meas .v{margin:6px 0 4px;font-variant-numeric:lining-nums}
+.meas .v small{display:block;font:400 clamp(1rem,2.6vw,1.15rem)/1.3 var(--serif);font-style:italic;color:var(--mut);letter-spacing:0;margin-top:6px}
+.meas .vl{font-size:16px;color:var(--mut);margin:6px auto 0;max-width:34em}
+.from{margin-top:clamp(34px,5vw,50px)}.from p{margin:12px 0 4px}
+.flip{list-style:none;margin:10px 0 0;padding:0}.flip li{padding:10px 0 12px 26px;border-bottom:1px dotted var(--line);position:relative}
+.flip li::before{content:"◇";position:absolute;left:2px;top:10px;color:var(--red)}
+summary span b{font-weight:600;font-style:normal;color:var(--red)}
+#tests .dbody .score3{margin:4px 0 22px;max-width:none}
+#tests .rsn{margin-top:22px}
 /* weekly note */
 .note-w{margin-top:clamp(40px,6vw,56px);padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--red)}
 .note-w .k{display:block;margin-bottom:6px}.note-w p{margin:0 0 10px}.note-w p:last-child{margin:0;font-size:16px;color:var(--mut)}
@@ -130,28 +143,29 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offse
 <header class="ans">
   <span class="k">Live tracker · updated daily</span>
   <h1>Is AI lifting U.S. productivity?</h1>
-  <p class="v" id="verdict"></p>
+  <blockquote class="take" id="take"></blockquote>
+  <div class="meas"><span class="mk">The measurement</span><p class="v" id="excess"></p><p class="vl" id="excessL"></p></div>
   <p class="thesis" id="thesis"></p>
-  <div class="score3" id="score3"></div>
   <p class="asof" id="asof"></p>
 </header>
 
-<section class="pipe" aria-labelledby="pipe-h"><p class="cap" id="pipe-h"></p><div class="stg" id="stages"></div></section>
-
-<section class="why" aria-labelledby="why-h">
-  <h2 class="sec-h" id="why-h">Why: three tests, scored against chance</h2>
-  <div id="reasons"></div>
-</section>
-
-<section class="chg" aria-labelledby="chg-h">
-  <h2 class="sec-h" id="chg-h">What would change the answer</h2>
-  <ul id="flip"></ul>
-  <table class="cal" id="cal"></table>
+<section class="from" aria-labelledby="from-h">
+  <h2 class="sec-h" id="from-h">Where the extra growth comes from</h2>
+  <p id="fromP"></p>
+  <div id="fromCh"></div>
 </section>
 
 <section class="note-w" aria-label="This week"><span class="k">This week</span><p class="hl" id="headline"></p><p id="bottom"></p><p id="changed"></p></section>
+<section class="chg" aria-label="Next data"><table class="cal" id="cal"></table></section>
 
 <section class="fine" aria-label="Fine print">
+  <details id="tests"><summary>The formal tests <span>three tests scored against chance; verdict: <b id="verdict"></b></span></summary><div class="dbody">
+    <div class="score3" id="score3"></div>
+    <section class="pipe" aria-labelledby="pipe-h"><p class="cap" id="pipe-h"></p><div class="stg" id="stages"></div></section>
+    <div id="reasons"></div>
+    <h3 class="sec-h">What would change the verdict</h3>
+    <ul class="flip" id="flip"></ul>
+  </div></details>
   <details><summary>The strongest case each way <span>argue with it</span></summary><div class="dbody"><p class="wr" id="wr1"></p><div class="cases"><div><h3>AI is already lifting productivity</h3><ol id="caseFor"></ol></div><div><h3>Not yet, or not AI</h3><ol id="caseAgainst"></ol></div></div></div></details>
   <details><summary>Claims check <span>what others say, scored</span></summary><div class="dbody"><p class="wr" id="wr2"></p><div id="claims"></div></div></details>
   <details><summary>Every test and reading <span>jobs, pay, investment, more</span></summary><div class="dbody" id="score"></div></details>
@@ -175,20 +189,30 @@ const pm = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
 const L = X.outLeans;                  // pace / efficiency / industries: for | mixed | against
 const nfb = X.nfb, sf = X.sf, SE = X.sectors, K = X.charts, W = K.watch, st = Object.fromEntries(X.stages.map(s => [s.key, s]));
 
-/* ---------- the answer: verdict and a thesis the page writes from the test results ---------- */
-$('verdict').textContent = X.verdict + '.';
-const inputsOn = st.adopt.status !== 'Early' && st.money.status !== 'Flat';
-const t1 = inputsOn
-  ? `The inputs have arrived: about ${Math.round(D.derived.adopt.ai_use_work.now)}% of workers use AI, and business investment in tech equals ${X.money.ratio.toFixed(1)}% of payroll${st.money.status === 'Surging' ? ', a record' : ''}.`
-  : `AI use and tech spending are still building.`;
-const t2 = {for: 'Output per hour is growing clearly faster than its old trend,',
-            mixed: 'Output per hour is growing faster than its old trend,',
-            against: "Output per hour isn't growing faster than its old trend,"}[L.pace];
-const t3 = {for: 'and the gain comes from working smarter, the mark AI would leave.',
-            mixed: L.pace === 'against' ? 'though there are hints of working smarter.' : 'but only hints of it come from working smarter, the mark AI would leave.',
-            against: L.pace === 'against' ? 'and there is no sign of people working smarter.' : 'but the gain comes from more equipment and harder work, not from working smarter, which is the mark AI would leave.'}[L.efficiency];
-$('thesis').textContent = `${t1} ${t2} ${t3}`;
-$('asof').textContent = `Data as of ${dLong(D.asOf)} · updated every morning. Every number is computed from official data by fixed rules; a test counts as clear when chance would explain it 5% of the time or less.`;
+/* ---------- the measurement: how much faster, and where the extra comes from ---------- */
+$('verdict').textContent = X.verdict;
+const ST = C.stance;
+if (ST && ST.text) $('take').innerHTML = `<p>${esc(ST.text)}</p><cite>${esc(ST.by || 'Tyler')}'s take · ${dLong(ST.date)}</cite>`;
+else $('take').remove();
+const M = X.measure || {}, P = M.parts || {};
+$('excess').innerHTML = `${pm(M.excess)} pts<small>a year faster growth in output per hour than in 2004–19</small>`;
+$('excessL').textContent = `Output per hour has grown ${M.now.toFixed(1)}% a year since the end of 2023, against ${M.trend.toFixed(1)}% in 2004–19 (nonfarm business, BLS, through ${qLab(M.last)}). Given how noisy quarterly data are, the extra is likely between ${pm(M.lo90)} and ${pm(M.hi90)} points. It leaves output per hour ${f1(M.levelGap)}% above where the old trend would have put it.`;
+if (P.total != null) {
+  const src = [['working people and machines harder', P.util], ['more equipment per worker', P.capital], ['better-skilled workers', P.labor], ['working smarter', P.eff]];
+  const top = src.slice().sort((a, b) => b[1] - a[1])[0];
+  const effTxt = P.eff >= 0.1 ? `adds ${f1(P.eff)} points.` : P.eff <= -0.1 ? `is running ${f1(-P.eff)} points below its old pace.` : 'is running at its old pace.';
+  $('thesis').textContent = top[0] === 'working smarter'
+    ? `Most of the extra comes from working smarter, the mark AI would leave.`
+    : `Most of the extra comes from ${top[0]}. Working smarter, the mark AI would leave, ${effTxt}`;
+  $('fromP').textContent = `Growth in output per hour since the end of 2023 minus its 2004–19 pace, split by the SF Fed's growth accounting through ${qLab(P.last)}. Working harder fades when the economy cools; more equipment is a lasting gain, and some of it is AI spending. Working smarter is underlying efficiency, the part AI would have to deliver on its own. It is noisy: the likely range is ${pm(P.effLo)} to ${pm(P.effHi)} points. The SF Fed measures output per hour slightly differently from the BLS, so its total (${pm(P.total)}) differs a little from the headline.`;
+  $('fromCh').innerHTML = `<div class="ch"><p class="ct">Extra growth since 2023 vs 2004–19, points a year</p>${bars([
+    {l: 'Working harder', sub: 'hot economy; fades', v: P.util, c: 'var(--g3)'},
+    {l: 'More equipment', sub: P.itcap != null ? `tech ${pm(P.itcap)}, other ${pm(P.othcap)}` : '', v: P.capital, c: 'var(--ink)'},
+    {l: 'Better-skilled workers', v: P.labor, c: 'var(--g2)'},
+    {l: 'Working smarter', sub: 'where AI would show', v: P.eff, c: 'var(--red)', hi_: 1},
+    {l: 'Total', v: P.total, c: 'var(--g1)', hi_: 1}])}</div>`;
+} else { $('thesis').remove(); document.querySelector('.from').remove(); }
+$('asof').textContent = `Data as of ${dLong(D.asOf)} · updated every morning. Every number is computed from official data by fixed rules.`;
 
 /* ---------- the pipeline ---------- */
 const order = ['adopt', 'money', 'output', 'work', 'gains'];
@@ -309,7 +333,7 @@ $('srcTbl').innerHTML = '<tr><th>Series</th><th>Source ID</th><th>Data through</
 }).join('');
 $('vint').textContent = D.tfp.vintage;
 const AW = X.adopt.ai_use_work;
-$('foot').textContent = `By Tyler Horn with Claude. Every number and the weekly note are computed by fixed rules; nothing is typed in by hand. Data through: output per hour ${qLab(nfb.last)}; efficiency ${qLab(sf.lastQ)}; industries ${qLab(SE.last)}; investment ${qLab(K.capex.last)}${AW && AW.date ? `; AI use ${MON[+AW.date.slice(5,7)-1]} ${AW.date.slice(0,4)}` : ''}.`;
+$('foot').textContent = `By Tyler Horn with Claude. Every number and the weekly note are computed by fixed rules. Only Tyler's take, the case each way and the claims check are written by hand, and each is dated. Data through: output per hour ${qLab(nfb.last)}; efficiency ${qLab(sf.lastQ)}; industries ${qLab(SE.last)}; investment ${qLab(K.capex.last)}${AW && AW.date ? `; AI use ${MON[+AW.date.slice(5,7)-1]} ${AW.date.slice(0,4)}` : ''}.`;
 }
 </script>
 </body></html>
