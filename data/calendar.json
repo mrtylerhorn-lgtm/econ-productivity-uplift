@@ -1,11 +1,6 @@
 {
- "asOf": "2026-12-08",
+ "asOf": "2026-12-09",
  "rows": [
-  [
-   "2026-12-08",
-   "Productivity and Costs (BLS)",
-   "Output per hour, both measures; labor share"
-  ],
   [
    "2027-01-28",
    "GDP, advance estimate for Q4 2026 (BEA)",
@@ -48,7 +43,7 @@
   ]
  ],
  "notes": [
-  "BLS: 1 upcoming",
+  "BLS: not read (no upcoming releases found in the file); kept 0 rows from last week",
   "BEA: 8 upcoming"
  ]
 }

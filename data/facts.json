@@ -2,17 +2,17 @@
  "nfb": {
   "last": "2026Q3",
   "n": 11,
-  "now": 2.46,
+  "now": 2.58,
   "trend": 1.56,
-  "yoy": 2.06,
+  "yoy": 2.39,
   "yoyPrev": 2.66,
-  "since2019": 2.22,
-  "since2022": 2.73,
-  "last4": 2.06,
-  "z": 1.27,
-  "chance": 10,
+  "since2019": 2.27,
+  "since2022": 2.82,
+  "last4": 2.39,
+  "z": 1.44,
+  "chance": 7,
   "se": 0.71,
-  "shareFaster": 14.8,
+  "shareFaster": 11.1,
   "w0419": [
    1.35,
    1.7,
@@ -96,106 +96,104 @@
   "min9703": 2.71
  },
  "nfc": {
-  "last": "2026Q2",
-  "n": 10,
-  "now": 2.55,
+  "last": "2026Q3",
+  "n": 11,
+  "now": 3.14,
   "trend": 1.36,
-  "yoy": 3.65,
-  "yoyPrev": 2.19,
-  "since2019": 2.42,
-  "since2022": 2.64,
-  "last4": 3.65,
-  "z": 0.93,
-  "chance": 18,
-  "se": 1.28,
-  "shareFaster": 5.5,
+  "yoy": 4.95,
+  "yoyPrev": 2.78,
+  "since2019": 2.66,
+  "since2022": 3.06,
+  "last4": 4.95,
+  "z": 1.46,
+  "chance": 7,
+  "se": 1.22,
+  "shareFaster": 0.0,
   "w0419": [
-   2.24,
-   2.35,
-   1.95,
-   1.59,
-   1.73,
-   0.72,
-   0.87,
+   2.44,
+   2.23,
+   1.88,
+   1.38,
    1.11,
-   0.5,
-   1.22,
-   0.97,
-   -0.58,
-   0.36,
-   1.02,
-   2.14,
-   2.81,
-   2.32,
-   2.9,
-   2.13,
-   1.32,
-   2.04,
-   3.07,
-   1.83,
-   1.69,
-   0.82,
-   -0.03,
-   0.53,
-   0.37,
-   1.06,
-   0.47,
-   0.32,
-   0.59,
-   0.89,
+   1.04,
    0.67,
-   0.7,
-   1.64,
-   0.96,
-   0.96,
-   0.52,
-   1.19,
-   0.55,
-   0.68,
-   0.77,
+   1.15,
+   1.31,
    0.65,
-   0.64,
-   0.27,
-   0.65,
-   0.74,
-   0.97,
-   1.17,
+   -0.13,
+   0.42,
+   1.03,
+   1.88,
    2.1,
-   1.92,
-   1.53,
-   1.54,
-   1.61
+   2.5,
+   2.5,
+   2.08,
+   2.06,
+   1.4,
+   1.76,
+   2.63,
+   2.24,
+   1.7,
+   0.12,
+   0.43,
+   0.72,
+   0.42,
+   0.55,
+   0.49,
+   0.44,
+   0.65,
+   1.18,
+   0.8,
+   0.86,
+   1.33,
+   1.11,
+   0.56,
+   0.67,
+   0.56,
+   0.77,
+   0.81,
+   0.97,
+   0.77,
+   0.47,
+   0.43,
+   0.91,
+   0.57,
+   1.27,
+   1.39,
+   2.02,
+   1.59,
+   1.67,
+   1.64
   ],
   "w9703": [
-   3.13,
-   3.31,
-   3.02,
-   3.37,
-   3.3,
-   3.24,
-   3.11,
-   3.42,
-   2.99,
-   3.27,
-   2.8,
-   1.95,
-   2.31,
-   1.61,
-   1.73,
-   2.34,
-   2.52,
-   2.05,
-   2.59,
-   2.42,
+   3.34,
+   2.93,
+   3.38,
+   3.23,
    3.04,
-   3.93,
-   3.97
+   3.29,
+   3.56,
+   3.05,
+   3.01,
+   2.94,
+   2.26,
+   2.04,
+   2.1,
+   1.74,
+   2.16,
+   2.63,
+   2.59,
+   2.3,
+   2.49,
+   2.73,
+   3.28,
+   3.87
   ],
-  "min9703": 1.61
+  "min9703": 1.74
  },
  "path": {
   "n": 11,
-  "now": 106.9,
+  "now": 107.3,
   "boom": 107.6,
   "trend": 104.3
  },
@@ -390,8 +388,8 @@
   "ipeNom": 940
  },
  "rates": {
-  "daily": 2.9,
-  "dailyDate": "2026-12-04",
+  "daily": 2.89,
+  "dailyDate": "2026-12-07",
   "monthly": 2.77,
   "month": "Nov 2026",
   "yearAgo": 1.83,
@@ -482,11 +480,11 @@
    "name": "Output per hour, nonfarm business",
    "lean": "mixed",
    "counted": true,
-   "reading": "2.5%/yr",
-   "detail": "Since the end of 2023, against 1.6% in 2004–19. Given how noisy quarterly data are, chance alone would produce a gap this large about 10% of the time. That is suggestive (between 5% and 20%), not yet clear.",
+   "reading": "2.6%/yr",
+   "detail": "Since the end of 2023, against 1.6% in 2004–19. Given how noisy quarterly data are, chance alone would produce a gap this large about 7% of the time. That is suggestive (between 5% and 20%), not yet clear.",
    "trend": {
     "dir": "down",
-    "text": "Growth over the past year: 2.1%, down from 2.7% a year earlier"
+    "text": "Growth over the past year: 2.4%, down from 2.7% a year earlier"
    }
   },
   {
@@ -495,11 +493,11 @@
    "name": "Output per hour, nonfinancial corporations",
    "lean": "mixed",
    "counted": false,
-   "reading": "2.5%/yr",
-   "detail": "Since the end of 2023, against 1.4% in 2004–19. Given how noisy quarterly data are, chance alone would produce a gap this large about 18% of the time. That is suggestive (between 5% and 20%), not yet clear. This measure leaves out the self-employed and the harder-to-measure parts of the economy.",
+   "reading": "3.1%/yr",
+   "detail": "Since the end of 2023, against 1.4% in 2004–19. Given how noisy quarterly data are, chance alone would produce a gap this large about 7% of the time. That is suggestive (between 5% and 20%), not yet clear. This measure leaves out the self-employed and the harder-to-measure parts of the economy.",
    "trend": {
     "dir": "up",
-    "text": "Growth over the past year: 3.6%, up from 2.2% a year earlier"
+    "text": "Growth over the past year: 5.0%, up from 2.8% a year earlier"
    }
   },
   {
@@ -587,8 +585,8 @@
    "name": "Workers' share of business income",
    "lean": "against",
    "counted": true,
-   "reading": "−1.0%/yr",
-   "detail": "Change in labor's share of nonfarm business income since the end of 2023, against −0.4% a year in 2004–19. It is the lowest on record (the series begins in 1947). Chance alone would produce a decline this fast about 35% of the time. That is within normal noise (above 20%). The share is pay per hour divided by output per hour, so a quarter of fast productivity growth pulls it down until pay catches up; it fell from 94.4 to 93.7 last quarter. If machines substitute for people, more of the gains go to owners of capital.",
+   "reading": "−1.1%/yr",
+   "detail": "Change in labor's share of nonfarm business income since the end of 2023, against −0.4% a year in 2004–19. It is the lowest on record (the series begins in 1947). Chance alone would produce a decline this fast about 30% of the time. That is within normal noise (above 20%). The share is pay per hour divided by output per hour, so a quarter of fast productivity growth pulls it down until pay catches up; it fell from 94.1 to 93.3 last quarter. If machines substitute for people, more of the gains go to owners of capital.",
    "trend": null
   },
   {
@@ -608,7 +606,7 @@
    "lean": "context",
    "counted": false,
    "reading": "2.9%",
-   "detail": "10-year TIPS yield on 2026-12-04. Markets tend to push this up when they expect faster growth, but deficits and Fed policy move it too. In the late-1990s boom it was about 3.5–4.5% (Klein's estimate).",
+   "detail": "10-year TIPS yield on 2026-12-07. Markets tend to push this up when they expect faster growth, but deficits and Fed policy move it too. In the late-1990s boom it was about 3.5–4.5% (Klein's estimate).",
    "trend": {
     "dir": "up",
     "text": "Nov 2026 average: 2.8%, up from 1.8% a year earlier"
@@ -626,13 +624,13 @@
  "verdictOldRules": "Not yet",
  "verdictOct30": "Not yet",
  "chances": {
-  "pace": 10,
+  "pace": 7,
   "efficiency": 65,
   "industries": 6,
   "graduates": 63,
   "exposedJobs": 11,
   "payStructure": null,
-  "laborShare": 35
+  "laborShare": 30
  },
  "adopt": {
   "ai_use_work": {
@@ -4496,15 +4494,15 @@
  },
  "share": {
   "last": "2026Q3",
-  "now": 93.7,
+  "now": 93.3,
   "at2023": 96.3,
   "at2019": 99.6,
-  "pace": -0.98,
+  "pace": -1.15,
   "trend": -0.44,
-  "chance": 35,
+  "chance": 30,
   "recordLow": true,
   "since": "1947",
-  "prevQ": 94.4,
+  "prevQ": 94.1,
   "series": [
    [
     "1947Q1",
@@ -5776,20 +5774,20 @@
    ],
    [
     "2026Q2",
-    94.36
+    94.13
    ],
    [
     "2026Q3",
-    93.73
+    93.28
    ]
   ]
  },
  "bench": {
   "last": "2026Q3",
-  "betPace": 2.22,
-  "betNeed": 0.93,
-  "latestQ": 3.6,
-  "shareQuartersAsFast": 17,
+  "betPace": 2.27,
+  "betNeed": 0.83,
+  "latestQ": 4.9,
+  "shareQuartersAsFast": 5,
   "avg0719": 1.52
  },
  "firms": {
@@ -5862,7 +5860,7 @@
    "q": "Is income shifting to capital?",
    "status": "No clear shift",
    "tone": "against",
-   "reading": "labor share −1.0%/yr"
+   "reading": "labor share −1.1%/yr"
   }
  ],
  "charts": {
@@ -6166,11 +6164,11 @@
     ],
     [
      "2026Q3",
-     3.55
+     4.9
     ]
    ],
-   "latestQ": 3.6,
-   "shareQuartersAsFast": 17,
+   "latestQ": 4.9,
+   "shareQuartersAsFast": 5,
    "avg0719": 1.52,
    "roll": [
     [
@@ -7399,7 +7397,7 @@
     ],
     [
      "2026Q3",
-     2.61
+     2.72
     ]
    ],
    "eras": [
@@ -7437,17 +7435,17 @@
      "label": "Since 2023",
      "a": "2023Q4",
      "b": "2026Q3",
-     "pace": 2.46
+     "pace": 2.58
     }
    ],
    "last": "2026Q3",
-   "latest3y": 2.61,
+   "latest3y": 2.72,
    "trend": 1.56,
    "bandLo": 0.44,
    "bandHi": 2.68,
-   "since2023": 2.46,
-   "chance": 10,
-   "nextQForClear": 5.1,
+   "since2023": 2.58,
+   "chance": 7,
+   "nextQForClear": 3.7,
    "boom": 3.3,
    "golden": 2.67
   },
@@ -11083,34 +11081,36 @@
     ],
     [
      "2026Q2",
-     94.36
+     94.13
     ],
     [
      "2026Q3",
-     93.73
+     93.28
     ]
    ],
-   "now": 93.7,
+   "now": 93.3,
    "recordLow": true,
    "since": "1947",
-   "pace": -0.98,
+   "pace": -1.15,
    "trend": -0.44,
-   "chance": 35,
-   "prevQ": 94.4,
+   "chance": 30,
+   "prevQ": 94.1,
    "at2019": 99.6
   },
   "watch": {
-   "nextQForClear": 5.1,
+   "nextQForClear": 3.7,
    "effNextQForSuggestive": 11.8,
    "effNextQForClear": 19.1,
    "effMaxQ0419": 10.7
   }
  },
  "weekly": {
-  "head": "No new data in the past week, so the answer stands.",
-  "body": "No new releases in the past week.",
-  "next": "Next: Productivity and Costs (BLS) on Dec 8 (output per hour, both measures; labor share).",
+  "head": "New data in the past week, same answer.",
+  "body": "New in the past week: BLS productivity report.",
+  "next": "Next: GDP, advance estimate for Q4 2026 (BEA) on Jan 28 (tech investment, payroll; GDI with the second estimate).",
   "moved": [],
-  "new": []
+  "new": [
+   "BLS productivity report"
+  ]
  }
 }
