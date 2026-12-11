@@ -17,8 +17,8 @@ OUT = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else "dist")
 SITE = "https://theimbalance.net"
 EMAIL = "tyler@theimbalance.net"
 esc = lambda s: html.escape(str(s), quote=True)
-# Links to Tyler's Substack, Stolen Pears. Hidden for now (Dec 2026); set to True to bring every one back.
-SHOW_STOLEN_PEARS = False
+# Links to Tyler's Substack, Stolen Pears. Set to False to hide every one of them.
+SHOW_STOLEN_PEARS = True
 STOLEN_PEARS = "https://stolenpears.substack.com/"
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -249,7 +249,7 @@ P = {u: (k, t, d, dt) for u, k, t, d, dt, _ in POSTS}
 k, t, d, dt = P["/pears/"]
 pears_body = article(k, t, d, dt,
                      first_dropcap("".join(parts)),
-                     ('<p class="next">First published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a>, where more philosophy essays go out. '
+                     ('<p class="next">First published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a>. '
                       'Everything else is in the <a href="/blog/">essays</a>.</p>') if SHOW_STOLEN_PEARS else
                      '<p class="next">Everything else is in the <a href="/blog/">essays</a>.</p>')
 open(os.path.join(OUT, "pears", "index.html"), "w", encoding="utf-8").write(
@@ -300,7 +300,7 @@ blog_body = LIST_CSS + f"""<style>.bl{{max-width:860px;padding-top:clamp(34px,6v
 <main class="wrap bl"><span class="k">The Imbalance · 不均衡</span><h1>Essays</h1>
 <p class="lede">Arguments I care about, made at full strength. I bring the argument and edit; Claude researches and drafts.</p>
 <ul class="plist">{post_rows()}</ul>{ORN}
-{f'<p class="note">Philosophy essays also go out on <a href="{STOLEN_PEARS}">Stolen Pears</a>.</p>' if SHOW_STOLEN_PEARS else ""}</main>"""
+{f'<p class="note">More writing on <a href="{STOLEN_PEARS}">Stolen Pears</a>.</p>' if SHOW_STOLEN_PEARS else ""}</main>"""
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
     page("Essays · Tyler Horn", "Essays by Tyler Horn, written with Claude, on things that interest him.", "/blog/", blog_body, "/blog/"))
 
@@ -473,7 +473,7 @@ home_body = f"""<style>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
-    {f'<li><a href="{STOLEN_PEARS}">Stolen Pears ↗</a><span class="dk">Philosophy essays, on Substack.</span></li>' if SHOW_STOLEN_PEARS else ""}
+    {f'<li><a href="{STOLEN_PEARS}">Stolen Pears ↗</a><span class="dk">Things I’m thinking about.</span></li>' if SHOW_STOLEN_PEARS else ""}
     <li><a href="#contact">Work with me</a><span class="dk">Teaching, writing, speaking or research.</span></li>
   </ul></div>
 </section>
