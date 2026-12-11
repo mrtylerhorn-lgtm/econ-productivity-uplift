@@ -28,13 +28,13 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
 
 POSTS = [  # newest first: (url, kicker, title, dek, date shown, short date)
     ("/china-spillover/", "Post · Trade", "When a Richer China Makes Everyone Else Poorer",
-     "Goldman Sachs says China's growth now drags on the rest of the world. That isn't crank economics. It's basic math that fits on an index card.",
+     "Goldman Sachs says China's growth now drags on the rest of the world. The math behind it fits on an index card.",
      "December 7, 2026", "2026-12"),
     ("/china/", "Essay · Trade", "China's surplus starts at home",
      "China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make.",
      "November 2026", "2026-11"),
     ("/inconsideratio/", "Essay · AI and philosophy", "Inconsideratio",
-     "A four-year-old knows the rule about walls and draws on one anyway. Aquinas called that failure inconsideratio, and AI agents have it too: the right value is there, but it never comes to mind when it matters.",
+     "A child who knows the rule and draws on the wall anyway. Aquinas called it inconsideratio, and AI agents have it too.",
      "September 28, 2026", "2026-09"),
     ("/pears/", "Essay · AI and philosophy", "Pears",
      "Even if we solve alignment, Augustine's pear theft points to another way it fails: a mind that knows the good and chooses against it.",
@@ -260,7 +260,7 @@ open(os.path.join(OUT, "pears", "index.html"), "w", encoding="utf-8").write(
 k, t, d, dt = P["/china-spillover/"]
 sp_html = open(os.path.join(ROOT, "site", "imbalance", "spillover", "body.html"), encoding="utf-8").read()
 sp_body = article(k, t, d, dt, first_dropcap(sp_html),
-                  '<p class="made"><b>How this was made:</b> Tyler Horn chose the argument, set the framing and edited it. Claude did the research and wrote the words.</p>')
+                  "")
 open(os.path.join(OUT, "china-spillover", "index.html"), "w", encoding="utf-8").write(
     page("When a Richer China Makes Everyone Else Poorer · Tyler Horn",
          "Goldman Sachs says China's growth now drags on the rest of the world. Here's the basic math behind it.",
@@ -270,7 +270,7 @@ open(os.path.join(OUT, "china-spillover", "index.html"), "w", encoding="utf-8").
 k, t, d, dt = P["/inconsideratio/"]
 inc_html = open(os.path.join(ROOT, "site", "imbalance", "inconsideratio", "body.html"), encoding="utf-8").read()
 inc_body = article(k, t, d, dt, first_dropcap(inc_html),
-                   '<p class="made"><b>How this was made:</b> Tyler Horn chose the argument, set the framing and edited it. Claude did the research and wrote the words.</p>')
+                   "")
 open(os.path.join(OUT, "inconsideratio", "index.html"), "w", encoding="utf-8").write(
     page("Inconsideratio · Tyler Horn",
          "A child who knows the rule and draws on the wall anyway. Aquinas called it inconsideratio, and AI agents have it too.",
@@ -467,7 +467,7 @@ home_body = f"""<style>
   <div class="es"><h2>Essays <a href="/blog/">all →</a></h2><ul>{newest}</ul></div>
   <div><h2>Running</h2><ul>
     <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Tests the latest U.S. data every day. Right now: {esc(facts["verdict"]).lower()}.</span></li>
-    <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">The ten largest economies and the EU, side by side and each on its own page, plus <a href="/japan/">Japan in depth</a>.</span></li>
+    <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">The ten largest economies and the EU, plus <a href="/japan/">Japan in depth</a>.</span></li>
     <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in the ten largest economies, against each central bank's target.</span></li>
     <li><a href="/cycle-clock/">Open Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">Where the U.S. sits in its cycle and what that has meant for stocks.{f" Now: {esc(occ_cell)}." if occ_cell else ""}</span></li>
   </ul></div>
@@ -492,7 +492,6 @@ home_body = f"""<style>
 <section class="contact" id="contact" aria-labelledby="c-h">
   <span class="k">Work with me</span>
   <h2 id="c-h">Open to professional opportunities.</h2>
-  <p>Teaching, writing, speaking or research: I'd like to hear from you.</p>
   <a class="mail" href="mailto:{EMAIL}">{EMAIL}</a>
 </section>
 </main>"""
