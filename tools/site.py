@@ -298,7 +298,7 @@ blog_body = LIST_CSS + f"""<style>.bl{{max-width:860px;padding-top:clamp(34px,6v
 .bl h1{{font-size:clamp(2.4rem,6vw,3.4rem);line-height:1;font-variant-caps:all-small-caps;letter-spacing:.05em;margin:8px 0 12px}}
 .bl .lede{{font-style:italic;color:var(--mut);max-width:60ch;margin:0 0 30px}}.bl .note{{color:var(--mut);text-align:center;margin:0}}</style>
 <main class="wrap bl"><span class="k">The Imbalance · 不均衡</span><h1>Essays</h1>
-<p class="lede">Arguments I care about, made at full strength. I bring the argument and edit; Claude researches and drafts.</p>
+<p class="lede">Arguments I care about, written with Claude.</p>
 <ul class="plist">{post_rows()}</ul>{ORN}
 {f'<p class="note">More writing on <a href="{STOLEN_PEARS}">Stolen Pears</a>.</p>' if SHOW_STOLEN_PEARS else ""}</main>"""
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
