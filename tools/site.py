@@ -249,7 +249,7 @@ P = {u: (k, t, d, dt) for u, k, t, d, dt, _ in POSTS}
 k, t, d, dt = P["/pears/"]
 pears_body = article(k, t, d, dt,
                      first_dropcap("".join(parts)),
-                     ('<p class="next">First published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a>, where I write about things I’m thinking about. '
+                     ('<p class="next">First published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a>. '
                       'Everything else is in the <a href="/blog/">essays</a>.</p>') if SHOW_STOLEN_PEARS else
                      '<p class="next">Everything else is in the <a href="/blog/">essays</a>.</p>')
 open(os.path.join(OUT, "pears", "index.html"), "w", encoding="utf-8").write(
@@ -300,7 +300,7 @@ blog_body = LIST_CSS + f"""<style>.bl{{max-width:860px;padding-top:clamp(34px,6v
 <main class="wrap bl"><span class="k">The Imbalance · 不均衡</span><h1>Essays</h1>
 <p class="lede">Arguments I care about, made at full strength. I bring the argument and edit; Claude researches and drafts.</p>
 <ul class="plist">{post_rows()}</ul>{ORN}
-{f'<p class="note">I also write about things I’m thinking about on <a href="{STOLEN_PEARS}">Stolen Pears</a>.</p>' if SHOW_STOLEN_PEARS else ""}</main>"""
+{f'<p class="note">More writing on <a href="{STOLEN_PEARS}">Stolen Pears</a>.</p>' if SHOW_STOLEN_PEARS else ""}</main>"""
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
     page("Essays · Tyler Horn", "Essays by Tyler Horn, written with Claude, on things that interest him.", "/blog/", blog_body, "/blog/"))
 
@@ -473,7 +473,7 @@ home_body = f"""<style>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
-    {f'<li><a href="{STOLEN_PEARS}">Stolen Pears ↗</a><span class="dk">Writing on things I’m thinking about, on Substack.</span></li>' if SHOW_STOLEN_PEARS else ""}
+    {f'<li><a href="{STOLEN_PEARS}">Stolen Pears ↗</a><span class="dk">Things I’m thinking about.</span></li>' if SHOW_STOLEN_PEARS else ""}
     <li><a href="#contact">Work with me</a><span class="dk">Teaching, writing, speaking or research.</span></li>
   </ul></div>
 </section>
