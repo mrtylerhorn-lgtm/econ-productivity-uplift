@@ -1,4 +1,4 @@
-data as of 2026-12-10
+data as of 2026-12-12
 FACTS (the narrative must agree with these):
   TIERS: chance <=5% clear signal, 5-20% suggestive, >20% or wrong direction no signal. Stage statuses count clear signals only.
   verdict: Not yet  (output tests: 0 clear, 2 suggestive; {'pace': 'suggestive', 'efficiency': 'no signal', 'industries': 'suggestive'}); under Oct 30 test definitions: Not yet; under pre-Oct-30 rules: Not yet
@@ -38,5 +38,5 @@ FACTS (the narrative must agree with these):
      5b occupations: AI use vs employment growth since Dec 2023 minus growth of all nine groups combined: n 9, slope 0.12 pts per 10 pts of use, r 0.14, chance of a slope this negative 64%, worst case dropping one 76%; points Management, business & financial 64.1%/+0.29, Professional & related 51.3%/+0.46, Sales 40.3%/-0.78, Office & admin support 36.8%/+0.26, Service 23.1%/+0.31, Construction & extraction 35.0%/-2.28, Installation & repair 27.3%/-0.3, Production 33.2%/-2.12, Transportation & moving 26.4%/+0.78
      6 labor share 93.3 (record low True)
      watch: next-quarter productivity growth needed for a clear pace signal 3.7% annualized; efficiency needed next quarter to become suggestive 11.8%
-  new businesses (high-propensity applications, 12m avg) Oct 2026: 146005 (end-2023 153498, 2019 110185)
-  rates: daily 2.88 on 2026-12-08; Nov 2026 avg 2.77 (year ago 1.83)
+  new businesses (high-propensity applications, 12m avg) Nov 2026: 146039 (end-2023 153498, 2019 110185)
+  rates: daily 2.8 on 2026-12-10; Nov 2026 avg 2.77 (year ago 1.83)

@@ -388,8 +388,8 @@
   "ipeNom": 940
  },
  "rates": {
-  "daily": 2.88,
-  "dailyDate": "2026-12-08",
+  "daily": 2.8,
+  "dailyDate": "2026-12-10",
   "monthly": 2.77,
   "month": "Nov 2026",
   "yearAgo": 1.83,
@@ -596,7 +596,7 @@
    "lean": "context",
    "counted": false,
    "reading": "146k/mo",
-   "detail": "High-propensity business applications, 12-month average to Oct 2026, against 153k at the end of 2023 and 110k in 2019. A wave of lean AI-native startups would show up here.",
+   "detail": "High-propensity business applications, 12-month average to Nov 2026, against 153k at the end of 2023 and 110k in 2019. A wave of lean AI-native startups would show up here.",
    "trend": null
   },
   {
@@ -605,8 +605,8 @@
    "name": "Inflation-adjusted interest rates",
    "lean": "context",
    "counted": false,
-   "reading": "2.9%",
-   "detail": "10-year TIPS yield on 2026-12-08. Markets tend to push this up when they expect faster growth, but deficits and Fed policy move it too. In the late-1990s boom it was about 3.5–4.5% (Klein's estimate).",
+   "reading": "2.8%",
+   "detail": "10-year TIPS yield on 2026-12-10. Markets tend to push this up when they expect faster growth, but deficits and Fed policy move it too. In the late-1990s boom it was about 3.5–4.5% (Klein's estimate).",
    "trend": {
     "dir": "up",
     "text": "Nov 2026 average: 2.8%, up from 1.8% a year earlier"
@@ -5791,8 +5791,8 @@
   "avg0719": 1.52
  },
  "firms": {
-  "last": "Oct 2026",
-  "now": 146005,
+  "last": "Nov 2026",
+  "now": 146039,
   "at2023": 153498,
   "at2019": 110185
  },
@@ -11106,11 +11106,12 @@
  },
  "weekly": {
   "head": "New data in the past week, same answer.",
-  "body": "New in the past week: BLS productivity report.",
+  "body": "New in the past week: BLS productivity report and Census business applications.",
   "next": "Next: GDP, advance estimate for Q4 2026 (BEA) on Jan 28 (tech investment, payroll; GDI with the second estimate).",
   "moved": [],
   "new": [
-   "BLS productivity report"
+   "BLS productivity report",
+   "Census business applications"
   ]
  }
 }

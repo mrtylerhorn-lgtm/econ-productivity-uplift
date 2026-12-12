@@ -1,8 +1,9 @@
 {
- "asOf": "2026-12-10",
+ "asOf": "2026-12-12",
  "since": "2026-12-07",
  "new": [
-  "BLS productivity report"
+  "BLS productivity report",
+  "Census business applications"
  ],
  "problems": []
 }
