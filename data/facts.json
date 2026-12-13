@@ -11105,13 +11105,10 @@
   }
  },
  "weekly": {
-  "head": "New data in the past week, same answer.",
-  "body": "New in the past week: BLS productivity report and Census business applications.",
+  "head": "No new data in the past week, so the answer stands.",
+  "body": "No new releases in the past week.",
   "next": "Next: GDP, advance estimate for Q4 2026 (BEA) on Jan 28 (tech investment, payroll; GDI with the second estimate).",
   "moved": [],
-  "new": [
-   "BLS productivity report",
-   "Census business applications"
-  ]
+  "new": []
  }
 }
