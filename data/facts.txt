@@ -39,4 +39,4 @@ FACTS (the narrative must agree with these):
      6 labor share 93.3 (record low True)
      watch: next-quarter productivity growth needed for a clear pace signal 3.7% annualized; efficiency needed next quarter to become suggestive 11.8%
   new businesses (high-propensity applications, 12m avg) Nov 2026: 146039 (end-2023 153498, 2019 110185)
-  rates: daily 2.79 on 2026-12-11; Nov 2026 avg 2.77 (year ago 1.83)
+  rates: daily 2.78 on 2026-12-14; Nov 2026 avg 2.77 (year ago 1.83)
