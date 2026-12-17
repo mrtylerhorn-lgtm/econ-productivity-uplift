@@ -1,11 +1,12 @@
-"""Copy the six Hornsoft Arcade games and their launcher from a Practice Dojo checkout into site/imbalance/games/.
+"""Copy the six Hornsoft games and their cover art from a Practice Dojo checkout into site/imbalance/games/.
 
     python3 tools/import_games.py /path/to/practice-dojo-site
 
 The games are written for practicedojo.net, where they unlock from the home page and give rewards for
 practice questions answered. The Imbalance has no questions, so each game runs in the standalone mode it
 already has for opening from a file: no unlock gate, and rewards earned inside the game. "Back" goes to the
-arcade at /games/ instead of the Practice Dojo home page. tools/site.py copies the folder to dist/games/.
+games page at /games/ instead of the Practice Dojo home page. tools/site.py copies the folder to dist/games/
+and writes the /games/ page itself in the site's own style.
 Run this again whenever the games change on Practice Dojo.
 """
 import os, re, shutil, sys
@@ -38,32 +39,15 @@ def game(src, gid):
     return s
 
 
-def launcher(src):
-    s = open(os.path.join(src, "site", "games.html"), encoding="utf-8").read()
-    s = sub(s, "<title>Hornsoft Arcade · Practice Dojo</title>",
-            '<title>Hornsoft Arcade · The Imbalance</title>\n<link rel="canonical" href="https://theimbalance.net/games/">', 1, name="launcher")
-    s = sub(s, '<meta name="robots" content="noindex,nofollow">\n', "", 1, name="launcher")
-    s = sub(s, 'content="Pick a game from the Practice Dojo arcade."',
-            'content="Six small games by Tyler Horn: a space shooter, a platformer, a creature town, a farm, a brawler and a city builder."', 1, name="launcher")
-    s = sub(s, "a launcher for the six Practice Dojo games. Not linked from the site nav.",
-            "a launcher for the six games, copied from Practice Dojo by tools/import_games.py.", 1, name="launcher")
-    s = sub(s, '</svg>Practice Dojo</a>', '</svg>The Imbalance</a>', 1, name="launcher")
-    s = sub(s, 'A = "/assets/launcher/"', 'A = "/games/assets/"', 1, name="launcher")
-    s = sub(s, 'location.href = "/" + g.id + ".html"', 'location.href = "/games/" + g.id + ".html"', 1, name="launcher")
-    return s
-
-
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     src = sys.argv[1]
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.join(OUT, "assets"))
-    open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(launcher(src))
     for gid in GAMES:
         open(os.path.join(OUT, gid + ".html"), "w", encoding="utf-8").write(game(src, gid))
-        for kind in ("cover", "play"):
-            shutil.copy(os.path.join(src, "site", "assets", "launcher", f"{gid}-{kind}-v1.webp"), os.path.join(OUT, "assets"))
+        shutil.copy(os.path.join(src, "site", "assets", "launcher", f"{gid}-cover-v1.webp"), os.path.join(OUT, "assets"))
     print("games copied to", OUT, sorted(os.listdir(OUT)))
 
 
