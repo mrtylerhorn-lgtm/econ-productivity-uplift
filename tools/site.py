@@ -88,7 +88,7 @@ CHROME_CSS = """
 
 def header(active):
     items = [("/blog/", "Essays"), ("/productivity/", "AI productivity"), ("/g20/", "Big Economies"), ("/cycle-clock/", "Open Cycle Clock"),
-             ("/games/", "Games"), ("https://practicedojo.net/", "Practice Dojo ↗"), ("/#contact", "Contact")]
+             ("/games/", "Hornsoft"), ("https://practicedojo.net/", "Practice Dojo ↗"), ("/#contact", "Contact")]
     if active == "/japan/": active = "/g20/"   # Japan's deeper page lives under The Big Economies
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{l}</a>' for h, l in items)
     return (f'<style>{CHROME_CSS}</style><header class="th-h"><div class="th-in">'
