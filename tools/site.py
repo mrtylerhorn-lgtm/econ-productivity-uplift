@@ -6,7 +6,7 @@
   /inconsideratio/  essay (site/imbalance/inconsideratio/body.html)
   /pears/           essay (site/imbalance/pears/pears.txt)
   /china-spillover/ post (site/imbalance/spillover/body.html)
-  /games/           Hornsoft Arcade: six games copied from Practice Dojo (site/imbalance/games/, tools/import_games.py)
+  /games/           Hornsoft: six games copied from Practice Dojo (site/imbalance/games/, tools/import_games.py)
   /productivity/    the tracker (site/index.html; run tools/build.py first), wrapped and restyled red
 
 Usage: python3 tools/site.py [outdir]
@@ -199,7 +199,7 @@ for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", 
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "root"), OUT, dirs_exist_ok=True)   # favicon.ico, favicon.svg, apple-touch-icon.png
-shutil.copytree(os.path.join(ROOT, "site", "imbalance", "games"), os.path.join(OUT, "games"), dirs_exist_ok=True)   # Hornsoft Arcade (tools/import_games.py)
+shutil.copytree(os.path.join(ROOT, "site", "imbalance", "games"), os.path.join(OUT, "games"), dirs_exist_ok=True)   # Hornsoft games (tools/import_games.py)
 
 # ---------- essay: China (its own design and glossary pop-ups, re-inked to match the site) ----------
 CHINA_INK = """<style>
@@ -305,6 +305,29 @@ blog_body = LIST_CSS + f"""<style>.bl{{max-width:860px;padding-top:clamp(34px,6v
 {f'<p class="note">More writing on <a href="{STOLEN_PEARS}">Stolen Pears</a>.</p>' if SHOW_STOLEN_PEARS else ""}</main>"""
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
     page("Essays · Tyler Horn", "Essays by Tyler Horn, written with Claude, on things that interest him.", "/blog/", blog_body, "/blog/"))
+
+# ---------- Hornsoft: the games page (the games themselves come from tools/import_games.py) ----------
+GAMES = [("star", "Star Dojo", "A space shooter with boss fights."),
+         ("dash", "Dojo Dash", "A side-scrolling platformer."),
+         ("brawl", "Dojo Brawl", "A street brawler."),
+         ("grove", "Dojo Grove", "Befriend creatures and grow a town."),
+         ("farm", "Dojo Acres", "A farming game."),
+         ("city", "Dojopolis", "Build a city.")]
+games_body = f"""<style>.gm{{max-width:860px;padding-top:clamp(34px,6vw,72px);padding-bottom:64px}}
+.gm h1{{font-size:clamp(2.4rem,6vw,3.4rem);line-height:1;font-variant-caps:all-small-caps;letter-spacing:.05em;margin:8px 0 12px}}
+.gm .lede{{font-style:italic;color:var(--mut);max-width:60ch;margin:0 0 30px}}
+.gl{{list-style:none;margin:0;padding:24px 0 0;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 24px}}
+.gl a{{display:block;text-decoration:none}}
+.gl img{{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:2px;background:var(--soft)}}
+.gl b{{display:block;font:600 1.25rem/1.2 var(--serif);margin:12px 0 2px}}
+.gl a:hover b{{color:var(--red);text-decoration:underline}}
+.gl span{{display:block;font:italic 400 16px/1.4 var(--serif);color:var(--mut)}}
+@media (max-width:640px){{.gl{{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}}}}</style>
+<main class="wrap gm"><span class="k">The Imbalance · 不均衡</span><h1>Hornsoft</h1>
+<p class="lede">Six small games I made with Claude.</p>
+<ul class="gl">{"".join(f'<li><a href="/games/{g}.html"><img src="/games/assets/{g}-cover-v1.webp" alt="" width="480" height="640" loading="lazy"><b>{esc(t)}</b><span>{esc(d)}</span></a></li>' for g, t, d in GAMES)}</ul></main>"""
+open(os.path.join(OUT, "games", "index.html"), "w", encoding="utf-8").write(
+    page("Hornsoft · Tyler Horn", "Six small games by Tyler Horn, made with Claude.", "/games/", games_body, "/games/"))
 
 # ---------- Japan vitals ----------
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -475,7 +498,7 @@ home_body = f"""<style>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
-    <li><a href="/games/">Hornsoft Arcade</a><span class="dk">Six small games I made with Claude: a space shooter, a platformer, a creature town, a farm, a brawler and a city builder.</span></li>
+    <li><a href="/games/">Hornsoft</a><span class="dk">Six small games I made with Claude.</span></li>
     {f'<li><a href="{STOLEN_PEARS}">Stolen Pears ↗</a><span class="dk">Things I’m thinking about.</span></li>' if SHOW_STOLEN_PEARS else ""}
     <li><a href="#contact">Work with me</a><span class="dk">Teaching, writing, speaking or research.</span></li>
   </ul></div>
