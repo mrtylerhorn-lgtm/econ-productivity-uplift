@@ -3027,7 +3027,7 @@ let TOD=.35,DAYNIGHT=STORE.getItem(SAVE_KEY+"-dn")!=="0";const MOODS=[],SNOW=[];
 function nightK(){if(!DAYNIGHT)return 0;return clamp((Math.cos(TOD*Math.PI*2)+.1)/.8,0,1);}
 function season(){const mo=M.month;return mo===11||mo<=1?"w":mo>=8&&mo<=10?"a":"";}
 function moodOf(i){const m=M;if(!m.pow[i])return"😠";if(m.fire[i])return"😱";if(m.pol[i]>40)return"😷";if(m.crime[i]>40)return"😨";if(COMM[i]>45&&COMM[i]<255)return"😤";if(m.lv[i]>110)return"😍";return m.lv[i]>70?"😊":"🙂";}
-function updFeel(dt,sdt){TOD=(TOD+sdt/100)%1;if(Math.random()<sdt*1.2){const i=pickLot(j=>M.zone[j]===1&&M.lvl[j]>0);if(i>=0)MOODS.push({i,t:0,e:moodOf(i)});}for(const o of MOODS)o.t+=dt;while(MOODS.length&&MOODS[0].t>2.6)MOODS.shift();
+function updFeel(dt,sdt){TOD=(TOD+sdt/DAY_S)%1;if(Math.random()<sdt*1.2){const i=pickLot(j=>M.zone[j]===1&&M.lvl[j]>0);if(i>=0)MOODS.push({i,t:0,e:moodOf(i)});}for(const o of MOODS)o.t+=dt;while(MOODS.length&&MOODS[0].t>2.6)MOODS.shift();
  if(M&&season()==="w"){while(SNOW.length<90)SNOW.push({x:Math.random(),y:Math.random(),s:.04+Math.random()*.05});for(const f of SNOW){f.y+=f.s*dt;f.x+=Math.sin(f.y*20)*.0008;if(f.y>1){f.y=0;f.x=Math.random();}}}else SNOW.length=0;}
 function drawFeel(time,vis){const m=M;for(const r of m.reqs||[]){if(r.x==null||!vis(r.x,r.y))continue;const X=tx0(r.x,r.y),Y=ty0(r.x,r.y)-30-Math.abs(Math.sin(time/300))*4;ctx.fillStyle="#1a2030";ctx.fillRect(X-6,Y-7,12,13);ctx.fillStyle="#ffe066";ctx.fillRect(X-5,Y-6,10,11);ctx.fillStyle="#1a2030";ctx.fillRect(X-1,Y-4,2,5);ctx.fillRect(X-1,Y+2,2,2);}
  ctx.font="9px system-ui,sans-serif";ctx.textAlign="center";for(const o of MOODS){const x=o.i%N,y=(o.i/N)|0;if(!vis(x,y))continue;const set=ART["_RCI"[m.zone[o.i]]]&&ART["_RCI"[m.zone[o.i]]][m.lvl[o.i]];const h=set?lotSprite(o.i).h:20,X=tx0(x,y),Y=ty0(x,y)+16-h-6-o.t*4,al=o.t<.3?o.t/.3:o.t>2.1?(2.6-o.t)/.5:1;
@@ -4264,10 +4264,12 @@ function spriteAt(s,x,y,w,h,nk,powered=true){ctx.save();if(overlay||preview&&TOO
 }
 
 /* ---------- main loop ---------- */
+// Real seconds per game month at 1x (a year is about a minute) and per full day-night cycle.
+const MONTH_S=5,DAY_S=240;
 let lastT=performance.now(),acc=0;
 function loop(now){const dt=clamp((now-lastT)/1000,0,.1);lastT=now;
  const ps=$("panel").classList.contains("on")?0:450/cam.z*dt;if(keys.ArrowLeft||keys.KeyA)cam.x-=ps;if(keys.ArrowRight||keys.KeyD)cam.x+=ps;if(keys.ArrowUp||keys.KeyW)cam.y-=ps;if(keys.ArrowDown||keys.KeyS)cam.y+=ps;clampCam();
- const running=M.speed&&!pending&&!$("panel").classList.contains("on")&&!document.hidden;if(running){tickSafety(dt);acc+=dt*[0,1,1.5][M.speed];while(acc>=2.35){acc-=2.35;monthTick();}}
+ const running=M.speed&&!pending&&!$("panel").classList.contains("on")&&!document.hidden;if(running){tickSafety(dt);acc+=dt*[0,1,1.5][M.speed];while(acc>=MONTH_S){acc-=MONTH_S;monthTick();}}
  const sdt=running?dt*[0,1,1.5][M.speed]:0;updDisasters(sdt);updFeel(dt,sdt);tickNews(dt);if(SHAKE>0)SHAKE=Math.max(0,SHAKE-dt);
  updAgents(running?dt*[0,1,1.5][M.speed]:0);frameIncident(dt);draw(now);if(now-lastHUD>170){lastHUD=now;hud();drawMini();}requestAnimationFrame(loop);}
 function dojoDemoDraw(g,step,t){
