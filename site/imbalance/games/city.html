@@ -801,11 +801,13 @@ function clearTile(i,refund){let c=0;if(M.bld[i]>=0){const id=M.bld[i],b=M.blds[
  if(M.road[i]||M.rail[i]||M.zone[i]||M.tree[i]||M.rub[i]){M.road[i]=0;M.rail[i]=0;M.zone[i]=0;M.lvl[i]=0;M.tree[i]=0;M.rub[i]=0;M.dens[i]=0;M.wl[i]=0;c+=1;}M.fire[i]=0;return c;}
 function placeRoad(i,kind){const arr=kind==="rail"?M.rail:M.road;if(arr[i])return 0;if(M.bld[i]>=0)return-1;if(M.zone[i]&&M.lvl[i])return-1;if(kind==="rail"&&M.terr[i]===1)return-1;if((kind==="rail"?M.road[i]:M.rail[i]))return-1;
  const cost=(kind==="rail"?25:10)*(M.terr[i]===1?4:1)+(M.tree[i]?5:0);if(M.funds<cost)return-2;M.funds-=cost;M.tree[i]=0;M.zone[i]=0;M.lvl[i]=0;M.rub[i]=0;M.fire[i]=0;arr[i]=1;return cost;}
-function placeZone(i,z){if(M.terr[i]===1||M.road[i]||M.rail[i]||M.bld[i]>=0)return-1;const d=M.zd?1:0;if(M.zone[i]===z){if(M.dens[i]===d)return 0;if(M.funds<6)return-2;M.funds-=6;M.dens[i]=d;if(!d&&M.lvl[i]>2)M.lvl[i]=2;return 6;}const cost=(d?12:6)+(M.tree[i]?5:0);if(M.funds<cost)return-2;M.funds-=cost;M.tree[i]=0;M.zone[i]=z;M.lvl[i]=0;M.dens[i]=d;M.wl[i]=0;return cost;}
-function placeBld(x,y,type){const T=BTYPE[type],n=T.n;if(BIG_WORKS[type]&&!M.sandbox&&M.pop<T.need)return-1;if(!inb(x,y)||!inb(x+n-1,y+n-1))return-1;if(T.rew&&(bldAt(type).length||!(M.rew||{})[type]))return-1;if(T.won&&(bldAt(type).length||M.wonder!==type))return-1;const tiles=[];for(let dy=0;dy<n;dy++)for(let dx=0;dx<n;dx++){const i=idx(x+dx,y+dy);if(!canBuild(i))return-1;tiles.push(i);}
+function touchesRoad(x,y,n){for(let k=0;k<n;k++)for(const [X,Y] of [[x+k,y-1],[x+k,y+n],[x-1,y+k],[x+n,y+k]])if(inb(X,Y)&&M.road[idx(X,Y)])return true;return false;}
+function placeZone(i,z){if(M.terr[i]===1||M.road[i]||M.rail[i]||M.bld[i]>=0)return-1;if(!nearRoad(i%N,(i/N)|0))return-3;const d=M.zd?1:0;if(M.zone[i]===z){if(M.dens[i]===d)return 0;if(M.funds<6)return-2;M.funds-=6;M.dens[i]=d;if(!d&&M.lvl[i]>2)M.lvl[i]=2;return 6;}const cost=(d?12:6)+(M.tree[i]?5:0);if(M.funds<cost)return-2;M.funds-=cost;M.tree[i]=0;M.zone[i]=z;M.lvl[i]=0;M.dens[i]=d;M.wl[i]=0;return cost;}
+function placeBld(x,y,type){const T=BTYPE[type],n=T.n;if(BIG_WORKS[type]&&!M.sandbox&&M.pop<T.need)return-1;if(!inb(x,y)||!inb(x+n-1,y+n-1))return-1;if(!touchesRoad(x,y,n))return-1;if(T.rew&&(bldAt(type).length||!(M.rew||{})[type]))return-1;if(T.won&&(bldAt(type).length||M.wonder!==type))return-1;const tiles=[];for(let dy=0;dy<n;dy++)for(let dx=0;dx<n;dx++){const i=idx(x+dx,y+dy);if(!canBuild(i))return-1;tiles.push(i);}
  let cost=T.cost;for(const i of tiles)if(M.tree[i])cost+=5;if(M.funds<cost)return-2;M.funds-=cost;const b={type,x,y,n,tiles,v:Math.floor(Math.random()*3)};const id=M.blds.length;M.blds.push(b);for(const i of tiles){M.bld[i]=id;M.tree[i]=0;M.rub[i]=0;}return cost;}
 function whyNot(x,y,type){const n=type?BTYPE[type].n:1;if(type&&BIG_WORKS[type]&&!M.sandbox&&M.pop<BTYPE[type].need)return "Needs "+BTYPE[type].need.toLocaleString()+" residents.";if(type&&BTYPE[type].rew&&bldAt(type).length)return"You already have the "+BTYPE[type].name+".";if(!inb(x,y)||!inb(x+n-1,y+n-1))return"That's off the edge of the map.";
  for(let dy=0;dy<n;dy++)for(let dx=0;dx<n;dx++){const i=idx(x+dx,y+dy);if(M.terr[i]===1)return"Can't build on water.";if(M.road[i]||M.rail[i])return"A road or rail is in the way.";if(M.zone[i])return"That spot is zoned. Bulldoze the zone first.";if(M.bld[i]>=0)return"Another building is in the way.";}
+ if(!touchesRoad(x,y,n))return"Buildings need a road right next to them.";
  if(type&&M.funds<BTYPE[type].cost)return"Not enough money (costs $"+BTYPE[type].cost.toLocaleString()+").";return"";}
 function bulldoze(i){if(M.terr[i]===1&&!M.road[i]&&M.bld[i]<0)return-1;const has=M.bld[i]>=0||M.road[i]||M.rail[i]||M.zone[i]||M.tree[i]||M.rub[i];if(!has)return 0;if(M.funds<5)return-2;M.funds-=5;clearTile(i);return 5;}
 /* ---------- monthly simulation ---------- */
@@ -2679,7 +2681,7 @@ function refreshTools(){const t=$("tools");t.innerHTML="";category();for(const T
   b.onclick=()=>{if(pending)cancelPlan();au();if(locked){toast(T.name+" unlocks at "+T.need+" people.");sfx("err");return;}TOOL=T.id;sfx("click");refreshTools();};t.appendChild(b);}setHint();const g=M&&M.goal<GOALS.length?GOALS[M.goal].tool:null;zbar();for(const el of t.children)el.classList.toggle("pulse",!!g&&el.title.split(" (")[0]===TOOLS.find(x=>x.id===g).name&&TOOL!==g);}
 let toastT=null;function toast(s,big){const el=$("toast");el.style.top=Math.round($("top").getBoundingClientRect().bottom+8)+"px";const d=document.createElement("div");d.className="msg"+(big?" big":"");d.textContent=s;el.prepend(d);if(M&&M.msgs){M.msgs.push(s);if(M.msgs.length>30)M.msgs.shift();}setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),600);},big?3600:2800);while(el.children.length>2)el.lastChild.remove();}
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-function hud(){const m=M;const r=$("top").getBoundingClientRect();$("miniWrap").style.top=(r.bottom+9)+"px";$("goals").style.top=(r.bottom+9)+"px";const net=m.balance||0;$("net").textContent=m.sandbox?"":(net>=0?"+":"−")+"$"+Math.abs(net).toLocaleString()+"/mo";$("net").className=net>=0?"good":"bad";$("cname").textContent=m.name;$("ctitle").textContent=TITLES[m.title][1];$("date").textContent=MON[m.month]+" "+m.year;$("funds").textContent=m.sandbox?"$∞":"$"+Math.round(m.funds).toLocaleString();$("funds").classList.toggle("neg",m.funds<0);
+function hud(){const m=M;const r=$("top").getBoundingClientRect();$("miniWrap").style.top=(r.bottom+9)+"px";$("goals").style.top=(r.bottom+9)+"px";const net=m.balance||0;$("net").textContent=m.sandbox?"":(net>=0?"+":"−")+"$"+Math.abs(net).toLocaleString()+"/mo";$("net").className=net>=0?"good":"bad";$("cname").textContent=m.name;$("ctitle").textContent=TITLES[m.title][1];$("date").textContent=seasonLabel();$("funds").textContent=m.sandbox?"$∞":"$"+Math.round(m.funds).toLocaleString();$("funds").classList.toggle("neg",m.funds<0);
  $("pop").textContent=m.pop.toLocaleString();const g=$("rci").getContext("2d");g.clearRect(0,0,30,24);[[m.dR,"#2eaa4a"],[m.dC,"#2e7ad6"],[m.dI,"#e0b020"]].forEach((d,k)=>{const v=Math.round(clamp(d[0],-100,100)/100*11);g.fillStyle=d[1];if(v>0)g.fillRect(2+k*10,12-v,7,v);else g.fillRect(2+k*10,12,7,-v);});g.fillStyle="#1a2030";g.fillRect(0,12,30,1);
  const a=Math.round(m.appr??50);$("aprv").textContent=a+"%";$("aface").textContent=face(a);const nf=fireCount();$("alert").style.display=nf?"":"none";if(nf)$("alertn").textContent=nf;const nr=(m.reqs||[]).length+(m.evt?1:0);$("reqb").style.display=nr?"":"none";$("reqn").textContent=nr;
  for(const b of document.querySelectorAll(".spd"))b.classList.toggle("on",+b.dataset.s===m.speed);}
@@ -2807,11 +2809,11 @@ function apply(pv){if(pending){toast("Finish or cancel the plan first.");return;
 function applyIn(pv){let spent=0,fail=0,broke=0,built=0;
  if(TOOL==="avenue"){for(const p of pv.tiles){if(!inb(p[0],p[1]))continue;const r=placeAvenue(idx(p[0],p[1]));if(r>0)spent+=r;else if(r===-2)broke++;else if(r<0)fail++;}if(spent){sfx("place");recompute();}else if(broke){toast("Not enough money!");sfx("err");}else if(fail){toast("Avenues need clear land or an existing road.");sfx("err");}return;}
  if(TOOL==="road"||TOOL==="rail"){for(const p of pv.tiles){if(!inb(p[0],p[1]))continue;const r=placeRoad(idx(p[0],p[1]),TOOL);if(r>0)spent+=r;else if(r===-2)broke++;else if(r<0)fail++;}}
- else if("RCI".includes(TOOL)){const z="_RCI".indexOf(TOOL);if(M.autoRoad)spent+=autoRoads(pv.tiles);for(const p of pv.tiles){if(!inb(p[0],p[1]))continue;const r=placeZone(idx(p[0],p[1]),z);if(r>0)spent+=r;else if(r===-2)broke++;}}
+ else if("RCI".includes(TOOL)){const z="_RCI".indexOf(TOOL);if(M.autoRoad)spent+=autoRoads(pv.tiles);for(const p of pv.tiles){if(!inb(p[0],p[1]))continue;const r=placeZone(idx(p[0],p[1]),z);if(r>0)spent+=r;else if(r===-2)broke++;else if(r===-3)fail++;}if(fail&&!spent&&!broke){toast("Zones need a road within 2 tiles. Build a road first.");sfx("err");return;}}
  else if(TOOL==="bull"){for(const p of pv.tiles){if(!inb(p[0],p[1]))continue;const r=bulldoze(idx(p[0],p[1]));if(r>0)spent+=r;else if(r===-2)broke++;}}
  else if(BTYPE[TOOL]){const p=pv.tiles[0];const r=placeBld(p[0],p[1],TOOL);if(r>=0){spent+=r;built=1;const b=M.blds[M.blds.length-1];for(const t of b.tiles)fxBuild(t);UNDO.changed=1;if(BTYPE[TOOL].rew||BTYPE[TOOL].won){toast(BTYPE[TOOL].name+" built!",1);sfx("fan");TOOL="hand";refreshTools();}}else if(r===-2)broke++;else fail++;}
  if(BTYPE[TOOL]&&!built){const p=pv.tiles[0];const w=whyNot(p[0],p[1],TOOL);toast(w||"Can't build there.");sfx("err");return;}
- if(spent||built){sfx(TOOL==="bull"?"bull":"place");recompute();checkGoals();if("RCI".includes(TOOL)){let far=0;for(const p of pv.tiles)if(inb(p[0],p[1])&&M.zone[idx(p[0],p[1])]&&!M.acc[idx(p[0],p[1])])far++;if(far)toast(far+" of those lots are too far from a road and won't grow. Keep zones within 2 tiles of a road.");}}
+ if(spent||built){sfx(TOOL==="bull"?"bull":"place");recompute();checkGoals();if("RCI".includes(TOOL)){if(fail)toast(fail+" lots were skipped. Zones need a road within 2 tiles.");}}
  else if(broke){toast("Not enough money!");sfx("err");}
  else if(fail){toast(TOOL==="rail"?"Rail can't cross water or go through roads and buildings.":TOOL==="road"?"Roads can't go through buildings or built-up lots. Bulldoze them first.":"Can't zone there: water, roads and buildings are in the way.");sfx("err");}
  else if("RCI".includes(TOOL))toast("Zones go on empty land, not water or roads.");
@@ -2916,7 +2918,7 @@ function reqPanel(){const m=M;let h='<h2>City requests</h2>';if(m.evt){const e=E
 
 /* ---- news ticker ---- */
 const NEWSQ=[];let newsT=0;
-function news(s){const m=M;if(!m)return;m.news=m.news||[];m.news.unshift(MON[m.month]+" "+m.year+": "+s);if(m.news.length>25)m.news.pop();NEWSQ.push(s);}
+function news(s){const m=M;if(!m)return;m.news=m.news||[];m.news.unshift(seasonLabel()+": "+s);if(m.news.length>25)m.news.pop();NEWSQ.push(s);}
 const JOKES=["Local sensei says practice makes perfect, even for parallel parking.","Pigeon named honorary deputy mayor. Pigeon declines to comment.","New bubble tea shop opens. The line wraps around the block.","Weather: sunny, with a chance of zoning.","Mayor spotted eating noodles at a food cart. Noodle approval at 100%.","Library reports record checkouts of AP review books.","Study finds residents who practice daily are 40% better at finding parking.","Cat stuck in tree rescued by firefighters for the third time this week.","Bakery's new 'Dojo dumpling' sells out by 9 AM.","Residents debate whether the river has a name. It does not."];
 function genNews(){const m=M,R=Math.random,P=[];const avgT=(m.taxR+m.taxC+m.taxI)/3;
  if(avgT>11)P.push("Taxpayers grumble: \"Do we really need "+Math.round(avgT)+"% taxes?\"");if(avgT<7&&m.funds<0)P.push("Economists warn low taxes are draining the city's bank account.");
@@ -3030,7 +3032,8 @@ function todV(){const t=((TOD+.5)%1)-.5,h=NIGHT_SHARE/2;return (Math.abs(t)<=h?t
 function nightK(){if(!DAYNIGHT)return 0;return clamp((Math.cos(todV()*Math.PI*2)+.1)/.8,0,1);}
 // Seasons run on their own clock, in real seconds of play at 1x: spring, summer, autumn, then a short winter.
 const SEASON_S=[180,180,180,60];
-function seasonPhase(){const m=M,g=((m.year-2027)*12+m.month-2)*MONTH_S+acc,c=SEASON_S.reduce((a,b)=>a+b,0);let t=((g%c)+c)%c,k=0;while(t>=SEASON_S[k]){t-=SEASON_S[k];k++;}return [k,t];}
+function seasonPhase(){const m=M,g=((m.year-2027)*12+m.month-2)*MONTH_S+acc,c=SEASON_S.reduce((a,b)=>a+b,0);let t=((g%c)+c)%c,k=0;while(t>=SEASON_S[k]){t-=SEASON_S[k];k++;}return [k,t,Math.floor(g/c)];}
+function seasonLabel(){const [k,,y]=seasonPhase();return ["🌸 Spring","☀️ Summer","🍂 Fall","❄️ Winter"][k]+", Year "+(Math.max(0,y)+1);}
 function season(){const k=seasonPhase()[0];return k===3?"w":k===2?"a":"";}
 function moodOf(i){const m=M;if(!m.pow[i])return"😠";if(m.fire[i])return"😱";if(m.pol[i]>40)return"😷";if(m.crime[i]>40)return"😨";if(COMM[i]>45&&COMM[i]<255)return"😤";if(m.lv[i]>110)return"😍";return m.lv[i]>70?"😊":"🙂";}
 function updFeel(dt,sdt){TOD=(TOD+sdt/DAY_S)%1;if(Math.random()<sdt*1.2){const i=pickLot(j=>M.zone[j]===1&&M.lvl[j]>0);if(i>=0)MOODS.push({i,t:0,e:moodOf(i)});}for(const o of MOODS)o.t+=dt;while(MOODS.length&&MOODS[0].t>2.6)MOODS.shift();
@@ -3150,7 +3153,7 @@ function guide(){
 }
 /* Reserve a plan in memory, then use the ordinary placement functions once approved. */
 function project(name,light=false){
- const cells=new Set(),items=[],tiles=[];let cost=0;
+ const cells=new Set(),planned=new Set(),items=[],tiles=[];let cost=0;
  function add(t,x,y){
   const n=BTYPE[t]?.n||1;if(!inb(x,y)||!inb(x+n-1,y+n-1))return false;
   let fee=BTYPE[t]?.cost??(t==="road"?(M.terr[idx(x,y)]===1?40:10):t==="rail"?25:t==="avenue"?25:light?6:12);
@@ -3161,6 +3164,11 @@ function project(name,light=false){
    if(t==="avenue"&&M.road[i]!==1)return false;
    if(M.tree[i])fee+=5;spots.push(i);
   }
+  // Same road rules as placing by hand; roads already in this plan count.
+  const rd=(X,Y)=>inb(X,Y)&&(M.road[idx(X,Y)]||planned.has(idx(X,Y)));
+  if(BTYPE[t]){let ok=false;for(let k=0;k<n&&!ok;k++)ok=rd(x+k,y-1)||rd(x+k,y+n)||rd(x-1,y+k)||rd(x+n,y+k);if(!ok)return false;}
+  if(t.length===1&&"RCI".includes(t)){let ok=false;for(let dy=-2;dy<=2&&!ok;dy++)for(let dx=-2;dx<=2&&!ok;dx++)if(Math.abs(dx)+Math.abs(dy)<=3)ok=rd(x+dx,y+dy);if(!ok)return false;}
+  if(t==="road"||t==="avenue")spots.forEach(i=>planned.add(i));
   spots.forEach(i=>{tiles.push([i%N,i/N|0,t]);cells.add(i);});cost+=fee;items.push([t,x,y]);return true;
  }
  function near(t,x,y,cond=()=>true){
