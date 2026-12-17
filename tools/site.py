@@ -6,6 +6,7 @@
   /inconsideratio/  essay (site/imbalance/inconsideratio/body.html)
   /pears/           essay (site/imbalance/pears/pears.txt)
   /china-spillover/ post (site/imbalance/spillover/body.html)
+  /games/           Hornsoft Arcade: six games copied from Practice Dojo (site/imbalance/games/, tools/import_games.py)
   /productivity/    the tracker (site/index.html; run tools/build.py first), wrapped and restyled red
 
 Usage: python3 tools/site.py [outdir]
@@ -87,7 +88,7 @@ CHROME_CSS = """
 
 def header(active):
     items = [("/blog/", "Essays"), ("/productivity/", "AI productivity"), ("/g20/", "Big Economies"), ("/cycle-clock/", "Open Cycle Clock"),
-             ("https://practicedojo.net/", "Practice Dojo ↗"), ("/#contact", "Contact")]
+             ("/games/", "Hornsoft"), ("https://practicedojo.net/", "Practice Dojo ↗"), ("/#contact", "Contact")]
     if active == "/japan/": active = "/g20/"   # Japan's deeper page lives under The Big Economies
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{l}</a>' for h, l in items)
     return (f'<style>{CHROME_CSS}</style><header class="th-h"><div class="th-in">'
@@ -198,6 +199,7 @@ for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", 
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "root"), OUT, dirs_exist_ok=True)   # favicon.ico, favicon.svg, apple-touch-icon.png
+shutil.copytree(os.path.join(ROOT, "site", "imbalance", "games"), os.path.join(OUT, "games"), dirs_exist_ok=True)   # Hornsoft Arcade (tools/import_games.py)
 
 # ---------- essay: China (its own design and glossary pop-ups, re-inked to match the site) ----------
 CHINA_INK = """<style>
@@ -473,6 +475,7 @@ home_body = f"""<style>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
+    <li><a href="/games/">Hornsoft Arcade</a><span class="dk">Six small games I made with Claude: a space shooter, a platformer, a creature town, a farm, a brawler and a city builder.</span></li>
     {f'<li><a href="{STOLEN_PEARS}">Stolen Pears ↗</a><span class="dk">Things I’m thinking about.</span></li>' if SHOW_STOLEN_PEARS else ""}
     <li><a href="#contact">Work with me</a><span class="dk">Teaching, writing, speaking or research.</span></li>
   </ul></div>
