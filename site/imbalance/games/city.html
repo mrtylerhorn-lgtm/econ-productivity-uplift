@@ -3024,8 +3024,14 @@ function autoRoads(tiles){const xs=tiles.map(p=>p[0]),ys=tiles.map(p=>p[1]),x0=M
 
 /* ---- day and night, seasons, moods ---- */
 let TOD=.35,DAYNIGHT=STORE.getItem(SAVE_KEY+"-dn")!=="0";const MOODS=[],SNOW=[];
-function nightK(){if(!DAYNIGHT)return 0;return clamp((Math.cos(TOD*Math.PI*2)+.1)/.8,0,1);}
-function season(){const mo=M.month;return mo===11||mo<=1?"w":mo>=8&&mo<=10?"a":"";}
+// TOD runs evenly; todV() squeezes dusk, night and dawn into the middle 20% of real time around midnight.
+const NIGHT_SHARE=.2;
+function todV(){const t=((TOD+.5)%1)-.5,h=NIGHT_SHARE/2;return (Math.abs(t)<=h?t*.3/h:Math.sign(t)*(.3+(Math.abs(t)-h)*.2/(.5-h))+1)%1;}
+function nightK(){if(!DAYNIGHT)return 0;return clamp((Math.cos(todV()*Math.PI*2)+.1)/.8,0,1);}
+// Seasons run on their own clock, in real seconds of play at 1x: spring, summer, autumn, then a short winter.
+const SEASON_S=[180,180,180,75];
+function seasonPhase(){const m=M,g=((m.year-2027)*12+m.month-2)*MONTH_S+acc,c=SEASON_S.reduce((a,b)=>a+b,0);let t=((g%c)+c)%c,k=0;while(t>=SEASON_S[k]){t-=SEASON_S[k];k++;}return [k,t];}
+function season(){const k=seasonPhase()[0];return k===3?"w":k===2?"a":"";}
 function moodOf(i){const m=M;if(!m.pow[i])return"😠";if(m.fire[i])return"😱";if(m.pol[i]>40)return"😷";if(m.crime[i]>40)return"😨";if(COMM[i]>45&&COMM[i]<255)return"😤";if(m.lv[i]>110)return"😍";return m.lv[i]>70?"😊":"🙂";}
 function updFeel(dt,sdt){TOD=(TOD+sdt/DAY_S)%1;if(Math.random()<sdt*1.2){const i=pickLot(j=>M.zone[j]===1&&M.lvl[j]>0);if(i>=0)MOODS.push({i,t:0,e:moodOf(i)});}for(const o of MOODS)o.t+=dt;while(MOODS.length&&MOODS[0].t>2.6)MOODS.shift();
  if(M&&season()==="w"){while(SNOW.length<90)SNOW.push({x:Math.random(),y:Math.random(),s:.04+Math.random()*.05});for(const f of SNOW){f.y+=f.s*dt;f.x+=Math.sin(f.y*20)*.0008;if(f.y>1){f.y=0;f.x=Math.random();}}}else SNOW.length=0;}
@@ -4062,7 +4068,7 @@ function urbanLife(i,X,Y,time){
  }
 }
 function drawNight(time,vis){
- const k=nightK(),m=M,warm=DAYNIGHT?Math.exp(-Math.pow((TOD-.747)/.075,2))+Math.exp(-Math.pow((TOD-.25)/.07,2)):0;
+ const k=nightK(),m=M,tv=todV(),warm=DAYNIGHT?Math.exp(-Math.pow((tv-.747)/.075,2))+Math.exp(-Math.pow((tv-.25)/.07,2)):0;
  for(const c of CLOUDS)ctx.drawImage(cloudHaze,Math.round(c.x-c.w*1.8),Math.round(c.y-c.w*.8),c.w*3.6,c.w*1.6);
  ctx.save();ctx.setTransform(1,0,0,1,0,0);
  
@@ -4085,7 +4091,7 @@ function drawNight(time,vis){
  const w=cv.width,h=cv.height,r=Math.max(w,h),v=ctx.createRadialGradient(w*.5,h*.5,r*.17,w*.5,h*.5,r*.68);
  v.addColorStop(0,"rgba(20,35,56,0)");v.addColorStop(1,"rgba(5,22,59,.31)");
  ctx.fillStyle=v;ctx.fillRect(0,0,w,h);
- if(m.month===2||m.month===3||season()==="a"){
+ if((()=>{const [k,t]=seasonPhase();return k===0&&t<90||k===2;})()){
   ctx.globalAlpha=.64;for(let i=0;i<40;i++){
    const u=(i*.382+time*.000018+Math.sin(time*.0003+i)*.07)%1,t=(i*.717+time*.00005)%1;
    P(ctx,Math.ceil(u*w),Math.ceil(t*h),season()==="a"?"#ffca72":"#ffd4df",DPR*(Math.sin(time*.002+i)>0?4:2),DPR*2);
