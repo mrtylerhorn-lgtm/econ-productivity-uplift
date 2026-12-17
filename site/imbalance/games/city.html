@@ -3024,12 +3024,12 @@ function autoRoads(tiles){const xs=tiles.map(p=>p[0]),ys=tiles.map(p=>p[1]),x0=M
 
 /* ---- day and night, seasons, moods ---- */
 let TOD=.35,DAYNIGHT=STORE.getItem(SAVE_KEY+"-dn")!=="0";const MOODS=[],SNOW=[];
-// TOD runs evenly; todV() squeezes dusk, night and dawn into the middle 20% of real time around midnight.
-const NIGHT_SHARE=.2;
+// TOD runs evenly; todV() squeezes dusk, night and dawn into about a minute of each 4-minute day around midnight.
+const NIGHT_SHARE=.27;
 function todV(){const t=((TOD+.5)%1)-.5,h=NIGHT_SHARE/2;return (Math.abs(t)<=h?t*.3/h:Math.sign(t)*(.3+(Math.abs(t)-h)*.2/(.5-h))+1)%1;}
 function nightK(){if(!DAYNIGHT)return 0;return clamp((Math.cos(todV()*Math.PI*2)+.1)/.8,0,1);}
 // Seasons run on their own clock, in real seconds of play at 1x: spring, summer, autumn, then a short winter.
-const SEASON_S=[180,180,180,75];
+const SEASON_S=[180,180,180,60];
 function seasonPhase(){const m=M,g=((m.year-2027)*12+m.month-2)*MONTH_S+acc,c=SEASON_S.reduce((a,b)=>a+b,0);let t=((g%c)+c)%c,k=0;while(t>=SEASON_S[k]){t-=SEASON_S[k];k++;}return [k,t];}
 function season(){const k=seasonPhase()[0];return k===3?"w":k===2?"a":"";}
 function moodOf(i){const m=M;if(!m.pow[i])return"😠";if(m.fire[i])return"😱";if(m.pol[i]>40)return"😷";if(m.crime[i]>40)return"😨";if(COMM[i]>45&&COMM[i]<255)return"😤";if(m.lv[i]>110)return"😍";return m.lv[i]>70?"😊":"🙂";}
