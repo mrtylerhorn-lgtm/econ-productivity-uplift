@@ -949,7 +949,7 @@ function fireCount(){let n=0;for(let i=0;i<NN;i++)if(M.fire[i])n++;return n;}
 let lastAlarm=-Infinity;function alarm(i){const now=performance.now();if(now-lastAlarm<8000)return;lastAlarm=now;if(!incident||incident.id==="fire")watchIncident("fire",i);toast(FCOV[i]>30?"🔥 Fire! A fire station nearby is sending crews.":"🔥 Fire outside fire station range! Tap 🔥 at the top, then tap the flames.",1);sfx("alarm");}
 // Real seconds with the simulation running. Neither the fast button nor the
 // calendar can accelerate this clock. Keep the legacy city record intact.
-const FIRST_QUIET=8*60,MIN_GAP=10*60,BIG_EVERY=12*60,REGION_GAP_KEY=SAVE_KEY+"-quiet";
+const FIRST_QUIET=8*60,MIN_GAP=10*60,BIG_EVERY=8*60,REGION_GAP_KEY=SAVE_KEY+"-quiet";
 let safety,regionGap=clamp(Number(STORE.getItem(REGION_GAP_KEY))||0,0,MIN_GAP);
 function loadSafety(resume=false){
  safety={seed:M.seed,grace:FIRST_QUIET,gap:0,major:0,reserved:false};
@@ -978,16 +978,17 @@ function markIncident(big){
  saveSafety();
 }
 function fireRisk(){
- const m=M;if(!m.disOn||m.pop<300||safety.grace>0)return;
- const R=Math.random,bigOK=m.pop>=800&&!m.sandbox&&safety.major<=0;
- // A lucky major roll during a fire cooldown gets the next open slot.
- // Only one can wait. Frequent small fires cannot crowd out the whole lineup.
- // Odds per month scale with month length, so a big one comes about every BIG_EVERY real seconds at 1x.
+ const m=M;if(!m.disOn||m.pop<300)return;
+ const R=Math.random,bigOK=m.pop>=800&&!m.sandbox;
+ // Big disasters roll on their own clock (about one per BIG_EVERY real seconds at 1x; odds scale with month length).
+ // A won roll waits for the quiet start, the 10-minute cooldown after the last big one and any active hazard,
+ // but not for the cooldown after a small fire, so frequent fires can't crowd big disasters out.
  if(bigOK&&!safety.reserved&&R()<MONTH_S/BIG_EVERY)safety.reserved=true;
- if(regionGap>0||safety.gap>0||MONS.length||TORN||METEOR||VOLCANO||fireCount())return;
- if(bigOK&&safety.reserved){
+ if(safety.grace>0||MONS.length||TORN||METEOR||VOLCANO||fireCount())return;
+ if(bigOK&&safety.reserved&&safety.major<=0){
   disaster(DIS_RANDOM[Math.floor(R()*DIS_RANDOM.length)]);markIncident(true);return;
  }
+ if(regionGap>0||safety.gap>0)return;
  // Select just one ignition site for this incident. Spread is still handled by fireStep.
  const k=ordOn("smoke")?.5:1;let started=-1,hits=0;
  for(let i=0;i<NN;i++){
@@ -2431,7 +2432,7 @@ const GOALS=[
  {t:"Finish a citizen request",h:"Tap 📋 at the top to see what people are asking for. Yellow ! signs on the map mark where.",ok:m=>(m.stat&&m.stat.req||0)>=1,cash:3000},
  {t:"Link two train stations",h:"Build a Station next to rail track at each end of a rail line. Trains take cars off busy roads.",tool:"station",ok:m=>m.stLinked>=2,cash:6000},
  {t:"Reach 10,000 people and pick a wonder",h:"At 10,000 people you choose one wonder: the Sky Dojo or the Moon Arena. Then build it under Landmarks.",ok:m=>!!(m.wonder&&bldAt(m.wonder).length),pr:m=>[m.pop,10000],cash:10000},
- {t:"Start a second city in your Region",h:"Open the menu and pick Region. Neighbor cities can trade power, water and workers with this one.",ok:m=>REG.c.filter(Boolean).length>=2,cash:5000},
+ {t:"Start a second city in your Region",h:"Open the menu, pick Region and found a neighbor. You stay in this city, and you can visit the new one any time. Neighbor cities trade power, water and workers.",ok:m=>REG.c.filter(Boolean).length>=2,cash:5000},
  {t:"Become a true Dojopolis: 30,000 people",h:"Keep traffic flowing, taxes fair and services funded. Dense zones near parks, schools and transit grow the tallest towers.",ok:m=>m.pop>=30000,pr:m=>[m.pop,30000],cash:25000}];
 // Construction grants taper as the tax base matures.
 GOALS.forEach((g,i)=>{if(i>=11)g.cash=Math.round(g.cash*.46/100)*100;});
@@ -2954,10 +2955,12 @@ function restoreFx(){resetHazards();const fx=M.fx||{};
  const k=VOLCANO?"volcano":METEOR?"meteor":TORN?"tornado":MONS[0]?.k;
  if(k)watchIncident(k);else{const i=M.fire.findIndex(f=>f>0);if(i>=0)watchIncident("fire",i);}}
 function switchCity(k,found){saveCity();REG.scn=0;REG.cur=k;CUR_KEY=slotKey(k);saveReg();if(found||!loadCity()){newCity(found||REG_NAMES[k],0,N);M.goal=0;claimStudy(true);saveCity();toast("Welcome to "+M.name+"!",1);}else{toast("Welcome back to "+M.name+".");claimStudy(true);}resetView();}
+// Founding a neighbor builds and saves it in the background; the player stays in the city they were playing.
+function foundCity(k,name){const home=REG.cur;switchCity(k,name);switchCity(home);closePanel();checkGoals();renderGoals();refreshTools();toast("🏙️ "+name+" was founded next door! You're still in "+M.name+". Visit it any time from Region.",1);}
 function regionPanel(){if(M.scn){panel('<h2>Region</h2><p class="sm">You are playing a scenario. Leave it to get back to your region.</p><button type="button" class="wide" onclick="switchCity(REG.cur)">Back to my region</button>');return;}
  regNote();const open=regionOpen();let h='<h2>Your region</h2><p class="sm">Up to four cities share this region. Neighbors bring shoppers and workers, and you can sell them spare power and water.</p><div class="reg">';
  REG.c.forEach((c,k)=>{h+='<div class="rslot'+(k===REG.cur?' cur':'')+'">'+(c?'<b>'+c.name+'</b><span class="sm">'+c.title+' · '+(c.pop||0).toLocaleString()+' people</span>'+(k===REG.cur?'<span class="sm"><i>Playing now</i></span>':'<button type="button" onclick="switchCity('+k+')">Visit</button>')
-  :open?'<b>Empty land</b><input id="rn'+k+'" maxlength="18" value="'+REG_NAMES[k]+'"><button type="button" onclick="switchCity('+k+',($(\'rn'+k+'\').value||\''+REG_NAMES[k]+'\').slice(0,18))">Found a city</button>':'<b>🔒 Empty land</b><span class="sm">Opens when a city reaches 2,000 people.</span>')+'</div>';});
+  :open?'<b>Empty land</b><input id="rn'+k+'" maxlength="18" value="'+REG_NAMES[k]+'"><button type="button" onclick="foundCity('+k+',($(\'rn'+k+'\').value||\''+REG_NAMES[k]+'\').slice(0,18))">Found a city</button>':'<b>🔒 Empty land</b><span class="sm">Opens when a city reaches 2,000 people.</span>')+'</div>';});
  h+='</div>';const d=M.deal||{};
  if(hasNeighbor()){h+='<h3>Neighbor deals</h3><label class="ordr"><input type="checkbox" '+(d.pow?'checked':'')+' onchange="M.deal.pow=this.checked?1:0;regionPanel()"><b>Sell spare power</b><span class="amt good">+$'+Math.round(trade("pow"))+'/mo</span></label>'+
   '<label class="ordr"><input type="checkbox" '+(d.wat?'checked':'')+' onchange="M.deal.wat=this.checked?1:0;regionPanel()"><b>Sell spare water</b><span class="amt good">+$'+Math.round(trade("wat"))+'/mo</span></label>'+
