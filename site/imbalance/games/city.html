@@ -949,7 +949,7 @@ function fireCount(){let n=0;for(let i=0;i<NN;i++)if(M.fire[i])n++;return n;}
 let lastAlarm=-Infinity;function alarm(i){const now=performance.now();if(now-lastAlarm<8000)return;lastAlarm=now;if(!incident||incident.id==="fire")watchIncident("fire",i);toast(FCOV[i]>30?"🔥 Fire! A fire station nearby is sending crews.":"🔥 Fire outside fire station range! Tap 🔥 at the top, then tap the flames.",1);sfx("alarm");}
 // Real seconds with the simulation running. Neither the fast button nor the
 // calendar can accelerate this clock. Keep the legacy city record intact.
-const FIRST_QUIET=16*60,MIN_GAP=10*60,REGION_GAP_KEY=SAVE_KEY+"-quiet";
+const FIRST_QUIET=8*60,MIN_GAP=10*60,BIG_EVERY=12*60,REGION_GAP_KEY=SAVE_KEY+"-quiet";
 let safety,regionGap=clamp(Number(STORE.getItem(REGION_GAP_KEY))||0,0,MIN_GAP);
 function loadSafety(resume=false){
  safety={seed:M.seed,grace:FIRST_QUIET,gap:0,major:0,reserved:false};
@@ -982,7 +982,8 @@ function fireRisk(){
  const R=Math.random,bigOK=m.pop>=800&&!m.sandbox&&safety.major<=0;
  // A lucky major roll during a fire cooldown gets the next open slot.
  // Only one can wait. Frequent small fires cannot crowd out the whole lineup.
- if(bigOK&&!safety.reserved&&R()<1/800)safety.reserved=true;
+ // Odds per month scale with month length, so a big one comes about every BIG_EVERY real seconds at 1x.
+ if(bigOK&&!safety.reserved&&R()<MONTH_S/BIG_EVERY)safety.reserved=true;
  if(regionGap>0||safety.gap>0||MONS.length||TORN||METEOR||VOLCANO||fireCount())return;
  if(bigOK&&safety.reserved){
   disaster(DIS_RANDOM[Math.floor(R()*DIS_RANDOM.length)]);markIncident(true);return;
