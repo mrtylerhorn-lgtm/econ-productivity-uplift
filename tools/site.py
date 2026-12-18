@@ -31,7 +31,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
 POSTS = [  # newest first: (url, kicker, title, dek, date shown, short date)
     ("/japan-poor-country/", "Essay · Japan", "Japan Is a Very Nice Poor Country",
      "Poland just passed Japan, and you can't live in yen.",
-     "December 2026", "2026-12"),
+     "December 18, 2026", "2026-12"),
     ("/china-spillover/", "Post · Trade", "When a Richer China Makes Everyone Else Poorer",
      "Goldman Sachs says China's growth now drags on the rest of the world. The math behind it fits on an index card.",
      "December 7, 2026", "2026-12"),
