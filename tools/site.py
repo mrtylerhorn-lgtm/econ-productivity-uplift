@@ -6,6 +6,7 @@
   /inconsideratio/  essay (site/imbalance/inconsideratio/body.html)
   /pears/           essay (site/imbalance/pears/pears.txt)
   /china-spillover/ post (site/imbalance/spillover/body.html)
+  /japan-poor-country/ essay (site/imbalance/japan-poor/body.html)
   /games/           Hornsoft: six games copied from Practice Dojo (site/imbalance/games/, tools/import_games.py)
   /productivity/    the tracker (site/index.html; run tools/build.py first), wrapped and restyled red
 
@@ -28,6 +29,9 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&text=%E4%B8%8D%E5%9D%87%E8%A1%A1&display=block">')
 
 POSTS = [  # newest first: (url, kicker, title, dek, date shown, short date)
+    ("/japan-poor-country/", "Essay · Japan", "Japan Is a Very Nice Poor Country",
+     "Poland just passed Japan, and you can't live in yen.",
+     "December 18, 2026", "2026-12"),
     ("/china-spillover/", "Post · Trade", "When a Richer China Makes Everyone Else Poorer",
      "Goldman Sachs says China's growth now drags on the rest of the world. The math behind it fits on an index card.",
      "December 7, 2026", "2026-12"),
@@ -195,7 +199,7 @@ def first_dropcap(body_html, skip_class="pre"):
     return body_html[:m.start()] + '<p class="dc">' + body_html[m.end():] if m else body_html
 
 os.makedirs(OUT, exist_ok=True)
-for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", "inconsideratio", "cycle-clock"):
+for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", "inconsideratio", "cycle-clock", "japan-poor-country"):
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "root"), OUT, dirs_exist_ok=True)   # favicon.ico, favicon.svg, apple-touch-icon.png
@@ -267,6 +271,15 @@ open(os.path.join(OUT, "china-spillover", "index.html"), "w", encoding="utf-8").
     page("When a Richer China Makes Everyone Else Poorer · Tyler Horn",
          "Goldman Sachs says China's growth now drags on the rest of the world. Here's the basic math behind it.",
          "/china-spillover/", sp_body, "/blog/", "", "article"))
+
+# ---------- essay: Japan Is a Very Nice Poor Country ----------
+k, t, d, dt = P["/japan-poor-country/"]
+jpp_html = open(os.path.join(ROOT, "site", "imbalance", "japan-poor", "body.html"), encoding="utf-8").read()
+jpp_body = article(k, t, d, dt, first_dropcap(jpp_html), "")
+open(os.path.join(OUT, "japan-poor-country", "index.html"), "w", encoding="utf-8").write(
+    page("Japan Is a Very Nice Poor Country · Tyler Horn",
+         "Poland just passed Japan in GDP per capita, and you can't live in yen. Why Japan's weak currency makes its households poorer than the PPP numbers admit.",
+         "/japan-poor-country/", jpp_body, "/blog/", "", "article"))
 
 # ---------- essay: Inconsideratio ----------
 k, t, d, dt = P["/inconsideratio/"]
