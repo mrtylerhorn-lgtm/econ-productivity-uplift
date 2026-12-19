@@ -4544,7 +4544,7 @@ const pages=[
   ['idle','Getting started','Train two Engineers at HQ. Place Barracks on clear ground. Your six starting Engineers are already working.'],
   ['squad','Pick your troops','Click a unit, drag a box, or press Army. Double-click a troop for its nearby type. On a phone, drag to pan and use Box to select.'],
   ['attack','Issue orders','Right-click or tap for orders. Shift queues. A then click attacks along a route. M moves, S stops, H holds, P patrols.'],
-  ['map','Look around','Edges, arrows, minimap or right-drag to pan. E toggles edges. Space jumps to alerts. Wheel or pinch to zoom. F10 pauses.']]],
+  ['map','Look around','Scroll, use arrows or hold Space and drag. V enables WASD and left drag. Pinch or Ctrl + scroll to zoom. F10 adjusts pan speed.']]],
  ['Supplies',[
   ['water','Food for recruits','Send Engineers to wheat fields. Farms produce food continuously. Build Quarters for 8 more population slots.'],
   ['ore','Steel builds the base','Send an Engineer to a steel mine. A nearby Depot shortens trips for all resources. Tap the Depot to trade.'],
@@ -4638,8 +4638,12 @@ function dialog(){
    pic('star',x+10,y+band*.4,Math.min(19,band*.83));
    label('Bonus  ·  '+bonus[0],x+25,y+band*.4,tiny?12:14,gold,'left',740,b-29);y+=band
   }
-  row('Resume',()=>view='play',true);row('Field guide',()=>manual('pause'));row(profile.audio?'Sound   ·   On':'Sound   ·   Off',toggleSound);
-  row(profile.help?'Hints   ·   On':'Hints   ·   Off',()=>{profile.help=!profile.help;store(profileKey,profile);hint=profile.help});
+  row('Resume',()=>view='play',true);row('Field guide',()=>manual('pause'));
+  const half=(b-8)/2,opts={z:tiny?12:15};
+  btn(x,y,half,z-6,profile.audio?'Sound   ·   On':'Sound   ·   Off',toggleSound,opts);
+  btn(x+half+8,y,half,z-6,profile.help?'Hints   ·   On':'Hints   ·   Off',()=>{profile.help=!profile.help;store(profileKey,profile);hint=profile.help},opts);y+=z;
+  btn(x,y,half,z-6,'Pan speed  ·  '+['Slow','Normal','Fast'][profile.panRate],()=>{profile.panRate=(profile.panRate+1)%3;store(profileKey,profile)},{...opts,id:'panRate'});
+  btn(x+half+8,y,half,z-6,'Edges  ·  '+(profile.edge===false?'Off':'On'),toggleEdges,{...opts,id:'edgeScroll'});y+=z;
   row(saveFail===1?'Return to title  ·  Memory only':saveFail===2?'Return to title  ·  This tab only':'Save and exit',()=>{if(saveNow()){view='title';w=s=land=null}})
  }
 }
@@ -4647,7 +4651,7 @@ function dialog(){
 function selection(){return selected.map(id=>w.get(id)).filter(e=>e&&(!e.unit||!e.side||w.visible(e,0)))}
 function roster(){return w.of(0).filter(e=>e.unit&&e.type!=='worker')}
 function idle(){return w.of(0,'worker').filter(e=>!e.cmd)}
-function clearMode(){looking=false;intent='';sub='';arming='';touchBox=false;placing=null;inspector=null}
+function clearMode(){if(looking)for(const k of 'wasd')delete arrows[k];looking=false;intent='';sub='';arming='';touchBox=false;placing=null;inspector=null}
 function select(list,center=false,quiet=false){
  clearMode();selected=list.map(e=>e.id);if(list.length&&center)focus(list[0]);if(!quiet&&list.length)sound('select')
 }
@@ -4943,7 +4947,7 @@ function drawHud(){
  if(!touch&&tipText){
   tipText=tipText.replace('Tap Army, then the center','Army, then right-click').replace('Tap Army, then take','Army, then right-click').replace('Tap here, then tap a','Click here, then right-click a').replace('Tap here, then choose a deposit.','Click here, then press Work.').replace('Tap here. Place','Click here. Place')
  }
- if(looking){goal='Pan mode';tipText='Drag to look. Press Pan again to give orders.';fn=()=>setLook(false)}
+ if(looking){goal='Pan mode';tipText='Drag to look. Tap Pan again to give orders.';fn=()=>setLook(false)}
  card(x,sy,ow,bh,shade,'#506776');hot(x,sy,ow-29,bh,'hint',fn);
  label(goal,x+11,sy+16,thin?12:14,ivory,'left',760,ow-43);
  if(hint)paragraphs(tipText,x+11,sy+(thin?34:39),ow-19,thin?11:13,teal,14);
@@ -5013,11 +5017,16 @@ function drawHud(){
   for(let i=0;i<3;i++)btn(leftX+42*i,y-46,37,36,['−','+','H'][i],[()=>zoom(cam.z/1.17),()=>zoom(cam.z*1.17),home][i],{id:'zoom'+i,z:19})
  }
  if(thin&&!extended&&W>352)label(fmt(s.time),W-146,y+25,12,gold,'center',650,48);
- if(!thin||!extended)btn(thin?W-117:H>=530?136:9,thin?y+7:y-46,thin?60:76,thin?35:36,looking?'Pan ✓':'Pan',()=>setLook(!looking),{id:'pan',z:13,active:looking,help:'Pan without giving orders  ·  V\nDrag with right or middle button, or hold Alt and drag.\nWASD, arrows or screen edges  ·  E toggles edges'});
+ if(!thin||!extended)btn(thin?W-117:H>=530?136:9,thin?y+7:y-46,thin?60:76,thin?35:36,looking?'Pan ✓':touch||thin?'Pan':'Pan  V',()=>setLook(!looking),{id:'pan',z:13,active:looking,help:'Pan mode  ·  V enables left drag and WASD\nScroll, right-drag or use arrows anytime.\nCtrl + scroll zooms. E toggles edges.'});
  if(thin&&!extended)btn(W-52,y+7,41,35,'?',()=>{pauseGame();manual('pause')},{id:'guide',z:13});
  if(!thin&&H>=520){
   let x0=224,slots=Object.keys(groups).filter(k=>groups[k].some(id=>w.get(id))).sort((a,b)=>(+a||10)-(+b||10));
   let bw=Math.min(52,(W-x0-88)/Math.max(slots.length,1));
+  if(!touch&&W>=720&&H>=530&&!slots.length&&(!message||now>=fadesAt)){
+   const over=hot(224,y-43,237,30,'panHandle',()=>setLook(!looking),'Drag here to pan or click to toggle Pan mode.');
+   card(224,y-43,237,30,'#071924eb',over?ivory:'#50737d',5);
+   label(looking?'Drag or WASD   ·   V exits Pan':'Scroll or Space + drag to pan',342,y-28,13,looking?gold:ivory,'center',680,222)
+  }
   for(let k of slots){
    let ids=groups[k].filter(id=>w.get(id)),active=selected.length===ids.length&&ids.every(id=>selected.includes(id));
    btn(x0,y-42,bw-3,32,k+' · '+ids.length,p=>groupKey(k,p.ctrl,p.shift,p.alt),{id:'group'+k,z:12,active,help:'Group '+k+'  ·  Double-tap to center'});x0+=bw
@@ -5028,32 +5037,46 @@ function drawHud(){
 
 let titleArt=null,miniDirty=true,lastClick=null,lastSnd=0,dragIds=new Map(),pinch=null,paused=false,saveFail=false;
 // Navigation never picks an order target. Edge scrolling is for a hovering mouse only.
-let looking=false,edgePointer=null,edgeHold=0;
+let looking=false,edgePointer=null,edgeHold=0,spaceHeld=false,spaceUsed=false;
+if(![0,1,2].includes(profile.panRate))profile.panRate=1;
+const panFactor=()=>[.62,1,1.55][profile.panRate];
+function toggleEdges(){
+ profile.edge=profile.edge===false;clearEdge();store(profileKey,profile);
+ if(view==='play')flash('Edge scrolling '+(profile.edge?'on':'off'))
+}
+function stopCameraKeys(){spaceHeld=spaceUsed=false;arrows={}}
+function cameraStep(dx,dy,px){
+ const amount=px*panFactor()/(cam.z*Math.max(1,Math.hypot(dx,dy)));
+ cam.x+=dx*amount;cam.y+=dy*amount;limit();placing=null;
+ if(spaceHeld)spaceUsed=true
+}
+const cameraKeys={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};
 function clearEdge(){edgePointer=null;edgeHold=0}
 function setLook(on){
  clearMode();looking=on;drag=null;clearEdge();
- flash(on?'Pan mode  ·  Drag to look, click Pan again to command':touch?'Tap a target to give an order':'Select with left click  ·  Give orders with right click')
+ flash(on?'Pan mode  ·  Drag or use WASD  ·  V to exit':touch?'Tap a target to give an order':'Select with left click  ·  Give orders with right click')
 }
 function scrollEdge(dt){
  if(!edgePointer||drag||pinch||view!=='play'||profile.edge===false||document.hidden)return;
- let p=edgePointer,margin=16;
+ let p=edgePointer,margin=30;
  const amount=(v,size)=>v<0||v>size?0:v<margin?-(1-v/margin):v>size-margin?1-(size-v)/margin:0;
  let dx=amount(p.x,W),dy=amount(p.y,H);
- if(!dx&&!dy||buttonAt(p)&&Math.min(p.x,W-p.x,p.y,H-p.y)>4){edgeHold=0;return}
+ if(!dx&&!dy||buttonAt(p)&&Math.min(p.x,W-p.x,p.y,H-p.y)>8){edgeHold=0;return}
  edgeHold+=dt;
- let distPx=(still?455:650)*clamp((edgeHold-.11)*6,0,1)*dt/Math.max(1,Math.hypot(dx,dy));
- cam.x+=dx*distPx/cam.z;cam.y+=dy*distPx/cam.z
+ // Give the outer rim an immediate response, even during a brief approach.
+ let ramp=clamp(edgeHold*7,0,1);
+ cameraStep(dx,dy,(still?570:980)*(.42+.58*ramp)*Math.min(dt,.08))
 }
 function panBetween(a,b){
  cam.x-=(b.x-a.x)/cam.z;cam.y-=(b.y-a.y)/cam.z;limit();placing=null
 }
-function freePan(ev){return ev.button===1||ev.altKey&&ev.button===0}
+function freePan(ev){return ev.button===1||spaceHeld||ev.altKey&&ev.button===0}
 cv.addEventListener('pointerleave',clearEdge);
 cv.addEventListener('lostpointercapture',e=>{if(dragIds.has(e.pointerId)){dragIds.delete(e.pointerId);drag=pinch=null;clearEdge()}});
 
 function begin(cfg,data=null){
  clearEdge();
- selected=[];clearMode();drag=null;lastClick=null;dragIds.clear();pinch=null;mapOpen=false;miniDirty=true;veilt=-1;notice=null;contact=0;injured=0;stuff=[];prior.clear();lag=0;arrows={};hint=profile.help;guidePart=0;
+ selected=[];clearMode();drag=null;lastClick=null;dragIds.clear();pinch=null;mapOpen=false;miniDirty=true;veilt=-1;notice=null;contact=0;injured=0;stuff=[];prior.clear();lag=0;stopCameraKeys();hint=profile.help;guidePart=0;
  w=new World(cfg,data?JSON.parse(JSON.stringify(data.world)):null);s=w.s;
  land?.release?.();land=Desert.make(s.N,cfg.seed,cfg.theme,s.tiles);
  const base=w.base(0);
@@ -5091,7 +5114,7 @@ function finish(){
  Score.mode(s.victor===0?'victory':'defeat');sound(s.victor===0?'win':'lose');fadesAt=0
 }
 function pauseGame(){
- if(view==='play'){clearEdge();view='pause';clearMode();arrows={};drag=null;dragIds.clear();pinch=null;saveNow();Score.mode('paused')}
+ if(view==='play'){clearEdge();view='pause';clearMode();stopCameraKeys();drag=null;dragIds.clear();pinch=null;saveNow();Score.mode('paused')}
  else if(view==='pause')view='play'
 }
 function cycleSpeed(){speed=({.5:1,1:1.5,1.5:2,2:.5})[speed];flash(speed+'× game speed')}
@@ -5218,9 +5241,20 @@ function down(ev){
  if(dragIds.size>=2&&view==='play'){
   let [a,b]=Array.from(dragIds.values());pinch={l:Math.max(1,dist(a,b)),z:cam.z,center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};drag=null;return
  }
- let btn=buttonAt(p);
- let mode=btn?(btn.id==='minimap'?'map':'button'):modalPoint(p)?'void':looking||freePan(ev)?'look':intent.startsWith('build:')?'build':p.touch&&!touchBox?'pan':p.right?'right':'box';
- drag={start:p,last:p,mode,btn,intent,used:false,time:now,screen:view,held:false}
+ // Remember the gesture on press. Releasing a modifier cannot turn it into an order.
+ let btn=buttonAt(p),play=view==='play',free=play&&freePan(ev);
+ if(spaceHeld)spaceUsed=true;
+ let mode;
+ if(play&&btn?.id==='minimap')mode='map';
+ else if(free||btn?.id==='panHandle'||play&&p.right&&(btn||modalPoint(p)))mode='look';
+ else if(btn)mode='button';
+ else if(!play)mode='void';
+ else if(looking)mode='look';
+ else if(modalPoint(p))mode='void';
+ else if(p.right)mode='right';
+ else if(intent.startsWith('build:'))mode='build';
+ else mode=p.touch&&!touchBox?'pan':'box';
+ drag={start:p,last:p,mode,btn:mode==='look'?null:btn,handle:btn?.id==='panHandle'&&!p.right&&!free,intent,free,used:false,time:now,screen:view,held:false}
 }
 function movePointer(ev){
  let p=mouse=point(ev);
@@ -5243,15 +5277,19 @@ function up(ev){
  ev.preventDefault();let p=mouse=point(ev);dragIds.delete(ev.pointerId);if(dragIds.size<2)pinch=null;
  if(!drag||drag.screen!==view){drag=null;return}
  let a=drag;
- // An Escape or keyboard shortcut can cancel placement while a finger is still down.
- if(a.mode==='look'||a.held||(a.mode==='build'&&a.intent!==intent)){drag=null;return}
- if(!a.used&&dist(p,a.start)>(a.start.touch?6:4)&&['right','pan','map'].includes(a.mode)){
-   a.used=true;if(a.mode!=='map')panBetween(a.start,p)
+ // Pointerup can carry the last part of a drag, or even the entire gesture.
+ if(a.held||(a.mode==='build'&&a.intent!==intent)){drag=null;return}
+ if(a.used||dist(p,a.start)>(a.start.touch?6:4)){
+  if(['right','pan','look'].includes(a.mode)){
+   panBetween(a.used?a.last:a.start,p);drag=null;return
+  }
+  if(a.mode==='map'||a.mode==='box')a.used=true
  }
+ if(a.mode==='look'){drag=null;if(a.handle)setLook(!looking);return}
  if(a.mode==='button'||a.mode==='map'){
   if(a.mode==='map'||hoverAt(a.btn.x,a.btn.y,a.btn.b,a.btn.h,p)){
    if(a.mode==='button')sound('click');
-   if(a.mode==='map'&&(a.used||looking))mapTap(p,true);else a.btn.fn({...p,right:a.start.right});buttons=[]
+   if(a.mode==='map'&&(a.used||looking||a.free))mapTap(p,true);else a.btn.fn({...p,right:a.start.right});buttons=[]
   }
  }else if(view==='play'&&a.mode!=='void'){
   if(a.mode==='build'){if(a.start.right)clearMode();else if(modalPoint(p)||buttonAt(p)){placing=null;flash('Choose open ground on the map')}else erect(a.start,p)}
@@ -5268,7 +5306,22 @@ function up(ev){
 cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',movePointer);cv.addEventListener('pointerup',up);
 cv.addEventListener('pointercancel',()=>{clearEdge();drag=null;dragIds.clear();pinch=null});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('wheel',ev=>{ev.preventDefault();if(view==='play')zoom(cam.z*Math.exp(clamp(-ev.deltaY*.0017,-.32,.32)),point(ev))},{passive:false});
+cv.addEventListener('auxclick',e=>e.preventDefault());
+cv.addEventListener('wheel',ev=>{
+ ev.preventDefault();if(view!=='play'||pinch)return;
+ clearEdge();if(spaceHeld)spaceUsed=true;
+ // CSS pixels, lines and pages all report different wheel units.
+ const scale=ev.deltaMode===1?32:ev.deltaMode===2?Math.max(140,H-strip-barH):1;
+ let dx=(ev.deltaX||0)*scale,dy=(ev.deltaY||0)*scale;
+ if(ev.ctrlKey||ev.metaKey){
+  const pt=Number.isFinite(ev.clientX+ev.clientY)?point(ev):undefined;
+  zoom(cam.z*Math.exp(clamp(-dy*.003,-.32,.32)),pt);return
+ }
+ if(ev.shiftKey&&!dx){dx=dy;dy=0}
+ if(!dx&&!dy)return;
+ const factor=Math.min(1.32*panFactor(),W*.75/Math.max(1,Math.abs(dx)),H*.75/Math.max(1,Math.abs(dy)));
+ cam.x+=dx*factor/cam.z;cam.y+=dy*factor/cam.z;limit();placing=null
+},{passive:false});
 function cancel(){
  if(view==='play'){if(looking)setLook(false);else if(intent||sub||arming)clearMode();else if(selected.length)select([]);else pauseGame()}
  else if(view==='guide')view=back;else if(view==='pause')view='play';else if(view!=='title')view='title'
@@ -5346,11 +5399,15 @@ window.addEventListener('keydown',e=>{
  if(location){locationKey(k,mod);return}
  if(k==='f1'||k==='i'){idleKey(mod);return}
  if(k==='f2'||k==='q'){armyKey();return}
- if(k===' '){cameraAlert();return}
+ if(k===' '){spaceHeld=true;spaceUsed=!!drag;clearEdge();return}
  if(k==='backspace'){focusBase();return}
  if(k==='home'){home();clearEdge();return}
  if(k==='tab'){cycleType(e.shiftKey);return}
- if(k.startsWith('arrow')){arrows[k]=true;clearEdge();return}
+ if(Object.hasOwn(cameraKeys,k)&&(k.startsWith('arrow')||looking)){
+  e.preventDefault();clearEdge();
+  if(!arrows[k])cameraStep(...cameraKeys[k],34);
+  arrows[k]=true;return
+ }
  if(k==='+'||k==='='){zoom(cam.z*1.15);return}
  if(k==='-'){zoom(cam.z/1.15);return}
  if(k==='?'){pauseGame();manual('pause');return}
@@ -5360,7 +5417,7 @@ window.addEventListener('keydown',e=>{
   if(entry){entry.fn();return}
  }
  if(k==='v'){setLook(!looking);return}
- if(k==='e'){profile.edge=profile.edge===false;clearEdge();store(profileKey,profile);flash('Edge scrolling '+(profile.edge?'on':'off'));return}
+ if(k==='e'){toggleEdges();return}
  if(k==='b'){builders();return}
  if(k==='g'&&e.shiftKey){employ();return}
  if(k==='g'&&worker){chooseIntent('gather');return}
@@ -5373,15 +5430,24 @@ window.addEventListener('keydown',e=>{
  if(k==='h')home()
 });
 
-window.addEventListener('keyup',e=>{delete arrows[e.key.toLowerCase()];if(e.key==='Shift'&&view==='play'&&intent&&!drag)clearMode()});
-window.addEventListener('blur',()=>{clearEdge();arrows={};drag=null;pinch=null;dragIds.clear()});
+window.addEventListener('keyup',e=>{
+ delete arrows[e.key.toLowerCase()];
+ if(e.key===' '&&spaceHeld){
+  spaceHeld=false;
+  if(!spaceUsed&&view==='play'&&!drag)cameraAlert();
+  spaceUsed=false
+ }
+ if(e.key==='Shift'&&view==='play'&&intent&&!drag)clearMode()
+});
+window.addEventListener('blur',()=>{clearEdge();stopCameraKeys();drag=null;pinch=null;dragIds.clear()});
 window.addEventListener('pagehide',()=>{if(w&&['play','pause','guide'].includes(view))saveNow()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='play')pauseGame();lastTime=null});
 function advance(dt){
  if(view!=='play')return;
- scrollEdge(dt);let horizon=540*dt/cam.z;
- cam.x+=horizon*((arrows.arrowright?1:0)-(arrows.arrowleft?1:0));
- cam.y+=horizon*((arrows.arrowdown?1:0)-(arrows.arrowup?1:0));limit();
+ let dx=+(!!arrows.arrowright||looking&&!!arrows.d)-+(!!arrows.arrowleft||looking&&!!arrows.a);
+ let dy=+(!!arrows.arrowdown||looking&&!!arrows.s)-+(!!arrows.arrowup||looking&&!!arrows.w);
+ if(dx||dy)cameraStep(dx,dy,(still?580:900)*Math.min(dt,.08));else scrollEdge(dt);
+ limit();
  for(let o of stuff)o.age+=dt;stuff=stuff.filter(o=>o.age<o.life);
  lag+=dt*speed*10;clk+=dt*speed;
  while(lag>=1&&s.victor<0){
@@ -5394,7 +5460,7 @@ function advance(dt){
 function overlay(){
  if(view==='play'&&drag&&drag.btn?.help&&drag.start.touch&&now-drag.time>.47&&!drag.used)drag.held=true;
  if(tip?.id!==hover){hover=tip?.id;hoverT=now}
- cv.style.cursor=tip?'pointer':drag?.used&&['look','pan','right'].includes(drag.mode)?'grabbing':looking?'grab':intent?'crosshair':drag?.mode==='pan'?'grabbing':'default';
+ cv.style.cursor=tip?'pointer':drag?.used&&['look','pan','right'].includes(drag.mode)?'grabbing':looking||spaceHeld?'grab':intent?'crosshair':drag?.mode==='pan'?'grabbing':'default';
  if(tip?.help&&(!mouse.touch&&now-hoverT>.25||drag?.held)){
   let a=tip,b=Math.min(W-18,368),lines=a.help.split('\n'),ht=lines.length*21+17,x=clamp(a.x+(a.b-b)*.5,8,W-b-8),y=a.y>ht+9?a.y-ht-6:a.y+a.h+6;
   card(x,y,b,ht,'#051320fa','#91967c');lines.forEach((q,i)=>label(q,x+10,y+18+i*21,13,i===0?gold:i===2?red:ivory,'left',650,b-20))
@@ -9277,7 +9343,7 @@ const pages=[
   ['idle','Getting started','Choose the Palace and train two Porters. Use Build to place a Garrison on open sand. Your six starting Porters are already gathering.'],
   ['squad','Pick your troops','Click a unit, drag a box, or press Army. Double-click a troop for its nearby type. On a phone, drag to pan and use Box to select.'],
   ['attack','Issue orders','Right-click or tap for orders. Shift queues. A then click attacks along a route. M moves, S stops, H holds, P patrols.'],
-  ['map','Look around','Edges, arrows, minimap or right-drag to pan. E toggles edges. Space jumps to alerts. Wheel or pinch to zoom. F10 pauses.']]],
+  ['map','Look around','Scroll, use arrows or hold Space and drag. V enables WASD and left drag. Pinch or Ctrl + scroll to zoom. F10 adjusts pan speed.']]],
  ['Supplies',[
   ['water','Water sustains people','Workers and troops need water to train. Porters carry it from palm groves. After Industry, Condensers make water continuously.'],
   ['ore','Alloy builds a city','Send a Porter to the silver ore. Build Lodges for 8 population each. A nearby Exchange shortens trips and lets you trade supplies.'],
@@ -9369,8 +9435,12 @@ function dialog(){
    pic('star',x+10,y+band*.4,Math.min(19,band*.83));
    label('Bonus  ·  '+bonus[0],x+25,y+band*.4,tiny?12:14,gold,'left',740,b-29);y+=band
   }
-  row('Resume',()=>view='play',true);row('Field guide',()=>manual('pause'));row(profile.audio?'Sound   ·   On':'Sound   ·   Off',toggleSound);
-  row(profile.help?'Hints   ·   On':'Hints   ·   Off',()=>{profile.help=!profile.help;store(profileKey,profile);hint=profile.help});
+  row('Resume',()=>view='play',true);row('Field guide',()=>manual('pause'));
+  const half=(b-8)/2,opts={z:tiny?12:15};
+  btn(x,y,half,z-6,profile.audio?'Sound   ·   On':'Sound   ·   Off',toggleSound,opts);
+  btn(x+half+8,y,half,z-6,profile.help?'Hints   ·   On':'Hints   ·   Off',()=>{profile.help=!profile.help;store(profileKey,profile);hint=profile.help},opts);y+=z;
+  btn(x,y,half,z-6,'Pan speed  ·  '+['Slow','Normal','Fast'][profile.panRate],()=>{profile.panRate=(profile.panRate+1)%3;store(profileKey,profile)},{...opts,id:'panRate'});
+  btn(x+half+8,y,half,z-6,'Edges  ·  '+(profile.edge===false?'Off':'On'),toggleEdges,{...opts,id:'edgeScroll'});y+=z;
   row(saveFail===1?'Return to title  ·  Memory only':saveFail===2?'Return to title  ·  This tab only':'Save and exit',()=>{if(saveNow()){view='title';w=s=land=null}})
  }
 }
@@ -9378,7 +9448,7 @@ function dialog(){
 function selection(){return selected.map(id=>w.get(id)).filter(e=>e&&(!e.unit||!e.side||w.visible(e,0)))}
 function roster(){return w.of(0).filter(e=>e.unit&&e.type!=='worker')}
 function idle(){return w.of(0,'worker').filter(e=>!e.cmd)}
-function clearMode(){looking=false;intent='';sub='';arming='';touchBox=false;placing=null;inspector=null}
+function clearMode(){if(looking)for(const k of 'wasd')delete arrows[k];looking=false;intent='';sub='';arming='';touchBox=false;placing=null;inspector=null}
 function select(list,center=false,quiet=false){
  clearMode();selected=list.map(e=>e.id);if(list.length&&center)focus(list[0]);if(!quiet&&list.length)sound('select')
 }
@@ -9660,7 +9730,7 @@ function drawHud(){
  if(!touch&&tipText){
   tipText=tipText.replace('Tap Army, then the center','Army, then right-click').replace('Tap Army, then take','Army, then right-click').replace('Tap here, then tap a','Click here, then right-click a').replace('Tap here, then choose a deposit.','Click here, then press Work.').replace('Tap here. Place','Click here. Place')
  }
- if(looking){goal='Pan mode';tipText='Drag to look. Press Pan again to give orders.';fn=()=>setLook(false)}
+ if(looking){goal='Pan mode';tipText='Drag to look. Tap Pan again to give orders.';fn=()=>setLook(false)}
  card(x,sy,ow,bh,shade,'#506776');hot(x,sy,ow-29,bh,'hint',fn);
  label(goal,x+11,sy+16,thin?12:14,ivory,'left',760,ow-43);
  if(hint)paragraphs(tipText,x+11,sy+(thin?34:39),ow-19,thin?11:13,teal,14);
@@ -9727,11 +9797,16 @@ function drawHud(){
   for(let i=0;i<3;i++)btn(leftX+42*i,y-46,37,36,['−','+','H'][i],[()=>zoom(cam.z/1.17),()=>zoom(cam.z*1.17),home][i],{id:'zoom'+i,z:19})
  }
  if(thin&&!extended&&W>352)label(fmt(s.time),W-146,y+25,12,gold,'center',650,48);
- if(!thin||!extended)btn(thin?W-117:H>=530?136:9,thin?y+7:y-46,thin?60:76,thin?35:36,looking?'Pan ✓':'Pan',()=>setLook(!looking),{id:'pan',z:13,active:looking,help:'Pan without giving orders  ·  V\nDrag with right or middle button, or hold Alt and drag.\nWASD, arrows or screen edges  ·  E toggles edges'});
+ if(!thin||!extended)btn(thin?W-117:H>=530?136:9,thin?y+7:y-46,thin?60:76,thin?35:36,looking?'Pan ✓':touch||thin?'Pan':'Pan  V',()=>setLook(!looking),{id:'pan',z:13,active:looking,help:'Pan mode  ·  V enables left drag and WASD\nScroll, right-drag or use arrows anytime.\nCtrl + scroll zooms. E toggles edges.'});
  if(thin&&!extended)btn(W-52,y+7,41,35,'?',()=>{pauseGame();manual('pause')},{id:'guide',z:13});
  if(!thin&&H>=520){
   let x0=224,slots=Object.keys(groups).filter(k=>groups[k].some(id=>w.get(id))).sort((a,b)=>(+a||10)-(+b||10));
   let bw=Math.min(52,(W-x0-88)/Math.max(slots.length,1));
+  if(!touch&&W>=720&&H>=530&&!slots.length&&(!message||now>=fadesAt)){
+   const over=hot(224,y-43,237,30,'panHandle',()=>setLook(!looking),'Drag here to pan or click to toggle Pan mode.');
+   card(224,y-43,237,30,'#071924eb',over?ivory:'#50737d',5);
+   label(looking?'Drag or WASD   ·   V exits Pan':'Scroll or Space + drag to pan',342,y-28,13,looking?gold:ivory,'center',680,222)
+  }
   for(let k of slots){
    let ids=groups[k].filter(id=>w.get(id)),active=selected.length===ids.length&&ids.every(id=>selected.includes(id));
    btn(x0,y-42,bw-3,32,k+' · '+ids.length,p=>groupKey(k,p.ctrl,p.shift,p.alt),{id:'group'+k,z:12,active,help:'Group '+k+'  ·  Double-tap to center'});x0+=bw
@@ -9742,32 +9817,46 @@ function drawHud(){
 
 let titleArt=null,miniDirty=true,lastClick=null,lastSnd=0,dragIds=new Map(),pinch=null,paused=false,saveFail=false;
 // Navigation never picks an order target. Edge scrolling is for a hovering mouse only.
-let looking=false,edgePointer=null,edgeHold=0;
+let looking=false,edgePointer=null,edgeHold=0,spaceHeld=false,spaceUsed=false;
+if(![0,1,2].includes(profile.panRate))profile.panRate=1;
+const panFactor=()=>[.62,1,1.55][profile.panRate];
+function toggleEdges(){
+ profile.edge=profile.edge===false;clearEdge();store(profileKey,profile);
+ if(view==='play')flash('Edge scrolling '+(profile.edge?'on':'off'))
+}
+function stopCameraKeys(){spaceHeld=spaceUsed=false;arrows={}}
+function cameraStep(dx,dy,px){
+ const amount=px*panFactor()/(cam.z*Math.max(1,Math.hypot(dx,dy)));
+ cam.x+=dx*amount;cam.y+=dy*amount;limit();placing=null;
+ if(spaceHeld)spaceUsed=true
+}
+const cameraKeys={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};
 function clearEdge(){edgePointer=null;edgeHold=0}
 function setLook(on){
  clearMode();looking=on;drag=null;clearEdge();
- flash(on?'Pan mode  ·  Drag to look, click Pan again to command':touch?'Tap a target to give an order':'Select with left click  ·  Give orders with right click')
+ flash(on?'Pan mode  ·  Drag or use WASD  ·  V to exit':touch?'Tap a target to give an order':'Select with left click  ·  Give orders with right click')
 }
 function scrollEdge(dt){
  if(!edgePointer||drag||pinch||view!=='play'||profile.edge===false||document.hidden)return;
- let p=edgePointer,margin=16;
+ let p=edgePointer,margin=30;
  const amount=(v,size)=>v<0||v>size?0:v<margin?-(1-v/margin):v>size-margin?1-(size-v)/margin:0;
  let dx=amount(p.x,W),dy=amount(p.y,H);
- if(!dx&&!dy||buttonAt(p)&&Math.min(p.x,W-p.x,p.y,H-p.y)>4){edgeHold=0;return}
+ if(!dx&&!dy||buttonAt(p)&&Math.min(p.x,W-p.x,p.y,H-p.y)>8){edgeHold=0;return}
  edgeHold+=dt;
- let distPx=(still?455:650)*clamp((edgeHold-.11)*6,0,1)*dt/Math.max(1,Math.hypot(dx,dy));
- cam.x+=dx*distPx/cam.z;cam.y+=dy*distPx/cam.z
+ // Give the outer rim an immediate response, even during a brief approach.
+ let ramp=clamp(edgeHold*7,0,1);
+ cameraStep(dx,dy,(still?570:980)*(.42+.58*ramp)*Math.min(dt,.08))
 }
 function panBetween(a,b){
  cam.x-=(b.x-a.x)/cam.z;cam.y-=(b.y-a.y)/cam.z;limit();placing=null
 }
-function freePan(ev){return ev.button===1||ev.altKey&&ev.button===0}
+function freePan(ev){return ev.button===1||spaceHeld||ev.altKey&&ev.button===0}
 cv.addEventListener('pointerleave',clearEdge);
 cv.addEventListener('lostpointercapture',e=>{if(dragIds.has(e.pointerId)){dragIds.delete(e.pointerId);drag=pinch=null;clearEdge()}});
 
 function begin(cfg,data=null){
  clearEdge();
- selected=[];clearMode();drag=null;lastClick=null;dragIds.clear();pinch=null;mapOpen=false;miniDirty=true;veilt=-1;notice=null;contact=0;injured=0;stuff=[];prior.clear();lag=0;arrows={};hint=profile.help;guidePart=0;
+ selected=[];clearMode();drag=null;lastClick=null;dragIds.clear();pinch=null;mapOpen=false;miniDirty=true;veilt=-1;notice=null;contact=0;injured=0;stuff=[];prior.clear();lag=0;stopCameraKeys();hint=profile.help;guidePart=0;
  w=new World(cfg,data?JSON.parse(JSON.stringify(data.world)):null);s=w.s;
  land?.release?.();land=Desert.make(s.N,cfg.seed,cfg.theme,s.tiles);
  const base=w.base(0);
@@ -9805,7 +9894,7 @@ function finish(){
  Score.mode(s.victor===0?'victory':'defeat');sound(s.victor===0?'win':'lose');fadesAt=0
 }
 function pauseGame(){
- if(view==='play'){clearEdge();view='pause';clearMode();arrows={};drag=null;dragIds.clear();pinch=null;saveNow();Score.mode('paused')}
+ if(view==='play'){clearEdge();view='pause';clearMode();stopCameraKeys();drag=null;dragIds.clear();pinch=null;saveNow();Score.mode('paused')}
  else if(view==='pause')view='play'
 }
 function cycleSpeed(){speed=({.5:1,1:1.5,1.5:2,2:.5})[speed];flash(speed+'× game speed')}
@@ -9928,9 +10017,20 @@ function down(ev){
  if(dragIds.size>=2&&view==='play'){
   let [a,b]=Array.from(dragIds.values());pinch={l:Math.max(1,dist(a,b)),z:cam.z,center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};drag=null;return
  }
- let btn=buttonAt(p);
- let mode=btn?(btn.id==='minimap'?'map':'button'):modalPoint(p)?'void':looking||freePan(ev)?'look':intent.startsWith('build:')?'build':p.touch&&!touchBox?'pan':p.right?'right':'box';
- drag={start:p,last:p,mode,btn,intent,used:false,time:now,screen:view,held:false}
+ // Remember the gesture on press. Releasing a modifier cannot turn it into an order.
+ let btn=buttonAt(p),play=view==='play',free=play&&freePan(ev);
+ if(spaceHeld)spaceUsed=true;
+ let mode;
+ if(play&&btn?.id==='minimap')mode='map';
+ else if(free||btn?.id==='panHandle'||play&&p.right&&(btn||modalPoint(p)))mode='look';
+ else if(btn)mode='button';
+ else if(!play)mode='void';
+ else if(looking)mode='look';
+ else if(modalPoint(p))mode='void';
+ else if(p.right)mode='right';
+ else if(intent.startsWith('build:'))mode='build';
+ else mode=p.touch&&!touchBox?'pan':'box';
+ drag={start:p,last:p,mode,btn:mode==='look'?null:btn,handle:btn?.id==='panHandle'&&!p.right&&!free,intent,free,used:false,time:now,screen:view,held:false}
 }
 function movePointer(ev){
  let p=mouse=point(ev);
@@ -9953,15 +10053,19 @@ function up(ev){
  ev.preventDefault();let p=mouse=point(ev);dragIds.delete(ev.pointerId);if(dragIds.size<2)pinch=null;
  if(!drag||drag.screen!==view){drag=null;return}
  let a=drag;
- // An Escape or keyboard shortcut can cancel placement while a finger is still down.
- if(a.mode==='look'||a.held||(a.mode==='build'&&a.intent!==intent)){drag=null;return}
- if(!a.used&&dist(p,a.start)>(a.start.touch?6:4)&&['right','pan','map'].includes(a.mode)){
-   a.used=true;if(a.mode!=='map')panBetween(a.start,p)
+ // Pointerup can carry the last part of a drag, or even the entire gesture.
+ if(a.held||(a.mode==='build'&&a.intent!==intent)){drag=null;return}
+ if(a.used||dist(p,a.start)>(a.start.touch?6:4)){
+  if(['right','pan','look'].includes(a.mode)){
+   panBetween(a.used?a.last:a.start,p);drag=null;return
+  }
+  if(a.mode==='map'||a.mode==='box')a.used=true
  }
+ if(a.mode==='look'){drag=null;if(a.handle)setLook(!looking);return}
  if(a.mode==='button'||a.mode==='map'){
   if(a.mode==='map'||hoverAt(a.btn.x,a.btn.y,a.btn.b,a.btn.h,p)){
    if(a.mode==='button')sound('click');
-   if(a.mode==='map'&&(a.used||looking))mapTap(p,true);else a.btn.fn({...p,right:a.start.right});buttons=[]
+   if(a.mode==='map'&&(a.used||looking||a.free))mapTap(p,true);else a.btn.fn({...p,right:a.start.right});buttons=[]
   }
  }else if(view==='play'&&a.mode!=='void'){
   if(a.mode==='build'){if(a.start.right)clearMode();else if(modalPoint(p)||buttonAt(p)){placing=null;flash('Choose open ground on the map')}else erect(a.start,p)}
@@ -9978,7 +10082,22 @@ function up(ev){
 cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',movePointer);cv.addEventListener('pointerup',up);
 cv.addEventListener('pointercancel',()=>{clearEdge();drag=null;dragIds.clear();pinch=null});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('wheel',ev=>{ev.preventDefault();if(view==='play')zoom(cam.z*Math.exp(clamp(-ev.deltaY*.0017,-.32,.32)),point(ev))},{passive:false});
+cv.addEventListener('auxclick',e=>e.preventDefault());
+cv.addEventListener('wheel',ev=>{
+ ev.preventDefault();if(view!=='play'||pinch)return;
+ clearEdge();if(spaceHeld)spaceUsed=true;
+ // CSS pixels, lines and pages all report different wheel units.
+ const scale=ev.deltaMode===1?32:ev.deltaMode===2?Math.max(140,H-strip-barH):1;
+ let dx=(ev.deltaX||0)*scale,dy=(ev.deltaY||0)*scale;
+ if(ev.ctrlKey||ev.metaKey){
+  const pt=Number.isFinite(ev.clientX+ev.clientY)?point(ev):undefined;
+  zoom(cam.z*Math.exp(clamp(-dy*.003,-.32,.32)),pt);return
+ }
+ if(ev.shiftKey&&!dx){dx=dy;dy=0}
+ if(!dx&&!dy)return;
+ const factor=Math.min(1.32*panFactor(),W*.75/Math.max(1,Math.abs(dx)),H*.75/Math.max(1,Math.abs(dy)));
+ cam.x+=dx*factor/cam.z;cam.y+=dy*factor/cam.z;limit();placing=null
+},{passive:false});
 function cancel(){
  if(view==='play'){if(looking)setLook(false);else if(intent||sub||arming)clearMode();else if(selected.length)select([]);else pauseGame()}
  else if(view==='guide')view=back;else if(view==='pause')view='play';else if(view!=='title')view='title'
@@ -10056,11 +10175,15 @@ window.addEventListener('keydown',e=>{
  if(location){locationKey(k,mod);return}
  if(k==='f1'||k==='i'){idleKey(mod);return}
  if(k==='f2'||k==='q'){armyKey();return}
- if(k===' '){cameraAlert();return}
+ if(k===' '){spaceHeld=true;spaceUsed=!!drag;clearEdge();return}
  if(k==='backspace'){focusBase();return}
  if(k==='home'){home();clearEdge();return}
  if(k==='tab'){cycleType(e.shiftKey);return}
- if(k.startsWith('arrow')){arrows[k]=true;clearEdge();return}
+ if(Object.hasOwn(cameraKeys,k)&&(k.startsWith('arrow')||looking)){
+  e.preventDefault();clearEdge();
+  if(!arrows[k])cameraStep(...cameraKeys[k],34);
+  arrows[k]=true;return
+ }
  if(k==='+'||k==='='){zoom(cam.z*1.15);return}
  if(k==='-'){zoom(cam.z/1.15);return}
  if(k==='?'){pauseGame();manual('pause');return}
@@ -10070,7 +10193,7 @@ window.addEventListener('keydown',e=>{
   if(entry){entry.fn();return}
  }
  if(k==='v'){setLook(!looking);return}
- if(k==='e'){profile.edge=profile.edge===false;clearEdge();store(profileKey,profile);flash('Edge scrolling '+(profile.edge?'on':'off'));return}
+ if(k==='e'){toggleEdges();return}
  if(k==='b'){builders();return}
  if(k==='g'&&e.shiftKey){employ();return}
  if(k==='g'&&worker){chooseIntent('gather');return}
@@ -10083,15 +10206,24 @@ window.addEventListener('keydown',e=>{
  if(k==='h')home()
 });
 
-window.addEventListener('keyup',e=>{delete arrows[e.key.toLowerCase()];if(e.key==='Shift'&&view==='play'&&intent&&!drag)clearMode()});
-window.addEventListener('blur',()=>{clearEdge();arrows={};drag=null;pinch=null;dragIds.clear()});
+window.addEventListener('keyup',e=>{
+ delete arrows[e.key.toLowerCase()];
+ if(e.key===' '&&spaceHeld){
+  spaceHeld=false;
+  if(!spaceUsed&&view==='play'&&!drag)cameraAlert();
+  spaceUsed=false
+ }
+ if(e.key==='Shift'&&view==='play'&&intent&&!drag)clearMode()
+});
+window.addEventListener('blur',()=>{clearEdge();stopCameraKeys();drag=null;pinch=null;dragIds.clear()});
 window.addEventListener('pagehide',()=>{if(w&&['play','pause','guide'].includes(view))saveNow()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='play')pauseGame();lastTime=null});
 function advance(dt){
  if(view!=='play')return;
- scrollEdge(dt);let horizon=540*dt/cam.z;
- cam.x+=horizon*((arrows.arrowright?1:0)-(arrows.arrowleft?1:0));
- cam.y+=horizon*((arrows.arrowdown?1:0)-(arrows.arrowup?1:0));limit();
+ let dx=+(!!arrows.arrowright||looking&&!!arrows.d)-+(!!arrows.arrowleft||looking&&!!arrows.a);
+ let dy=+(!!arrows.arrowdown||looking&&!!arrows.s)-+(!!arrows.arrowup||looking&&!!arrows.w);
+ if(dx||dy)cameraStep(dx,dy,(still?580:900)*Math.min(dt,.08));else scrollEdge(dt);
+ limit();
  for(let o of stuff)o.age+=dt;stuff=stuff.filter(o=>o.age<o.life);
  lag+=dt*speed*10;clk+=dt*speed;
  while(lag>=1&&s.victor<0){
@@ -10104,7 +10236,7 @@ function advance(dt){
 function overlay(){
  if(view==='play'&&drag&&drag.btn?.help&&drag.start.touch&&now-drag.time>.47&&!drag.used)drag.held=true;
  if(tip?.id!==hover){hover=tip?.id;hoverT=now}
- cv.style.cursor=tip?'pointer':drag?.used&&['look','pan','right'].includes(drag.mode)?'grabbing':looking?'grab':intent?'crosshair':drag?.mode==='pan'?'grabbing':'default';
+ cv.style.cursor=tip?'pointer':drag?.used&&['look','pan','right'].includes(drag.mode)?'grabbing':looking||spaceHeld?'grab':intent?'crosshair':drag?.mode==='pan'?'grabbing':'default';
  if(tip?.help&&(!mouse.touch&&now-hoverT>.25||drag?.held)){
   let a=tip,b=Math.min(W-18,368),lines=a.help.split('\n'),ht=lines.length*21+17,x=clamp(a.x+(a.b-b)*.5,8,W-b-8),y=a.y>ht+9?a.y-ht-6:a.y+a.h+6;
   card(x,y,b,ht,'#051320fa','#91967c');lines.forEach((q,i)=>label(q,x+10,y+18+i*21,13,i===0?gold:i===2?red:ivory,'left',650,b-20))
