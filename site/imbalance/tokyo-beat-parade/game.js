@@ -76,7 +76,9 @@ function button(id,label,icon,primary=false){
 function dialog(html){
  panel.innerHTML=html;veil.hidden=false;home.inert=stage.inert=true;
  document.body.style.overflow='hidden';veil.scrollTop=0;
- (panel.querySelector('.action')||panel.querySelector('button')).focus({preventScroll:true})
+ const focus=panel.querySelector('.close, .action')||panel.querySelector('button');
+ focus.focus({preventScroll:true});
+ if(focus.getBoundingClientRect().bottom>innerHeight)focus.scrollIntoView({block:'nearest'})
 }
 function hide(){
  veil.hidden=true;panel.innerHTML='';home.inert=stage.inert=false;document.body.style.overflow='';
@@ -95,7 +97,7 @@ function help(){
 }
 $('#help').onclick=help;
 function stop(){
- serial++;
+ stopExample();serial++;
  if(active){cancelAnimationFrame(active.frame);clearInterval(active.timer);active.out.disconnect();active=null}
 }
 function menu(){
@@ -120,7 +122,8 @@ function error(){
 }
 function schedule(a){
  if(active!==a||state!=='play')return;
- while(a.next<=16 && (a.next===0||a.start+4*a.next*a.sec<ctx.currentTime+.83)){
+ // Keep the upcoming measure ready even if a frame stalls on a tablet.
+ while(a.next<=16 && (a.next===0||a.start+4*a.next*a.sec<ctx.currentTime+4*a.sec+.2)){
    const when=a.start+4*a.next*a.sec;
    a.music.bar(a.next,when,a.level.patterns[a.next]||'........');
    a.next++;
@@ -159,7 +162,7 @@ async function start(){
    const first=ctx.currentTime+.21;
    for(let j=0;j<4;j++)music.count(first+j*sec,j===0);
    const a=active={level,music,scene,run,out,sec,start:first+4*sec,next:0,beat:-4.25,display:-9};
-   state='play';schedule(a);a.timer=setInterval(()=>schedule(a),85);
+   state='play';schedule(a);a.timer=setInterval(()=>schedule(a),75);
    tick(a);
    if(document.hidden)pause()
  }catch(e){console.error(e);if(id===serial)error()}
@@ -207,16 +210,115 @@ async function resume(){
  const a=active;
  try{await ctx.resume();if(!a||a!==active||state!=='paused')return;hide();state='play';schedule(a);tick(a)}catch(e){error()}
 }
+let example=null;
+function stopExample(){
+ if(!example)return;
+ const ex=example;
+ example=null;cancelAnimationFrame(ex.frame);ex.out.disconnect();
+ if(ex.canvas.isConnected){
+   ParadeScene.reviewBar(ex.canvas,ex.level,ex.bar);
+   ex.button.setAttribute('aria-pressed','false');
+   ex.label.textContent=ex.caption;ex.button.setAttribute('aria-label',ex.name);
+ }
+}
+// Model just the written rhythm, twice at practice tempo. No score is
+// recorded, and the example never changes the player's selected speed.
+async function modelBar(){
+ if(example){stopExample();return}
+ if(state!=='results'||!active)return;
+ const a=active,level=a.level,bar=a.summary.bar;
+ const button=$('#listen'),label=button.querySelector('span'),canvas=$('#measure');
+ const out=ctx.createGain();out.connect(master);
+ const ex=example={level,bar,out,button,label,canvas,caption:label.textContent,name:button.getAttribute('aria-label')};
+ button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Stop example');
+ try{
+   await ctx.resume();
+   if(example!==ex||active!==a)return;
+   const tempo=level.bpm*.8,sec=60/tempo;
+   const music=ParadeMusic(ctx,out,selected,tempo);
+   // Leave the victory chord behind when the player starts a review.
+   a.out.disconnect();
+   const start=ctx.currentTime+.08;
+   for(let k=0;k<2;k++)music.count(start+k*sec,false);
+   const first=start+2*sec;
+   for(let n=0;n<16;n++){
+     const position=n%8,when=first+n*.5*sec;
+     music.model(when,position,level.patterns[bar][position]==='x');
+   }
+   let last=-10;
+   function draw(){
+     if(ex!==example)return;
+     const b=clock({start:first,sec});
+     if(b>=8){stopExample();return}
+     const tick=Math.floor(b*2);
+     if(tick!==last){
+       last=tick;
+       label.textContent=b<0?'Count in':b<4?(muted?'Watch':'Listen'):'Again';
+       ParadeScene.reviewBar(canvas,level,bar,b<0?-1:b%4);
+     }
+     ex.frame=requestAnimationFrame(draw);
+   }
+   draw();
+ }catch(err){
+   stopExample();if(active===a)$('#alert').textContent='Playback paused. Try again.';
+ }
+}
 function finish(a){
  clearInterval(a.timer);state='results';
+ a.run.advance(67);
  const r=a.run.results(),key=recordId(selected),previous=saved[key]?.score||0;
  if(r.accuracy>previous){saved[key]={score:r.accuracy,stars:r.stars};save()}
  if(r.stars)a.music.win(ctx.currentTime+.035);
- const advice=r.hits===0?'Tap a gold note when it reaches the white ring.':r.extras>r.total*.1?'Try fewer taps. Follow the gold notes.':r.hits<.8*r.total?'Count four steady beats. '+(slow?a.level.tip:'Try slow practice for more time.'):Math.abs(r.bias)>.04?'You tend to play a little '+(r.bias>0?'late. Tap slightly sooner.':'early. Wait for the ring.'):(r.stars===3?'You kept the parade moving!':'Aim for the center of the ring on each tap.');
  const complete=r.stars>0&&levels.every((_,i)=>saved[recordId(i)]?.stars>0);
  const label=complete&&selected===levels.length-1?'Parade complete!':r.accuracy===100?'Perfect parade!':r.stars===3?'Brilliant rhythm!':r.stars===2?'Great groove!':r.stars?'On your way!':'Keep practicing';
  const next=selected<levels.length-1&&r.stars>0;
- dialog('<small>Level '+(selected+1)+' · '+a.level.name+(slow?' · Slow practice':'')+'</small><h2 id="heading">'+label+'</h2><div class="stars resultStars" aria-label="'+r.stars+' stars">'+stars(r.stars)+'</div><div class="metrics"><b>'+r.accuracy+'%<small>Score</small></b><b>'+r.hits+' / '+r.total+'<small>Notes hit</small></b><b>'+r.best+'<small>Best streak</small></b></div><small>'+r.perfect+' perfect · '+r.extras+' extra taps · Best '+Math.max(previous,r.accuracy)+'%</small><p>'+advice+'</p>'+(next?button('next','Next level','start',true):button('start','Play again','reset',true))+'<div class="group">'+(next?button('start','Replay','reset'):'')+button('menu','Levels','levels')+'</div>')
+ const info=a.summary=a.run.review();
+ const image=(document.documentElement.dataset.assets||'')+'stage'+ParadeScene.stageIDs[a.level.group]+'.webp';
+ const heading='Level '+(selected+1)+' · '+a.level.name;
+ const record=previous&&r.accuracy>previous?'New best!':'Best '+Math.max(previous,r.accuracy)+'%';
+ const metric=(number,text)=>'<b>'+number+'<small>'+text+'</small></b>';
+ const barMap=info.sections.map(({weight,bar})=>'<i data-bar="'+bar+'" class="'+(weight>=3?'missed':weight?'closeBeat':'clear')+'"></i>').join('');
+ const more=next?button('start','Replay','reset'):!slow&&r.stars===0?button('slow','Slow retry','reset'):'';
+ dialog('<div class="recap">'+
+   '<div class="resultTop">'+
+    '<div class="resultArt" style="background-image:linear-gradient(90deg,#081334fa,#091439bd 53%,#15255922),url('+image+')">'+
+      '<small>'+heading+'</small><h2 id="heading">'+label+'</h2>'+
+      '<div class="stars resultStars" role="img" aria-label="'+r.stars+' of 3 stars">'+stars(r.stars)+'</div>'+
+      '<canvas class="foxPrize" width="256" height="256" aria-hidden="true"></canvas></div>'+
+    '<div class="metrics">'+metric(r.accuracy+'%','Score')+metric(r.hits+' / '+r.total,'Notes hit')+metric(r.best,'Best streak')+'</div>'+
+    '<div class="bestLine">'+r.perfect+' perfect · '+r.extras+' extra '+(r.extras===1?'tap':'taps')+' · <b>'+record+'</b></div>'+
+    (slow?'<div class="modeLabel">Slow practice</div>':'')+
+   '</div>'+
+   '<div class="listenBox">'+
+    '<div class="barLine" aria-hidden="true">'+barMap+'</div>'+
+    '<div class="listenHead"><div class="barPick">'+
+      '<button type="button" aria-label="Previous bar" data-action="prevBar">'+svg('back')+'</button>'+
+      '<strong id="barNumber"></strong>'+
+      '<button type="button" aria-label="Next bar" data-action="nextBar">'+svg('back')+'</button></div>'+
+      '<button type="button" class="tool" data-action="listen" id="listen" aria-pressed="false">'+
+        svg('start','begin')+svg('close','end')+'<span></span></button></div>'+
+    '<canvas id="measure" width="800" height="140" role="img"></canvas>'+
+    '<p aria-live="polite" id="tip"></p></div>'+
+   '<div class="resultActions">'+(next?button('next','Next level','start',true):button('start','Play again','reset',true))+
+    '<div class="group">'+more+button('menu','Levels','levels')+'</div></div>'+
+  '</div>');
+ ParadeScene.souvenir($('.foxPrize'));
+ chooseBar(info.bar);
+}
+function chooseBar(bar){
+ if(state!=='results'||!active)return;
+ stopExample();
+ const info=active.summary,level=active.level;
+ bar=info.bar=(bar+info.sections.length)%info.sections.length;
+ const alt=level.patterns[bar].split('').flatMap((note,i)=>note==='x'?[i%2?'and of '+((i+1)/2):String(i/2+1)]:[]).join(', ');
+ for(const item of panel.querySelectorAll('[data-bar]'))item.classList.toggle('chosen',Number(item.dataset.bar)===bar);
+ const n=bar+1,verb=muted?'Watch':'Hear';
+ $('#barNumber').textContent='Bar '+n+' / 16';
+ $('#tip').textContent=info.sections[bar].hint;
+ $('#listen span').textContent=verb+' bar '+n;
+ $('#listen').setAttribute('aria-label',verb+' bar '+n+' twice at practice speed');
+ $('#measure').setAttribute('aria-label','Bar '+n+'. Tap on '+alt+'.');
+ ParadeScene.reviewBar($('#measure'),level,bar);
 }
 play.onclick=start;$('#freeze').onclick=pause;
 stage.addEventListener('pointerdown',e=>{
@@ -225,16 +327,24 @@ stage.addEventListener('pointerdown',e=>{
 });
 panel.onclick=e=>{
  const op=e.target.closest('button')?.dataset.action;
- if(op==='start')start();else if(op==='next'&&state==='results'&&selected<levels.length-1){selected++;start()}
+ if(op==='listen')modelBar();
+ else if(op==='prevBar'||op==='nextBar')chooseBar(active.summary.bar+(op==='prevBar'?-1:1));
+ else if(e.target.matches('[data-bar]'))chooseBar(Number(e.target.dataset.bar));
+ else if(op==='slow'&&state==='results'&&!slow){speed.click();start()}
+ else if(op==='start')start();else if(op==='next'&&state==='results'&&selected<levels.length-1){selected++;start()}
  else if(op==='menu')menu();else if(op==='sound')sound();else if(op==='resume')resume();
  else if(op==='dismiss'){hide();state='home';$('#help').focus()}
 };
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||document.getElementById('paradeIntro'))return;
+ if(e.code==='Space'&&document.activeElement===$('#freeze'))return;
  if(state==='play'&&['Space','KeyF','KeyJ','KeyD','KeyK'].includes(e.code)){
    e.preventDefault();if(!e.repeat)tap(e.timeStamp);return
  }
  if(e.repeat)return;
+ if(state==='results'&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){
+   e.preventDefault();chooseBar(active.summary.bar+(e.code==='ArrowLeft'?-1:1));return
+ }
  if(e.code==='Escape'||e.code==='KeyP'){
    if(state==='play')pause();else if(state==='paused')resume();
    else if(state==='help')panel.querySelector('.close').click();else if(state==='results')menu();
@@ -250,7 +360,7 @@ window.addEventListener('keydown',e=>{
    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
  }
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-window.addEventListener('pagehide',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopExample();pause()}});
+window.addEventListener('pagehide',()=>{stopExample();pause()});
 window.addEventListener('resize',()=>{if(state==='paused'&&active)active.scene.draw(active.beat,false)});
 })();

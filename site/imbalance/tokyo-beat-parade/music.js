@@ -103,11 +103,16 @@
       x+=.94*exp(-53*t)+.31*s(31*t)*Math.min(1,t*3.1);
       const air=.25*n+.02*h;
       return (.61*(s(x)+.37*s(2*x)+.17*s(3*x)+.06*s(5*x))+air)*
-        (1-exp(-83*t))*(.90+.07*exp(-4*t)+.026*s(31*t))+.52*n*exp(-50*t);
+        (1-exp(-83*t))*(.68+.30*exp(-2*t)+.021*s(31*t))+.52*n*exp(-50*t);
     });
     make('bell',74,1.64,(t,x,n,h) =>
       .49*(s(x)+.58*s(2.05*x)+.37*s(3.19*x)+.18*s(4.38*x))*exp(-3.3*t)
       +.23*s(5.71*x)*exp(-11*t)+.68*h*exp(-128*t));
+    // Short, resonant edge of a wooden clapper. Its treble survives phone speakers.
+    make('edge',60,.13,(t,x,n,h) => {
+      const y=TAU*1575*t+.37*(1-exp(-144*t));
+      return (.76*s(y)+.35*s(1.66*y)+.26*s(2.35*y))*exp(-43*t)+.42*h*exp(-126*t);
+    });
   }
   // Lead parts read left to right in eighths. A–G are in octave four,
   // a–g an octave up. A dash ties, a dot leaves space and two letters
@@ -251,12 +256,34 @@
   const comps=[[1,3,5,7],[0,3,5],[1,2.5,5,6.5],[1,3,5,7],[0,1,3,4,6,7]];
   const arpOrders=[[1,3,2,4,1,2,3,4],[1,3,4,3,2,4,3,2],[4,3,2,1,3,2,1,3],[1,3,4,3,2,3,4,3],[1,2,3,4,3,2,3,4]];
   const leadGain={flute:.173,shamisen:.225,mallet:.245,brass:.191,keys:.19,neon:.178,koto:.228};
-  function render(put,level,beat,index,pattern) {
+  // The count-in and the music use the same centre-panned sound.
+  // A player's own response is lower, so a late tap never repeats the cue.
+  function cue(put,at,down,strong,countIn=false) {
+    const gain=(countIn?1.26:1)*(strong?1.08:1);
+    put('tick',at,down?56:58,.150*gain,.092,0,.012);
+    put('edge',at,down?60:61,.106*gain,.075,0,.012);
+    put('drum',at,down?63:66,(countIn?.152:.081)*gain,.165,0,.022);
+  }
+  function render(play,level,beat,index,pattern,tiles) {
     const score=scores[level], key=score.shift, step=beat/2;
-    const end=index===16, phrase=index>>2, bar=index%4;
+    const phrase=index>>2, bar=index%4;
     const finale=phrase===3, drop=phrase===2&&bar<2;
     const minor=level===3;
-    const chord=chords[end?(minor?'A':'C'):score.chords[index]];
+    // Keep the original melodies and harmony, but step back on rests.
+    // A quiet low kick keeps time. High claps/fills must not suggest an attack.
+    function put(name,at,note,gain,...tail){
+      const q=Math.min(7,Math.max(0,Math.floor(at/step+.055)));
+      const code=tiles[index*4+(q>>1)]?.code;
+      const rest=code==='R'||(code==='O'&&q%2===0);
+      if(rest){
+        if(['hat','snare','clap','crash','drum'].includes(name))return;
+        gain*=name==='strings'?.82:name==='bass'||name==='kick'?.46:.33;
+      }else if(pattern[q]!== 'x'){
+        gain*=name==='drum'||name==='snare'?.48:name==='hat'?.63:.79;
+      }else if(name!=='strings')gain*=.91;
+      play(name,at,note,gain,...tail);
+    }
+    const chord=chords[score.chords[index]];
     const root=chord[0]+key+(chord[0]+key<32?12:0);
     const hit=(name,t,g,offset=0,pan=0,duration=1.7) =>
       put(name,t*step,60+offset,g,duration,pan,.012);
@@ -267,26 +294,13 @@
           (j%2===0?wide:-wide),Math.min(.13,duration*step*.35));
       }
     }
-    if(end) {
-      hit('kick',0,.33); hit('drum',0,.26,-2); hit('crash',0,.154,0,.28);
-      put('bass',0,root,.215,1.8*beat,0,.25);
-      stack('strings',0,5.15,.078);
-      stack('brass',0,2.7,.071);
-      const ending = minor?[57,60,64,69,72,76,81]:[60,64,67,72,76,79,84];
-      ending.forEach((n,j)=>put('koto',j*beat*.084,n+key,.127,beat*2.15,j/6-.5,.28));
-      return;
-    }
-
     // Rhythm section. The breakdown thins out without losing the pulse.
     if(bar===0 && !drop) hit('crash',0,finale?.117:.082,-1,.44);
     for(let i=0;i<8;i++) {
       const down=i%2===0, back=i===2||i===6;
       const accent=i===0||i===4;
       const guided=pattern[i]==='x';
-      if(guided) {
-        hit('tick',i,down?.109:.098,down?-5:-3,0,.096);
-        hit('drum',i,.075,down?3:6,0,.175);
-      }
+      if(guided)cue(play,i*step,down,i===0);
       if(down) {
         hit('kick',i,(accent?.285:level===3?.25:.18)*(drop?.79:1),level===1?1:0);
         if(back) {
@@ -378,13 +392,13 @@
   }
   // A compact part book. Every character is ONE note to play, in order.
   // Its position and duration come from the same chart as the player sees.
-  // The five nulls use the unchanged original orchestrations and scores.
+  // The five nulls use the original tunes with their own accompaniment.
   const originals=[0,1,2,null,3,null,null,4];
   const themes=[
     // Lantern Lane: an opening call, echoed by the procession.
     'EGAG FAGF EGAc BGDE EGce dcAF GABd cGEG AcAG BGEG Acdc BGAB EGAG FAcA GBdB cGEc',
     null,
-    'cGEd cAGF EcAG BdBG cGed cAcd gdBG EcGc edcA GBdB fedc dBGA cGEd cAcd dBGA GEcc',
+    'cGBd cAGF EcAG BdBG cGed cAcd gdBG EcGc edcA GBdB fedc dBGA cGBd cAcd dBGA GEcc',
     // Sakura Crossing: answer the flute across the empty beats.
     'AcAG BdG GBAG EAc dAF GdB cGEG cGA cAF GBed dAF GAB AcAG BdB cGE EGc',
     null,
@@ -396,9 +410,9 @@
     // Moonlit Lake: one breath per half or whole note.
     'Ac AF EGA BG EAe dAF Acd BG AFG EGB AcA GBD FA FGc dBG Ec',
     'ce c EG d ecA FAd cA G FAc B EcA d dAF EGA Bd c',
-    'Acde fedcA GE d cA FA FAcA B cded BGAB cAE GBdg f Acedc BAG Ec',
+    'Acde fedcA GB d cA FA FAcA B cded BGAB cAE GBdg f Acedc BAG Ec',
     // Neon Express: the x is G sharp, the leading tone to A minor.
-    'AEAc AFAG EGcG dBAG AcEA FAcA GEGA dBGD FAcd EcAG AFcA GABd ecAG AFcd BGAB ExBE',
+    'AEAc AFAG EGcG dBAG AcEA FAcA GEGA dBGD FAcd AcAG AFcA GABd ecAG AFcd BGAB ExBE',
     null,
     'AcEG cAFAGc EGceG dBG AcEA FAcAF EcGAG GBdBG AdcF EAcA FAcAcA GBdB AcEGA AcAGF GBdB EBxBE',
     // Bamboo Grove: repeated syncopated calls and an octave reply.
@@ -407,8 +421,8 @@
     'GEGceG AFcAc dAFGAd GABdBG EGcG EAcAGc AFGAc dBGABdB FdcAF GBedBG AcEA GBdgBG FAdcAFd fedcAG GBdBAG cGEGc',
     // Sunset Bay: a long note and a quick answer on the last eighth.
     'FAcA GEGc BdBG AcAG FAcA GECE BGEG AcEc FAdA BGDG EGBe cGAG AcAG GBdB EGEc GEcc',
-    'AcAG EGCc BGdB AcEG AcAGF EGcAG EGB AcEc dAF BGd EBed cGAG AcAc dBG EGcGA cGEc',
-    'cAFGAc EGEGc BgdB AcEA FAcAG EGcGE dBG Acec dAFAG BGdBG EBed cGAGc FAcA dBGABd EGeGc cGEc',
+    'AcAG EGGc BGdB AcEG AcAGF EGcAG EGB AcEc dAF BGd GBBd cGAG AcAc dBG EGcGA cGEc',
+    'cAFGAc EGEGc BgdB AcEA FAcAG EGcGE GBG Acec dAFAG BGdBG EBed cGAGc FAcA dBGABd GGcGc cGEc',
     // Firework Summit: call the parade back for a final chorus.
     'FAcA GdB EGABdB AcAGAE FAcA BGd cGAGEG cG AcAGc BGd AcAFG dBG Aced GBdBG EGcGAE cGEGc',
     null,
@@ -427,8 +441,9 @@
   ].map(([shift,harmony,voices,kicks,pickups])=>({shift,harmony,voices:voices.split(' '),kicks,pickups}));
   function arrange(put,track,beat,index,pattern) {
     const group=Math.floor(track/3), tier=track%3;
-    if(tier===1&&originals[group]!==null){
-      render(put,originals[group],beat,index,pattern);
+    const tiles=window.Rhythm?.levels[track]?.tiles||[];
+    if(index!==16&&tier===1&&originals[group]!==null){
+      render(put,originals[group],beat,index,pattern,tiles);
       return;
     }
     const {shift,harmony,voices,kicks,pickups}=routes[group];
@@ -451,8 +466,12 @@
       put('bass',0,root,.215,1.76*beat,0,.26);
       comp('strings',0,5.2,.065);
       comp(group===3?'keys':'brass',0,2.74,.055);
+      const tonic=(minor?69:72)+shift;
       (minor?[57,60,64,69,72,76,81]:[60,64,67,72,76,79,84]).forEach((n,j)=>
-        put('koto',j*beat*.084,n+shift,.137,beat*1.95,j/6-.5,.28));
+        put('koto',j*beat/8,n+shift,.135,beat*1.85,j/6-.5,.24));
+      // Finish the ascending run on the next pulse. The result appears three beats after the last bar.
+      put('bell',beat,tonic+12,.124,1.5*beat,.22,.21);
+      put('keys',beat,tonic,.126,1.62*beat,-.22,.20);
       return;
     }
 
@@ -467,18 +486,19 @@
       const down=i%2===0, back=i===2||i===6, primary=kicks[i]==='x';
       const guided=pattern[i]==='x';
       if(down){
-        hit('kick',i,weight*(primary?.258:.134),group===3?-2:1);
-        if(back)hit(group===6||group===0?'snare':'clap',i,weight*(guided?.166:.092),-2,.24,.22);
-        hit('hat',i,weight*.052,-2,-.44,.063);
+        hit('kick',i,weight*(primary?.252:.137)*(guided?1:.52),group===3?-2:1);
+        if(back&&guided)hit(group===6||group===0?'snare':'clap',i,weight*.135,-2,.24,.22);
+        if(guided)hit('hat',i,weight*.044,-2,-.44,.063);
       }
       if(!guided)continue;
-      hit('tick',i,down?.115:.11,down?-5:-3,0,.096);
-      hit('drum',i,.085,down?3:6,0,.175);
+      cue(put,i*step,down,i===0);
       const letter=melody[played++]||'G';
       const note=(letter==='x'?68:pitch[letter])+shift;
-      const code=window.Rhythm?.levels[track].tiles[4*index+(i>>1)].code;
+      const code=tiles[4*index+(i>>1)]?.code;
       const slots=code==='W'?8:code==='H'?4:code==='D'?3:code==='Q'||(code==='S'&&!down)?2:1;
-      const long=slots>=3;
+      // Carry the middle note of short–long–short through the next beat,
+      // just as the reed sustains a dotted quarter, half or whole note.
+      const long=slots>=3||(code==='S'&&!down);
       const length=step*(slots-(long?.085:.14));
       const instrument=long?'reed':voice;
       const emphasis=down?(i===0?1.05:1):.94;
@@ -499,8 +519,9 @@
     // Sustained harmony and an answering bass leave the guide voice clear.
     const lake=group===3;
     comp('strings',0,8.26,quiet?.046:lake?.045:.033);
-    comp(group===4?'neon':'keys',0,quiet?5.65:3.2,lake?.042:.033,2);
-    const bass=(i,n,len,g)=>put('bass',i*step,n,g*weight,len*step,0,.075);
+    const first=pattern.indexOf('x');
+    if(first>=0)comp(group===4?'neon':'keys',first,quiet?Math.min(5.65,8-first):3.2,lake?.042:.033,2);
+    const bass=(i,n,len,g)=>put('bass',i*step,n,g*weight*(pattern[i]==='x'?1:.56),len*step,0,.075);
     bass(0,root,3.36,.202);
     bass(4,root+(bar===3?0:7),2.85,.166);
     if(!quiet&&tier>0){
@@ -514,7 +535,7 @@
       const indices=[[1,3,4,2],[2,4,3,1],[4,2,1,3],[3,2,4,1]][bar];
       indices.forEach((j,k)=>{
         const i=2*k;
-        if(!lake&&pattern[i]!=='x')return;
+        if(pattern[i]!=='x')return;
         put(lake?'keys':'koto',i*step+.01,chord[j]+shift,.060,step*1.87,k%2?-.57:.52,.065);
       });
     }
@@ -526,25 +547,31 @@
       bar(index,when,pattern='........') {
         arrange(player(when),level,beat,index,pattern);
       },
+      model(when,position,attack) {
+        const put=player(when), down=position%2===0;
+        if(down)put('kick',0,position===0?59:57,.085,.19);
+        if(attack)cue(put,0,down,position===0);
+      },
       tap(when,accent) {
         const put=player(when);
-        put('drum',0,accent?59:62,accent?.288:.255,.594);
-        put('tick',0,accent?56:59,.114,.084);
-        put('snare',0,64,.069,.106);
+        put('drum',0,accent?57:60,accent?.245:.214,.445);
+        put('snare',0,62,.059,.096);
       },
       count(when,accent) {
         const put=player(when);
-        put('tick',0,accent?63:57,.288,.144);
-        put('drum',0,accent?60:65,.193,.241);
+        cue(put,0,true,accent,true);
+        if(accent)put('drum',0,55,.093,.246);
       },
       win(when) {
-        const put=player(when), key=routes[Math.floor(level/3)].shift;
-        [60,64,67,72,79].forEach((n,i)=>{
-          put('koto',i*.087,n+key,.16,.894,i*.18-.36);
-          put('brass',i*.087,n+key-12,.113,i===4?.5:.085);
+        const put=player(when), group=Math.floor(level/3), key=routes[group].shift;
+        const resolution=group===4?[57,60,64,72,69]:[60,64,67,76,72];
+        const dt=beat/6;
+        resolution.forEach((n,i)=>{
+          put('koto',i*dt,n+key,.16,.894,i*.18-.36);
+          put('brass',i*dt,n+key-12,.113,i===4?.5:dt*.88);
         });
-        put('crash',.348,63,.094,1.1);
-        put('drum',.348,58,.222,.74);
+        put('crash',4*dt,63,.085,1.1);
+        put('drum',4*dt,58,.201,.74);
       }
     };
   };

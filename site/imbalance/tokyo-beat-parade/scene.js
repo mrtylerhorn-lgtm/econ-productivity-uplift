@@ -69,6 +69,47 @@ function beam(g,x,x2,y,r){
  line(g,x+dx,y1,x2+dx,y1,cream,.36*r);
  line(g,x+dx,y1,x2+dx,y1,ink,.21*r);
 }
+// The review strip and the game share symbols, note lengths and onset positions.
+function noteKind(code,id,ids){
+ if(code==='S')return id===ids[0]?'O':'Q';
+ return code==='T'||code==='F'?'O':code;
+}
+function spanFor(code){return ({W:4,H:2,D:1.5,S:1})[code]||0}
+function reviewBar(canvas,level,bar,pos=-1){
+ const g=canvas.getContext('2d'),x=b=>25+100*b,y=23,r=17;
+ g.setTransform(canvas.width/400,0,0,canvas.height/70,0,0);
+ g.clearRect(0,0,400,70);
+ const tick=Math.floor(pos*2);
+ for(let j=0;j<4;j++){
+   const t=bar*4+j,{code,ids}=level.tiles[t];
+   if(j)line(g,x(j)-25,5,x(j)-25,64,'#5f82bf63',1.5);
+   if(pos>=j&&pos<j+1){
+     g.fillStyle='#324980';g.fillRect(j*100+2,2,96,65);
+   }
+   const length=spanFor(code);
+   if(length){
+     const start=x(code==='S'?j+.5:j),end=start+100*length-24;
+     line(g,start,y,end,y,gold,3);line(g,end,y-4,end,y+4,gold,2);
+   }
+   if(code==='R'||code==='O')symbol(g,code==='R'?'R':'r',x(j),y,r);
+   for(const id of ids){
+     const b=level.notes[id]-4*bar,on=tick===b*2;
+     if(on)circle(g,x(b),y,r+5,'#7affcf');
+     symbol(g,noteKind(code,id,ids),x(b),y,r);
+   }
+   if(code==='E')beam(g,x(j),x(j+.5),y,r);
+   text(g,String(j+1),x(j),55,19,tick===2*j?'#7affcf':cream);
+   if('EOSTFD'.includes(code))text(g,'+',x(j+.5),55,19,tick===2*j+1?'#7affcf':'#d7e5ff');
+ }
+ if(pos>=0&&pos<4){
+   const left=Math.floor(pos*2)*50;
+   line(g,left+5,66,left+45,66,'#7affcf',4);
+ }
+}
+function souvenir(canvas){
+ const g=canvas.getContext('2d');
+ g.clearRect(0,0,256,256);sprite(g,hero,6,128,128,252);
+}
 function load(name){
  const img=new Image();img.src=(document.documentElement.dataset.assets||'')+name+'.webp';return img;
 }
@@ -135,12 +176,12 @@ function create(canvas,index,level,run){
    if(!e)return;
    if(e.i>=0){
      const t=level.notes[e.i],code=level.tiles[Math.floor(t)].code;
-     const duration=code==='H'?2:code==='D'?1.5:code==='W'?2:min(1,(level.notes[e.i+1]??(t+1))-t);
+     const duration=code==='H'?2:code==='D'?1.5:code==='W'?4:min(1,(level.notes[e.i+1]??(t+1))-t);
      launch={start:e.beat,end:max(t+duration,e.beat+.34),height:duration>=1?.183:.108};
      burst(center,ground,e.beat,e.exact?1:.65);
      if(e.streak%8===0){medal=e.beat;burst(.65*w,h*.272,e.beat,1.6,34)}
    }
-   feedback={start:e.beat,word:e.i<0?(e.rest?'Rest':'Extra tap'):e.exact?'Perfect!':e.offset<0?'Early':'Late',c:e.i<0?'#ffafa3':e.exact?gold:'#9dfff1'};
+   feedback={start:e.beat,word:e.i<0?(e.rest?'Rest':e.wait?'Wait':'Extra tap'):e.exact?'Perfect!':e.offset<0?'Early':'Late',c:e.i<0?'#ffafa3':e.exact?gold:'#9dfff1'};
  }
  function draw(beat,missed){
    if(!w||w!==canvas.clientWidth||h!==canvas.clientHeight)resize();
@@ -259,7 +300,8 @@ function create(canvas,index,level,run){
    let progress=launch?(beat-launch.start)/(launch.end-launch.start):2;
    let flying=progress>=0&&progress<1,finish=beat>=64;
    let arc=flying?4*progress*(1-progress):0;
-   const size=min(unit*.245,stride*1.24),resting=['R','O'].includes(level.tiles[Math.floor(beat)]?.code);
+   const size=min(unit*.245,stride*1.24),current=level.tiles[Math.floor(beat)]?.code;
+   const resting=current==='R'||(current==='O'&&a<.5);
    let foot=ground+ds*.017;
    g.fillStyle='#0503236b';g.beginPath();g.ellipse(center,ground+size*.03,size*(.29-arc*.1),size*.065,0,0,TAU);g.fill();
    if(finish){progress=mod(beat,1);arc=Math.sin(progress*Math.PI);flying=true}
@@ -296,16 +338,19 @@ function create(canvas,index,level,run){
      const x=p.x+p.dx*v,y=p.y+p.dy*v+u*u*unit*.083;
      line(g,x,y,x-p.dx*.11,y-p.dy*.11,p.c,p.size*(1-u));
    }
+   const compact=h<400||(h<590&&(w<=670||!land));
    if(beat-medal<1.45&&run.streak>=8){
-     const s=unit*.11,z=clamp((beat-medal)*6),mx=w*.68,my=h*.27;
+     const s=unit*.11,z=clamp((beat-medal)*6),mx=w*(compact?.785:.68),my=compact?max(89,h*.286):h*.27;
      glow(g,mx,my,s*1.38,'#ffb5229a');
      sprite(g,props,2,mx,my,s*(.7+z*.45));
-     text(g,Math.floor(run.streak/8)*8+' in a row!',mx,my+s*.78,max(15,s*.32),cream,s*.09);
+     text(g,Math.floor(run.streak/8)*8+' in a row!',mx,my+s*.78,max(12,min(s*.32,.042*w)),cream,s*.09);
    }
    if(missed&&(!feedback||beat-feedback.start>.22))feedback={start:beat,word:'Miss',c:'#ffb1af'};
    if(feedback&&beat-feedback.start<.62&&beat<64){
      const t=beat-feedback.start,sz=max(18,unit*.045);
-     text(g,feedback.word,center,max(h*.157,ground-size-jump-sz*1.21-t*sz*.5),sz,feedback.c,sz*.2);
+     const fx=compact?w*.462:center;
+     const fy=compact?max(91,h*.225):max(h*.17,ground-size-jump-sz*1.21-t*sz*.5);
+     text(g,feedback.word,fx,fy,compact?min(sz,w*.055):sz,feedback.c,sz*.2);
    }
    // Moving music lane. Beat numbers and plus signs sit exactly below onsets.
    const laneTop=lane-max(r*1.72,unit*.086);
@@ -320,7 +365,7 @@ function create(canvas,index,level,run){
    g.lineCap='round';
    for(let t=first;t<=last;t++){
      const {code,ids}=level.tiles[t];
-     const beats=code==='W'?4:code==='H'?2:code==='D'?1.5:code==='S'?1:0;
+     const beats=spanFor(code);
      if(!beats)continue;
      const id=ids[code==='S'?1:0],x=xAt(level.notes[id]),end=x+beats*stride-r*1.42;
      const c=run.status[id]<0?'#ffa088':run.status[id]>0?'#77e9ce':'#f8cd61';
@@ -332,7 +377,8 @@ function create(canvas,index,level,run){
      if(t%4===0)line(g,x-stride*.25,lane-r*1.36,x-stride*.25,lane+r*1.33,'#d3e3ff70',2.5);
      if(code==='R'||code==='O')symbol(g,code==='R'?'R':'r',x,lane,r);
      for(let id of ids){
-       const kind=code==='S'?(id===ids[0]?'O':'Q'):(code==='T'||code==='F')?'O':code;
+       // Keep the flag on the second eighth once its beam partner is gone.
+       const kind=code==='E'&&ids.some(i=>run.status[i])?'O':noteKind(code,id,ids);
        symbol(g,kind,xAt(level.notes[id]),lane,r,run.status[id]);
      }
      if(code==='E'&&ids.every(i=>!run.status[i]))beam(g,x,x+stride*.5,lane,r);
@@ -344,7 +390,15 @@ function create(canvas,index,level,run){
      const x=xAt(t);circle(g,x,lane,r*.62,'#223666','#9eb5eb',2);
      text(g,t+5,x,lane,r*.85,cream);
    }
-   const ring=r*(1.30+pulse*.088);
+   // A brief response at the player's point of focus, also on offbeats.
+   const age=feedback?(beat-feedback.start)*60/level.bpm:2;
+   const response=clamp(1-age/.19);
+   const ring=r*(1.30+(low?0:pulse*.075));
+   if(response&&feedback){
+     g.save();g.globalAlpha=response*.88;
+     circle(g,center,lane,ring+3+(low?0:r*.25*(1-response)),null,feedback.c,max(3,r*.21));
+     g.restore();
+   }
    circle(g,center,lane,ring,null,'#09112c',7);
    circle(g,center,lane,ring,null,'#fffdf2',4);
    let cy=lane-r*1.44;
@@ -353,5 +407,5 @@ function create(canvas,index,level,run){
  }
  resize();return {draw,hit,resize};
 }
-window.ParadeScene={create,demo,maps,hero,props,stageIDs};
+window.ParadeScene={create,demo,reviewBar,souvenir,maps,hero,props,stageIDs};
 })();
