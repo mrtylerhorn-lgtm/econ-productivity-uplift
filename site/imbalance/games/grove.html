@@ -49,6 +49,8 @@ body.touch #use{display:block}
 .pbar{height:6px;background:#d8d0a0;border-radius:3px;margin-top:4px;overflow:hidden}.pbar i{display:block;height:100%;background:#5ab04a}
 #panel{position:fixed;inset:0;background:rgba(14,24,18,.5);display:none;align-items:center;justify-content:center;padding:12px}
 #panel.on{display:flex}
+body:has(#panel.on .journalHead) #toast{z-index:0!important}
+body:has(#panel.on .journalHead) #panel{z-index:2}
 .card{max-width:min(460px,94vw);max-height:84vh;overflow:auto;padding:12px 14px}
 .card h2{margin:0 0 8px;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card h2 button{background:none;border:0;font-size:20px;font-weight:900;color:#4e6a3a;padding:0 4px}

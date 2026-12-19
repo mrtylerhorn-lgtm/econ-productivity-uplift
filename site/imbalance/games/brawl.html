@@ -1133,8 +1133,8 @@ function gamepad(){if(hornBoot.checkPad())return;let p;try{p=navigator.getGamepa
 }
 let tall=false;
 function layout(){
- const deck=$('deck'),active=touch&&mode==='play',wide=innerWidth>innerHeight;
- tall=touch&&!active&&innerHeight>=innerWidth*1.17;
+ const deck=$('deck'),active=(touch||innerWidth<=640&&innerHeight>=innerWidth*1.17)&&mode==='play',wide=innerWidth>innerHeight;
+ tall=(touch||innerWidth<=640)&&mode!=='play'&&innerHeight>=innerWidth*1.17;
  const cw=tall?640:960,ch=tall?1000:540;
  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;links=[]}
  const h=innerHeight,w=innerWidth,sz=wide?Math.min(78,h*.21,w*.076):Math.min(w*.18,h*.145,93),
@@ -1148,7 +1148,7 @@ function layout(){
 }
 addEventListener('resize',()=>{if(stick!==null)resetStick();layout()});
 function mobileInfo(){
- if(!touch)return;
+ if(!touch&&innerWidth>640)return;
  $('burst').classList.toggle('full',p.sp===100);
  $('shift').classList.toggle('ready',(crew.some(e=>canCounter(e))&&p.evade<=0)||!!p.riposte);
  $('shift').classList.toggle('spent',p.evade>0&&!p.riposte);

@@ -25,10 +25,19 @@ button{font:900 clamp(11px,2.5vw,14px) system-ui;letter-spacing:.04em;color:#fff
 }
 @media (max-height:420px){#hint{display:none}}
 
+#pocket{display:none}
+@media(min-height:520px) and (max-aspect-ratio:85/100){
+ #pocket:not([hidden]){display:grid;grid-template-columns:repeat(2,1fr);gap:9px;width:min(92%,480px);margin:20px auto 0}
+ #pocket button{width:100%;height:clamp(44px,7dvh,68px);border:1px solid #6b95b2;background:linear-gradient(#25425c,#122440);box-shadow:0 4px #070b20;border-radius:9px;font:800 clamp(12px,3.7vw,17px) system-ui;letter-spacing:.028em;text-transform:uppercase}
+ #pocket button:first-child{border-color:#fff3be;background:linear-gradient(#ffef89,#ffaf40);box-shadow:0 4px #b54127;color:#231525}
+ #pocket button:active{transform:translateY(3px);box-shadow:none}
+ #hint{font-size:clamp(12px,3.5vw,16px);line-height:1.46}
+ .play #nav{display:flex;position:static;margin-top:22px;width:100%;max-width:690px;order:2}
+}
 </style></head>
 <body>
 <canvas id=cv width=512 height=288 aria-label="Dojo Dash. Enter to play. A and D move, Space to jump twice, X to kick, S to dive, Escape to pause. H for the field guide." tabindex=0></canvas>
-<div id=hint></div>
+<div id=hint></div><nav id="pocket" aria-label="Game menu" hidden></nav>
 <nav id=nav aria-label="Dash controls"><button data-k=l class=arr aria-label="Left">◀</button><button data-k=r class=arr aria-label="Right">▶</button><button data-k=d>DIVE</button><button data-k=k>KICK</button><button data-k=j>JUMP</button></nav>
 <div id=lock hidden><h1>Dojo Dash</h1><p id=msg></p><a href="/games/">Back to the arcade</a></div>
 <script>
@@ -376,10 +385,39 @@ let T=0,mode='title',menuSel=0,skinSel=SAVE.skin,levelSel=0,world=0,backdrop,cam
 levelSel=journey();
 const touchDevice=()=>matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 let touch=touchDevice();
+/* Larger touch targets for narrow screens. Use the canvas menu's actions
+   so that checkpoints, rewards, options and keyboard focus stay in sync. */
+function pocketMenu(){
+ const rail=$('pocket');
+ if(!rail)return;
+ const tall=innerHeight>=520&&innerHeight>innerWidth*1.17;
+ if(!tall||mode==='locked'){rail.hidden=true;rail.replaceChildren?.();return}
+ rail.hidden=false;
+ const item=(label,fn)=>[label,fn],key=(label,k)=>item(label,()=>keyMenu(k)),label=canResume()?'Continue':'Play';
+ let list=[];
+ if(mode==='title')list=[item(label,quickPlay),item('60s Rush',()=>startLevel(0,true)),item('Stages',()=>mapTo(journey())),item('Gear',()=>openGear()),item('Guide',openGuide),item('Exit',home)];
+ if(mode==='play')list=[key('Pause','esc'),key(SAVE.mute?'Sound off':'Sound on','m')];
+ if(mode==='map')list=[key('Previous','u'),key('Next','d'),key('Play stage','ok'),key('Back','esc')];
+ if(mode==='guide')list=[key('Previous','l'),key('Next','r'),key('Back','esc')];
+ if(mode==='skins')list=[key('Previous','l'),key('Next','r'),key('Equip','ok'),key('Change tab','tab'),key('Back','esc')];
+ if(mode==='pause')list=[0,3,7,2,8,5].map(i=>pauseActions()[i]);
+ if(mode==='clear')list=clearActions();
+ rail.innerHTML='';
+ for(const [name,fn] of list){
+  const el=document.createElement('button');
+  el.type='button';el.textContent=name;
+  el.addEventListener('click',e=>{
+   e.preventDefault(); if(mode==='clear'&&menuTime<=15)return;
+   audioInit();cue('select');fn();pocketMenu();cv.focus?.({preventScroll:true});
+  });
+  rail.appendChild(el)
+ }
+}
+
 function hintText(){
  const h=$('hint');
  h.textContent=mode==='play'?
- (touch?'Slide between arrows to turn. Hold Kick to dash, then tap Jump twice to clear a gap.':'A / D move   •   Space jumps twice   •   Hold X to kick   •   S dives   •   Esc pauses'):
+ (touch?'Slide between arrows to turn. Hold Kick to dash, then tap Jump twice to clear a gap.':'A / D move   •   Space jumps   •   Hold X to kick   •   S dives   •   Esc pauses'):
  mode==='map'?(touch?'Use the top arrows to change chapters. Select a stage to see the five seal goals.':'Left / right change chapter. Up / down select a stage. Enter plays. C opens gear.'):
  mode==='skins'?(touch?'Pick a fighter or equip up to two charms.':'C changes tabs. Arrows select. Enter equips. Esc returns.'):
  mode==='pause'?'Turn on Jump Assist to leap at ledges. Auto Kick lets you concentrate on jumping.':
@@ -396,7 +434,7 @@ function resize(){
  const cw=max(1,min(w,max(1,h-reserved)*16/9));
  cv.style.width=cw+'px';cv.style.height=cw*9/16+'px';
  cv.style.marginBottom=stacked?'0':reserved+'px';
- document.body.classList.toggle('touch',touch);hintText()
+ document.body.classList.toggle('touch',touch);hintText();pocketMenu()
 }
 addEventListener('resize',resize);resize();
 /* Painted parallax plates are baked at scene changes. */
@@ -1744,7 +1782,7 @@ function startLevel(i,rush=false,hard=false,resuming=false,trial=null){
  if(j>1&&j%(LV.hard?8:4)===2)thing('heart',x+57,y-36);
  if(type==='intro'){
  lineCoins(x+114,y-20,5);enemy('oni',x+244,y);enemy('bomb',x+302,y);enemy('oni',x+360,y);
- thing('hint',x+198,y-78,touch?'HOLD KICK':'HOLD X TO KICK');thing('hint',x+425,y-91,touch?'JUMP TWICE':CORRECT>=100?'SPACE X3':'SPACE X2');
+ thing('hint',x+198,y-78,touch?'HOLD KICK':'HOLD X TO KICK');thing('hint',x+425,y-91,touch?(CORRECT>=100?'JUMP X3':'JUMP TWICE'):CORRECT>=100?'SPACE X3':'SPACE X2');
  }else if(type==='gate'){
  LV.end=x+w-153;thing('goal',LV.end,y);lineCoins(x+25,y-23,7,33);thing('ring',x+173,y-47);
  }else if(type==='arena'){
@@ -2872,7 +2910,7 @@ function title(){
  const note=sel===1?'DAILY COURSE    /    BEST '+String(SAVE.rushBest||0).padStart(6,'0'):
  sel===3?'CHOOSE A FIGHTER AND EQUIP TWO CHARMS':sel===2?'SIX CHAPTERS    /    '+cleared()+' OF 25 STAGES':
  sel===4?'MOVES    /    COMBAT    /    SEALS':canResume()?'FLAG    /    '+heading(SAVE.resume.i):
- levelSel?'NEXT    /    '+heading(levelSel):touch?'RUN RIGHT    /    HOLD KICK    /    JUMP TWICE':'A D MOVE     SPACE JUMP X'+(CORRECT>=100?3:2)+'     HOLD X TO KICK';
+ levelSel?'NEXT    /    '+heading(levelSel):touch?'RUN RIGHT    /    HOLD KICK    /    JUMP X'+(CORRECT>=100?3:2):'A D MOVE     SPACE JUMP X'+(CORRECT>=100?3:2)+'     HOLD X TO KICK';
  box(13,259,355,1,'#334767');box(13,282,355,1,'#334767');label(note,191,267,ice);
  button(touch?'GUIDE':'H GUIDE',380,259,120,24,openGuide,sel===4,2)
 }
@@ -3197,7 +3235,7 @@ function overlay(){
 
 function keyMenu(k){
  let dir=['r','d'].includes(k)?1:['l','u'].includes(k)?-1:0,ok=k==='ok'||k==='j'||k==='k';
- if(k==='m'){mute();return}
+ if(k==='m'){mute();pocketMenu();return}
  if(k==='esc'){
  if(mode==='play'||mode==='pause')pause();
  else if(mode==='guide')leaveGuide();
@@ -3230,7 +3268,7 @@ function keyMenu(k){
  if(mode==='pause'&&(k==='u'||k==='d')){
  menuSel=k==='u'?(menuSel<2?8:menuSel===8?6:menuSel-2):(menuSel===8?0:menuSel>=6?8:menuSel+2)
  }else menuSel=(menuSel+dir+a.length)%a.length;
- if(ok&&(mode==='pause'||menuTime>15))a[menuSel][1]()
+ if(ok&&(mode==='pause'||menuTime>15)){a[menuSel][1]();pocketMenu()}
  }
 }
 const mapKey={KeyH:'help',KeyB:'trial',KeyC:'tab',KeyE:'ex',ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',Space:'j',KeyZ:'j',KeyK:'j',KeyJ:'k',KeyX:'k',ShiftLeft:'k',ShiftRight:'k',KeyP:'esc',Escape:'esc',Enter:'ok',KeyM:'m'};
@@ -3253,7 +3291,7 @@ function releaseAll(){
  for(let k in PRESS)PRESS[k]=false;
  paintPads()
 }
-addEventListener('keydown',e=>{let k=mapKey[e.code];if(!k||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();if(!e.repeat)down(k,e.code)});
+addEventListener('keydown',e=>{if(e.target?.parentNode===$('pocket')&&['Enter','Space'].includes(e.code))return;let k=mapKey[e.code];if(!k||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();if(!e.repeat)down(k,e.code)});
 addEventListener('keyup',e=>{if(mapKey[e.code]){up(e.code);paintPads()}});
 addEventListener('blur',()=>{releaseAll();if(mode==='play')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll();if(mode==='play')pause()}});
@@ -3277,7 +3315,7 @@ cv.addEventListener('pointermove',e=>{cv.style.cursor=target(e)?'pointer':'defau
 cv.addEventListener('pointerdown',e=>{
  e.preventDefault();audioInit();let a=target(e);
  if(e.pointerType==='touch'&&!touch){touch=true;resize()}
- if(a){cue('select');a.fn();areas.length=0}
+ if(a){cue('select');a.fn();areas.length=0;pocketMenu()}
  else if(mode==='play'){cv.setPointerCapture(e.pointerId);down('j',e.pointerId)}
 });
 for(let evt of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(evt,e=>{up(e.pointerId);paintPads()});

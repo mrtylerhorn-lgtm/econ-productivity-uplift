@@ -3853,12 +3853,12 @@ function hivePage(){
  const steps=[["Wild hive","Six watered crops attract a swarm."],["Bee companion","A tiny worker follows you in the field."],["Clover roof","One extra nectar on every active night."],["Golden apiary","Sell honey for 110g per jar and gain a golden garden arch."]];
  return '<section class="apiary"><img alt="" src="'+A.box.toDataURL()+'"><div class="n"><div class="cap">'+steps[level][0]+'</div><strong>'+S.honey+' '+(S.honey===1?'jar':'jars')+' of honey</strong><div class="pbar"><i style="width:'+progress+'%"></i></div><small>'+S.nectar+' / 3 nectar · +'+n.rate+' tonight</small></div></section>'+
  '<p>Tend at least six growing crops before bed. Each different watered crop earns one nectar, up to four. Three nectar fill a jar.</p>'+
- '<p class="page"><b>'+n.live+' watered · '+n.kinds+' varieties</b><br>'+(!n.rate?'Ripe and dry crops don’t count.':"Your bees are working tonight.")+'</p>'+
+ '<p class="page"><b>'+n.live+' watered · '+n.kinds+(n.kinds===1?' variety':' varieties')+'</b><br>'+(!n.rate?'Ripe and dry crops don’t count.':"Your bees are working tonight.")+'</p>'+
  '<div class="routegrid">'+buttonA("Eat one · +30 energy","snack",!S.honey||S.energy>=S.maxE)+buttonA("Sell one · "+(level===3?110:70)+"g","honey",!S.honey)+'</div>'+
  '<h3>Grow your apiary</h3>'+steps.slice(1).map(([label,help],i)=>{
   const cost=[1,4,8][i],done=level>i;
   return '<div class="row">'+mini(i===0?A.bee[0]:i===1?A.heartleaf:A.coins)+'<div class="n"><b>'+label+'</b><small>'+help+'</small></div>'+plain(done?'Built':cost+(cost===1?' jar':' jars'),"grow:"+i,level!==i||S.honey<cost)+'</div>'
- }).join("")+'<p class="ord">'+S.bottled+' jars made since you arrived. Upgrades use honey from your store.</p>'
+ }).join("")+'<p class="ord">'+S.bottled+(S.bottled===1?' jar':' jars')+' made since you arrived. Upgrades use honey from your store.</p>'
 }
 function hiveAction(k,v){
  if(k==="grow"){

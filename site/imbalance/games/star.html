@@ -41,12 +41,14 @@ p{display:none} @media(orientation:portrait) and (pointer:coarse){p{display:bloc
 #deck #padArea {border-color:#395b86;background:radial-gradient(#72cdee58 1px,transparent 1.2px) 0 0 / 20px 20px,radial-gradient(ellipse at center,#133257,#0a142e)}
 #deck #padArea span {font-size:18px;color:#a2fbff}
 #deck #padArea small {font-weight:600}
-#deck #menuNav {grid-template-rows:repeat(2,minmax(38px,1fr));max-height:144px;gap:10px}
+#deck #menuNav {grid-template-rows:repeat(3,minmax(42px,1fr));height:min(30dvh,225px);max-height:none;gap:10px}
+@media (max-aspect-ratio: 89/100) { #deck{top:max(53%,calc(56.25vw + 13px))} }
+@media (max-height:520px){#deck #menuNav{gap:5px;grid-template-rows:repeat(3, minmax(36px,1fr))}}
 #deck #menuNav .utility {grid-column:span 2;min-height:39px;color:#97f2ff;font-size:14px}
 #deck #commands {height:26%;min-height:38px}
 #deck #commands button {font-size:clamp(13px,4vw,18px)}
 #deck #commands button:last-child {color:#a9c7fa}
-@media (orientation:portrait) and (pointer:coarse){body{background:radial-gradient(ellipse at 52% 45%,#0d234a,#030a1c)}}
+@media (orientation:portrait){body{background:radial-gradient(ellipse at 52% 45%,#0d234a,#030a1c)}}
 </style>
 
 <script>
@@ -2739,17 +2741,17 @@ cv.addEventListener('pointermove',e=>{
 for(let k of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,e=>{if(drag?.id===e.pointerId)drag=null});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const $id=id=>document.getElementById(id),area=$id('padArea'),ringPad=$id('reticle');
-const deck=()=>innerHeight>innerWidth*1.12&&matchMedia('(pointer:coarse)').matches;
+const deck=()=>innerHeight>innerWidth*1.12&&(innerWidth<=640||matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0);
 const commands=Array.from(document.querySelectorAll('#deck button'));
 let oldDeck='';
 function deckUpdate(){
- let play=MODE==='play',show=deck()&&MODE!=='locked',key=MODE+show;
+ let play=MODE==='play',show=deck()&&MODE!=='locked',key=MODE+show+(MODE==='title'?menuI:'');
  if(oldDeck!==key){
   oldDeck=key;$id('deck').hidden=!show;
   area.hidden=$id('commands').hidden=!play;
   $id('menuNav').hidden=play;
   $id('return').textContent=MODE==='title'?'Exit':'Back';
-  $id('confirm').textContent=MODE==='select'||MODE==='trials'?'Fly':MODE==='draft'?'Equip':'Select';
+  $id('confirm').textContent=MODE==='title'?[canResume()?'Continue':'Launch','Hangar','Flight guide','Perks','Boss trials'][menuI]:MODE==='select'||MODE==='trials'?'Fly':MODE==='draft'?'Equip':'Select';
   $id('adjust').hidden=!['select','trials','title','help'].includes(MODE);
   $id('extra').hidden=!['title','draft','help','select','trials'].includes(MODE);
   $id('adjust').dataset.c=MODE==='help'?'motion':'diff';
@@ -2798,7 +2800,7 @@ for(let k of ['pointerup','pointercancel','lostpointercapture'])area.addEventLis
 });
 
 function layout(){
- let w=innerWidth,h=innerHeight,s=Math.min(w/W,h/H);if(deck())h=h*.57;
+ let w=innerWidth,h=innerHeight,s=Math.min(w/W,h/H);if(deck())h=Math.max(H*s+12,Math.round(h*.57));
  cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.top=(h-H*s)/2+'px';cv.style.left=(w-W*s)/2+'px'
 }
 addEventListener('resize',layout);layout();
