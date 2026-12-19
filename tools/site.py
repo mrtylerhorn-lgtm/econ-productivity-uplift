@@ -29,8 +29,8 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&text=%E4%B8%8D%E5%9D%87%E8%A1%A1&display=block">')
 
 POSTS = [  # newest first: (url, kicker, title, dek, date shown, short date)
-    ("/japan-poor-country/", "Essay · Japan", "Nice Country, Shame About the Paycheck",
-     "Poland caught Japan. How much of that can you blame on the yen?",
+    ("/japan-poor-country/", "Essay · Japan", "Japan Is a Very Nice Poor Country",
+     "Poland just passed Japan, and you can't live in yen.",
      "December 18, 2026", "2026-12"),
     ("/china-spillover/", "Post · Trade", "When a Richer China Makes Everyone Else Poorer",
      "Goldman Sachs says China's growth now drags on the rest of the world. The math behind it fits on an index card.",
@@ -275,13 +275,13 @@ open(os.path.join(OUT, "china-spillover", "index.html"), "w", encoding="utf-8").
          "Goldman Sachs says China's growth now drags on the rest of the world. Here's the basic math behind it.",
          "/china-spillover/", sp_body, "/blog/", "", "article"))
 
-# ---------- essay: Nice Country, Shame About the Paycheck ----------
+# ---------- essay: Japan Is a Very Nice Poor Country ----------
 k, t, d, dt = P["/japan-poor-country/"]
 jpp_html = open(os.path.join(ROOT, "site", "imbalance", "japan-poor", "body.html"), encoding="utf-8").read()
 jpp_body = article(k, t, d, dt, first_dropcap(jpp_html), "")
 open(os.path.join(OUT, "japan-poor-country", "index.html"), "w", encoding="utf-8").write(
-    page("Nice Country, Shame About the Paycheck · Tyler Horn",
-         "Poland caught Japan. How much of that can you blame on the yen?",
+    page("Japan Is a Very Nice Poor Country · Tyler Horn",
+         "Poland just passed Japan, and you can't live in yen.",
          "/japan-poor-country/", jpp_body, "/blog/", "", "article"))
 
 # ---------- essay: Inconsideratio ----------
