@@ -868,6 +868,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #00818c;outline-off
  #goals{width:178px;max-width:28vw}
  .touch #keys{max-width:54vw}
 }
+#fish .fi{image-rendering:pixelated;filter:drop-shadow(0 1px 0 #072642)}
+#pcard .row img.rewardArt{object-fit:contain;width:40px;height:40px;flex-shrink:0;image-rendering:pixelated}
 
 </style>
 </head>
@@ -890,7 +892,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #00818c;outline-off
 <div id="keys"></div><div id="bar" class="wood"></div>
 <button id="use" class="wood">USE</button>
 <button id="eat" class="wood">Eat</button>
-<div id="fish" class="wood"><div class="tr"><div class="zone" id="fzone"></div><canvas class="fi" id="ficon" width="10" height="7"></canvas></div><div class="pr"><i id="fprog"></i></div></div>
+<div id="fish" class="wood"><div class="tr"><div class="zone" id="fzone"></div><canvas class="fi" id="ficon" width="16" height="12"></canvas></div><div class="pr"><i id="fprog"></i></div></div>
 <div id="panel" role="dialog" aria-modal="true" aria-label="Farm" tabindex="-1"><div class="card wood" id="pcard"></div></div>
 <div id="lock"><div class="card wood"><h1>Dojo Acres</h1><p id="lockmsg"></p><div class="lbar" id="lockbar"><i></i></div><a href="/games/">Back to the arcade</a></div></div>
 <script>
@@ -937,7 +939,7 @@ const hornBoot=(()=>{
   root.style.cssText="position:fixed;inset:0;z-index:2147483647;isolation:isolate;display:grid;place-items:center;background:radial-gradient(ellipse at center,#19335b,#060e23 72%);overflow:hidden;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:auto";
   screen.width=480;screen.height=270;screen.style.cssText="display:block;position:static;inset:auto;transform:none;width:min(100vw,177.77778vh);width:min(100vw,177.77778dvh);height:auto;aspect-ratio:16/9;max-height:100%;object-fit:contain;image-rendering:pixelated;touch-action:none;box-shadow:0 0 90px #294e8359";
   root.appendChild(screen);document.body.appendChild(root);
-  const still=matchMedia("(prefers-reduced-motion: reduce)").matches,
+  const still=quietValley||matchMedia("(prefers-reduced-motion: reduce)").matches,
   clip=v=>Math.min(1,Math.max(0,v)),ease=v=>1-(1-clip(v))**3,
   rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)},
   glyph={H:[17,17,17,31,17,17,17],O:[14,17,17,17,17,17,14],R:[30,17,17,30,20,18,17],N:[17,25,25,21,19,19,17],S:[15,16,16,14,1,1,30],F:[31,16,16,30,16,16,16],T:[31,4,4,4,4,4,4],G:[14,17,16,23,17,17,14],A:[14,17,17,31,17,17,17],M:[17,27,21,21,17,17,17],E:[31,16,16,30,16,16,31]},
@@ -1682,7 +1684,7 @@ function doUse(tx,ty){if(ME.act||FISHING)return;ME.pin=ME.chore=null;auInit();if
   if(!c&&selIt&&selIt.kind==="seed"){plantRange(tx,ty);return;}
   if(!s.w){waterRange(tx,ty);return;}
   if(c){toast(c.age>=CROPS[c.k].d-1?"Watered. It should be ready tomorrow.":"Already watered. It grows overnight.");}
-  else toast("Pick a seed packet in your bag, then press Use on the soil.");return;}
+  else toast("Equip seeds, then press "+useName()+" on the soil.");return;}
  if(farmable(tx,ty)){if(selIt&&selIt.kind==="place"){placeSprinkler(tx,ty,sel.id);return;}if(selIt&&selIt.kind==="fert"){toast("Dig the soil first, then use fertilizer on it.");return;}hoeRange(tx,ty);return;}
  if(selIt&&selIt.mach&&placeable(tx,ty)){placeSprinkler(tx,ty,sel.id);return;}
  if(selIt&&selIt.kind==="place"&&!selIt.mach){toast("Sprinklers go in the field, on soil or grass.");return;}
@@ -1698,7 +1700,7 @@ function plantRange(tx,ty){const sel=selItem(),k=ITEMS[sel.id].crop,C=CROPS[k];
  if(S.day+C.d>DAYS_PER&&!C.s.includes((S.season+1)%4)&&!inGH(tx,ty)){toast("Saved your seed. "+C.name+" needs "+C.d+" nights and only "+(DAYS_PER-S.day)+" remain. Try amber wheat.");return}
  const s=SOIL[I(tx,ty)];if(s.w)S.st.watered++;s.c={k,age:0,dead:false,ripe:false};takeSel(1);S.st.planted++;sfx("plant");swing(null,tx,ty);
 }
-function placeSprinkler(tx,ty,id){OBJ[I(tx,ty)]={t:id};takeSel(1);sfx("plant");if(ITEMS[id].mach){S.st.jars++;toast(ITEMS[id].name+" placed. Select a crop and press Use on it to fill it.");}else{S.st.sprinklers++;toast(ITEMS[id].name+" placed. It waters every morning.");}}
+function placeSprinkler(tx,ty,id){OBJ[I(tx,ty)]={t:id};takeSel(1);sfx("plant");if(ITEMS[id].mach){S.st.jars++;toast(ITEMS[id].name+" placed. Equip a crop and press "+useName()+" to fill it.");}else{S.st.sprinklers++;toast(ITEMS[id].name+" placed. It waters every morning.");}}
 function rollQ(f){const l=lvl("farm"),r=Math.random(),bf=(S.buff&&S.buff.k==="farm"?1:0)+gst("farm"),g=.01+.015*l+(f?.12:0)+bf*.06+(S.luck||0)*.2,sv=.08+.03*l+(f?.25:0)+bf*.1;return r<g?2:r<g+sv?1:0;}
 function useMachine(o,oi,px_,py_,sel,selIt){const M=MACH[o.t];
  if(o.v){const id=o.id;if(!addItem(id,1))return;o.id="";o.v=0;o.hp=0;S.st.made++;sfx("harvest");floatTxt(px_,py_-6,ITEMS[id].name);gainXP("farm",Math.round(Math.sqrt(ITEMS[id].price)));return;}
@@ -1714,14 +1716,14 @@ function pickFish(){const lg=legendFish();if(lg)return lg;const L=FISH[S.season]
 function updateFishing(){const F=FISHING;if(!F)return;F.t--;
  if(F.ph==="wait"){if(F.t<=0){F.ph="bite";F.t=88;sfx("bite");}if(F.ph==="wait"&&pressed("use")){FISHING=null;toast("Reeled in too early.");}}
  else if(F.ph==="bite"){if(pressed("use")||KEY.use&&F.t<52){const id=pickFish();F.ph="game";F.id=id;F.diff=ITEMS[id].diff;F.pos=.5;F.fv=0;F.tgt=.5;F.zone=.62;F.zv=0;F.prog=.38;$("fish").classList.add("on");
-  const fc=$("ficon").getContext("2d");fc.clearRect(0,0,10,7);fc.imageSmoothingEnabled=false;fc.drawImage(A.icon[id],0,2,16,12,0,0,10,7);}
+  const fc=$("ficon").getContext("2d");fc.clearRect(0,0,16,12);fc.imageSmoothingEnabled=false;fc.drawImage(A.icon[id],0,-2);}
   else if(F.t<=0){FISHING=null;toast("It got away.");}}
  else if(F.ph==="game"){PRESS.use=false;const d=F.diff;if(Math.random()<.02+d*.04)F.tgt=Math.random();F.fv+=(F.tgt-F.pos)*(.002+d*.004);F.fv*=.9;F.pos=clamp(F.pos+F.fv,0,1);
   const hold=KEY.use;F.zv+=hold?-.0016:.0012;F.zv*=.92;F.zone=clamp(F.zone+F.zv,0,1);if(F.zone===0||F.zone===1)F.zv=0;
   const zh=.39+(S.st.fish===0?.08:0)-d*.1+.016*lvl("fish")+(S.perk.waters?.05:0)+(S.buff&&S.buff.k==="fish"?.06:0)+(S.upg.rod||0)*.03+gst("fish")*.04,tr=$("fish").querySelector(".tr"),H=tr.clientHeight||200,zc=F.zone*(1-zh)+zh/2,fc=(F.pos*(H-14)+7)/H,inZ=Math.abs(fc-zc)<zh/2+.02;F.prog=clamp(F.prog+(inZ?.0075:-.0045),0,1);$("fzone").style.height=zh*H+"px";$("fzone").style.top=(F.zone*(1-zh))*H+"px";
   $("ficon").style.top=(F.pos*(H-14))+"px";$("fprog").style.height=F.prog*100+"%";
   if(F.prog>=1){KEY.use=false;$("fish").classList.remove("on");if(carryHome(F.id,1)){sfx("catch");S.st.fish++;colAdd("fish",F.id);if(LEGEND[F.id]){S.legend[F.id]=1;toast("A legendary fish!",true);}if(S.fest.id==="derby"&&!S.fest.done){S.fest.n=(S.fest.n||0)+1;if(S.fest.n>=3)festWin("You won the Fishing Derby!",1500,["keg",1]);else toast("Derby: "+S.fest.n+" of 3 fish",true);}gainXP("fish",Math.round(8+F.diff*25));toast("Caught a "+ITEMS[F.id].name+"!",true);floatTxt(ME.x,ME.y-24,ITEMS[F.id].name);}FISHING=null;}
-  else if(F.prog<=0){KEY.use=false;$("fish").classList.remove("on");FISHING=null;toast("The fish got away. Hold Use to lift the green bar.");sfx("no");}}}
+  else if(F.prog<=0){KEY.use=false;$("fish").classList.remove("on");FISHING=null;toast("It got away. Hold "+(touchFarm()?"Lift":"Space")+" to raise the green bar.");sfx("no");}}}
 
 /* ---------- little effects ---------- */
 let FX=[];
@@ -1950,7 +1952,7 @@ function clearConstruction(kind){
 }
 
 function goalProgress(g){return Math.min(g.n,S.st[g.k]||0);}
-function goalHint(g){return document.body.classList.contains("touch")?g.h:g.h.replace(/\b(press|hold) Use\b/gi, "$1 Space");}
+function goalHint(g){if(g.k==="fish")return touchFarm()?"Tap Use at the pond. Tap Hook! at the bite, then hold Lift to raise the green bar.":"Space casts. Press again at the bite. Hold to raise the green bar and release to lower it.";return document.body.classList.contains("touch")?g.h:g.h.replace(/\b(press|hold) Use\b/gi, "$1 Space");}
 function renderGoals(){const el=$("goals");if(S.goal>=GOALS.length){el.innerHTML='<h3><span>Dojo Acres</span></h3><div class="g">Master Farmer! Every goal done.</div>';return;}
  const g=GOALS[S.goal],p=goalProgress(g);el.className="wood"+(S.goalsMin?" min":"");
  el.innerHTML=artMeter(g,p);
@@ -1985,7 +1987,7 @@ function renderShop(){const t=SHOPTAB;let h='<h2>Ume\'s Stall<button data-x="clo
   h+=row(iconURL("wood"),"Wood ×10","For crafting and building.","150g","sup:wood",S.money<150);
   h+=row(iconURL("stone"),"Stone ×10","For crafting and building.","150g","sup:stone",S.money<150);
   if(S.barn)h+=row(iconURL("hay"),"Hay ×5","Feeds barn animals on rainy and winter days. You have "+S.hay+" in the loft.","200g","sup:hay",S.money<200);h+=buyRowsExt(row);
-  h+='<p style="margin:8px 0 0;font-size:12px;color:#7a5634">Only '+SEASONS[S.season]+' seeds are in stock. '+SEASONS[S.season]+' ends after day '+DAYS_PER+'. Shift-click Buy for 5.</p>';}
+  h+='<p style="margin:8px 0 0;font-size:12px;color:#7a5634">Only '+SEASONS[S.season]+' seeds are in stock. '+SEASONS[S.season]+' ends after day '+DAYS_PER+'.</p>';}
  else if(t==="sell"){let any=false;h+='<p class="ord" style="margin:0 0 6px">Ume pays 70% right now. The shipping bin pays full price overnight.</p>';S.inv.forEach((s,i)=>{if(!s)return;const it=ITEMS[s.id];if(!it.price||it.kind==="place")return;any=true;h+=row(iconURL(s.id),it.name+" ×"+s.n,Math.max(1,Math.floor(it.price*SELLK))+"g each here · "+priceToday(s.id)+"g in the bin"+reserveHint(s.id),"Sell "+fmt(Math.max(1,Math.floor(it.price*SELLK))*s.n)+"g","sell:"+i).replace("</button></div>","</button>"+(s.n>1?plain("One","single:"+i):"")+"</div>");});if(!any)h+='<p>Nothing to sell yet. Harvest crops, forage or fish first.</p>';}
  else if(t==="orders"){
   const swap=S.swappedOn!==farmDate();
@@ -2080,7 +2082,7 @@ function claimRewards(quiet){const got=[];for(const r of REWARDS){if(!reward(r.i
  if(got.length&&!quiet){sfx("goal");toast((fromFile?"Farm reward · ":"Study reward · ")+got.join(", "),true);}refreshBar();updateHUD();}
 function openRewards(){let h=fromFile?'<h2>Farm rewards<button data-x="close">×</button></h2><p>Earn 5 points for each goal and each shrine bundle. You have <b>'+valleyPoints()+' points</b>. New rewards arrive automatically.</p>': '<h2>Study rewards<button data-x="close">×</button></h2><p style="margin:0 0 8px">Answer practice questions correctly on Practice Dojo to unlock more. You have <b>'+CORRECT+'</b> right.</p>';
  for(const r of REWARDS){const on=reward(r.id),out=OUTFITS.findIndex(o=>o.id===r.id);
-  h+='<div class="row"><div class="n"><b>'+(on?'':'🔒 ')+r.name+'</b><small>'+(on&&r.id==='gold'?fundLine():r.d)+'</small></div>'+(on?(out>0?'<button data-act="wear:'+out+'"'+(S.outfit===out?' disabled':'')+'>'+(S.outfit===out?'Wearing':'Wear')+'</button>':'<b style="color:#3a8a2a">✓</b>'):'<small style="white-space:nowrap">'+r.n+(fromFile?' pts':' right')+'</small>')+'</div>';}
+  h+='<div class="row">'+mini(rewardArt(r.id),"rewardArt")+'<div class="n"><b>'+r.name+'</b><small>'+(on&&r.id==='gold'?fundLine():r.d)+'</small></div>'+(on?(out>0?'<button data-act="wear:'+out+'"'+(S.outfit===out?' disabled':'')+'>'+(S.outfit===out?'Wearing':'Wear')+'</button>':'<b style="color:#3a8a2a">✓</b>'):'<small style="white-space:nowrap">'+r.n+(fromFile?' pts':' right')+'</small>')+'</div>';}
  if(S.outfit)h+='<button class="big" style="background:#e8c890" data-act="wear:0">Back to farmer clothes</button>';openPanel(h);}
 
 function menuDo(v){if(v==="rewards"){openRewards();return;}if(v==="save"){if(saveGame())toast("Saved.");closePanel();}else if(v==="quit"){if(!saveGame()){openPanel(''+headline("Farm not saved")+'<p>Browser storage is blocked or full. Keep this tab open and free up space before saving again.</p><button class="big" data-act="wake">Keep playing</button><button class="big" data-acre="nosave">Leave without saving</button>');return}location.href=true?"/games/":"/";}
@@ -2347,7 +2349,7 @@ function exitMine(){if(!MINE.on)return;cancelGuide();GR.set(MINE.st.g);OBJ=MINE.
  ME.x=49*16+8;ME.y=5*16+12;ME.dir=0;ME.goal=null;resetAnimals();CAM.x=ME.x-VW/2;CAM.y=ME.y-VH/2;}
 function faint(){const lost=Math.min(1000,Math.floor(S.money*.1));S.money-=lost;exitMine();S.hp=Math.round(maxHP()/2);S.energy=Math.max(0,S.energy-30);sfx("no");
  openPanel('<h2>You fainted</h2><p>Juno found you on floor '+MINE.floor+' and carried you out of the cave.'+(lost?' You dropped '+fmt(lost)+'g on the way.':'')+'</p><p class="ord">Eat a meal to heal before going back down. Health refills overnight.</p><button class="big" data-act="wake">Ouch</button>');}
-function openCave(){let h='<h2>The Old Cave<button data-x="close">×</button></h2><p>Rocks hide ore, gems and the ladder down. Slimes, bats and golems roam the deeper floors. Press Use to swing your '+SWORDS[S.sword].name+'.</p><p class="ord">Deepest floor: '+S.st.mine+' of 40 · Health '+Math.round(S.hp)+'/'+maxHP()+'</p>';
+function openCave(){let h='<h2>The Old Cave<button data-x="close">×</button></h2><p>Rocks hide ore, gems and the ladder down. Slimes, bats and golems roam the deeper floors. Press '+useName()+' to swing your '+SWORDS[S.sword].name+'.</p><p class="ord">Deepest floor: '+S.st.mine+' of 40 · Health '+Math.round(S.hp)+'/'+maxHP()+'</p>';
  const fl=[1];for(let f=5;f<=S.mineMax;f+=5)fl.push(f);h+='<div style="display:flex;flex-wrap:wrap;gap:6px">'+fl.map(f=>'<button class="big" style="width:auto;flex:1 0 60px;margin-top:4px" data-v="mine:'+f+'">'+(f===1?"Enter":"Floor "+f)+'</button>').join("")+'</div>';openPanel(h);}
 function mineDmg(){return SWORDS[S.sword].dmg+lvl("mine")+(S.buff&&S.buff.k==="mine"?5:0);}
 function mineUse(tx,ty){const cx=tx*16+8,cy=ty*16+8;
@@ -2469,7 +2471,7 @@ function newDayExt(r){const out=[];for(const c of S.cellar)c.d++;if(S.cellar.som
  if(S.earned>=8000&&!S.kitchen)sendMail("Bea","Your farmhouse could use a proper kitchen with a fridge. I can build one: 5,000g and 120 wood at Ume's stall, Build tab.",null,"bea1");
  if(S.st.mine>=8&&!S.gh)sendMail("Tomo","There is an old greenhouse frame beside your house garden. With iron from the cave, Bea could glaze it. Crops under glass ignore the seasons.",null,"tomo1");
  for(const id in S.npc){const st=S.npc[id];if(st.f>=500&&r()<.06){const N=NPCS[id],gift=N.loves.find(k=>ITEMS[k]&&!RECIPES[k])||N.loves[0];sendMail(N.name,["I saw this and thought of you.","Just a little something. Don't make a fuss.","Found an extra one of these. Enjoy!"][r()*3|0],[gift,1]);}}
- if(OBJ.some(o=>o&&o.t==="dig")&&!S.seen.tip_dig){S.seen.tip_dig=1;out.push("🪱 Wiggling spots popped up on the farm. Press Use on one to dig up relics and seeds.");}
+ if(OBJ.some(o=>o&&o.t==="dig")&&!S.seen.tip_dig){S.seen.tip_dig=1;out.push("🪱 Press "+useName()+" on wiggling spots to dig up relics and seeds.");}
  if(S.mail.length)out.push("📬 You have mail. Check the mailbox by your house.");
  return out;}
 /* ---------- Use: the new things ---------- */
@@ -2557,7 +2559,7 @@ function buildExtArt(){
 }
 /* ---------- shop additions ---------- */
 function buyRowsExt(row){let h="";for(const k in FTREES){const F=FTREES[k];h+=row(iconURL("sap_"+k),F.name+" Sapling","Fruits every "+SEASONS[F.s]+" from day 28 · fruit sells "+F.price+"g",fmt(F.cost)+"g","x4:sap:"+k,S.money<F.cost);}return h;}
-function decorTab(row){let h='<p class="ord" style="margin:0 0 6px">Select decor in your bag and press Use on open ground to place it. Use it again to pick it back up.</p>';
+function decorTab(row){let h='<p class="ord" style="margin:0 0 6px">Equip decor and press '+useName()+' on open ground to place it. Press again to pick it up.</p>';
  for(const k in DECOR){if(k==="statue")continue;const D=DECOR[k],fl=k.startsWith("path_"),c=fl?D[1]*10:D[1];h+=row(iconURL(k),D[0]+(fl?" ×10":""),D[2],fmt(c)+"g","x4:dec:"+k,S.money<c);}return h;}
 function buildRowsExt(row){let h="";const R=(id,name,desc,cost,wood,stone,ore,done)=>{const ok=S.money>=cost&&count("wood")>=wood&&count("stone")>=stone&&(!ore||count(ore[0])>=ore[1]);
   h+=row(artURL(A.buildMarks[id]),name,done?"Built.":desc+" "+fmt(cost)+"g"+(wood?", "+wood+" wood":"")+(stone?", "+stone+" stone":"")+(ore?", "+ore[1]+" "+ITEMS[ore[0]].name.toLowerCase():""),done?"Built":"Build","x4:b:"+id,done||!ok);};
@@ -3294,7 +3296,7 @@ let instruction="";
 function helpStrip(){
  let msg="";const touch=document.body.classList.contains("touch"),button=touch?"Use":"Space";
  const [x,y]=frontTile(),s=SOIL[I(x,y)],o=objAt(x,y),b=bldTile(x,y),sel=selItem(),it=sel?ITEMS[sel.id]:null;
- if(FISHING)msg=FISHING.ph==="wait"?"Wait for the bite…":FISHING.ph==="bite"?"Bite! Press "+button:"Hold to lift · release to lower";
+ if(FISHING)msg=FISHING.ph==="wait"?"Wait for the bite…":FISHING.ph==="bite"?(touch?"Bite! Tap Hook!":"Bite! Press Space"):(touch?"Hold Lift to rise · release to lower":"Hold Space to rise · release to lower");
  else if(ME.chore)msg=(KEY.use?"Release to stop":"Hold "+(touch?chipWord(ME.chore):button)+" to repeat")+" · "+choreNames[ME.chore];
  else if(ME.goal)msg=touch?"Walking · tap to redirect":"Walking · move to cancel";
  else if(MINE.on)msg=button+" · Strike or mine · Map to exit";
@@ -3305,7 +3307,8 @@ function helpStrip(){
  else if(GR[I(x,y)]===2)msg=button+" · Cast a line";
  else if(farmable(x,y))msg=button+" · "+(it?.kind==="place"||it?.kind==="sapling"?"Place "+it.name:"Dig soil");
  else msg=touch?"Tap to walk · tap nearby to work":"WASD move   ·   Space use   ·   E eat   ·   J journal";
- if(!ME.chore&&!ME.goal&&!ME.act&&!FISHING&&S.goal<4&&!MINE.on&&S.goalsMin)msg=touch?"Tap a nearby tile or hold Use after Guide me":"Press G, then hold Space · WASD to move";if(msg!==instruction){$("keys").textContent=msg;instruction=msg}
+ if(!ME.chore&&!ME.goal&&!ME.act&&!FISHING&&S.goal<4&&!MINE.on&&S.goalsMin)msg=touch?"Tap nearby to work · Guide me finds your next task":"Press G, then hold Space · WASD to move";if(waitingForFarmer)msg=touch?"Clock paused · Tap to play":"Clock paused · Move or click to play";
+ if(msg!==instruction){$("keys").textContent=msg;instruction=msg}
 }
 $("pcard").addEventListener("click",e=>{
  let a=e.target.closest("button");if(!a||a.disabled||!a.dataset.acre)return;
@@ -3339,12 +3342,12 @@ let lastT=0,accT=0,saveT=0;
 function frame(ts){requestAnimationFrame(frame);const dt=Math.min(100,ts-(lastT||ts));lastT=ts;accT+=dt;let n=0;while(accT>=1000/60&&n<4){accT-=1000/60;n++;tick();}draw();}
 function tick(){if(!PAUSED&&!document.hidden){if(pressed("esc")||pressed("menu")){openMenu();return;}
   updatePlayer();if(PAUSED)return;updateFishing();updateAnimals();updateExt();if(PAUSED)return;
-  if(!FISHING){S.time+=10/((S.day===1&&S.year===1&&S.season===0?6:4.4)*60);if(S.time>=26*60){goSleep(true);}}
+  if(!FISHING&&!waitingForFarmer){S.time+=10/((S.day===1&&S.year===1&&S.season===0?6:4.4)*60);if(S.time>=26*60){goSleep(true);}}
   checkGoals();if(++saveT>60*20){saveT=0;saveGame();}}
  updateFX();updateCam();updateHUD();}
 addEventListener("pagehide",()=>{if(S&&farmStarted)saveGame();});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&S){if(farmStarted)saveGame();for(const k in KEY)KEY[k]=PRESS[k]=false;}});
-function boot(){if(!gateOK())return;resize();const had=loadGame();farmStarted=had;if(!looks[S.look])S.look=0;buildArt();ME.x=S.px;ME.y=S.py;ME.dir=S.dir||0;resetAnimals();mutedNow=!!S.mute;$("bmute").style.opacity=mutedNow?.45:1;
+function boot(){if(!gateOK())return;resize();const had=loadGame();farmStarted=had;waitingForFarmer=had;if(!looks[S.look])S.look=0;buildArt();ME.x=S.px;ME.y=S.py;ME.dir=S.dir||0;resetAnimals();mutedNow=!!S.mute;$("bmute").style.opacity=mutedNow?.45:1;
  setupHUD();onFarmHud();claimRewards(!had);fillOrders();if(had)saveGame();refreshBar();renderGoals();updateHUD();CAM.x=Math.max(0,ME.x-VW/2);CAM.y=Math.max(0,ME.y-VH/2);hornBoot.start("farm",hornAttract,()=>{requestAnimationFrame(frame);if(!had)introPage(0);});
  window.CROPSD=CROPS;window.FARM={openShrine,offerBundle,festToday,openBarn,buildBarn,ROOMS,inGH,walkTo,lvl,gainXP,landAt,openLand,LAND,ITEMS,useMachine,rollQ,get ORDERS(){return S.orders;},bldTile,get S(){return S;},ME,doUse,goSleep,KEY,PRESS,OBJ:()=>OBJ,SOIL:()=>SOIL,GR,I,frontTile,selectSlot,addItem,openShop,closePanel,newDay,farmable,objAt,BLD,CAM,get FISHING(){return FISHING;},saveGame,MINE,enterMine,exitMine,talk,NPCR,NPCS,openCave,cook,openCook,openHome,openStore,openMail,openCart,openCol,openSlots,colAdd,extUse,RECIPES,FTREES,giveGift,updateNPCs,mineUse,introPage,openGear,equip,giveGear,openCellar,cellarAct,GEAR,houseLv,gst};}
 function dojoDemoDraw(g,step,t){
@@ -4317,8 +4320,8 @@ function goalPrompt(g){
  if(S.goal===2)return "Guide me selects seeds. Hold "+(touchFarm()?"Plant":a)+" to sow.";
  if(S.goal===3)return "Choose Guide me, then hold "+(touchFarm()?"Water":a)+" to water all six.";
  if(k==="harvested"){
-  const c=cropsNow();if(c.ripe)return "Gold stars mark ripe crops. Hold "+a+" after Guide me.";
-  if(c.dry)return "Water the blue drops. Hold "+a+" after Guide me.";
+  const c=cropsNow();if(c.ripe)return "Choose Guide me, then hold "+(touchFarm()?"Pick":a)+" to harvest.";
+  if(c.dry)return "Choose Guide me, then hold "+(touchFarm()?"Water":a)+" for dry crops.";
   if(isFinite(c.next))return "Watered. Sleep to grow your plants.";
  }
  return goalHint(g)
@@ -4913,9 +4916,9 @@ function drawValleyEnemy(m,cx,cy){
 
 /* The valley tailors. Farmer frames share a foot anchor at (13,30).
    Equipment and outfits are independent, so every player can wear every item. */
-function tailorFarmer(index,dir,step,pose){
+function tailorFarmer(index,dir,step,pose,outfit=S.outfit,gear=S.gear||{}){
  const i=looks[index]?Number(index):0, [,skin,cheek,hair,deep,pants,shirt]=looks[i],
- gear=S.gear||{}, gi=S.outfit===2, hat=gear.hat&&gear.hat!=="straw"?gear.hat:S.outfit===1?"cap":"straw",
+ gi=outfit===2, hat=gear.hat&&gear.hat!=="straw"?gear.hat:outfit===1?"cap":"straw",
  ink="#392137",cream="#fff4c9",gold="#ffbd42",ribbon=["#ed392d","#278853","#e42d5e","#279d99","#8e428e","#3763a8"][i],
  bright=["#fc8048","#826478","#6e415e","#fff19c","#a84d70","#806580"][i],
  p=gi?"#dadffd":pants,s=gi?"#fff9f2":shirt,sd=shade(s,-.25),pl=shade(p,.28),pd=shade(p,-.32),
@@ -5931,13 +5934,13 @@ function bookGuide(){
  const touch=touchFarm(),use=useName();
  const tip=(im,label,t)=>'<div class="row lesson">'+mini(im)+'<div class="n"><b>'+label+'</b><small>'+t+'</small></div></div>';
  openPanel(headline("Field guide")+
- tip(A.fieldPlank,"Walk and work",touch?"Tap the ground to walk. Tap a nearby tile to work it, or hold Use on a guided route.":"Walk with WASD or the arrows. Press Space to work in front of you. Click a nearby tile to work it.")+
- tip(A.compass,"Follow the gold marker","Choose Guide me"+(touch?'':' or press G')+". Hold "+use+" to repeat the task. Lift off when the goal changes.")+
+ tip(A.fieldPlank,"Walk and work",touch?"Tap the ground to walk. Tap a nearby tile to work. The gold button shows your current action.":"Walk with WASD or the arrows. Press Space to work in front of you. Click a nearby tile to work it.")+
+ tip(A.compass,"Follow the gold marker","Choose Guide me"+(touch?'':' or press G')+". Hold "+(touch?"the gold button":use)+" to repeat the task. Release when the goal changes.")+
  tip(A.icon.seed_turnip,"Clear, dig and plant","Clear brush, then dig on grass. Equip seeds and use the soil. Your tools switch automatically.")+
  tip(A.icon.turnip,"Water and harvest","Water blue drops each day. Sleep at home to grow your crops. Pick them when a gold star appears.")+
  tip(A.bin,"Earn gold","Put goods in the shipping bin for full price at dawn. Ume pays 70% immediately at her stall.")+
- '<details class="learn"><summary>Controls and shortcuts</summary><p>'+(touch?'Swipe the item bar to see more. Tap an item to equip it. Tap Eat for a snack.':'Press 1–9 or 0 to select an item, E to eat, B for your backpack, R for the map, J for the journal, and Esc for the menu.')+' Open the map to walk to a destination. Use '+use+' when you arrive.</p></details>'+
- '<details class="learn"><summary>Fishing and the Old Cave</summary><p>Face the pond and press '+use+' to cast. Press again at the bite. Hold to raise the green zone and release to lower it. Keep the fish inside.</p><p>In the cave, '+use+' breaks rocks or swings your sword. Take a ladder down. Open Map to leave.</p></details>'+
+ '<details class="learn"><summary>Controls and shortcuts</summary><p>'+(touch?'Swipe the item bar to see more. Tap an item to equip it. Tap Eat for a snack.':'Press 1–9 or 0 to select an item, E to eat, B for your backpack, R for the map, J for the journal, and Esc for the menu.')+' Open the map to walk to a destination. Press '+use+' when you arrive.</p></details>'+
+ '<details class="learn"><summary>Fishing and the Old Cave</summary><p>Face the pond and press '+use+' to cast. '+(touch?'Tap Hook! at the bite. Hold Lift':'Press Space again at the bite. Hold Space')+' to raise the green zone and release to lower it. Keep the fish inside.</p><p>In the cave, '+use+' breaks rocks or swings your sword. Take a ladder down. Open Map to leave.</p></details>'+
  '<details class="learn"><summary>Friends, buildings and seasons</summary><p>Neighbors visit from 8:30 am to 8 pm. Talk daily and offer one gift. Look for the cart on days 5 and 13. At Ume’s stall, choose Build for buildings and Tools for equipment.</p><p>Each season lasts '+DAYS_PER+' days. Check a seed’s harvest date before buying.</p>'+[0,1,2,3].map(i=>'<p><b>'+SEASONS[i]+' '+FEST[i].d+' · '+FEST[i].name+'</b><br>'+FEST[i].desc+'</p>').join("")+'</details>');
  dojoReelLink()
 }
@@ -6108,6 +6111,20 @@ function greetFriend(id,line){
  const h=headline(N.name)+'<section class="friendly">'+portrait(id)+'<div><small>'+N.role+'</small><div class="heartLine" aria-label="'+hearts10(st.f)+' of 10 hearts">'+heartStr(st.f)+'</div><p class="speech">“'+esc(line)+'”</p></div></section>';
  let gift=st.g?'<p class="ord visitNote">Gift given today</p>':giftable(s)?'<button class="big" data-v="gift">Give '+esc(ITEMS[s.id].name)+'</button>':'<p class="ord">Equip an item to offer it as a gift. You can give one gift per day.</p>';
  openPanel(h+gift+'<button class="big" style="background:#ffda87" data-act="wake">See you later</button>')
+}
+
+// Keep resumed farms at their saved time until the first play input.
+let waitingForFarmer=false;
+function firstFarmInput(e){
+ if(!waitingForFarmer||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.type==="keydown"&&!KMAP[e.code]&&!/^(Digit[0-9]|Key[BJRG])$/.test(e.code))return;
+ waitingForFarmer=false
+}
+for(const type of ["pointerdown","keydown","click"])addEventListener(type,firstFarmInput,true);
+function rewardArt(id){
+ if(id==="gi"||id==="cap")return tailorFarmer(S.look,0,0,"walk",id==="gi"?2:1,{});
+ return ({start:A.huts[0][0],starfruit:A.icon.seed_starfruit,spr:A.icon.qsprinkler,gcan:A.toolIcons.can[2],
+  observatory:A.homeSkins.observatory?.[1],cat2:A.catB[2],ghen:A.chick[0][2],gold:A.coins})[id]
 }
 
 boot();
