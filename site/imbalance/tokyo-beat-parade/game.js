@@ -14,6 +14,7 @@ function recordId(i){
  const l=levels[i];
  return (slow?'slow-':'normal-')+(l.legacy??('course-'+l.group+'-'+l.tier));
 }
+const picker=$('#picker'),choose=$('#choose'),levelSpeed=$('#levelSpeed');
 const tiers=['Warm-up','Main','Challenge'];
 const bestStars=i=>Math.min(3,Math.max(0,Number(saved[recordId(i)]?.stars)||0));
 function recommended(first=0,end=levels.length){
@@ -21,11 +22,20 @@ function recommended(first=0,end=levels.length){
  return first;
 }
 function select(i){
- selected=i;play.querySelector('span').textContent='Play level '+(i+1);
+ selected=i;
  for(const card of choices.querySelectorAll('.card')){
    if(+card.dataset.index===selected)card.setAttribute('aria-current','true');
    else card.removeAttribute('aria-current');
  }
+}
+function updatePlay(){
+ // Recommendations use the existing, separate normal and practice records.
+ selected=recommended();
+ const progress=levels.some((_,i)=>bestStars(i)>0),done=progress&&bestStars(selected)>0;
+ play.querySelector('span').textContent=done?'Play again':progress?'Continue':'Play';
+ const number=play.querySelector('small');
+ number.hidden=!progress||done;
+ number.textContent=number.hidden?'':'Level '+(selected+1);
 }
 function cards(){
  let total=0,html='';
@@ -34,12 +44,13 @@ function cards(){
    const image=(document.documentElement.dataset.assets||'')+'stage'+ParadeScene.stageIDs[group]+'.webp';
    const entry=recommended(first,first+3);
    html+='<div class="course" role="group" aria-label="'+map.name+' · '+map.skill+'">'+
-     '<button class="cover" tabindex="-1" data-index="'+entry+'" aria-label="Play '+map.name+' from level '+(entry+1)+'" style="background-image:linear-gradient(90deg,#050f2ced 1%,#091338a6 48%,#07123411),url('+image+')">'+
+     '<button class="cover" tabindex="-1" data-index="'+entry+'" aria-label="Play '+map.name+' from level '+(entry+1)+'" >'+
+     '<span class="view" aria-hidden="true" style="background-image:url('+image+')"></span>'+
      '<b>'+map.name+'</b><small>'+map.skill+'</small></button><div class="steps">';
    for(let i=first;i<first+3;i++){
      const l=levels[i],n=bestStars(i),bpm=Number((l.bpm*(slow?.8:1)).toFixed(1));total+=n;
      html+='<button type="button" class="card" data-index="'+i+'" aria-label="Level '+(i+1)+', '+l.name+', '+l.skill+', '+tiers[l.tier]+', '+bpm+' BPM, '+n+' stars" title="'+tiers[l.tier]+' · '+bpm+' BPM">'+
-     '<span class="num">'+(i+1)+'</span>'+(n?'<span class="stars">'+stars(n)+'</span>':svg('start','go'))+'</button>';
+     '<span class="num">'+(i+1)+'</span>'+(n?'<span class="stars">'+stars(n)+'</span>':'')+'</button>';
    }
    html+='</div></div>';
  }
@@ -47,18 +58,38 @@ function cards(){
  $('#overall').innerHTML=svg('star')+total+' / '+levels.length*3;
  select(selected);
 }
-for(let i=0;i<25;i++){
- const p=document.createElement('i');
- p.style.cssText='left:'+Math.random()*115+'%;width:'+(5+Math.random()*8)+'px;height:'+(3+Math.random()*6)+'px;animation-duration:'+(8+Math.random()*12)+'s;animation-delay:-'+Math.random()*19+'s;background:'+['#ff8b86','#ffb1bc','#ffc35b','#ffe2b0'][i%4];
- $('.petals').append(p);
+function showPicker(focusLevel=false){
+ state='picker';home.hidden=true;stage.hidden=true;picker.hidden=false;
+ cards();
+ if(focusLevel){
+   const chosen=choices.querySelector('.card[aria-current]');
+   chosen.focus({preventScroll:true});
+   chosen.closest('.course').scrollIntoView({block:'nearest',inline:'nearest'});
+ }else{
+   window.scrollTo(0,0);
+   $('#pickerTitle').focus({preventScroll:true});
+ }
 }
-selected=recommended();cards();
+function showHome(){
+ state='home';picker.hidden=true;stage.hidden=true;home.hidden=false;
+ updatePlay();window.scrollTo(0,0);choose.focus({preventScroll:true});
+}
+updatePlay();
+choose.onclick=()=>showPicker();
+$('#backHome').onclick=showHome;
 choices.onclick=e=>{
  const el=e.target.closest('button[data-index]');
- if(!el||state!=='home')return;
+ if(!el||state!=='picker')return;
  select(Number(el.dataset.index));start();
 };
-speed.onclick=()=>{slow=!slow;speed.setAttribute('aria-pressed',slow);cards();$('#alert').textContent=slow?'Slow practice at 80 percent speed':'Normal speed'};
+speed.onclick=levelSpeed.onclick=()=>{
+ slow=!slow;
+ for(const control of [speed,levelSpeed])control.setAttribute('aria-pressed',String(slow));
+ // A slow retry from the results screen must retain the song just played.
+ if(state==='home'||state==='picker')updatePlay();
+ if(state==='picker')cards();
+ $('#alert').textContent=slow?'Slow practice at 80 percent speed':'Normal speed';
+};
 $('#opening').onclick=()=>window.replayParadeIntro?.();
 function sound(){
  muted=!muted;
@@ -92,7 +123,7 @@ function help(){
    ['O','<b>Wait on blue.</b> Tap on the + halfway to the next beat.'],
    ['S','<b>Syncopation</b> can go short, long, short. Tap on 1, the + after 1 and the + after 2.'],
    ['D','For a <b>dotted quarter and eighth</b>, tap on 1 and the + after 2.']];
- dialog('<button class="tool close" data-action="dismiss" aria-label="Close">'+svg('close')+'</button><h2 id="heading">How to play</h2><p>Pick a number to start. Each set has a warm-up, a main level and a challenge. After four clicks, tap the screen or press Space when a gold note reaches the ring.</p>'+rows.map(([k,s])=>'<div class="help-row"><canvas width="168" height="120" data-kind="'+k+'"></canvas><span>'+s+'</span></div>').join('')+'<p>Slow practice plays at 80% speed. Missed notes and extra taps affect your score, and the song keeps going.</p>'+button('start','Play level '+(selected+1),'start',true));
+ dialog('<button class="tool close" data-action="dismiss" aria-label="Close">'+svg('close')+'</button><h2 id="heading">How to play</h2><p>Press Play or choose a level. Each set has a warm-up, a main level and a challenge. After four clicks, tap the screen or press Space when a gold note reaches the ring.</p>'+rows.map(([k,s])=>'<div class="help-row"><canvas width="168" height="120" data-kind="'+k+'"></canvas><span>'+s+'</span></div>').join('')+'<p>Slow practice plays at 80% speed. Missed notes and extra taps affect your score, and the song keeps going.</p>'+button('start','Play level '+(selected+1),'start',true));
  for(const c of panel.querySelectorAll('canvas'))ParadeScene.demo(c.getContext('2d'),c.dataset.kind);
 }
 $('#help').onclick=help;
@@ -101,10 +132,7 @@ function stop(){
  if(active){cancelAnimationFrame(active.frame);clearInterval(active.timer);active.out.disconnect();active=null}
 }
 function menu(){
- stop();hide();state='home';home.hidden=false;stage.hidden=true;cards();
- const chosen=choices.querySelector('.card[aria-current]')||play;
- chosen.focus({preventScroll:true});
- chosen.scrollIntoView({block:'nearest',inline:'nearest'})
+ stop();hide();showPicker(true)
 }
 function audio(){
  if(!ctx||ctx.state==='closed'){
@@ -141,7 +169,7 @@ function clock(a,stamp=performance.now()){
 async function start(){
  if(state==='loading'||state==='play'||document.getElementById('paradeIntro'))return;
  stop();const id=serial;hide();
- state='loading';home.hidden=true;stage.hidden=false;
+ state='loading';home.hidden=picker.hidden=true;stage.hidden=false;
  document.activeElement?.blur();window.scrollTo(0,0);
  const level=levels[selected],bpm=level.bpm*(slow?.8:1),sec=60/bpm;
  $('#trackName').textContent=(selected+1)+' · '+level.name;
@@ -345,11 +373,13 @@ window.addEventListener('keydown',e=>{
  if(state==='results'&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){
    e.preventDefault();chooseBar(active.summary.bar+(e.code==='ArrowLeft'?-1:1));return
  }
+ if(state==='picker'&&e.code==='Escape'){e.preventDefault();showHome();return}
  if(e.code==='Escape'||e.code==='KeyP'){
    if(state==='play')pause();else if(state==='paused')resume();
    else if(state==='help')panel.querySelector('.close').click();else if(state==='results')menu();
  }
- if(state==='home'&&/^Digit[1-9]$/.test(e.code)){
+ if((state==='home'||state==='picker')&&/^Digit[1-9]$/.test(e.code)){
+   if(state==='home')showPicker();
    select(Number(e.code.slice(-1))-1);
    choices.querySelector('.card[aria-current]').focus();
  }
