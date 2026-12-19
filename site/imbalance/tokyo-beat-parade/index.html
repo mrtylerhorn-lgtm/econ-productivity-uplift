@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1439">
+<title>Tokyo Beat Parade · Hornsoft</title>
+<meta name="description" content="Jump across Tokyo with a fox drummer. Play five original songs and practice steady beats, rests, eighth notes and offbeats.">
+<link rel="canonical" href="https://mrsmusicalpants.com/learning-tools/tokyo-beat-parade/">
+<meta property="og:image" content="https://mrsmusicalpants.com/learning-tools/tokyo-beat-parade/parade.webp">
+<link rel="preload" href="festival.webp" as="image"><link rel="preload" href="title.webp" as="image">
+<link rel="stylesheet" href="game.css">
+<script src="music.js" defer></script><script src="rhythm.js" defer></script><script src="scene.js" defer></script><script src="game.js" defer></script>
+</head>
+<body>
+<svg class="hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
+<symbol id="start" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke-width="5"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M5 8a8.5 8.5 0 1 1-1 7M4 3v6h6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="levels" viewBox="0 0 24 24"><path d="M4 6h1m5 0h10M4 12h1m5 0h10M4 18h1m5 0h10"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 6.6 7 .7-5.2 5 1.5 7-6.3-3.6-6.3 3.6 1.5-7-5.2-5 7-.7Z" fill="currentColor"/></symbol>
+</defs></svg>
+<main id="app">
+ <section id="home" aria-label="Choose a level">
+  <div class="keyart"></div><div class="petals" aria-hidden="true"></div>
+  <header>
+   <a id="return" class="tool" href="/games/"><svg><use href="#back"/></svg><span>Hornsoft</span></a>
+   <div class="tools"><button id="help" aria-label="How to play" class="tool"><strong>?</strong><span>How to play</span></button>
+    <button class="tool sound" aria-label="Mute"><svg><use href="#speaker"/></svg></button>
+    <button id="full" class="tool" aria-label="Toggle full screen" hidden><svg><use href="#expand"/></svg></button>
+   </div>
+  </header>
+  <div class="intro">
+   <h1><img src="title.webp" alt="Tokyo Beat Parade"></h1>
+   <div class="play-row">
+    <button id="play" class="action"><svg><use href="#start"/></svg><span>Play level 1</span></button>
+    <button id="speed" aria-pressed="false"><i></i>Slow practice</button>
+   </div>
+  </div>
+  <div class="selection">
+   <div id="choices" role="group" aria-label="Levels"></div>
+   <div class="credit"><a href="https://mrsmusicalpants.com/learning-tools/">Mrs. Musical Pants</a><span id="overall"></span></div>
+  </div>
+ </section>
+ <section id="stage" hidden aria-label="Play along">
+  <canvas id="world" aria-label="Tap each golden note as it meets the ring below the fox. Let blue rests pass."></canvas>
+  <div id="hud">
+   <div class="track"><strong id="trackName"></strong><span id="tempo"></span></div>
+   <div id="progress"><div><i></i></div><span id="bar"></span></div>
+   <div class="stats"><b id="hits">0</b><small>Streak</small></div>
+   <button id="freeze" class="tool" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+  </div>
+  <div id="count" hidden><b></b><span></span></div>
+  <div id="tapHint">Tap anywhere or press <kbd>Space</kbd></div>
+ </section>
+ <div id="veil" hidden>
+  <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section>
+ </div>
+ <div id="alert" class="hidden" role="status"></div>
+ <noscript>Turn on JavaScript to play Tokyo Beat Parade.</noscript>
+</main>
+</body>
+</html>

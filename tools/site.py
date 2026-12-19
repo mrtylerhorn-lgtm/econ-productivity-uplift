@@ -7,7 +7,7 @@
   /pears/           essay (site/imbalance/pears/pears.txt)
   /china-spillover/ post (site/imbalance/spillover/body.html)
   /japan-poor-country/ essay (site/imbalance/japan-poor/body.html)
-  /games/           Hornsoft: eight Practice Dojo games plus Ironline and Saltfront
+  /games/           Hornsoft: nine Practice Dojo games plus Ironline and Saltfront
   /productivity/    the tracker (site/index.html; run tools/build.py first), wrapped and restyled red
 
 Usage: python3 tools/site.py [outdir]
@@ -204,6 +204,7 @@ for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", 
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "root"), OUT, dirs_exist_ok=True)   # favicon.ico, favicon.svg, apple-touch-icon.png
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "games"), os.path.join(OUT, "games"), dirs_exist_ok=True)   # Hornsoft games (tools/import_games.py)
+shutil.copytree(os.path.join(ROOT, "site", "imbalance", "tokyo-beat-parade"), os.path.join(OUT, "games", "tokyo-beat-parade"), dirs_exist_ok=True)
 # The strategy games have one independent launcher. Keep it outside the folder replaced by import_games.py.
 shutil.copyfile(os.path.join(ROOT, "site", "imbalance", "saltfront.html"), os.path.join(OUT, "games", "saltfront.html"))
 
@@ -321,7 +322,7 @@ blog_body = LIST_CSS + f"""<style>.bl{{max-width:860px;padding-top:clamp(34px,6v
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
     page("Essays · Tyler Horn", "Essays by Tyler Horn, written with Claude, on things that interest him.", "/blog/", blog_body, "/blog/"))
 
-# ---------- Hornsoft: ten games, nine covers ----------
+# ---------- Hornsoft and the featured rhythm game ----------
 GAMES = [
     ("cistern", "The Last Cistern", "Cross the desert with three travelers and one dwindling water supply."),
     ("saltfront", "Ironline & Saltfront", "Command an armored column or fight for the wells in two real-time strategy games."),
@@ -351,6 +352,12 @@ games_body = """<style>
 .gm{max-width:900px;padding-top:clamp(34px,6vw,72px);padding-bottom:64px}
 .gm h1{font-size:clamp(2.4rem,6vw,3.4rem);line-height:1;font-variant-caps:all-small-caps;letter-spacing:.05em;margin:8px 0 12px}
 .gm .lede{font-style:italic;color:var(--mut);max-width:60ch;margin:0 0 26px}
+.beat-feature{display:grid;grid-template-columns:45% 1fr;gap:clamp(18px,3vw,32px);align-items:center;padding:22px 0 24px;border-top:1px solid var(--ink);text-decoration:none}
+.beat-feature img{display:block;width:100%;height:auto;border-radius:3px}
+.beat-feature b{display:block;font:600 clamp(1.3rem,3.1vw,1.65rem)/1.2 var(--serif);margin:6px 0}
+.beat-feature em{display:block;color:var(--mut);font:italic 400 17px/1.4 var(--serif)}
+.beat-feature:is(:hover,:focus-visible) b{color:var(--red);text-decoration:underline}
+@media(max-width:580px){.beat-feature{grid-template-columns:1fr;gap:12px}}
 .gl{list-style:none;margin:0;padding:24px 0 0;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
 .gl a{display:block;text-decoration:none}
 .gl a>img,.gl .duo{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:3px;background:var(--soft);overflow:hidden}
@@ -366,10 +373,12 @@ games_body = """<style>
 @media(max-width:580px){.gl{grid-template-columns:1fr;gap:20px}.gl a{display:grid;grid-template-columns:34% 1fr;grid-template-rows:1fr 1fr;column-gap:16px}.gl a>:first-child{grid-row:1/3;align-self:center}.gl b{margin:0 0 5px;align-self:end;font-size:clamp(18px,5.1vw,24px)}.gl .story{font-size:clamp(15px,4vw,17px)}}
 </style>
 <main class="wrap gm"><span class="k">The Imbalance · 不均衡</span><h1>Hornsoft</h1>
-<p class="lede">Ten free games to play in your browser. Pick a cover to start.</p>
+<p class="lede">Eleven free games to play in your browser. Pick a cover to start.</p>
+<a class="beat-feature" href="/games/tokyo-beat-parade/"><img src="/games/tokyo-beat-parade/parade.webp" alt="" width="800" height="450">
+<span><span class="k">Rhythm · Mrs. Musical Pants</span><b>Tokyo Beat Parade →</b><em>Jump from drum to drum across Tokyo. Tap along to five original songs, from a lantern market to the rooftop fireworks.</em></span></a>
 <ul class="gl">""" + "".join(arcade_tile(*g) for g in GAMES) + "</ul></main>"
 open(os.path.join(OUT, "games", "index.html"), "w", encoding="utf-8").write(
-    page("Hornsoft · Tyler Horn", "Ten browser games by Tyler Horn, including Bellfall, The Last Cistern, Ironline and Saltfront.", "/games/", games_body, "/games/"))
+    page("Hornsoft · Tyler Horn", "Eleven free browser games, including Tokyo Beat Parade by Mrs. Musical Pants, Bellfall, The Last Cistern, Ironline and Saltfront.", "/games/", games_body, "/games/"))
 
 # ---------- Japan vitals ----------
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -540,7 +549,7 @@ home_body = f"""<style>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
-    <li><a href="/games/">Hornsoft</a><span class="dk">Ten browser games, including Bellfall and The Last Cistern.</span></li>
+    <li><a href="/games/">Hornsoft</a><span class="dk">Eleven browser games, including Bellfall, The Last Cistern and Tokyo Beat Parade.</span></li>
     {f'<li><a href="{STOLEN_PEARS}">Stolen Pears ↗</a><span class="dk">Things I’m thinking about.</span></li>' if SHOW_STOLEN_PEARS else ""}
     <li><a href="#contact">Work with me</a><span class="dk">Teaching, writing, speaking or research.</span></li>
   </ul></div>
