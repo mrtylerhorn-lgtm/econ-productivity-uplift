@@ -156,14 +156,146 @@ button:hover:not(:disabled){filter:brightness(1.08)}button:active:not(:disabled)
  #panel .arrive p,#panel #welcome p,#panel .intro .wel p{font-size:12px;margin:4px 0}
 }
 
+/* Keeper's journal, map and field controls */
+:root{--spruce:#174c42;--berry:#a34041;--edging:#ceb78a;--honey:#ffdb75}
+#cv{touch-action:none;outline:none;cursor:crosshair}
+#panel{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#061f2bb0}
+#pcard{scrollbar-color:#9fba91 #f5e9ca;scrollbar-width:thin;outline:none;box-shadow:inset 0 0 0 2px #e1c383,0 5px 0 #0c282b,0 23px 76px #0e202680}
+#pcard:not(:has(.intro)){--pad:18px;padding:0 var(--pad) var(--pad);border-radius:16px}
+#pcard>h2:first-child{position:sticky;top:0;z-index:2;background:#fff7df;margin:0 0 12px;padding:14px 0 9px;box-shadow:0 1px #dcc89f;letter-spacing:-.4px}
+#pcard h2 button{display:grid;place-items:center;flex:none;width:38px;height:38px;color:#fcf0ce;background:var(--spruce);border-radius:50%}
+#pcard .big,.tabs button,.row button,.duo button,.menuTiles button,.sources button,.placeBtn{min-height:40px;font-weight:800;border:1px solid #c2a879;border-radius:10px;line-height:1.25}
+#pcard .big:not(.alt),.tabs button.on,.row button:not(:disabled),.journalHead+.duo button:first-child{color:#442924;background:linear-gradient(#ffe89e,#ffce65);border-color:#9e6431;box-shadow:0 2px #8d522b}
+#pcard .big,.duo button{min-height:44px}
+.tabs button:not(.on),.big.alt,.duo button{background:#f4e9c7;color:#244c3d}
+.row{gap:8px;border-color:#e6d7af}
+.row .n b{font-size:15px;line-height:1.23;color:#24483d}
+.row .n small{margin-top:4px;line-height:1.4;color:#53583e}
+.row .n,.row .n b,.row .n small,.duo button,.tabs button{overflow-wrap:anywhere}
+.tag{padding:3px 6px;font-size:12px;border-radius:6px}
+.tag.no{background:#ffe1bb;color:#8f382c}
+#pcard .req{background:#f9edcb;border:1px solid #d9be84;border-left:5px solid #74985c;padding:11px 12px;border-radius:11px;margin:10px 0;line-height:1.5}
+.journalHead{display:flex;align-items:center;gap:14px;padding:15px;border-radius:14px;background:radial-gradient(ellipse at left bottom,#2d7854,transparent 85%),#113e3a;color:#fff5db;font-size:13px}
+.journalHead img{width:68px;height:68px;image-rendering:pixelated}
+.journalHead small,.trailSummary{display:block;font-size:11px;letter-spacing:.1em;font-weight:800;text-transform:uppercase;color:#ffdf89}
+.journalHead strong{display:block;margin:4px 0;font:700 19px/1.15 Georgia,serif}
+.menuTiles,.sources{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.menuTiles button,.sources button,.placeBtn{background:#fcf3d5;color:#194538;display:flex;align-items:center;gap:9px;padding:10px 8px;text-align:left;min-width:0}
+.menuTiles img,.sources img{width:36px;height:36px;image-rendering:pixelated;flex:none}
+.menuTiles small,.sources small,.placeBtn small{font-size:12px;color:#5a593d;font-weight:600;display:block;margin-top:3px;line-height:1.35}
+.sources button:disabled{filter:grayscale(.8);color:#565446;background:#e9dfc7}
+summary,.placeBtn,.menuTiles button,.sources button{transition:background .15s}
+.menuTiles button:hover,.sources button:not(:disabled):hover,.placeBtn:hover,.fieldHelp summary:hover{background:#d4e6b8}
+.saveState{text-align:center;color:#466350;font-size:13px;margin:8px 0}
+.fieldHelp summary{cursor:pointer;padding:10px 12px;background:#e0ebc8;border:1px solid #99ae7a;border-radius:8px;color:#173f35;font-weight:700}
+.fieldHelp[open] summary{margin-bottom:8px}
+.eraseBtn{margin-top:10px;font-size:13px;border:none;background:none;color:#923b39;min-height:40px;width:100%;font-weight:700}
+.shopTools{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ece4be;margin:8px 0;padding:7px 10px;border-radius:12px}
+.shopTools .tabs{margin:0}
+.shopTools .tabs button{min-width:40px}
+.trailSummary{color:#396748;font-size:12px;margin-bottom:9px}
+#pcard:has(.atlas){width:min(765px,95vw)}
+.atlas{display:grid;gap:14px;grid-template-columns:1.6fr 1fr}
+.atlas .placeBtn{display:block;width:100%;margin-bottom:6px;padding:7px 12px}
+.atlas section{min-width:0}
+#pcard .atlas .req{margin-top:0;font-size:13px}
+#valleyMap{display:block;cursor:crosshair;box-sizing:border-box;border-radius:10px;outline:2px solid #213b33;width:100%;height:auto;aspect-ratio:4/3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 11px;margin:10px 0;font-size:12px}
+.legend b::before{content:"";display:inline-block;vertical-align:middle;width:9px;height:9px;border:2px solid #172635;margin-right:4px;border-radius:50%;background:#70fff5}
+.legend b:nth-child(2)::before{background:#ffe756}
+.legend b:nth-child(3)::before{background:#ff96ad}
+.legend b:nth-child(4)::before{background:#ffffbf;border-radius:2px}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #3387c9;outline-offset:2px}
+#top{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));gap:5px}
+#top .ib{min-height:42px}
+#bmap{background:#28654f}
+#town{background:var(--honey)}
+#goals{top:calc(60px + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));max-width:33vw;padding:10px 14px}
+#goals h3{letter-spacing:.06em}
+#goals .r button{padding:7px 12px;font-size:13px;border-width:1px}
+#goals #gmin{border-radius:7px;font-size:18px;background:#daeac7;min-width:30px;min-height:29px}
+#goals.min{padding:6px 9px}
+#goals.min .g{font-size:12px}
+#hint{white-space:normal;box-sizing:border-box;max-width:80vw}
+#bar{overscroll-behavior:contain;gap:6px}
+.slot.on{background:#fff2ae;border:2px solid #ffb447;box-shadow:0 0 0 2px #ffe695}
+.slot:first-child{position:sticky;left:0;z-index:1}
+.slot b{background:#133847;color:white;text-shadow:none;border-radius:5px;padding:1px 4px}
+#toast{z-index:4;top:calc(16px + env(safe-area-inset-top));width:min(38vw,385px)}
+body:has(#panel.on) #toast{top:auto;bottom:calc(7px + env(safe-area-inset-bottom))}
+body:has(#panel.on) #toast .msg:not(:last-child){display:none}
+.msg.big{box-sizing:border-box;margin:0}
+@media(max-width:850px),(max-height:520px){
+ #top{gap:4px;left:max(5px,env(safe-area-inset-left));right:max(5px,env(safe-area-inset-right));font-size:12px}
+ #top .ib,#petals{min-height:38px;box-sizing:border-box;padding:4px 8px}
+ #goals{padding:7px 9px;top:calc(51px + env(safe-area-inset-top));max-width:43vw;right:max(6px,env(safe-area-inset-right))}
+ #goals .g{font-size:12px}#goals .r button{font-size:12px;padding:6px 9px}
+ #clock{min-width:0;gap:1px 4px;padding:4px 7px}
+ #toast{top:auto;bottom:calc(116px + env(safe-area-inset-bottom));width:min(69vw,340px)}
+ #toast .msg:not(:last-child){display:none}
+ body.touch #hint{left:10px;transform:none;max-width:calc(100vw - 104px);bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+@media(max-width:650px){
+ #pcard:not(:has(.intro)){--pad:12px}
+ .atlas{display:block}
+ #top #bmute,#top #brew{display:none}
+ #top .ib,#petals{padding:5px 7px}
+ .journalHead{padding:11px;gap:9px}
+ .journalHead img{width:50px;height:50px}
+ .menuTiles,.sources{gap:5px}
+ .menuTiles button,.sources button{padding:8px 5px;gap:6px;font-size:13px}
+ .menuTiles img,.sources img{width:29px;height:29px}
+ .menuTiles small,.sources small{font-size:11px}
+ #goals{max-width:51vw}
+}
+@media(max-width:405px){
+ #top .ib,#petals{padding:3px 5px}#top{gap:3px}
+ #petals{font-size:11px}#petals i{width:8px;height:8px}
+ #bnotes{display:none}
+ #pcard .row button{padding:5px 7px}
+ #pcard .row img{width:34px;height:34px}
+ .menuTiles img,.sources img{width:24px;height:24px}
+ #pcard .row .n b{font-size:13px}
+ #pcard .row{padding:8px 0;gap:5px}
+ #pcard h2{font-size:21px}
+ #goals .r span{font-size:10px}
+ #goals h3{font-size:11px}
+}
+@media(max-width:350px){
+ #top{font-size:11px}
+ #clock{padding:4px;gap:0 4px}
+ #goals .r{display:block}
+ #goals .r span{display:none}
+ #goals .r button{width:100%}
+ #pcard .menuTiles,#pcard .sources{grid-template-columns:1fr}
+}
+@media(max-height:480px){
+ #goals{max-width:25vw;font-size:11px;padding:4px 7px}
+ #goals .r span{display:none}
+ #goals .r button{width:100%;min-height:30px;padding:3px}
+ #goals .h{display:none}
+ #goals h3{font-size:10px}
+ #bar .slot{width:38px;height:38px}
+ #bar{padding:5px;bottom:calc(4px + env(safe-area-inset-bottom))}
+ #hint,body.touch #hint{bottom:calc(63px + env(safe-area-inset-bottom))}
+ body.touch #use{width:62px;height:62px;bottom:calc(65px + env(safe-area-inset-bottom))}
+ #toast{bottom:calc(6px + env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));width:30vw;transform:none}
+ #pcard{max-height:calc(100dvh - 24px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+}
+@media(prefers-reduced-motion:reduce){
+ #goals .r button.pulse{animation:none}
+ .msg,#hint{transition:none}
+}
+
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas>
+<canvas tabindex="-1" id="cv" aria-label="Dojo Grove. Use arrows to walk and Space to interact."></canvas>
 <div id="top">
  <div id="clock" class="wood"><div class="d" id="cday">Day 1</div><div class="t" id="ctime">6:00 am</div><div class="bl" id="cbloom">Bloom 1</div><div class="pbar" style="margin-top:2px"><i id="bbar" style="width:0"></i></div></div>
  <div id="petals" class="wood" title="Petals"><i></i><span id="pnum">0</span></div>
  <div class="grow"></div>
+<button class="ib wood" id="bmap" aria-label="Valley map">Map</button>
 <button class="ib wood" id="town">Town</button>
  <button class="ib wood" id="bnotes" aria-label="Field notes">Notes<span class="dot" id="ndot"></span></button>
  <button class="ib wood" id="brew" aria-label="Study rewards">★</button>
@@ -171,22 +303,23 @@ button:hover:not(:disabled){filter:brightness(1.08)}button:active:not(:disabled)
  <button class="ib wood" id="bmenu">Menu</button>
 </div>
 <div id="goals" class="wood"></div>
-<div id="toast"></div><div id="savealert" role="status"></div>
+<div id="toast" role="status"></div><div id="savealert" role="status"></div>
 <div id="hint"></div>
 <div id="bar" class="wood"></div>
 <button id="use" class="wood">USE</button>
-<div id="panel"><div class="card wood" id="pcard"></div></div>
-<div id="lock"><div class="card wood"><h1>Dojo Grove</h1><p id="lockmsg"></p><div class="lbar" id="lockbar"><i></i></div><a href="index.html">Back to the arcade</a></div></div>
+<div id="panel"><div class="card wood" id="pcard" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="lock"><div class="card wood"><h1>Dojo Grove</h1><p id="lockmsg"></p><div class="lbar" id="lockbar"><i></i></div><a href="/games/">Back to the arcade</a></div></div>
 <script>
 "use strict";
-/* Hornsoft Games. The session receipt is written only after a full screening.
+/* Hornsoft Games. The session receipt is written after the opening ends or its preview is skipped.
    Install capture listeners before any of the game's own input listeners. */
 const hornBoot=(()=>{
- let blocked=false,padGuard=false,onRelease=null;
+ let maySkip=false,skipNow=false,blocked=false,padGuard=false,onRelease=null;
  const held=new Set(),fingers=new Set();
  function block(e){
   const k=e.type,p=e.pointerId;
   let swallow=blocked;
+  if(blocked&&maySkip&&((k==='keydown'&&e.key==='Escape')||((k==='pointerup'||k==='click')&&e.target?.id==='openingSkip')))skipNow=true;
   if(k==="keydown"&&e.code){
    if(blocked)held.add(e.code);
    else if(!e.repeat)held.delete(e.code);
@@ -214,7 +347,7 @@ const hornBoot=(()=>{
   if(again){clear();ready();return}
   blocked=true;
   const root=document.createElement('div'),screen=document.createElement('canvas'),g=screen.getContext("2d",{alpha:false});
-  root.id="hornsoft";root.setAttribute("role","img");root.setAttribute("aria-label","Hornsoft Games · opening sequence");
+  root.id="hornsoft";root.setAttribute("role","group");root.setAttribute("aria-label","Hornsoft Games · opening sequence");
   root.style.cssText="position:fixed;inset:0;z-index:2147483647;isolation:isolate;display:grid;place-items:center;background:radial-gradient(ellipse at center,#19335b,#060e23 72%);overflow:hidden;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:auto";
   screen.width=480;screen.height=270;screen.style.cssText="display:block;position:static;inset:auto;transform:none;width:min(100vw,177.77778vh);width:min(100vw,177.77778dvh);height:auto;aspect-ratio:16/9;max-height:100%;object-fit:contain;image-rendering:pixelated;touch-action:none;box-shadow:0 0 90px #294e8359";
   root.appendChild(screen);document.body.appendChild(root);
@@ -309,6 +442,10 @@ function bull(g,t,still){
    }
   }
   const splash=3500,demo=13000;
+  const skip=document.createElement('button');
+  skip.id='openingSkip';skip.textContent='Skip  ›';skip.hidden=true;skip.title='Skip opening (Esc)';
+  skip.style.cssText='position:fixed;right:max(11px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));padding:9px 14px;font:600 13px Arial;background:#061929cf;color:#fff7db;border:1px solid #d6c39288;border-radius:6px;cursor:pointer;touch-action:none';
+  root.appendChild(skip);
   let last=null,elapsed=0,painted=-100,failed=false;
   function visibility(){last=null}
   document.addEventListener('visibilitychange',visibility);
@@ -328,7 +465,8 @@ function bull(g,t,still){
    if(document.hidden){last=null;requestAnimationFrame(animate);return}
    if(last!==null)elapsed+=Math.max(0,Math.min(125,now-last));
    last=now;
-   if(elapsed+1e-6>=demo+splash){finish();return;}
+   if(!maySkip&&elapsed>=splash){skip.hidden=false;maySkip=true}
+   if(skipNow||elapsed+1e-6>=demo+splash){finish();return;}
    if(elapsed-painted>=1000/32){
     painted=elapsed;const a=elapsed-splash,t=clip(a/demo);
     g.save();g.imageSmoothingEnabled=false;
@@ -369,11 +507,17 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 /* ---------- input ---------- */
 const KEY={},PRESS={};
 const KMAP={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r",ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",Space:"use",KeyC:"use",Enter:"use",Escape:"esc",KeyM:"menu",Tab:"menu",KeyN:"notes"};
-addEventListener("keydown",e=>{if(!S)return;if(e.code==="KeyT"&&!PAUSED){openCommons();return;}if($("panel").classList.contains("on")){if(e.code==="Escape"){e.preventDefault();closePanel();}return;}
+addEventListener("keydown",e=>{if(!S||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(PAUSED&&e.code==="Tab"){trapFocus(e);return;}
+ if(!PAUSED&&e.repeat&&["KeyB","KeyG","KeyF","KeyT","Tab","Escape","KeyM","KeyN"].includes(e.code)){e.preventDefault();return;}
+ if(!PAUSED&&e.code==="KeyG"){e.preventDefault();nextStep();return;}
+ if(!PAUSED&&e.code==="KeyB"){e.preventDefault();valleyMap();return;}
+ if(!PAUSED&&e.code==="KeyF"){e.preventDefault();supplyBook();return;}
+ if(!PAUSED&&e.code==="KeyT"&&!PAUSED){openCommons();return;}if($("panel").classList.contains("on")){if(e.code==="Escape"&&!e.repeat){e.preventDefault();closePanel();}return;}
  if(/^Digit[0-9]$/.test(e.code)){const n=(+e.code.slice(5)+9)%10;selectSlot(n);e.preventDefault();return;}
  const k=KMAP[e.code];if(!k)return;e.preventDefault();if(!KEY[k])PRESS[k]=true;KEY[k]=true;auInit();});
 addEventListener("keyup",e=>{const k=KMAP[e.code];if(k)KEY[k]=false;});
-addEventListener("blur",()=>{for(const k in KEY)KEY[k]=false;});
+addEventListener("blur",()=>{for(const k in KEY)KEY[k]=false;for(const k in PRESS)PRESS[k]=false;});
 function pressed(k){if(PRESS[k]){PRESS[k]=false;return true;}return false;}
 if(matchMedia("(pointer:coarse)").matches||"ontouchstart" in window)document.body.classList.add("touch");
 const TOUCH=()=>document.body.classList.contains("touch");
@@ -574,7 +718,7 @@ const MAIN=SPECIES.filter(s=>!s.reward);
 const SPEC={teach:"Teacher",grow:"Grow: plants near its home grow overnight",gather:"Gather: brings materials each morning",dig:"Dig: finds clay, ore and seeds each morning",cheer:"Cheer: neighbors within 5 tiles feel cozier",build:"Build: finishes hut kits overnight"};
 const RANKS=["No home","Iffy","Okay","Nice","Great","Awesome"];
 const BLOOM=[0,26,54,88,125,165,212,263,323,390];
-const BLOOMUNL=["","Log seats and hay piles","Path stones, training posts, campfires, Zestberry seeds and flowers at the trade box, and Wide Splash","Lanterns, saplings, rugs, more seeds. Bouldox can visit","Hut kits, stump tables and toy balls","Wind chimes and glow ore. Rarer creatures","More creatures visit","Moonmallow may visit a Moon Garden","","The valley is in full bloom!"];
+const BLOOMUNL=["","Log seats and hay piles","Path stones, training posts, campfires, Zestberry seeds and flowers at the trade box, and Wide Splash","Lanterns, saplings, rugs, more seeds. Bouldox can visit","Hut kits, stump tables and toy balls","Wind chimes and glow ore. Rarer creatures","More creatures visit","Moonmallow may visit a Moon Garden","The final two levels are within reach","One more level to full bloom","The valley is in full bloom!"];
 const REWARDS=[
  {n:0,id:"start",name:"Your grove",d:"Dojo Grove opens."},
  {n:15,id:"scarf",name:"Keeper's scarf",d:"Wear it from this list."},
@@ -821,7 +965,7 @@ const objAt=(x,y)=>inb(x,y)?OBJ[I(x,y)]:null;
 let S=null;const CRS={};// creature positions, not saved
 function newState(){return{v:2,crafts:{},guests:{},garden:{},town:[],crew:{},archive:[],day:1,t:6*60,px:START[0],py:START[1],dir:0,petals:30,inv:{},sk:{},st:{},goal:0,gmin:false,cr:{},habs:[],huts:[],seenH:{},outfit:0,mute:false,sel:0,claimed:{},spring:0};}
 const abs=()=>S.day*1440+S.t;
-function addItem(id,n){S.inv[id]=(S.inv[id]||0)+(n||1);refreshBar();}
+function addItem(id,n){S.inv[id]=(S.inv[id]||0)+(n||1);refreshBar();if(!PAUSED&&ART.I?.[id]&&ME.act>0)announcePickup(id,n||1);}
 function has(id,n){return(S.inv[id]||0)>=(n||1);}
 function take(id,n){S.inv[id]=(S.inv[id]||0)-(n||1);if(S.inv[id]<=0)delete S.inv[id];refreshBar();}
 function stat(k,n){S.st[k]=(S.st[k]||0)+(n||1);}
@@ -927,23 +1071,25 @@ function startMove(dx,dy){const nx=ME.tx+dx,ny=ME.ty+dy;
  if(walkable(nx,ny)){ME.mv={fx:ME.tx,fy:ME.ty,tx:nx,ty:ny,t:0,n:8};return true;}
  if(inb(nx,ny)&&GR[I(nx,ny)]===G.LEDGE&&S.sk.hop&&walkable(nx+dx,ny+dy)){ME.mv={fx:ME.tx,fy:ME.ty,tx:nx+dx,ty:ny+dy,t:0,n:20,hop:1};sfx("hop");return true;}
  return false;}
-function findPath(goal){const W=MW*MH,prev=new Int32Array(W).fill(-1),q=[I(ME.tx,ME.ty)];prev[q[0]]=q[0];
+function findPath(goal){const W=MW*MH,prev=new Int32Array(W).fill(-1),q=[I(ME.mv?.tx??ME.tx,ME.mv?.ty??ME.ty)];prev[q[0]]=q[0];
  for(let h=0;h<q.length;h++){const c=q[h],x=c%MW,y=c/MW|0;if(goal(x,y)){const p=[];let k=c;while(k!==q[0]){p.unshift([k%MW,k/MW|0]);k=prev[k];}return p;}
   for(const[dx,dy]of DIRV){let nx=x+dx,ny=y+dy;if(S.sk.hop&&GR[I(nx,ny)]===G.LEDGE){nx+=dx;ny+=dy;}if(!walkable(nx,ny))continue;const ni=I(nx,ny);if(prev[ni]>=0)continue;prev[ni]=c;q.push(ni);}}return null;}
-function walkTo(tx,ty,use,cid,tries){if(cid){const q=CRS[cid];if(q){tx=Math.round(q.x/16);ty=Math.round(q.y/16);}if(Math.abs(tx-ME.tx)+Math.abs(ty-ME.ty)===1){faceTile(tx,ty);doUse(tx,ty);return;}}
+function walkTo(tx,ty,use,cid,tries){
+ ME.goal=null;CAM.focusT=0;
+ if(cid){const q=CRS[cid];if(q){tx=Math.round(q.x/16);ty=Math.round(q.y/16);}if(!ME.mv&&!ME.act&&Math.abs(tx-ME.tx)+Math.abs(ty-ME.ty)===1){faceTile(tx,ty);doUse(tx,ty);return;}}
  if(walkable(tx,ty)&&!use){const p=findPath((x,y)=>x===tx&&y===ty);if(p)ME.goal={path:p};else toast("You can't get there yet.");return;}
  const p=findPath((x,y)=>Math.abs(x-tx)+Math.abs(y-ty)===1);if(p)ME.goal={path:p,use:[tx,ty],cid,tries:tries||0};else toast("You can't get there yet.");}
 function updatePlayer(){if(ME.act>0)ME.act--;
  if(ME.mv){const m=ME.mv;m.t++;const k=m.t/m.n;ME.x=(m.fx+(m.tx-m.fx)*k)*16;ME.y=(m.fy+(m.ty-m.fy)*k)*16-(m.hop?Math.sin(k*Math.PI)*12:0);ME.fr=(m.t>>2)&1;
   if(m.t>=m.n){ME.tx=m.tx;ME.ty=m.ty;ME.mv=null;placeMe();if(m.hop)sparkle(ME.x+8,ME.y+14,"#e8d4a0",6);else if(Math.random()<.3)sfx("step");enterTile();}else return;}
- let dir=-1;if(KEY.d)dir=0;else if(KEY.u)dir=1;else if(KEY.r)dir=2;else if(KEY.l)dir=3;
- if(dir>=0){ME.goal=null;ME.dir=dir;if(!startMove(...DIRV[dir]))ME.fr=0;}
- else if(ME.goal){const g=ME.goal;if(g.path.length){const[nx,ny]=g.path[0];faceTile(nx,ny);if(startMove(Math.sign(nx-ME.tx),Math.sign(ny-ME.ty)))g.path.shift();else ME.goal=null;}
+ let dir=walkPointer?.dir??-1;if(KEY.d)dir=0;else if(KEY.u)dir=1;else if(KEY.r)dir=2;else if(KEY.l)dir=3;
+ if(dir>=0){ME.goal=null;CAM.focusT=0;ME.dir=dir;if(!startMove(...DIRV[dir]))ME.fr=0;}
+ else if(ME.goal){const g=ME.goal;if(!g.path.length&&ME.act&&g.use)return;if(g.path.length){const[nx,ny]=g.path[0];faceTile(nx,ny);if(startMove(Math.sign(nx-ME.tx),Math.sign(ny-ME.ty)))g.path.shift();else ME.goal=null;}
   else{ME.goal=null;if(g.outing){finishWalk(g.outing);return;}if(g.cid&&CRS[g.cid]){const q=CRS[g.cid],cx=Math.round(q.x/16),cy=Math.round(q.y/16);if(Math.abs(cx-ME.tx)+Math.abs(cy-ME.ty)===1){faceTile(cx,cy);doUse(cx,cy);}else if(g.tries<3)walkTo(cx,cy,true,g.cid,g.tries+1);}
-   else if(g.use){faceTile(...g.use);doUse(...g.use);}}}
+   else if(g.use&&Math.abs(ME.tx-g.use[0])+Math.abs(ME.ty-g.use[1])===1){faceTile(...g.use);doUse(...g.use);}}}
  else ME.fr=0;
- if((pressed("use")||KEY.use&&S.sk.splash&&!ME.act&&GR[I(...front())]===G.DRY&&!objAt(...front()))&&!ME.mv){const[fx,fy]=front();doUse(fx,fy);}}
-function enterTile(){const z=zoneOf(ME.tx,ME.ty);if(z!=="meadow"&&!S.st[z]){S.st[z]=1;toast("You found "+ZN[z]+"!",true);sfx("goal");}}
+ if(!ME.mv&&!ME.act&&!PAUSED&&(pressed("use")||KEY.use&&selId()==="hand"&&S.sk.splash&&GR[I(...front())]===G.DRY&&!objAt(...front()))){const[fx,fy]=front();doUse(fx,fy);}}
+function enterTile(){dewStep();const z=zoneOf(ME.tx,ME.ty);if(z!=="meadow"&&!S.st[z]){S.st[z]=1;toast("You found "+ZN[z]+"!",true);sfx("goal");}}
 
 /* ---------- creatures in the world ---------- */
 const HOMELESS_AT={dribbit:[23,21],budlet:[16,26]};
@@ -982,11 +1128,13 @@ function doUse(x,y){if(ME.act>0||PAUSED)return;ME.act=10;auInit();
   if(o.t==="hut"){openHut(o.u);return;}if(o.t==="hutp"){const a=OBJ[o.a];if(a&&a.t==="hut")openHut(a.u);else toast("A hut kit, waiting for a builder friend to finish it overnight.");return;}
   if(o.t==="hutkit"){toast(builder()?"Your builder friend will finish this hut overnight.":"A hut kit. A friend with the Build specialty can finish it overnight.");return;}}
  if(it&&it.k==="place"){if(!tryPlace(x,y,sel))toast("Pick an empty patch, or switch to Hands.");return;}
- if(it&&it.k==="seed"&&!o&&(GR[I(x,y)]===G.GRASS)){if(lodgeLane(x,y)){toast("Keep the lodge entrance clear.");return;}if(!S.sk.till){toast("You need Till to plant. Mossum of the Berry Nook knows it.");sfx("no");return;}
+ if(it&&it.k==="seed"&&!o&&(GR[I(x,y)]===G.GRASS)){
+ if(dewLeft().some(([a,b])=>a===x&&b===y)){toast("Collect the dew drop here first.");return;}if(lodgeLane(x,y)){toast("Keep the lodge entrance clear.");return;}if(!S.sk.till){toast("You need Till to plant. Mossum of the Berry Nook knows it.");sfx("no");return;}
   OBJ[I(x,y)]={t:"bush",k:it.b,st:0,wet:0};take(sel);stat("planted");sfx("sprout");habDirty=true;toast("Planted. Splash it every day: it fruits after 2 watered mornings.");return;}
  if(it&&it.k==="food"&&!o){toast("Use a berry on a creature to feed it.");return;}
  hands(x,y,o);}
-function tryPlace(x,y,id){if(!inb(x,y)||(x===ME.tx&&y===ME.ty)||(x===ELDER[0]&&y===ELDER[1]))return false;if(lodgeLane(x,y)&&(SOLID.has(id)||id==="sapling"||y===START[1])){toast("Keep the lodge doorway clear.");return true;}const g=GR[I(x,y)];if(OBJ[I(x,y)])return false;
+function tryPlace(x,y,id){
+ if(dewLeft().some(([a,b])=>id==="hutkit"?a>=x&&a<=x+1&&b<=y&&b>=y-1:a===x&&b===y)){toast("Collect the dew drop here first.");return true;}if(!inb(x,y)||(x===ME.tx&&y===ME.ty)||(x===ELDER[0]&&y===ELDER[1]))return false;if(lodgeLane(x,y)&&(SOLID.has(id)||id==="sapling"||y===START[1])){toast("Keep the lodge doorway clear.");return true;}const g=GR[I(x,y)];if(OBJ[I(x,y)])return false;
  if(crAtTile(x,y))return false;
  const ground=g===G.DRY||g===G.GRASS||g===G.SAND||g===G.PATH||g===G.SOIL;if(!ground)return false;
  if(id==="path"){if(g===G.PATH)return false;GR[I(x,y)]=G.PATH;}
@@ -997,7 +1145,7 @@ function tryPlace(x,y,id){if(!inb(x,y)||(x===ME.tx&&y===ME.ty)||(x===ELDER[0]&&y
 function areaOf(x,y){const r=reward("rain")||built("springhouse")?2:S.wide?1:0,a=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)a.push([x+dx,y+dy]);return a;}
 function hands(x,y,o){const g=inb(x,y)?GR[I(x,y)]:-1;
  if(o){const t=o.t;
-  if(t==="petals"){OBJ[I(x,y)]=null;addItem("flower");sfx("pick");return;}
+  if(t==="petals"){OBJ[I(x,y)]=null;addItem("flower");sfx("pick");toast("Picked a wildflower · "+S.inv.flower+" in your bag");return;}
   if(t==="site"){openCommons();return;}
   const hh=S.habs.find(h=>h.res&&h.cells.includes(I(x,y)));
   if(hh&&["rock","mush","tall","reed","lantern","flower","logseat","hay","campfire","post","rug"].includes(t)&&!ALLOW){openPanel(title("A home is here")+'<p>Taking this apart will leave '+SP[hh.res].n+' without a home. You keep your friendship.</p><button class="big" data-x="close">Leave it here</button><button class="big alt" data-act="remove:'+x+':'+y+'">Pick it up</button>');return;}
@@ -1013,7 +1161,7 @@ function hands(x,y,o){const g=inb(x,y)?GR[I(x,y)]:-1;
   return;}
  if(g===G.DRY){if(!need("splash")){toast("Dusty, dried-out ground. A frog by the pond might know what to do.");sfx("no");return;}
   let n=0;for(const[a,b]of areaOf(x,y)){if(inb(a,b)&&GR[I(a,b)]===G.DRY){GR[I(a,b)]=G.GRASS;n++;}}if(n){stat("revived",n);sfx("splash");drops(x,y);habDirty=true;}return;}
- if(g===G.GRASS||g===G.SAND){if(!need("sprout")){if(g===G.GRASS)toast("Green ground. Budlet can teach you to grow tall grass here.");return;}
+ if(g===G.GRASS||g===G.SAND){if(dewLeft().some(([a,b])=>a===x&&b===y)){walkTo(x,y,false);return;}if(!need("sprout")){if(g===G.GRASS)toast("Green ground. Budlet can teach you to grow tall grass here.");return;}
   const wet=DIRV.some(([dx,dy])=>inb(x+dx,y+dy)&&GR[I(x+dx,y+dy)]===G.WATER);if(g===G.SAND&&!wet){toast("Nothing grows in dry sand. Reeds grow on sand right beside water.");return;}
   OBJ[I(x,y)]={t:wet?"reed":"tall",v:Math.random()*2|0};stat("grown");sfx("sprout");leaves(x,y,"#8ad06a");habDirty=true;return;}
  if(g===G.BED){toast("The old lake bed is bone dry. Its water came from a spring at the top.");return;}
@@ -1043,6 +1191,7 @@ function openTalk(id){const sp=SP[id],c=cr(id);sfx("talk");if(c.home&&c.home.h!=
  else{const cf=comfort(id);h+='<p style="margin-top:4px">Comfort: <span class="rank r'+cf+'">'+RANKS[cf]+'</span></p></div></div>'+comfortTips(id);
   if(c.dreq){const hv=reqHave(id,c.dreq),nd=reqNeed(c.dreq);h+='<div class="req"><b>Favor:</b> '+esc(reqText(c.dreq))+'<small>'+(hv>=nd?'Ready!':'')+' Reward: '+c.dreq.p+' petals</small></div>'+(hv>=nd?'<button class="big" data-act="dreq:'+id+'">Here you go!</button>':'');}
   h+='<p style="font-size:12px;color:#5a5a3a;margin-top:8px">'+(sp.teach?'Taught you '+SKILLS[sp.teach].n+'.':SPEC[sp.sp])+'</p>';}
+ if(!c.fr&&reqHave(id,sp.req)<reqNeed(sp.req))h+=actionHints(id);
  if(c.fr&&tales[id])h+=storyCard(id);
  if(c.fr&&coats(id)>1&&c.story!==3)h+=btn("Change colors","colors:"+id,true,"big alt");
  openPanel(h);}
@@ -1051,8 +1200,10 @@ function comfortTips(id){const sp=SP[id],c=S.cr[id],tips=[];
  else{const got=likesNear(id);for(const l of sp.likes)tips.push((got.includes(l)?"✓ ":"○ ")+"Likes "+(l==="bush"?"berry bushes":ITEMS[l].n.toLowerCase()+"s")+" near home");
   tips.push((S.day-c.fed<=1?"✓ ":"○ ")+"Favorite berry: "+ITEMS[sp.fl].n+" (feed it today or tomorrow)");}
  return'<div style="font-size:12px">'+tips.map(t=>'<div>'+esc(t)+'</div>').join("")+'</div>';}
-function feed(id,food){const sp=SP[id],c=cr(id);take(food);sfx("eat");
- if(!c.met){c.met=1;}
+function feed(id,food){const sp=SP[id],c=cr(id);
+ if(c.fr&&c.fed===S.day&&sp.fl===food&&c.dreq?.t!=="feed"){toast(sp.n+" has had a favorite berry today. Save this one for tomorrow.");return;}
+ take(food);sfx("eat");
+ if(!c.met){c.met=1;c.arr=0;refreshNotesDot();}
  if(ITEMS[food].fl===sp.fl){bondUp(id,1);c.fed=S.day;stat("fedfav");hearts(id);toast(sp.n+" loved the "+ITEMS[food].n+"! Comfort up.");}else toast(sp.n+" nibbled the "+ITEMS[food].n+" politely. Its favorite is "+ITEMS[sp.fl].n+".");
  if(c.dreq&&c.dreq.t==="feed"&&c.dreq.it===food){const pp=c.dreq.p;S.petals+=pp;c.dreq=null;c.done=(c.done||0)+1;stat("favors");sfx("coin");setTimeout(()=>toast("Favor done! +"+pp+" petals"),600);}}
 function makeDailyReq(id){const sp=SP[id],r=Math.random(),pool=["stick","fiber","wood","stone","flower","mush"].concat(S.st.rise?["clay"]:[]);
@@ -1084,8 +1235,6 @@ function newDay(passedOut){const rep=[];if(S.lastFest===S.day)for(let id in CRS)
 
 /* ---------- panels ---------- */
 let PAUSED=false;
-function openPanel(h){ME.goal=null;for(const k in KEY){KEY[k]=false;PRESS[k]=false;}$("pcard").innerHTML=h;$("pcard").scrollTop=0;$("panel").classList.add("on");PAUSED=true;for(const k in KEY)KEY[k]=false;ME.goal=null;}
-function closePanel(){$("panel").classList.remove("on");PAUSED=false;refreshBar();renderGoals(true);}
 function openElder(){sfx("talk");const first=!S.st.talkElder;stat("talkElder");const lv=bloomLevel(),pts=BLC.pts,nx=BLOOM[lv];
  let h='<h2><span>Elder Oaken</span><button data-x="close">×</button></h2><div class="talk"><img src="'+elderURL()+'" alt=""><div>';
  if(first)h+='<p>Ah, a new grove keeper. Welcome. This valley was green once, full of creatures. Then the spring dried up and everyone drifted away.</p><p>Bring the land back, build places for creatures to live, and they will return. They can teach you things, too. Start with the frog by the pond.</p>';
@@ -1098,16 +1247,7 @@ function elderTip(){const un=HABS.filter(hb=>!S.seenH[hb.id]&&hb.id!=="dojomat")
  if(un.length){const hb=un[Math.min(un.length-1,(S.day*7)%Math.min(3,un.length))];return"I've been thinking about habitats. "+hb.hint;}
  return"Keep your friends cozy: the things they like nearby, and their favorite berry now and then.";}
 function openLodge(){openPanel('<h2><span>Keeper\'s Lodge</span><button data-x="close">×</button></h2><p>It\'s '+fmtTime(S.t)+'. Sleep to start a new day: planted bushes grow, saplings sprout, huts get built and friends leave gifts. Your grove saves every morning and when you leave.</p><button class="big" data-act="sleep">Sleep until morning</button>'+(artistToday()<0?"":btn("Visit "+artists[artistToday()].n,"artists",true,"big alt"))+'<button class="big alt" data-x="close">Not yet</button>');}
-function openCraft(){const lv=bloomLevel();let h='<h2><span>Workbench</span><button data-x="close">×</button></h2>';
- for(const r of RECIPES){const ok=lv>=r.b,can=ok&&Object.keys(r.need).every(k=>has(k,r.need[k]));const it=ITEMS[r.id];
-  h+='<div class="row"><img src="'+iconURL(r.id)+'" alt=""><div class="n"><b>'+(ok?'':'🔒 ')+it.n+(r.out?' ×'+r.out:'')+'</b><small>'+(ok?Object.keys(r.need).map(k=>r.need[k]+' '+ITEMS[k].n.toLowerCase()+' ('+(S.inv[k]||0)+')').join(', '):'Unlocks at Bloom '+r.b)+'</small></div><button data-act="craft:'+r.id+'"'+(can?'':' disabled')+'>Make</button></div>';}
- h+='<p style="font-size:12px;color:#5a5a3a;margin-top:6px">Wood: Snip living trees (once a day each). Fiber: Snip tall grass and brambles. Stone: Smash boulders.</p>';openPanel(h);}
 let SHOPTAB="buy";
-function openShop(){const lv=bloomLevel();let h='<h2><span>Trade Box</span><button data-x="close">×</button></h2><div class="tabs"><button data-tab="buy" class="'+(SHOPTAB==="buy"?"on":"")+'">Buy</button><button data-tab="sell" class="'+(SHOPTAB==="sell"?"on":"")+'">Sell</button></div><p style="font-size:12px">You have <b>'+fmt(S.petals)+'</b> petals.</p>';
- if(SHOPTAB==="buy")for(const s of SHOP){const ok=lv>=s.b;h+='<div class="row"><img src="'+iconURL(s.id)+'" alt=""><div class="n"><b>'+(ok?'':'🔒 ')+ITEMS[s.id].n+'</b><small>'+(ok?s.p+' petals':'Bloom '+s.b)+'</small></div><button data-act="buy:'+s.id+'"'+(ok&&S.petals>=s.p?'':' disabled')+'>Buy</button></div>';}
- else{const ids=Object.keys(S.inv).filter(k=>ITEMS[k]);if(!ids.length)h+='<p>Nothing to sell.</p>';
-  for(const id of ids)h+='<div class="row"><img src="'+iconURL(id)+'" alt=""><div class="n"><b>'+ITEMS[id].n+' ×'+S.inv[id]+'</b><small>'+ITEMS[id].v+' petals each</small></div><button data-act="sell:'+id+'">Sell 1</button><button data-act="sellall:'+id+'">All</button></div>';}
- openPanel(h);}
 function openHut(u){const hu=S.huts[u];if(!hu)return;let h='<h2><span>Hut</span><button data-x="close">×</button></h2>';
  if(hu.res){const sp=SP[hu.res];h+='<div class="talk"><img src="'+crURL(hu.res,1)+'" alt=""><div><b>'+sp.n+'</b> lives here.<br>Comfort: <span class="rank r'+comfort(hu.res)+'">'+RANKS[comfort(hu.res)]+'</span></div></div>'+comfortTips(hu.res);}
  else h+='<p>Nobody lives here yet. Move in a friend: their old habitat opens up for a new creature.</p>';
@@ -1140,7 +1280,7 @@ function dexEntry(id){const sp=SP[id],c=S.cr[id];if(!c||!c.met){const known=sp.h
  h+='<div style="font-size:12px"><div><b>Lives in:</b> '+sp.hab.map(h=>HAB[h].n).join(", ")+' · '+(sp.tm==="night"?"night":sp.tm==="day"?"daytime":"any time")+'</div>';
  if(c.fr){h+='<div><b>Specialty:</b> '+(sp.teach?"Teaches "+SKILLS[sp.teach].n:SPEC[sp.sp])+'</div><div><b>Comfort:</b> <span class="rank r'+comfort(id)+'">'+RANKS[comfort(id)]+'</span></div>'+comfortTips(id);}
  else h+='<div><b>Request:</b> '+esc(reqText(sp.req))+'</div>';return h+'</div>';}
-function helpHTML(){const t=TOUCH();return'<div style="font-size:13px"><p><b>Controls.</b> '+(t?'Tap the ground to walk. Tap something next to you (or press USE) to use it.':'Move with WASD or the arrows. Space uses whatever you face. Click to walk; click next to you to use. 1-9 pick bag items. N opens these notes, Esc the menu.')+'</p>'+
+function helpHTML(){const t=TOUCH();return'<div style="font-size:13px"><p><b>Controls.</b> '+(t?'Drag to walk in any direction. Tap a distant spot to walk there. Tap beside you or press USE to interact.':'Walk with WASD or arrows. Space to use. B opens your map. Click to walk or interact. 1–9 for items. B for map, F for supplies, G for the current goal, N for notes, Esc for menu.')+'</p>'+
  '<p><b>The loop.</b> 1. Revive dry ground with Splash. 2. Grow and place things to build habitats. 3. Creatures move in. Talk to them and do their favor to befriend them. 4. Some teach you skills that open new areas. 5. Keep friends comfy to raise the valley\'s Bloom level, which unlocks recipes, items and rarer creatures.</p>'+
  '<p><b>Using things.</b> With your hands selected (first slot) the right skill is chosen for you. Pick an item in your bag to place it, a berry to feed a creature, or seeds to plant.</p>'+
  '<p><b>Comfort.</b> No home, Iffy, Okay, Nice, Great, Awesome. A home, friendship, the two things it likes within 3 tiles of home, its favorite berry today or yesterday, and a Cheer neighbor each help.</p>'+
@@ -1158,12 +1298,27 @@ function claimRewards(){if(reward("gift1")&&!S.claimed.gift1){S.claimed.gift1=1;
   }
  }}
 function openMenu(){buildDojoMenu();dojoReelLink()}
-function buildDojoMenu(){openPanel('<h2><span>Dojo Grove</span><button data-x="close">×</button></h2>'+helpHTML()+'<p style="font-size:12px;color:#5a5a3a">Day '+S.day+' · Bloom '+bloomLevel()+' · Saves every morning and when you leave.</p><button class="big" data-act="notes">Field Notes</button><button data-act="rewards" class="big alt">Wardrobe &amp; rewards</button><a class="big alt" style="text-align:center;text-decoration:none;color:inherit" href="'+(true?"index.html":"/")+'">Back to the arcade</a><button class="big alt" data-act="restart" style="font-size:12px;margin-top:16px">Start over…</button>');}
-$("pcard").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;auInit();
+$("pcard").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled||!PAUSED)return;auInit();
+ const panelAction=(b.dataset.act||"").split(":")[0];
+ keepPanelScroll=["buy","craft","sell","batch","wear","hutadd","hutrm","dye","assign","send","build","decoration"].includes(panelAction);
  if(b.dataset.x==="close"){closePanel();return;}
  if(b.dataset.tab){const t=b.dataset.tab;if(t.startsWith("n:"))openNotes(t.slice(2));else{SHOPTAB=t;openShop();}return;}
  const a=(b.dataset.act||"").split(":");
  switch(a[0]){
+case "valley":valleyMap();break;
+case "way":waypoint(a[1]);break;
+case "supplies":supplyBook();break;
+case "gather":gather(a[1]);break;
+case "next":nextStep();break;
+case "bloomguide":bloomGuide();break;
+case "equip":closePanel();selectSlot(BAR.indexOf(a[1]));break;
+case "treat":feedRoute(a[1]);break;
+case "backMenu":openMenu();break;
+case "mute":toggleSound();b.textContent=mutedNow?"Sound off":"Sound on";break;
+case "store":saveGame();$("storeMsg").textContent=unsaved?"Could not save. Check your browser storage.":"Saved · Day "+S.day+" · "+fmtTime(S.t);break;
+case "batch":tradeBatch=+a[1];openShop();break;
+case "askSell":{let id=a[1];openPanel(title("Sell all?")+'<p>Trade '+S.inv[id]+' × '+ITEMS[id].n+' for '+(S.inv[id]*ITEMS[id].v)+' petals?</p>'+btn("Keep them","backSell",true,"big alt")+btn("Sell all","sellall:"+id,true,"big"));break;}
+case "backSell":openShop();break;
 case "stories":storyList();break;
 case "story":storyAction(a[1]);break;
 case "colors":openColors(a[1]);break;
@@ -1176,7 +1331,7 @@ case "village":village();break;
 case "decoration":decorate(a[1]);break;
 case "keepsakes":keepsakes();break;case "remove":{let x=+a[1],y=+a[2];ALLOW=true;hands(x,y,objAt(x,y));ALLOW=false;closePanel();break;}
 case "commons":openCommons(a[1]);break;
-case "trade":SHOPTAB="buy";openShop();break;
+case "trade":tradeBatch=1;SHOPTAB="buy";openShop();break;
 case "work":openCraft();break;
 case "home":closePanel();landAt(...START);break;
 case "plan":planPage(a[1]);break;
@@ -1193,8 +1348,8 @@ case "festival":{S.lastFest=S.day;let j=0;for(const id in CRS)if(S.cr[id]?.fr){l
  case"req":{const sp=SP[a[1]];payReq(a[1],sp.req);befriend(a[1]);closePanel();break;}
  case"dreq":{const c=S.cr[a[1]],r=c.dreq;bondUp(a[1],2);payReq(a[1],r);if(r.t==="feed"){c.fed=S.day;stat("fedfav");}S.petals+=r.p;c.dreq=null;c.done=(c.done||0)+1;stat("favors");sfx("coin");hearts(a[1]);toast("Favor done! +"+r.p+" petals");closePanel();break;}
  case"sleep":closePanel();newDay(false);break;
- case"craft":{const r=RECIPES.find(x=>x.id===a[1]);for(const k in r.need)take(k,r.need[k]);addItem(r.id,r.out||1);stat("crafted");sfx("place");toast("Made: "+ITEMS[r.id].n+". Pick it in your bag to place it.");openCraft();break;}
- case"buy":{const s=SHOP.find(x=>x.id===a[1]);if(S.petals>=s.p){S.petals-=s.p;addItem(s.id);sfx("coin");}openShop();break;}
+ case"craft":{const r=RECIPES.find(x=>x.id===a[1]);if(!r||bloomLevel()<r.b||!afford(r.need))return;for(const k in r.need)take(k,r.need[k]);addItem(r.id,r.out||1);stat("crafted");sfx("place");toast("Made: "+ITEMS[r.id].n+". Pick it in your bag to place it.");openCraft();break;}
+ case"buy":{const s=SHOP.find(x=>x.id===a[1]);if(bloomLevel()>=s.b&&S.petals>=s.p*tradeBatch){S.petals-=s.p*tradeBatch;addItem(s.id,tradeBatch);sfx("coin");}openShop();break;}
  case"sell":case"sellall":{const id=a[1],n=a[0]==="sell"?1:S.inv[id]||0;S.petals+=ITEMS[id].v*n;take(id,n);sfx("coin");openShop();break;}
  case"hutadd":{const u=+a[1];S.huts[u].f.push(a[2]);take(a[2]);sfx("place");openHut(u);break;}
  case"hutrm":{const u=+a[1],it=S.huts[u].f.splice(+a[2],1)[0];addItem(it);openHut(u);break;}
@@ -1203,8 +1358,8 @@ case "festival":{S.lastFest=S.day;let j=0;for(const id in CRS)if(S.cr[id]?.fr){l
  case"notes":openNotes("cr");break;case"rewards":openRewards();break;
  case"wear":S.outfit=+a[1];saveGame();openRewards();break;
  case"wake":closePanel();break;
- case"restart":b.textContent="Tap again to erase this grove and start over";b.dataset.act="restart2";break;
- case"restart2":try{localStorage.removeItem(SAVE_KEY);}catch(e){}NOSAVE=true;location.reload();break;}});
+ case"restart":resetPrompt();break;
+ case"restart2":try{localStorage.removeItem(SAVE_KEY);}catch(e){saveNotice(true);break;}NOSAVE=true;location.reload();break;}});
 let NOSAVE=false;
 $("panel").addEventListener("click",e=>{if(e.target===$("panel"))closePanel();});
 
@@ -1232,23 +1387,29 @@ function goalTarget(at){if(!at)return null;
  if(at==="bush")return nearest((x,y)=>{const o=OBJ[I(x,y)];return o&&o.t==="bush"&&o.st===2&&(S.st.woods||y>13);});
  if(at==="hut")return nearest((x,y)=>{const o=OBJ[I(x,y)];return o&&o.t==="hut";});
  return null;}
-function showMe(at){if([4,8].includes(S.goal)){planPage(S.goal===4?"tallpatch":"shady");return;}if(at==="notes"){openCommons(S.goal===18?"plans":"friends");return;}const p=goalTarget(at)||(at==="req"&&goalTarget("newbie"));if(!p){if(at==="newbie"&&S.habs.some(h=>!h.res&&h.pend>abs())){toast("Your habitat is ready. Wait a few seconds for a visitor.");return;}if(at?.startsWith("cr:"))planPage(SP[at.slice(3)].hab[0]);else openCommons(at==="newbie"?"plans":"friends");return;}guide(...p);}/* ---------- HUD, bag bar, hint line ---------- */
+function showMe(at){nextStep();}
+function basicGuide(at){if([4,8].includes(S.goal)){planPage(S.goal===4?"tallpatch":"shady");return;}if(at==="notes"){openCommons(S.goal===18?"plans":"friends");return;}const p=goalTarget(at)||(at==="req"&&goalTarget("newbie"));if(!p){if(at==="newbie"&&S.habs.some(h=>!h.res&&h.pend>abs())){toast("Your habitat is ready. Wait a few seconds for a visitor.");return;}if(at?.startsWith("cr:"))planPage(SP[at.slice(3)].hab[0]);else openCommons(at==="newbie"?"plans":"friends");return;}guide(...p);}/* ---------- HUD, bag bar, hint line ---------- */
 function toast(m,big){if(!m)return;const t=$("toast");const d=document.createElement("div");d.className="msg"+(big?" big":"");d.textContent=m;t.appendChild(d);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>d.classList.add("out"),big?3400:2400);setTimeout(()=>d.remove(),big?4000:3000);}
 let BAR=["hand"];
-function refreshBar(){const ids=["hand"].concat(Object.keys(ITEMS).filter(k=>S.inv[k]&&ITEMS[k].k!=="mat"));const cur=BAR[S.sel];BAR=ids;S.sel=Math.max(0,BAR.indexOf(cur));
- const bar=$("bar");bar.innerHTML=BAR.map((id,i)=>'<button class="slot'+(i===S.sel?" on":"")+'" data-i="'+i+'" title="'+(id==="hand"?"Hands: use skills":ITEMS[id].n)+'"><img src="'+iconURL(id)+'" alt="">'+(id==="hand"?"":'<b>'+S.inv[id]+'</b>')+'</button>').join("");}
+function refreshBar(){const ids=["hand"].concat(Object.keys(ITEMS).filter(k=>S.inv[k]&&ITEMS[k].k!=="mat"));const cur=BAR[S.sel]||ids[S.sel];BAR=ids;S.sel=Math.max(0,BAR.indexOf(cur));
+ const bar=$("bar");bar.innerHTML=BAR.map((id,i)=>'<button aria-pressed="'+(i===S.sel)+'" aria-label="'+(id==="hand"?"Hands":ITEMS[id].n+' ×'+S.inv[id])+'" class="slot'+(i===S.sel?" on":"")+'" data-i="'+i+'" title="'+(id==="hand"?"Hands: use skills":ITEMS[id].n)+'"><img src="'+iconURL(id)+'" alt="">'+(id==="hand"?"":'<b>'+S.inv[id]+'</b>')+'</button>').join("");}
 $("bar").addEventListener("click",e=>{const b=e.target.closest(".slot");if(b)selectSlot(+b.dataset.i);});
-function selectSlot(i){if(i>=BAR.length)return;S.sel=i;refreshBar();const id=BAR[i];if(id==="hand")toast("Hands: the right skill is picked for you");else{const it=ITEMS[id];toast(it.n+" · "+(it.k==="place"?"face an empty tile and press Use to set it down":it.k==="food"?"use it on a creature to feed it":"use it on green ground to plant"));}}
+function selectSlot(i){if(i<0||i>=BAR.length)return;ME.goal=null;S.sel=i;refreshBar();const id=BAR[i];if(id==="hand")toast("Hands: the right skill is picked for you");else{const it=ITEMS[id];toast(it.n+" · "+(it.k==="place"?"face an empty tile and press Use to set it down":it.k==="food"?"use it on a creature to feed it":"use it on green ground to plant"));}}
 function updateHUD(){$("cday").textContent="Day "+S.day;$("ctime").textContent=fmtTime(S.t);$("pnum").textContent=fmt(S.petals);const lv=bloomLevel(),nx=BLOOM[lv];
  $("cbloom").textContent="Bloom "+lv+(nx!==undefined?" · "+BLC.pts+"/"+nx:"");$("bbar").style.width=(nx!==undefined?Math.round(100*(BLC.pts-BLOOM[lv-1])/(nx-BLOOM[lv-1])):100)+"%";}
 function refreshNotesDot(){$("ndot").classList.toggle("on",SPECIES.some(sp=>S.cr[sp.id]&&S.cr[sp.id].arr));}
-function hintFor(){if(objAt(...front())?.t==="petals")return "Use · Pick a wildflower";if(objAt(...front())?.t==="site")return "Use · Town projects";if(ME.mv)return LASTHINT;const[x,y]=front(),K='<b>'+KEYL()+'</b> ';if(!inb(x,y))return"";
+function hintFor(){
+ if(ME.goal?.outing)return "Walking with "+SP[ME.goal.outing].n;
+ if(ME.goal?.path?.length)return "Walking · "+ME.goal.path.length+" steps";
+ if(objAt(...front())?.t==="petals")return "Use · Pick a wildflower";if(objAt(...front())?.t==="site")return "Use · Town projects";if(ME.mv)return LASTHINT;const[x,y]=front(),K='<b>'+KEYL()+'</b> ';if(!inb(x,y))return"";
  if(x===ELDER[0]&&y===ELDER[1])return K+"Talk to Elder Oaken";const cid=crAtTile(x,y),sel=selId(),it=ITEMS[sel];
  if(cid){const c=S.cr[cid];if(it&&it.k==="food")return K+"Feed "+(c&&c.met?SP[cid].n:"it")+" a "+it.n;return K+"Talk to "+(c&&c.met?SP[cid].n:"the newcomer");}
  const o=objAt(x,y),g=GR[I(x,y)];
  if(o){const t=o.t;const m={lodge:"Rest at the lodge",bench:"Craft at the workbench",tbox:"Trade at the trade box",hut:"Visit the hut",hutp:"Visit the hut"};if(m[t])return K+m[t];}
  if(it&&it.k==="place"&&!o&&[G.DRY,G.GRASS,G.SAND,G.PATH,G.SOIL].includes(g)&&!(sel==="path"&&g===G.PATH))return K+"Place "+it.n.toLowerCase();
  if(it&&it.k==="seed"&&!o&&g===G.GRASS)return S.sk.till?K+"Plant "+it.n.toLowerCase():"You need Till to plant seeds";
+ if(it&&it.k==="place")return "Switch to Hands to interact here";
+ if(it&&it.k==="food"&&!o)return "Use "+it.n+" on a neighbor";
  if(o){const t=o.t,sk=S.sk;
   if(["stick","rock","mush","flower","hay","rug","logseat","post","lantern","campfire","table","ball","chime","sapling"].includes(t))return K+"Pick up "+ITEMS[t].n.toLowerCase();
   if(t==="tall"||t==="reed")return sk.snip?K+"Snip for fiber":"Tall grass";
@@ -1480,7 +1641,7 @@ function drawVillage(cx,cy){
 function draw(){FT++;const cx=Math.round(CAM.x),cy=Math.round(CAM.y);ctx.fillStyle="#2a4a2a";ctx.fillRect(0,0,VW,VH);
  const x0=Math.max(0,Math.floor(cx/16)-6),y0=Math.max(0,Math.floor(cy/16)-5),x1=Math.min(MW-1,Math.ceil((cx+VW)/16)+3),y1=Math.min(MH-1,Math.ceil((cy+VH)/16)+5);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)drawTile(x,y,x*16-cx,y*16-cy);
- groundFX(cx,cy);const list=[];const O=ART.O;
+ groundFX(cx,cy);drawTrail(cx,cy);const list=[];const O=ART.O;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=OBJ[I(x,y)];if(!o)continue;const sx=x*16-cx,sy=y*16-cy;
   if(o.t==="rug"){ctx.drawImage(O.rug,sx,sy);continue;}
   if(o.t==="bush"&&o.wet)rect(ctx,sx+2,sy+12,12,4,"#5a3a24");
@@ -1522,14 +1683,13 @@ const o=d.o,sx=d.sx,sy=d.sy,t=o.t,x=d.x;
   case"hutp":break;case"spring":ctx.drawImage(O.spring[o.on?1:0],sx,sy);break;
   default:if(O[t]&&O[t].width)ctx.drawImage(O[t],sx,sy);}}
  drawVillage(cx,cy);atmosphere(cx,cy);for(const f of FX){if(f.k==="h")heartPx(f.x-cx-3,f.y-cy,f.col);else{ctx.globalAlpha=Math.min(1,f.l/20);rect(ctx,f.x-cx,f.y-cy,1,1,f.col);ctx.globalAlpha=1;}}
- // goal pointer: always on the first goals, and for a few seconds after Show me
- if(S.goal<GOALS.length&&(S.goal<7||SHOWT>0)&&!PAUSED){if(SHOWT>0)SHOWT--;const tg=goalTarget(GOALS[S.goal].at);if(tg)pointer(tg[0]*16+8-cx,tg[1]*16-cy-12);}
  // night
  const t=S.t;let dk=0;if(t>=19*60)dk=Math.min(.6,(t-19*60)/120*.6);else if(t<7*60)dk=.035*(1-(t-6*60)/60);
  if(dk>0){dctx.globalCompositeOperation="source-over";dctx.clearRect(0,0,VW,VH);dctx.fillStyle="rgba(14,18,52,"+dk+")";dctx.fillRect(0,0,VW,VH);dctx.globalCompositeOperation="destination-out";
   LIGHTS.push([ME.x-cx+8,ME.y-cy+8,26]);for(const[lx,ly,r]of LIGHTS){const gr=dctx.createRadialGradient(lx,ly,0,lx,ly,r);gr.addColorStop(0,"rgba(0,0,0,.95)");gr.addColorStop(1,"rgba(0,0,0,0)");dctx.fillStyle=gr;dctx.fillRect(lx-r,ly-r,r*2,r*2);}
   ctx.drawImage(DARK,0,0);}
- finishLights(cx,cy);LIGHTS.length=0;}
+ finishLights(cx,cy);LIGHTS.length=0;drawFocus(cx,cy);drawPickups(cx,cy);
+ if(S.goal<GOALS.length&&(S.goal<7||SHOWT>0)&&!PAUSED&&!ME.goal){if(SHOWT>0)SHOWT--;const tg=goalTarget(GOALS[S.goal].at);if(tg)pointer(tg[0]*16+8-cx,tg[1]*16-cy-12);}}
 const LIGHTS=[];
 function pointer(x,y){const b=Math.round(Math.sin(FT/8)*2);const inX=x>8&&x<VW-8,inY=y>20&&y<VH-8;
  if(inX&&inY){const ax=Math.round(x),ay=Math.round(y)-14+b;rect(ctx,ax-3,ay,7,2,"#ffe27a");rect(ctx,ax-2,ay+2,5,1,"#ffe27a");rect(ctx,ax-1,ay+3,3,1,"#ffe27a");px(ctx,ax,ay+4,"#ffe27a");rect(ctx,ax-4,ay-1,9,1,OUT);return;}
@@ -1537,18 +1697,28 @@ function pointer(x,y){const b=Math.round(Math.sin(FT/8)*2);const inX=x>8&&x<VW-8
 
 /* ---------- touch and mouse ---------- */
 {const u=$("use");const on=e=>{e.preventDefault();auInit();if(!KEY.use)PRESS.use=true;KEY.use=true;u.classList.add("on");},off=e=>{e.preventDefault();KEY.use=false;u.classList.remove("on");};u.addEventListener("pointerdown",on);u.addEventListener("pointerup",off);u.addEventListener("pointercancel",off);u.addEventListener("pointerleave",off);}
-cv.addEventListener("pointerdown",e=>{auInit();if(PAUSED)return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*VW+CAM.x,wy=(e.clientY-r.top)/r.height*VH+CAM.y;
+function tapGrove(e){auInit();if(PAUSED)return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*VW+CAM.x,wy=(e.clientY-r.top)/r.height*VH+CAM.y;
  if(artistToday()>=0&&Math.abs(wx-161)<13&&wy>265&&wy<295){artistBook();return;}
  let tx=Math.floor(wx/16),ty=Math.floor(wy/16);
  // tapping a creature's or tall sprite's body counts as its tile
  const cid=Object.keys(CRS).find(id=>{const p=CRS[id];return wx>=p.x-2&&wx<p.x+18&&wy>=p.y-7&&wy<p.y+16;});if(cid){tx=Math.round(CRS[cid].x/16);ty=Math.round(CRS[cid].y/16);}
- if(!inb(tx,ty))return;if(Math.abs(tx-ME.tx)+Math.abs(ty-ME.ty)===1&&!ME.mv){faceTile(tx,ty);doUse(tx,ty);return;}
- if(tx===ME.tx&&ty===ME.ty)return;const o=objAt(tx,ty);const useIt=!!cid||(tx===ELDER[0]&&ty===ELDER[1])||(o&&["lodge","bench","tbox","hut","hutp","site","tree","dtree","bramble","boulder","orerock","stick","rock","mush","bush","spring"].includes(o.t));walkTo(tx,ty,useIt,cid);});
-$("bmenu").onclick=openMenu;$("brew").onclick=openRewards;$("bnotes").onclick=()=>openNotes();$("bmute").onclick=()=>{auInit();setMute(!mutedNow);$("bmute").style.opacity=mutedNow?.45:1;};
+ if(!inb(tx,ty))return;
+ if(!cid&&dewLeft().some(([x,y])=>tx===x&&ty===y)&&walkable(tx,ty)){walkTo(tx,ty,false);return;}
+ if(!cid&&tx===ELDER[0]&&ty===ELDER[1]-1&&wy>=ELDER[1]*16-10)ty++;
+ if(!cid&&objAt(tx,ty)?.t==="lodge"){tx=START[0];ty=START[1]-1;}
+ if(!cid&&!objAt(tx,ty)&&["bench","tbox"].includes(objAt(tx,ty+1)?.t)&&wy%16>=8)ty++;
+ if(!cid&&!objAt(tx,ty)&&GR[I(tx,ty)]!==G.PATH&&!(Math.abs(tx-ME.tx)+Math.abs(ty-ME.ty)===1)){
+  for(const d of [1,2])if(["tree","dtree"].includes(objAt(tx,ty+d)?.t)){ty+=d;break;}
+ }
+ ME.goal=null;CAM.focusT=0;
+ if(Math.abs(tx-ME.tx)+Math.abs(ty-ME.ty)===1&&!ME.mv&&!ME.act){faceTile(tx,ty);doUse(tx,ty);return;}
+ if(tx===ME.tx&&ty===ME.ty&&!cid)return;const o=objAt(tx,ty);
+ const useIt=!!cid||Math.abs(tx-ME.tx)+Math.abs(ty-ME.ty)===1||(tx===ELDER[0]&&ty===ELDER[1])||(o&&["lodge","bench","tbox","hut","hutp","site","tree","dtree","bramble","boulder","orerock","stick","rock","mush","bush","spring","flower","petals"].includes(o.t));walkTo(tx,ty,useIt,cid);}
+$("bmenu").onclick=openMenu;$("brew").onclick=openRewards;$("bnotes").onclick=()=>openNotes();$("bmute").onclick=toggleSound;$("bmap").onclick=valleyMap;
 
 /* ---------- loop ---------- */
 let lastT=0,accT=0,saveT=0,slowT=0;
-function frame(ts){requestAnimationFrame(frame);const dt=Math.min(100,ts-(lastT||ts));lastT=ts;accT+=dt;let n=0;while(accT>=1000/60&&n<4){accT-=1000/60;n++;tick();}draw();}
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min(100,ts-(lastT||ts));lastT=ts;accT=Math.min(accT+dt,1000/15);let n=0;while(accT>=1000/60&&n<4){accT-=1000/60;n++;tick();}draw();}
 function tick(){if(!PAUSED){if(pressed("esc")||pressed("menu")){openMenu();return;}if(pressed("notes")){openNotes();return;}
   updatePlayer();updateCreatures();IDLE++;S.t+=10/(3*60);if(S.t>=26*60){newDay(true);return;}
   if(habDirty)scanHabs();if(++slowT%30===0){arrivals();syncCreatures();checkGoals();}if(slowT%6===0)updateHint();if(++saveT>60*30){saveT=0;saveGame();}}
@@ -1583,13 +1753,13 @@ function settleJobs(rep){
  if(built("quarry")){addItem("ore");addItem("stone",3);rep.push("Moon quarry delivered 1 glow ore and 3 stone.");}
  if(built("greenhouse"))for(let o of OBJ)if(o?.t==="bush"&&!o.wild)o.wet=1;
 }
-function guide(x,y,cid,act=false){
- closePanel();S.sel=0;refreshBar();SHOWT=900;ME.goal=null;
+function guide(x,y,cid,act=false,equip="hand"){
+ closePanel();S.sel=Math.max(0,BAR.indexOf(equip));refreshBar();SHOWT=900;ME.goal=null;
  if(!cid&&!act)cid=Object.keys(CRS).find(id=>CRS[id].tx===x&&CRS[id].ty===y);
  if(!cid&&["gate:woods","gate:rise","ledge"].includes(GOALS[S.goal]?.at)&&!act&&!objAt(x,y)){if(x===20&&y===40)y=41;else if(y===13)y=11;else if(x===42)x=44;}
  const target=cid?CRS[cid]:null;let go=!!cid||act||!!objAt(x,y)||x===ELDER[0]&&y===ELDER[1];
  if(!target&&!go&&GR[I(x,y)]===G.DRY)go=true;
- if(!ME.mv){ME.act=0;walkTo(x,y,go,cid);if(ME.goal||PAUSED)return;}
+ ME.act=0;walkTo(x,y,go,cid);if(ME.goal||PAUSED)return;
  CAM.focus=[x*16+8,y*16+8];CAM.focusT=90;
 }
 const title=t=>'<h2>'+t+'<button aria-label="Close" data-x="close">×</button></h2>';
@@ -1599,7 +1769,7 @@ const needs=t=>Object.keys(t).map(k=>'<span class="tag '+(has(k,t[k])?'yes':'no'
 const afford=(t,p=0)=>S.petals>=p&&Object.keys(t).every(k=>has(k,t[k]));
 function spend(t,p=0){S.petals-=p;for(const k in t)take(k,t[k]);}
 function openIntro(){
- openPanel('<div class="intro"><div class="hero tour-host"></div><div class="wel"><small>THE KEEPERS OF</small><h1>Dojo Grove</h1><p>Bring a dry valley back to life. Build habitats to meet 24 creatures and learn their powers.</p><p><b>First stop · Elder Oaken</b><br>Tap the old stump with the gold marker to talk to him.</p><p>'+(TOUCH()?'Tap to walk. Tap adjacent land to use it.':'WASD or arrows to walk. Space to use.')+' Pick <b>Show me</b> for a guided walk. <b>Town</b> has habitat plans, jobs and friends.</p>'+btn('Wake the valley','wake',true,'big')+'</div></div>');
+ openPanel('<div class="intro"><div class="hero tour-host"></div><div class="wel"><small>THE KEEPERS OF</small><h1>Dojo Grove</h1><p>Bring a dry valley back to life. Build habitats to meet 24 creatures and learn their powers.</p><p><b>First stop · Elder Oaken</b><br>Tap the old stump with the gold marker to talk to him.</p><p>'+(TOUCH()?'Drag to walk. Tap beside you to use.':'Walk with WASD or arrows. Space to use. B opens your map.')+' Pick <b>Show me</b> for a guided walk. <b>Town</b> has habitat plans, jobs and friends.</p>'+btn('Wake the valley','wake',true,'big')+'</div></div>');
  dojoReel(document.querySelector("#panel .tour-host"));
 }
 function recipeName(k){return CNAME[k]||ITEMS[k]?.n||k}
@@ -1609,7 +1779,7 @@ function openCommons(tab="town",sel){
  let s=title("Grove commons")+'<div class="tabs">'+Object.entries({town:"Town",plans:"Habitats",friends:"Friends",crew:"Crew",errands:"Orders"}).map(([k,v])=>btn(v,'commons:'+k,true,k===tab?'on':'')).join('')+'</div>';
  s+='<div class="summary">Bloom '+bloomLevel()+'  ·  '+friendsCount()+'/24 friends  ·  '+fmt(S.petals)+' petals</div>';
  if(tab==="town"){
- s+='<div class="tabs">'+btn('Craft','work')+btn('Trade','trade')+btn('Dusk','dusk',!isNight())+btn('Sleep','sleep')+btn('Lodge','home')+'</div>';
+ s+='<div class="tabs">'+btn('Craft','work')+btn('Gather','supplies')+btn('Trade','trade')+btn('Dusk','dusk',!isNight())+btn('Sleep','sleep')+btn('Lodge','home')+'</div>';
  const a=artists[artistToday()],done=SPECIES.filter(sp=>S.cr[sp.id]?.story===3).length;
  s+='<div class="village-nav">'+btn('<b>Walks</b><small>'+done+' complete</small>','stories')+
  btn('<b>Village</b><small>'+Object.keys(S.crafts).length+' / 3 built</small>','village')+
@@ -1647,7 +1817,7 @@ function siteFor(id){
  for(let y=clamp(ME.ty-9,1,MH-5);y<=Math.min(MH-5,ME.ty+6);y++)for(let x=clamp(ME.tx-9,1,MW-5);x<=Math.min(MW-5,ME.tx+6);x++){
  let pa=[],cost={},cells=[],usedCells=new Set(),available=[];
  for(let j=y;j<y+4;j++)for(let i=x;i<x+4;i++){
- let a=I(i,j);if(!used.has(a)&&!lodgeLane(i,j)&&zoneOpen(zoneOf(i,j))&&zoneOf(i,j)===zoneOf(ME.tx,ME.ty)&&!(i===ELDER[0]&&j===ELDER[1]))available.push(a);}
+ let a=I(i,j);if(!used.has(a)&&!lodgeLane(i,j)&&!dewLeft().some(([a,b])=>a===i&&b===j)&&zoneOpen(zoneOf(i,j))&&zoneOf(i,j)===zoneOf(ME.tx,ME.ty)&&!(i===ELDER[0]&&j===ELDER[1]))available.push(a);}
  available.sort((a,b)=>Math.abs(a%MW-x-1.5)+Math.abs((a/MW|0)-y-1.5)-Math.abs(b%MW-x-1.5)-Math.abs((b/MW|0)-y-1.5));
  let ok=true;
  for(const k of order)for(let q=0;q<req[k];q++){
@@ -1668,7 +1838,8 @@ function planPage(id){
  if(p.err)s+='<p class="req">'+p.err+'</p>';
  else{let sx=p.x+1.5-ME.tx,sy=p.y+1.5-ME.ty;
  s+='<div class="req"><b>Site · '+ZN[zoneOf(p.x+1,p.y+1)]+'</b> · '+Math.ceil(Math.abs(sx))+(sx>0?' east':' west')+' and '+Math.ceil(Math.abs(sy))+(sy>0?' south':' north')+'<br>We use existing habitat pieces first. The crew waters and sprouts bare spots for you.<br>'+needs(p.cost)+'</div>'+btn(built("depot")?"Build here":"Build here · 12 petals","placePlan:"+id,afford(p.cost,built("depot")?0:12),"big");}
- s+='<div class="tabs">'+btn("All plans","commons:plans")+btn("Craft","work")+btn("Trade","trade")+'</div>';openPanel(s);
+ if(!p.err){const missing=Object.keys(p.cost).find(k=>!has(k,p.cost[k]));if(missing)s+=findLink(missing);}
+ s+='<div class="tabs">'+btn("All plans","commons:plans")+btn("Gather","supplies")+btn("Craft","work")+btn("Trade","trade")+'</div>';openPanel(s);
 }
 function makePlan(id){
  let p=siteFor(id);if(p.err||!afford(p.cost,built("depot")?0:12))return;
@@ -2391,6 +2562,365 @@ function hornAttract(g,t){
  }
  title('GROVE','#202649','#167458','#87e561','#d7ff91');
  g.restore();
+}
+
+/* The field guide draws the actual save, including player-built paths, habitats and water. */
+const grovePalette=["#d7975e","#85bf67","#65bfd6","#edd491","#825859","#edb273","#945740","#c68459","#32634c","#a97650"];
+const stillField=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function drawValley(){
+ const c=$("valleyMap"),g=c.getContext("2d");
+ c.width=MW*6;c.height=MH*6;g.imageSmoothingEnabled=false;
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+  const a=I(x,y),u=x*6,v=y*6,o=OBJ[a]?.t,t=GR[a];
+  rect(g,u,v,6,6,grovePalette[t]);let f=hash(x,y);
+  if(t===G.WATER)rect(g,u+1,v+(f*5|0),3,1,"#b1eff4");
+  else rect(g,u+1,v+(f*4|0)+1,2,1,f<.5?"#ffffff22":"#48362818");
+  if(o==="tree"||o==="bush"||t===G.HEDGE||o==="bramble"){
+   rect(g,u+2,v+1,2,5,"#743d2f");disc(g,u+3,v+2,2,2,o==="bramble"?"#744c56":"#235849");rect(g,u+1,v+1,3,2,o==="bush"?"#ffd25f":"#539953");
+  }else if(t===G.CLIFF||o==="boulder"||o==="orerock"||o==="rock"){
+   rect(g,u,v+1,5,4,"#685772");rect(g,u+1,v,3,3,o==="orerock"?"#fee193":"#aca1a9");
+  }else if(o==="lodge"||o==="hut"||o==="hutp")rect(g,u,v,6,6,"#ad5436");
+  else if(o==="dtree")rect(g,u+2,v+1,2,4,"#803831");
+  if(!zoneOpen(zoneOf(x,y)))rect(g,u,v,6,6,"#15304379");
+ }
+ for(const h of S.habs)for(const i of h.cells)rect(g,i%MW*6+1,(i/MW|0)*6+1,4,4,"#ffffbf");
+ g.textAlign="center";g.font="bold 13px sans-serif";
+ for(const [x,y,z] of [[23,5,"woods"],[19,33,"meadow"],[57,30,"rise"],[23,48,"lake"]]){
+  const txt=ZN[z],w=g.measureText(txt).width/2+5;
+  rect(g,x*6-w,y*6-14,2*w,19,"#101d29bd");g.fillStyle=zoneOpen(z)?"#fff8d8":"#c2d4d5";g.fillText(txt,x*6,y*6);
+ }
+ function mark(x,y,col,n=4){
+  let a=x*6+3,b=y*6+3;disc(g,a,b,n+2,n+2,"#172635");disc(g,a,b,n,n,col);px(g,a-1,b-1,"white");
+ }
+ for(let p of Object.values(CRS))mark(p.tx,p.ty,"#ff96ad",3);
+ for(const [x,y] of dewLeft())dewGem(g,x*6+3,y*6+4,0);
+ const at=goalTarget(GOALS[S.goal]?.at);if(at)mark(at[0],at[1],"#ffe756",5);
+ mark(ME.tx,ME.ty,"#70fff5",5);
+}
+function valleyMap(){
+ let h=title("Valley map")+'<div class="trailSummary">'+ZN[zoneOf(ME.tx,ME.ty)]+' · Day '+S.day+' · '+fmtTime(S.t)+'</div>';
+ h+='<div class="atlas"><section><canvas id="valleyMap" role="img" aria-label="Map of your grove. Select an open area to walk there."></canvas><div class="legend"><b>You</b><b>Goal</b><b>Neighbor</b><b>Habitat</b></div><p>Tap open ground on the map to walk there. Shaded areas need a new skill or a clear path.</p></section><section>';
+ h+='<div class="req"><strong>Dew trail · '+(3-dewLeft().length)+'/3</strong><br>'+(dewLeft().length?'Walk through the three blue drops before sunrise for 25 petals and a berry.':'All collected! A fresh trail appears tomorrow.')+'</div>';
+ for(const [k,n,d] of [["meadow","Pond","Meet Dribbit"],["woods","Bramble Woods","Snip through the thorns"],["rise","Rocky Rise","Smash the boulders"],["lake","Old Lake","Hop over the ledge"]]){
+ h+='<button class="placeBtn" data-act="way:'+k+'"><b>'+n+'</b><small>'+(zoneOpen(k)?"Walk there":d)+'</small></button>';}
+ h+='</section></div><div class="duo">'+btn('Find supplies','supplies')+btn('Return to lodge','home')+'</div>';
+ openPanel(h);drawValley();
+ $("valleyMap").addEventListener("click",e=>{
+   const b=$("valleyMap").getBoundingClientRect();
+   const tx=Math.floor((e.clientX-b.left)*MW/b.width),ty=Math.floor((e.clientY-b.top)*MH/b.height);
+   if(!inb(tx,ty))return;
+   const z=zoneOf(tx,ty);if(!zoneOpen(z))return waypoint(z);
+   let p=findPath((x,y)=>x===tx&&y===ty);
+   if(!p)p=findPath((x,y)=>zoneOf(x,y)===z&&Math.abs(x-tx)+Math.abs(y-ty)<=2);
+   if(p){closePanel();ME.goal={path:p};}else toast("No clear route. Try open ground closer to the trail.");
+ });
+}
+function waypoint(z){
+ const [x,y,skill,id,gate]={meadow:[23,21],woods:[20,10,"snip","thornip","gate:woods"],rise:[45,26,"smash","pebbun","gate:rise"],lake:[20,42,"hop","zappip","ledge"]}[z];
+ if(skill&&!S.sk[skill]&&!zoneOpen(z)){
+   openPanel(title(ZN[z])+'<p>Learn '+SKILLS[skill].n+' from '+SP[id].n+' to open this route.</p>'+row(crURL(id),SP[id].n,reqText(SP[id].req),CRS[id]?btn("Visit","visit:"+id):btn("Plan","plan:"+SP[id].hab[0]))+btn("Map","valley",true,"big alt"));return;
+ }
+ const path=findPath((u,v)=>zoneOf(u,v)===z&&Math.abs(u-x)+Math.abs(v-y)<=1);
+ if(path){closePanel();ME.goal={path};return;}
+ const p=goalTarget(gate);if(p&&objAt(...p))return guide(...p);
+ toast("The route is blocked. Clear the path or return to the lodge.");
+}
+/* A fresh optional challenge each day. Pick three reachable open meadow tiles. */
+function dewLeft(){
+ if(S.dew?.day!==S.day){
+  const r=rng(S.day*3091),cells=[];
+  for(let i=0;i<120&&cells.length<3;i++){
+   const x=4+(r()*23|0),y=19+(r()*12|0);
+   if(!walkable(x,y)||objAt(x,y)||Math.abs(x-ME.tx)+Math.abs(y-ME.ty)<3||cells.some(([a,b])=>Math.abs(a-x)+Math.abs(b-y)<6))continue;
+   if(findPath((a,b)=>a===x&&b===y))cells.push([x,y]);
+  }
+  S.dew={day:S.day,cells};
+ }
+ return S.dew.cells;
+}
+function dewStep(){
+ let a=dewLeft(),i=a.findIndex(([x,y])=>x===ME.tx&&y===ME.ty);if(i<0)return;
+ a.splice(i,1);sparkle(ME.x+8,ME.y+7,"#86ffff",14);
+ if(a.length){sfx("chirp");toast("Dew trail · "+(3-a.length)+"/3 collected. Map shows the rest.");}
+ else{const berry=["sweet","sour","spicy","bitter"][(S.day-1)%4];addItem(berry);S.petals+=25;sfx("goal");toast("Dew trail complete! +25 petals and a "+ITEMS[berry].n,true);saveGame();}
+}
+const finds=[];
+function announcePickup(k,n){
+ finds.push({k,n,x:ME.x+8,y:ME.y-13,born:FT});if(finds.length>3)finds.shift();
+}
+function drawPickups(cx,cy){
+ while(finds.length&&FT-finds[0].born>65)finds.shift();
+ if(!finds.length||PAUSED)return;
+ ctx.save();ctx.font="bold 8px sans-serif";ctx.textAlign="center";
+ for(let j=0;j<finds.length;j++){
+  const a=finds[j],p=(FT-a.born)/65,x=Math.round(a.x-cx+(j-(finds.length-1)/2)*28),y=Math.round(a.y-cy-10-(stillField?0:1-(1-p)**3)*13);
+  ctx.globalAlpha=Math.min(1,(1-p)*4);rect(ctx,x-13,y-6,26,12,"#102938e8");rect(ctx,x-12,y-7,24,14,"#102938e8");
+  ctx.drawImage(ART.I[a.k],x-12,y-6,12,12);ctx.fillStyle="#ffefae";ctx.fillText("+"+a.n,x+6,y+3);
+ }
+ ctx.restore();
+}
+function dewGem(g,x,y,t){
+ const p=stillField?0:Math.round(Math.sin(t/14)*1.4);
+ y+=p;disc(g,x,y,5,5,"#133350");disc(g,x,y,4,4,"#30bfee");
+ for(let i=0;i<4;i++){rect(g,x-i-1,y-8+i,3+2*i,1,"#133350");rect(g,x-i,y-7+i,1+2*i,1,"#8df9ff");}
+ rect(g,x-2,y-3,2,3,"white");rect(g,x-1,y+3,3,1,"#9dfafe");
+ if(t%70<25){rect(g,x+5,y-8,1,5,"#fffde1");rect(g,x+3,y-6,5,1,"#fffde1");}
+}
+function drawTrail(cx,cy){
+ const g=ME.goal;
+ if(g){
+  for(const [x,y]of g.path){const u=x*16+8-cx,v=y*16+8-cy;if(u<0||u>VW||v<0||v>VH)continue;
+   disc(ctx,u,v,2,2,"#203734ac");disc(ctx,u,v,1,1,"#ffe391");}
+ }
+ for(const [x,y] of dewLeft())dewGem(ctx,x*16+8-cx,y*16+7-cy,FT+x*9);
+}
+function drawFocus(cx,cy){
+ if(PAUSED)return;
+ const [x,y]=ME.goal?.use||ME.goal?.path?.at(-1)||front(),a=x*16-cx,b=y*16-cy;
+ if(!inb(x,y)||a<-16||b<-16||a>VW||b>VH)return;
+ const active=!!ME.goal;
+ if(!active&&(ME.mv||!LASTHINT))return;
+ const color=active?"#ffe693":"#fffbda";
+ function frame(u,v,w,h,c){
+  for(let i of [0,1])for(let j of [0,1]){
+   const x=u+(w-1)*i,y=v+(h-1)*j;
+   rect(ctx,x-i*4,y,5,1,c);rect(ctx,x,y-j*4,1,5,c);
+  }
+ }
+ const w=selId()==="hutkit"?32:16,d=b-w+16;
+ frame(a-1,d-1,w+2,w+2,"#19323fbc");frame(a,d,w,w,color);
+}
+
+/* Only use sources the keeper can reach without taking a neighbor's home apart. */
+const forage={
+ stick:["Loose sticks in the meadow"],rock:["Loose rocks on open ground"],flower:["Wildflowers near the lodge or in the woods"],
+ mush:["Mushrooms in Bramble Woods"],wood:["Trim a living tree once per day","snip"],fiber:["Cut brambles or spare grass","snip"],
+ stone:["Break a boulder","smash"],ore:["Break a glowing rock","smash"],clay:["Sometimes drops from boulders","smash"],
+ sweet:["Northwest berry patch"],sour:["Northeast berry patch"],spicy:["On Rocky Rise"],bitter:["South of Old Lake"],
+ berry:["Any ripe bush"],patch:["Grow another tuft of grass","sprout"],dry:["Splash dry ground","splash"],dtree:["Revive a bare tree","splash"]
+};
+function canGather(k,x,y,used){
+ const i=I(x,y),o=OBJ[i],t=o?.t;
+ if(!zoneOpen(zoneOf(x,y))||x===ELDER[0]&&y===ELDER[1]||crAtTile(x,y))return false;
+ if(k==="dry"||k==="patch")return !t&&GR[i]===(k==="dry"?G.DRY:G.GRASS)&&(k==="dry"||!DIRV.some(([a,b])=>GR[i+a+b*MW]===G.WATER));
+ if(!o)return false;
+ if(k==="wood")return t==="tree"&&o.cd!==S.day;
+ if(k==="berry"||ITEMS[k]?.k==="food")return t==="bush"&&o.st===2&&(k==="berry"||o.k===k);
+ if(used.has(i))return false;
+ if(k==="stone"||k==="clay")return t==="boulder"||t==="orerock";
+ if(k==="ore")return t==="orerock";
+ if(k==="fiber")return t==="bramble"||t==="tall"||t==="reed";
+ if(k==="flower")return t==="flower"||t==="petals";
+ return k===t;
+}
+function gatherRoute(k){
+ const f=forage[k];if(!f||f[1]&&!S.sk[f[1]])return null;
+ const used=new Set(S.habs.flatMap(h=>h.cells));let target;
+ const path=findPath((x,y)=>DIRV.some(([a,b])=>{
+  if(!canGather(k,x+a,y+b,used))return false;
+  target=[x+a,y+b];return true;
+ }));
+ return path&&{path,use:target};
+}
+function gather(k){
+ const r=gatherRoute(k);
+ if(!r){supplyBook(k);return;}
+ closePanel();S.sel=0;refreshBar();ME.goal=r;CAM.focusT=0;
+}
+function supplyBook(focus){
+ let h=title("Supply trails")+'<p>Pick a resource to walk to the nearest available source and gather it. Occupied habitats are protected.</p>';
+ if(focus&&forage[focus]){
+  const f=forage[focus],n=ITEMS[focus]?.n||f[0];
+  h+='<div class="req"><b>'+n+'</b> · '+(f[1]&&!S.sk[f[1]]?'Learn '+SKILLS[f[1]].n+' first.':'No clear route right now. Try Trade, assign a crew job, or check again tomorrow.')+'</div>';
+ }
+ h+='<div class="tabs">'+btn("Trade","trade")+btn("Crew","commons:crew")+btn("Map","valley")+'</div><div class="sources">';
+ for(const [k,[tip,sk]] of Object.entries(forage)){
+  if(!ITEMS[k])continue;
+  const ok=!sk||S.sk[sk];
+  h+=btn('<img alt="" src="'+iconURL(k)+'"><span>'+ITEMS[k].n+' ×'+(S.inv[k]||0)+'<small>'+(ok?tip:'Learn '+SKILLS[sk].n)+'</small></span>','gather:'+k,ok);
+ }
+ openPanel(h+'</div>');
+}
+function findLink(k){
+ if(forage[k])return btn(k==="berry"?"Find berries":"Find "+ITEMS[k].n.toLowerCase(),"gather:"+k,true,"big alt");
+ if(RECIPES.some(r=>r.id===k))return btn("Open workbench","work",true,"big alt");
+ return "";
+}
+function nextStep(){
+ const goal=GOALS[S.goal];if(!goal)return storyList();
+ const at=goal.at;
+ if(S.goal===2)return gather("dry");
+ if(at?.startsWith("cr:")&&!CRS[at.slice(3)]){
+  const sp=SP[at.slice(3)];
+  const spot=S.habs.find(h=>!h.res&&sp.hab.includes(h.h)&&zoneOpen(zoneOf(h.x+1,h.y+1)));
+  if(spot&&sp.mb<=bloomLevel()){
+   if(sp.tm==="day"&&isNight()||sp.tm==="night"&&!isNight())return openPanel(title("A visitor is due")+row(crURL(sp.id),sp.n,"Visits "+HAB[spot.h].n+" at "+(isNight()?"daybreak":"night"),isNight()?btn("Sleep","sleep"):btn("Dusk","dusk")));
+   if(spot.pend>abs())return toast(HAB[spot.h].n+" is ready. Give your next visitor a few seconds.");
+  }
+ }
+ 
+ if(S.goal===7)return gather("dtree");
+ if(S.goal===11&&!has("wood",2)&&!has("fiber",4))return gather("wood");
+ if(S.goal===15){
+  const f=MAIN.find(sp=>CRS[sp.id]&&S.cr[sp.id]?.fr&&has(sp.fl));
+  if(f){
+   return openPanel(title("A favorite berry")+row(crURL(f.id),f.n,"Loves "+ITEMS[f.fl].n,btn("Feed","treat:"+f.id))+btn("Find more berries","gather:berry",true,"big alt"));
+  }
+  const ripe=MAIN.find(sp=>S.cr[sp.id]?.fr&&gatherRoute(sp.fl));
+  return gather(ripe?.fl||"berry");
+ }
+ if(S.goal===17){
+  const k=BAR.find(k=>ITEMS[k]?.k==="seed");
+  if(k){closePanel();selectSlot(BAR.indexOf(k));return;}
+ }
+ if(S.goal===26){
+  if(OBJ.some(o=>o?.t==="hutkit"))return openLodge();
+  if(has("hutkit")){closePanel();selectSlot(BAR.indexOf("hutkit"));return;}
+ }
+ if(at==="req"||at?.startsWith("cr:")){
+  const id=at==="req"?MAIN.find(sp=>CRS[sp.id]&&S.cr[sp.id]?.met&&!S.cr[sp.id]?.fr)?.id:at.slice(3);
+  if(id&&CRS[id]){
+   const c=S.cr[id],r=SP[id].req;
+   if(c?.met&&!c.fr&&reqHave(id,r)<reqNeed(r)){
+    if(r.t==="give"&&forage[r.it])return gather(r.it);
+    if(r.t==="do"&&r.k==="grown")return gather("patch");
+    if((r.t==="give"||r.t==="near")&&!has(r.it)&&RECIPES.some(q=>q.id===r.it))return openCraft();
+   }
+   return guide(CRS[id].tx,CRS[id].ty,id);
+  }
+ }
+ if(at==="newbie"&&!goalTarget("newbie")&&isNight())return openPanel(title("Waiting for morning")+'<p>Fluffle visits Tall Grass Patches during the day. Rest at the lodge to welcome daytime visitors.</p>'+btn("Sleep until morning","sleep",true,"big")+btn("Browse habitats","commons:plans",true,"big alt"));
+ if(at==="gate:woods")return waypoint("woods");
+ if(at==="gate:rise")return waypoint("rise");
+ if(at==="ledge")return waypoint("lake");
+ if(goal.k==="bloom")return bloomGuide();
+ basicGuide(at);
+}
+function bloomGuide(){
+ const lv=bloomLevel(),next=BLOOM[lv],pts=BLC.pts;
+ const section=(k,n,label)=>'<div class="row"><div class="n"><b>'+k+'</b><small>'+n+'</small></div>'+label+'</div>';
+ let h=title("Bloom "+lv)+'<div class="req">'+(next?'<b>'+pts+' / '+next+' points</b><div class="pbar"><i style="width:'+Math.round(100*(pts-BLOOM[lv-1])/(next-BLOOM[lv-1]))+'%"></i></div><p>Next · '+BLOOMUNL[lv+1]+'</p>':'You’ve reached full Bloom!')+'</div>';
+ h+=section(S.town.length+' / 6 landmarks','14 points per restoration',btn('Town','commons'))+
+ section(friendsCount()+' / 24 friends','3 per friendship, plus bond and comfort',btn('Visit','commons:friends'))+
+ section(Object.keys(S.seenH).length+' kinds of habitat','3 points for each new kind',btn('Plan','commons:plans'))+
+ section((S.st.revived||0)+' patches restored','1 point per 5, up to 92 points',btn('Splash','gather:dry',!!S.sk.splash))+
+ section(Object.keys(S.crafts).length+' / 3 village projects','10 points per project',btn('Village','village'));
+ openPanel(h+'<p>Huts add 6 points each. Restoring the lake adds 18. Comfort can change, but you keep each level once earned.</p>');
+}
+function feedRoute(id){
+ if(!CRS[id]||!has(SP[id].fl))return;
+ guide(CRS[id].tx,CRS[id].ty,id,true,SP[id].fl);
+}
+
+function buildDojoMenu(){
+ let g=GOALS[S.goal];
+ let h=title("Dojo Grove");
+ h+='<div class="journalHead"><img alt="" src="'+(g?.at?.startsWith("cr:")?crURL(g.at.slice(3),1):elderURL())+'"><div><small>DAY '+S.day+' · '+ZN[zoneOf(ME.tx,ME.ty)].toUpperCase()+'</small><strong>'+(g?g.g:"The valley is blooming")+'</strong><div>'+(g?esc(g.h):'Continue your friendship walks and build the village.')+'</div></div></div>';
+ h+='<div class="duo">'+btn('Resume','wake')+btn(g?'Show me':'Walks','next')+'</div>';
+ h+='<div class="menuTiles">'+[
+  ["valley","Valley map","Dew trail · "+(3-dewLeft().length)+"/3","s_sour"],
+  ["supplies","Find supplies","Gather materials","wood"],
+  ["commons","Town","Craft & build","hutkit"],
+  ["notes","Field notes",friendsCount()+" / 24 friends","flower"],
+  ["bloomguide","Bloom "+bloomLevel(),(S.st.revived||0)+" restored","sapling"],
+  ["rewards","Wardrobe","Study rewards","lantern"]
+ ].map(([a,n,d,k])=>btn('<img alt="" src="'+iconURL(k)+'"><span>'+n+'<small>'+d+'</small></span>',a)).join("")+'</div>';
+ h+='<div class="duo">'+btn(mutedNow?'Sound off':'Sound on','mute')+btn('Save now','store')+'</div><div id="storeMsg" role="status" class="saveState">Autosaves every 30 seconds and when you leave.</div>';
+ h+='<details class="fieldHelp"><summary>Controls &amp; tips</summary>'+helpHTML()+'</details>';
+ h+='<a class="big alt" style="text-align:center;text-decoration:none;color:inherit" href="'+(true?"/games/":"/")+'">Back to the arcade</a><button class="eraseBtn" data-act="restart">Start over…</button>';
+ openPanel(h);
+}
+function resetPrompt(){
+ openPanel(title("Start over?")+'<p>This will erase your saved grove on this device, including '+friendsCount()+' friendships and '+S.goal+' completed goals. Practice records stay intact.</p>'+btn("Keep my grove","backMenu",true,"big")+btn("Erase my grove","restart2",true,"eraseBtn"));
+}
+function toggleSound(){
+ auInit();setMute(!mutedNow);$("bmute").style.opacity=mutedNow?.55:1;
+ $("bmute").setAttribute("aria-label",mutedNow?"Turn sound on":"Turn sound off");saveGame();
+}
+function openPanel(h){
+ const panel=$("panel"),card=$("pcard"),prevTitle=card.querySelector("h2")?.textContent;
+ const scroll=PAUSED?card.scrollTop:0;
+ if(!PAUSED)panelReturn=document.activeElement;
+ ME.goal=null;resetWalk();
+ for(const k of Object.keys(KEY))KEY[k]=false;
+ for(const k of Object.keys(PRESS))PRESS[k]=false;
+ card.innerHTML=h;
+ for(const b of card.querySelectorAll('button[data-x="close"]'))if(b.textContent==="×")b.setAttribute("aria-label","Close");
+ const heading=card.querySelector("h2");
+ card.setAttribute("aria-label",heading?.textContent.replace("×","").trim()||"Welcome to Dojo Grove");
+ panel.classList.add("on");PAUSED=true;
+ card.focus({preventScroll:true});card.scrollTop=keepPanelScroll&&heading&&prevTitle===heading.textContent?scroll:0;keepPanelScroll=false;
+}
+let panelReturn=null,keepPanelScroll=false;
+function closePanel(){
+ $("panel").classList.remove("on");PAUSED=false;refreshBar();renderGoals(true);
+ if(panelReturn?.isConnected&&panelReturn.tagName==="BUTTON")panelReturn.focus({preventScroll:true});
+ else $("cv").focus({preventScroll:true});
+ panelReturn=null;
+}
+function trapFocus(e){
+ const all=Array.from($("pcard").querySelectorAll("button,summary,a[href]")).filter(el=>!el.disabled&&el.getClientRects?.().length);
+ if(!all.length)return;
+ let i=all.indexOf(document.activeElement);
+ if(i<0||(!e.shiftKey&&i===all.length-1)||(e.shiftKey&&i===0)){
+  e.preventDefault();all[e.shiftKey?all.length-1:0].focus();
+ }
+}
+let walkPointer=null;
+function resetWalk(){walkPointer=null;$("use").classList.remove("on");}
+function beginWalk(e){
+ if(PAUSED||e.button>0||walkPointer)return;
+ cv.focus({preventScroll:true});auInit();walkPointer={id:e.pointerId,x:e.clientX,y:e.clientY,dir:-1};
+ cv.setPointerCapture?.(e.pointerId);
+}
+function dragWalk(e){
+ const p=walkPointer;if(!p||p.id!==e.pointerId||PAUSED)return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;
+ if(Math.hypot(dx,dy)<12){p.dir=-1;return;}
+ p.moved=true;p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:3):(dy>0?0:1);ME.goal=null;CAM.focusT=0;
+}
+function finishDrag(e){
+ const p=walkPointer;if(!p||p.id!==e.pointerId)return;
+ walkPointer=null;
+ if(!p.moved&&!PAUSED)tapGrove(e);
+}
+cv.addEventListener("pointerdown",beginWalk);
+cv.addEventListener("pointermove",dragWalk);
+cv.addEventListener("pointerup",finishDrag);
+cv.addEventListener("pointercancel",resetWalk);
+cv.addEventListener("lostpointercapture",resetWalk);
+addEventListener("blur",resetWalk);
+function openCraft(){
+ const lv=bloomLevel();let h=title("Workbench")+'<div class="tabs">'+btn('Gather','supplies')+btn('Trade','trade')+btn('Town','commons')+'</div>';
+ for(const r of RECIPES){
+  const ok=lv>=r.b,it=ITEMS[r.id],m=Object.keys(r.need).find(k=>!has(k,r.need[k]));
+  const action=!ok?btn("Locked","work",false):m?btn("Find","gather:"+m):btn("Make","craft:"+r.id);
+  h+=row(iconURL(r.id),it.n+(r.out?' ×'+r.out:'')+(has(r.id)?' · Own '+S.inv[r.id]:''),ok?needs(r.need):'Unlocks at Bloom '+r.b,action);
+ }
+ openPanel(h);
+}
+let tradeBatch=1;
+function openShop(){
+ const lv=bloomLevel(),buy=SHOPTAB==="buy";
+ let h=title("Trade box")+'<div class="tabs"><button data-tab="buy" class="'+(buy?"on":"")+'">Buy</button><button data-tab="sell" class="'+(!buy?"on":"")+'">Sell</button>'+btn('Workbench','work')+'</div>';
+ h+='<div class="shopTools"><b>'+fmt(S.petals)+' petals</b>'+(buy?'<div class="tabs">'+[1,3,5].map(n=>btn('×'+n,"batch:"+n,true,n===tradeBatch?"on":"")).join("")+'</div>':'')+'</div>';
+ if(buy)for(const s of SHOP){
+  const ok=lv>=s.b;
+  h+=row(iconURL(s.id),ITEMS[s.id].n,ok?'Own '+(S.inv[s.id]||0)+' · '+s.p*tradeBatch+' petals':'Bloom '+s.b,btn('Buy ×'+tradeBatch,'buy:'+s.id,ok&&S.petals>=s.p*tradeBatch));
+ }
+ else{
+  const ids=Object.keys(S.inv).filter(k=>ITEMS[k]);if(!ids.length)h+='<p>Nothing to sell.</p>';
+  for(const id of ids)h+=row(iconURL(id),ITEMS[id].n+' ×'+S.inv[id],ITEMS[id].v+' petals each',btn('Sell 1','sell:'+id)+(S.inv[id]>1?btn("All","askSell:"+id):""));
+ }
+ openPanel(h);
+}
+function actionHints(id){
+ const r=SP[id].req;
+ if(r.t==="do"&&r.k==="grown")return btn("Grow another tuft","gather:patch",true,"big alt");
+ if(r.t==="do"&&r.k==="revived")return btn("Find dry ground","gather:dry",true,"big alt");
+ if(r.it&&r.t!=="near"||r.t==="near"&&!has(r.it))return findLink(r.it);
+ if(r.t==="near"&&has(r.it))return btn("Select "+ITEMS[r.it].n,"equip:"+r.it,true,"big alt");
+ return "";
 }
 
 boot();

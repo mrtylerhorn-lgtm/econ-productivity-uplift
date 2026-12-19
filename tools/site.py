@@ -7,7 +7,7 @@
   /pears/           essay (site/imbalance/pears/pears.txt)
   /china-spillover/ post (site/imbalance/spillover/body.html)
   /japan-poor-country/ essay (site/imbalance/japan-poor/body.html)
-  /games/           Hornsoft: six Practice Dojo games plus Ironline and Saltfront
+  /games/           Hornsoft: eight Practice Dojo games plus Ironline and Saltfront
   /productivity/    the tracker (site/index.html; run tools/build.py first), wrapped and restyled red
 
 Usage: python3 tools/site.py [outdir]
@@ -321,42 +321,55 @@ blog_body = LIST_CSS + f"""<style>.bl{{max-width:860px;padding-top:clamp(34px,6v
 open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
     page("Essays · Tyler Horn", "Essays by Tyler Horn, written with Claude, on things that interest him.", "/blog/", blog_body, "/blog/"))
 
-# ---------- Hornsoft: strategy double feature and the six Practice Dojo titles ----------
-GAMES = [("star", "Star Dojo", "A space shooter with boss fights."),
-         ("dash", "Dojo Dash", "A side-scrolling platformer."),
-         ("brawl", "Dojo Brawl", "A street brawler."),
-         ("grove", "Dojo Grove", "Befriend creatures and grow a town."),
-         ("farm", "Dojo Acres", "A farming game."),
-         ("city", "Dojopolis", "Build a city.")]
-games_body = f"""<style>.gm{{max-width:860px;padding-top:clamp(34px,6vw,72px);padding-bottom:64px}}
-.gm h1{{font-size:clamp(2.4rem,6vw,3.4rem);line-height:1;font-variant-caps:all-small-caps;letter-spacing:.05em;margin:8px 0 12px}}
-.gm .lede{{font-style:italic;color:var(--mut);max-width:60ch;margin:0 0 30px}}
-.fronts{{display:grid;grid-template-columns:31% 1fr;gap:24px;align-items:center;margin:0 0 24px;border-top:1px solid var(--ink);padding-top:24px;text-decoration:none}}
-.fronts .logos{{display:grid;gap:10px;place-content:center;background:#0a1b2b;padding:18px 8%;border-radius:2px}}
-.fronts img{{display:block;width:100%;height:auto;image-rendering:pixelated}}
-.fronts b{{display:block;color:var(--ink);font:600 1.45rem/1.2 var(--serif);margin:3px 0 4px}}
-.fronts:hover b,.fronts:focus-visible b{{text-decoration:underline;color:var(--red)}}
-.fronts .copy{{color:var(--mut);font:italic 400 17px/1.4 var(--serif)}}
-.fronts .k{{display:block}}
-@media (max-width:590px){{.fronts{{grid-template-columns:1fr;gap:12px}}.fronts .logos{{grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:20px 5%}}}}
-.gl{{list-style:none;margin:0;padding:24px 0 0;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 24px}}
-.gl a{{display:block;text-decoration:none}}
-.gl img{{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:2px;background:var(--soft)}}
-.gl b{{display:block;font:600 1.25rem/1.2 var(--serif);margin:12px 0 2px}}
-.gl a:hover b{{color:var(--red);text-decoration:underline}}
-.gl span{{display:block;font:italic 400 16px/1.4 var(--serif);color:var(--mut)}}
-@media (max-width:640px){{.gl{{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}}}}</style>
+# ---------- Hornsoft: ten games, nine covers ----------
+GAMES = [
+    ("cistern", "The Last Cistern", "Cross the desert with three travelers and one dwindling water supply."),
+    ("saltfront", "Ironline & Saltfront", "Command an armored column or fight for the wells in two real-time strategy games."),
+    ("bell", "Bellfall", "Leap between floating shrines and ring the bells of a lost summer festival."),
+    ("star", "Star Dojo", "Rescue stranded pilots and dodge laser fire on your way to the next boss."),
+    ("dash", "Dojo Dash", "Race over rooftops and hunt for hidden scrolls."),
+    ("brawl", "Dojo Brawl", "Pick a fighter, learn a throw and take back the streets."),
+    ("grove", "Dojo Grove", "Build a habitat and see which wild creatures move in."),
+    ("farm", "Dojo Acres", "Plant your first crop, explore the mines and bring the old mill back to life."),
+    ("city", "Dojopolis", "Lay out a city and keep the lights on as it grows."),
+]
+
+
+def arcade_tile(gid, title, blurb):
+    if gid == "saltfront":
+        art = "".join(f'<span style="background-image:url(/assets/{g}-scene.webp)"><img src="/assets/{g}-title.png" alt=""></span>'
+                      for g in ("ironline", "saltfront"))
+        art = f'<span class="duo">{art}</span>'
+    else:
+        load = "eager" if gid in ("cistern", "bell") else "lazy"
+        art = f'<img src="/games/assets/{gid}-cover-v1.webp" width="480" height="640" alt="" loading="{load}">'
+    return (f'<li><a href="/games/{gid}.html">{art}<b>{esc(title)}</b>'
+            f'<span class="story">{esc(blurb)}</span></a></li>')
+
+
+games_body = """<style>
+.gm{max-width:900px;padding-top:clamp(34px,6vw,72px);padding-bottom:64px}
+.gm h1{font-size:clamp(2.4rem,6vw,3.4rem);line-height:1;font-variant-caps:all-small-caps;letter-spacing:.05em;margin:8px 0 12px}
+.gm .lede{font-style:italic;color:var(--mut);max-width:60ch;margin:0 0 26px}
+.gl{list-style:none;margin:0;padding:24px 0 0;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
+.gl a{display:block;text-decoration:none}
+.gl a>img,.gl .duo{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:3px;background:var(--soft);overflow:hidden}
+.gl .duo{display:grid;grid-template-rows:1fr 1fr;gap:2px;background:var(--ink)}
+.gl .duo span{display:grid;place-items:end center;background-size:cover;background-position:center}
+.gl .duo img{width:87%;height:auto;margin-bottom:6%;filter:drop-shadow(0 3px 2px #081629)}
+.gl b{display:block;font:600 clamp(1.04rem,2.7vw,1.35rem)/1.2 var(--serif);margin:12px 0 4px}
+.gl a:is(:hover,:focus-visible) b{color:var(--red);text-decoration:underline}
+.gl a:focus-visible{outline:2px solid var(--red);outline-offset:5px}
+.gl .story{display:block;font:italic 400 16px/1.38 var(--serif);color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.gl a>img,.gl .duo{transition:transform .2s}.gl a:is(:hover,:focus-visible)>:first-child{transform:translateY(-4px)}}
+@media(max-width:700px){.gl{gap:24px 14px}.gl .story{font-size:15px}}
+@media(max-width:580px){.gl{grid-template-columns:1fr;gap:20px}.gl a{display:grid;grid-template-columns:34% 1fr;grid-template-rows:1fr 1fr;column-gap:16px}.gl a>:first-child{grid-row:1/3;align-self:center}.gl b{margin:0 0 5px;align-self:end;font-size:clamp(18px,5.1vw,24px)}.gl .story{font-size:clamp(15px,4vw,17px)}}
+</style>
 <main class="wrap gm"><span class="k">The Imbalance · 不均衡</span><h1>Hornsoft</h1>
-<p class="lede">Eight games you can play in your browser.</p>
-<a class="fronts" href="/games/saltfront.html">
-  <span class="logos"><img src="/assets/ironline-title.png" alt=""><img src="/assets/saltfront-title.png" alt=""></span>
-  <span class="copy"><span class="k">Real-time strategy · Single player</span>
-  <b>Play Ironline &amp; Saltfront →</b>
-  Lead an armored column or fight for desert wells. Choose from 12 campaign missions or set up a skirmish.</span>
-</a>
-<ul class="gl">{"".join(f'<li><a href="/games/{g}.html"><img src="/games/assets/{g}-cover-v1.webp" alt="" width="480" height="640" loading="lazy"><b>{esc(t)}</b><span>{esc(d)}</span></a></li>' for g, t, d in GAMES)}</ul></main>"""
+<p class="lede">Ten free games to play in your browser. Pick a cover to start.</p>
+<ul class="gl">""" + "".join(arcade_tile(*g) for g in GAMES) + "</ul></main>"
 open(os.path.join(OUT, "games", "index.html"), "w", encoding="utf-8").write(
-    page("Hornsoft · Tyler Horn", "Eight free browser games by Tyler Horn, including the real-time strategy games Ironline and Saltfront.", "/games/", games_body, "/games/"))
+    page("Hornsoft · Tyler Horn", "Ten browser games by Tyler Horn, including Bellfall, The Last Cistern, Ironline and Saltfront.", "/games/", games_body, "/games/"))
 
 # ---------- Japan vitals ----------
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -527,7 +540,7 @@ home_body = f"""<style>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
-    <li><a href="/games/">Hornsoft</a><span class="dk">Eight browser games, including Ironline and Saltfront.</span></li>
+    <li><a href="/games/">Hornsoft</a><span class="dk">Ten browser games, including Bellfall and The Last Cistern.</span></li>
     {f'<li><a href="{STOLEN_PEARS}">Stolen Pears ↗</a><span class="dk">Things I’m thinking about.</span></li>' if SHOW_STOLEN_PEARS else ""}
     <li><a href="#contact">Work with me</a><span class="dk">Teaching, writing, speaking or research.</span></li>
   </ul></div>

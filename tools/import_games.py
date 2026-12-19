@@ -1,4 +1,4 @@
-"""Copy the six Hornsoft games and their cover art from a Practice Dojo checkout into site/imbalance/games/.
+"""Copy eight Hornsoft games and their cover art from a Practice Dojo checkout into site/imbalance/games/.
 
     python3 tools/import_games.py /path/to/practice-dojo-site
 
@@ -7,13 +7,13 @@ practice questions answered. The Imbalance has no questions, so each game runs i
 already has for opening from a file: no unlock gate, and rewards earned inside the game. "Back" goes to the
 games page at /games/ instead of the Practice Dojo home page. tools/site.py copies the folder to dist/games/
 and writes the /games/ page itself in the site's own style.
-Run this again whenever the games change on Practice Dojo.
+Run this again whenever these games change on Practice Dojo. The strategy launcher is managed separately.
 """
 import os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "imbalance", "games")
-GAMES = ["star", "dash", "grove", "farm", "brawl", "city"]
+GAMES = ["star", "dash", "grove", "farm", "brawl", "city", "bell", "cistern"]
 
 
 def sub(text, old, new, count=None, regex=False, name=""):
@@ -36,15 +36,14 @@ def game(src, gid):
     s = s.replace(" · Practice Dojo</title>", " · The Imbalance</title>")
     if "file:" in s:
         sys.exit(f"{gid}: a file: check was left; check the game's source")
-    return s
+    return s.replace("PRACTICE DOJO", "ARCADE").replace("index.html", "/games/").replace("//games/","/games/").replace("favicon.svg", "/favicon.svg")
 
 
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     src = sys.argv[1]
-    shutil.rmtree(OUT, ignore_errors=True)
-    os.makedirs(os.path.join(OUT, "assets"))
+    os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
     for gid in GAMES:
         open(os.path.join(OUT, gid + ".html"), "w", encoding="utf-8").write(game(src, gid))
         shutil.copy(os.path.join(src, "site", "assets", "launcher", f"{gid}-cover-v1.webp"), os.path.join(OUT, "assets"))
