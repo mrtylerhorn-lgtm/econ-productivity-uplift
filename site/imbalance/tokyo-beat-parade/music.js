@@ -97,6 +97,17 @@
       return .45*(s(x)+.62*(s(a)+s(b))+.44*(s(2*a)+s(2*b))+.32*s(3*x)+
         .23*s(4*a)+.16*s(5*b)+.12*s(7*x))*(1-exp(-320*t))*(.67+.33*exp(-10*t));
     });
+    // A sustained bamboo reed keeps sounding to the end of a whole note,
+    // including the high melody at practice speed.
+    make('reed',76,5.6,(t,x,n,h) => {
+      x+=.94*exp(-53*t)+.31*s(31*t)*Math.min(1,t*3.1);
+      const air=.25*n+.02*h;
+      return (.61*(s(x)+.37*s(2*x)+.17*s(3*x)+.06*s(5*x))+air)*
+        (1-exp(-83*t))*(.90+.07*exp(-4*t)+.026*s(31*t))+.52*n*exp(-50*t);
+    });
+    make('bell',74,1.64,(t,x,n,h) =>
+      .49*(s(x)+.58*s(2.05*x)+.37*s(3.19*x)+.18*s(4.38*x))*exp(-3.3*t)
+      +.23*s(5.71*x)*exp(-11*t)+.68*h*exp(-128*t));
   }
   // Lead parts read left to right in eighths. A–G are in octave four,
   // a–g an octave up. A dash ties, a dot leaves space and two letters
@@ -365,12 +376,155 @@
     });
 
   }
+  // A compact part book. Every character is ONE note to play, in order.
+  // Its position and duration come from the same chart as the player sees.
+  // The five nulls use the unchanged original orchestrations and scores.
+  const originals=[0,1,2,null,3,null,null,4];
+  const themes=[
+    // Lantern Lane: an opening call, echoed by the procession.
+    'EGAG FAGF EGAc BGDE EGce dcAF GABd cGEG AcAG BGEG Acdc BGAB EGAG FAcA GBdB cGEc',
+    null,
+    'cGEd cAGF EcAG BdBG cGed cAcd gdBG EcGc edcA GBdB fedc dBGA cGEd cAcd dBGA GEcc',
+    // Sakura Crossing: answer the flute across the empty beats.
+    'AcAG BdG GBAG EAc dAF GdB cGEG cGA cAF GBed dAF GAB AcAG BdB cGE EGc',
+    null,
+    'cA BdG BG AcE FAc dB cG EGc fdc BG Ad GAB cA BG EG cGEc',
+    // Koi Canal: the mallet line ripples in both directions.
+    'GEGc AcAGE FAdA GBdBG EcGAG AcdcA FGAcd dBGAB edBdBG AcEA dAFGAd BGDB cGAGcE Acdc GBdBGD ECGec',
+    null,
+    'GEGAcG AcAGAcB FAdcAF GABdBAG EcdeGcA cAGAE FGAcdAF GdBAGB edBGAB cAGEA dAFAG GBdedBAG EcGEGAG AcEAG GABdgdBG cGEGc',
+    // Moonlit Lake: one breath per half or whole note.
+    'Ac AF EGA BG EAe dAF Acd BG AFG EGB AcA GBD FA FGc dBG Ec',
+    'ce c EG d ecA FAd cA G FAc B EcA d dAF EGA Bd c',
+    'Acde fedcA GE d cA FA FAcA B cded BGAB cAE GBdg f Acedc BAG Ec',
+    // Neon Express: the x is G sharp, the leading tone to A minor.
+    'AEAc AFAG EGcG dBAG AcEA FAcA GEGA dBGD FAcd EcAG AFcA GABd ecAG AFcd BGAB ExBE',
+    null,
+    'AcEG cAFAGc EGceG dBG AcEA FAcAF EcGAG GBdBG AdcF EAcA FAcAcA GBdB AcEGA AcAGF GBdB EBxBE',
+    // Bamboo Grove: repeated syncopated calls and an octave reply.
+    'CEGEG FAcA DAFDA GBdG EGcGE EAceA FAGF GdBAG FAdcA GBedB cEAc BGdBG FAdAF AFcAG BGdBG cGEc',
+    'EGcGE AcAcd AFdcA GBdBAG EGcAGc EAcAGc FAcA GBdBGD AdAFG BGeBAG AcEcAG GBdBG FAdcAF AcdA BGdBG EGCEc',
+    'GEGceG AFcAc dAFGAd GABdBG EGcG EAcAGc AFGAc dBGABdB FdcAF GBedBG AcEA GBdgBG FAdcAFd fedcAG GBdBAG cGEGc',
+    // Sunset Bay: a long note and a quick answer on the last eighth.
+    'FAcA GEGc BdBG AcAG FAcA GECE BGEG AcEc FAdA BGDG EGBe cGAG AcAG GBdB EGEc GEcc',
+    'AcAG EGCc BGdB AcEG AcAGF EGcAG EGB AcEc dAF BGd EBed cGAG AcAc dBG EGcGA cGEc',
+    'cAFGAc EGEGc BgdB AcEA FAcAG EGcGE dBG Acec dAFAG BGdBG EBed cGAGc FAcA dBGABd EGeGc cGEc',
+    // Firework Summit: call the parade back for a final chorus.
+    'FAcA GdB EGABdB AcAGAE FAcA BGd cGAGEG cG AcAGc BGd AcAFG dBG Aced GBdBG EGcGAE cGEGc',
+    null,
+    'AcAdcA GBdBG EGBdB AcE FAcAG GBdBG EGcGA cGAGE AcEAc BGdBG A GBdBAG AcAGAc GBdBG EGAcgedG cGEGc'
+  ].map(song=>song&&song.split(' '));
+  const routes=[
+    // Each row begins with its transposition, in semitones.
+    [2, 'CFAGCFGCAEFGCFGC', 'shamisen flute koto flute', 'x...x...', '...x..x.'],
+    [-5,'FGEADGCTFEDGFGCC', 'flute koto flute keys',     'x.......', '....x...'],
+    [0, 'CADGCAFGEADGCAGC', 'mallet keys koto mallet',   'x...x...', '..x..x..'],
+    [-2,'AFCGADFGFEAGDFGC', 'reed flute reed flute',     'x.......', '....x...'],
+    [0, 'AFCGAFCGDAFGAFGS', 'neon koto keys neon',       'x...x...', '.x...x..'],
+    [3, 'CFDGCAFGDEAGDFGC', 'koto reed mallet shamisen','x...x...', '.x...x.x'],
+    [-3,'FCGAFCEADGECFGCC', 'flute keys koto brass',     'x...x...', '...x...x'],
+    [4, 'FGEAFGCTAGFGFGCC', 'brass shamisen flute brass','x.x.x...', '...x..xx']
+  ].map(([shift,harmony,voices,kicks,pickups])=>({shift,harmony,voices:voices.split(' '),kicks,pickups}));
+  function arrange(put,track,beat,index,pattern) {
+    const group=Math.floor(track/3), tier=track%3;
+    if(tier===1&&originals[group]!==null){
+      render(put,originals[group],beat,index,pattern);
+      return;
+    }
+    const {shift,harmony,voices,kicks,pickups}=routes[group];
+    const phrase=index>>2, bar=index%4, step=beat/2;
+    const finale=phrase===3, quiet=phrase===2&&bar<2, fast=tier===2;
+    const end=index===16, minor=group===4;
+    const harmonyId=end?(minor?'A':'C'):harmony[index];
+    const chord=chords[harmonyId];
+    const root=chord[0]+shift+(chord[0]+shift<31?12:0);
+    const hit=(name,t,g,offset=0,pan=0,duration=1.7)=>
+      put(name,t*step,60+offset,g,duration,pan,.012);
+    function comp(name,i,len,gain,omit=0) {
+      for(let j=1;j<=4;j++) {
+        if(j===omit) continue;
+        put(name,i*step+.004*j,chord[j]+shift,gain,len*step,j%2?.44:-.43,Math.min(.16,len*step*.31));
+      }
+    }
+    if(end) {
+      hit('kick',0,.28); hit('drum',0,.21,-2); hit('crash',0,.108,0,.28);
+      put('bass',0,root,.215,1.76*beat,0,.26);
+      comp('strings',0,5.2,.065);
+      comp(group===3?'keys':'brass',0,2.74,.055);
+      (minor?[57,60,64,69,72,76,81]:[60,64,67,72,76,79,84]).forEach((n,j)=>
+        put('koto',j*beat*.084,n+shift,.137,beat*1.95,j/6-.5,.28));
+      return;
+    }
+
+    // A low pulse continues through silences. The bright tick, answering
+    // drum and melody have exactly one attack for each gold note.
+    const melody=themes[track][index];
+    const voice=voices[(phrase+tier)%4];
+    const lead=voice==='reed'?.20:leadGain[voice];
+    let played=0;
+    const weight=quiet?.70:tier===0?.79:fast?1:.88;
+    for(let i=0;i<8;i++){
+      const down=i%2===0, back=i===2||i===6, primary=kicks[i]==='x';
+      const guided=pattern[i]==='x';
+      if(down){
+        hit('kick',i,weight*(primary?.258:.134),group===3?-2:1);
+        if(back)hit(group===6||group===0?'snare':'clap',i,weight*(guided?.166:.092),-2,.24,.22);
+        hit('hat',i,weight*.052,-2,-.44,.063);
+      }
+      if(!guided)continue;
+      hit('tick',i,down?.115:.11,down?-5:-3,0,.096);
+      hit('drum',i,.085,down?3:6,0,.175);
+      const letter=melody[played++]||'G';
+      const note=(letter==='x'?68:pitch[letter])+shift;
+      const code=window.Rhythm?.levels[track].tiles[4*index+(i>>1)].code;
+      const slots=code==='W'?8:code==='H'?4:code==='D'?3:code==='Q'||(code==='S'&&!down)?2:1;
+      const long=slots>=3;
+      const length=step*(slots-(long?.085:.14));
+      const instrument=long?'reed':voice;
+      const emphasis=down?(i===0?1.05:1):.94;
+      put(instrument,i*step,note,(long?.203:lead)*emphasis,length,-.06,Math.min(.102,length*.24));
+      if(long||code==='S'||(fast&&i%2===0)||finale){
+        const pluck=group===5?'mallet':group===3?'bell':'koto';
+        put(pluck,i*step+.009,note,.088,length+.08,-.46,.049);
+      }
+      if(fast&&pickups[i]==='x'&&!quiet){
+        hit('hat',i,.059,4,.46,.142);
+        hit('drum',i,.107,-5,-.34,.18);
+      }
+      if(finale||fast&&bar===3)
+        put(voice==='brass'?'flute':'brass',i*step+.012,note>68?note-12:note,.053,Math.min(beat,length),.49,.073);
+      if(bar===0&&played===1&&phrase!==2) hit('crash',i,finale?.089:.056,1,.39);
+    }
+
+    // Sustained harmony and an answering bass leave the guide voice clear.
+    const lake=group===3;
+    comp('strings',0,8.26,quiet?.046:lake?.045:.033);
+    comp(group===4?'neon':'keys',0,quiet?5.65:3.2,lake?.042:.033,2);
+    const bass=(i,n,len,g)=>put('bass',i*step,n,g*weight,len*step,0,.075);
+    bass(0,root,3.36,.202);
+    bass(4,root+(bar===3?0:7),2.85,.166);
+    if(!quiet&&tier>0){
+      for(const i of [1,2,3,5,6,7]){
+        if(pattern[i]!=='x'||pickups[i]!== 'x')continue;
+        bass(i,root+(i===7?7:12),.76,.118);
+        if(!lake)comp(group===6?'brass':'keys',i,.73,.038,1);
+      }
+    }
+    if((phrase===1||finale)&&!quiet){
+      const indices=[[1,3,4,2],[2,4,3,1],[4,2,1,3],[3,2,4,1]][bar];
+      indices.forEach((j,k)=>{
+        const i=2*k;
+        if(!lake&&pattern[i]!=='x')return;
+        put(lake?'keys':'koto',i*step+.01,chord[j]+shift,.060,step*1.87,k%2?-.57:.52,.065);
+      });
+    }
+  }
   window.ParadeMusic=function(ctx,output,level,bpm) {
 
     const beat=60/bpm, player=sampler(ctx,output);
     return {
       bar(index,when,pattern='........') {
-        render(player(when),level,beat,index,pattern);
+        arrange(player(when),level,beat,index,pattern);
       },
       tap(when,accent) {
         const put=player(when);
@@ -384,7 +538,7 @@
         put('drum',0,accent?60:65,.193,.241);
       },
       win(when) {
-        const put=player(when), key=scores[level].shift;
+        const put=player(when), key=routes[Math.floor(level/3)].shift;
         [60,64,67,72,79].forEach((n,i)=>{
           put('koto',i*.087,n+key,.16,.894,i*.18-.36);
           put('brass',i*.087,n+key-12,.113,i===4?.5:.085);

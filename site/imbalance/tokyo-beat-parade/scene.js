@@ -36,18 +36,33 @@ function symbol(g,code,x,y,r,status=0){
  } else if(code==='r'){
    circle(g,-5,-7,4.8,ink);g.beginPath();g.moveTo(-4,-4);g.quadraticCurveTo(3,-3,7,-10);g.lineTo(-2,13);g.stroke();
  } else {
-   let dx=code==='O'?-3:0;
-   g.beginPath();g.ellipse(-2+dx,10,7.8,5.3,-.37,0,TAU);g.fill();
-   line(g,4+dx,9,4+dx,-13,ink,3.3);
-   if(code==='O'){g.beginPath();g.moveTo(1,-13);g.bezierCurveTo(2,-7,16,-8,10,2);g.stroke()}
+   // A stem distinguishes the half from the whole. A single flag
+   // belongs only on an unpaired eighth, never on a syncopated quarter.
+   if(code==='W'){
+     g.beginPath();g.ellipse(0,0,13,8.7,0,0,TAU);g.fill();
+     g.beginPath();g.ellipse(0,0,5.8,7.8,-.45,0,TAU);g.fillStyle=color;g.fill();
+   }else{
+     const dx=code==='O'?-3:code==='D'?-5:0;
+     g.beginPath();g.ellipse(-2+dx,9.5,7.7,5.25,-.37,0,TAU);
+     if(code==='H'){g.lineWidth=3.3;g.stroke()}else g.fill();
+     line(g,4+dx,9.5,4+dx,-13,ink,3.3);
+     if(code==='D')circle(g,9.2,8.5,3.05,ink);
+     if(code==='O'){g.beginPath();g.moveTo(1,-13);g.bezierCurveTo(2,-7,16,-8,10,2);g.stroke()}
+   }
  }
  g.restore();
 }
 function demo(g,kind){
- g.scale(2,2);let p=kind==='E'||kind==='O';
- if(p)symbol(g,kind==='E'?'E':'r',20,31,17);
- symbol(g,kind,p?64:42,31,p?17:21);
- if(kind==='E')beam(g,20,64,31,17);
+ g.scale(2,2);
+ switch(kind){
+ case 'Q': symbol(g,'Q',20,31,17);symbol(g,'R',64,31,17);break;
+ case 'H': symbol(g,'H',20,31,17);symbol(g,'W',64,31,17);break;
+ case 'O': symbol(g,'r',20,31,17);symbol(g,'O',64,31,17);break;
+ case 'E': symbol(g,'E',20,31,17);symbol(g,'E',64,31,17);beam(g,20,64,31,17);break;
+ case 'S': symbol(g,'O',12,31,11);symbol(g,'Q',36,31,11);symbol(g,'O',72,31,11);break;
+ case 'D': symbol(g,'D',18,31,16);symbol(g,'O',66,31,16);break;
+ default: symbol(g,kind,42,31,21);
+ }
 }
 function beam(g,x,x2,y,r){
  const y1=y-.58*r,dx=.17*r;
@@ -57,7 +72,8 @@ function beam(g,x,x2,y,r){
 function load(name){
  const img=new Image();img.src=(document.documentElement.dataset.assets||'')+name+'.webp';return img;
 }
-const hero=load('kitsune'),props=load('matsuri'),maps=Array.from({length:5},(_,i)=>load('stage'+(i+1)));
+const stageIDs=[1,2,3,6,4,7,8,5];
+const hero=load('kitsune'),props=load('matsuri'),maps=stageIDs.map(id=>load('stage'+id));
 // Decode once. Keeping a canvas copy avoids repeated full image decoding
 // in browsers with small image caches.
 const rasters=new WeakMap();
@@ -118,8 +134,9 @@ function create(canvas,index,level,run){
  function hit(e){
    if(!e)return;
    if(e.i>=0){
-     const t=level.notes[e.i],duration=min(1,(level.notes[e.i+1]??(t+1))-t);
-     launch={start:e.beat,end:max(t+duration,e.beat+.34),height:duration===1?.183:.108};
+     const t=level.notes[e.i],code=level.tiles[Math.floor(t)].code;
+     const duration=code==='H'?2:code==='D'?1.5:code==='W'?2:min(1,(level.notes[e.i+1]??(t+1))-t);
+     launch={start:e.beat,end:max(t+duration,e.beat+.34),height:duration>=1?.183:.108};
      burst(center,ground,e.beat,e.exact?1:.65);
      if(e.streak%8===0){medal=e.beat;burst(.65*w,h*.272,e.beat,1.6,34)}
    }
@@ -128,7 +145,7 @@ function create(canvas,index,level,run){
  function draw(beat,missed){
    if(!w||w!==canvas.clientWidth||h!==canvas.clientHeight)resize();
    const a=mod(beat,1),pulse=Math.pow(1-a,3),xAt=t=>center+(t-beat)*stride;
-   const first=max(0,Math.floor(beat-center/stride)-1),last=min(63,Math.ceil(beat+(w-center)/stride)+1);
+   const first=max(0,Math.floor(beat-center/stride)-4),last=min(63,Math.ceil(beat+(w-center)/stride)+1);
    const map=maps[index],floor=h*.72;
    g.fillStyle='#0b143a';g.fillRect(0,0,w,h);
    if(map.naturalWidth){
@@ -142,13 +159,20 @@ function create(canvas,index,level,run){
    if(!low){
      for(let j=0;j<4;j++){
        const x=xAt((j*16+12-beat)*.47+beat);
-       if(x>-unit*.3&&x<w+unit*.3&&(index===0||index===1||index===4))sprite(g,props,4,x,ground-unit*.12,unit*.51);
+       if(x>-unit*.3&&x<w+unit*.3&&(index===0||index===1||index===7))sprite(g,props,4,x,ground-unit*.12,unit*.51);
      }
-     if(index===3){
+     if(index===4){
        // Express lights reflected in the train window.
        for(let i=0;i<10;i++){
          const x=mod(i*157-beat*(1.7+i%3*.61)*stride,w+unit*.45)-unit*.23,y=unit*(.22+.031*i);
          line(g,x,y,x+unit*(.125+.085*sin(i)),y,i%2?'#fff7f987':'#98faff9c',unit*.0026)
+       }
+     }
+     if(index===3||index===5){
+       for(let i=0;i<23;i++){
+         const x=mod(179*i-beat*stride*.23,w+60)-30,y=ground-unit*(.08+.33*mod(i*.37,1)+.04*sin(i+beat*.8));
+         const phase=sin(beat*1.5+i)*.40+.57;
+         glow(g,x,y,unit*.027*phase,'#fffa8ad9');circle(g,x,y,unit*.003*phase,'#fcffcd');
        }
      }
      let near=unit*.29;
@@ -164,7 +188,7 @@ function create(canvas,index,level,run){
        g.beginPath();g.ellipse(x,y,unit*(index===1?.011:.006),unit*(index===1?.005:.0025),beat+i*2,0,TAU);g.fill();
      }
    }
-   if(index===4&&beat>0&&beat<63&&!low&&beat>=nextFire){
+   if(index===7&&beat>0&&beat<63&&!low&&beat>=nextFire){
      nextFire=beat+2;burst((.25+Math.random()*.65)*w,(.17+Math.random()*.16)*h,beat,1.75,45);
    }
    if(beat>=63&&!low&&beat>=nextFire){
@@ -214,11 +238,13 @@ function create(canvas,index,level,run){
      for(let j=-5;j<0;j++)if(xAt(j)>-ds&&xAt(j)<w+ds)sprite(g,props,3,xAt(j),ground+ds*.18,ds);
    }
    for(let t=first;t<=last;t++){
-     const {code,ids}=level.tiles[t],split=code==='E'||code==='O';
+     const {code,ids}=level.tiles[t],split='EOSTF'.includes(code);
+     // Only attacks and actual rests get props. The continuation of
+     // a sounding note must never look like a new drum or a rest.
      const size=split?min(ds*.75,stride*.485):ds;
-     for(let k=0;k<(split?2:1);k++){
-       const pos=t+k*.5,rest=code==='R'||(code==='O'&&!k),x=xAt(pos);
-       const id=ids[code==='E'?k:0],hit=!rest&&run.status[id]>0;
+     const starts=(code==='R'||code==='O')?[null,...ids]:ids;
+     for(const id of starts){
+       const rest=id===null,pos=rest?t:level.notes[id],x=xAt(pos),hit=!rest&&run.status[id]>0;
        const squash=hit?.15*clamp(1-abs(beat-pos)*3):0;
        if(hit)glow(g,x,ground,size,'#ffe462bb');
        if(rest){
@@ -289,15 +315,30 @@ function create(canvas,index,level,run){
    line(g,0,laneTop,w,laneTop,'#faab67',max(2,unit*.005));
    line(g,0,lane,w,lane,'#6482b1',unit*.004);
    let font=max(14,min(r*.77,h*.036));
+   // A thin duration mark shows how long a note sounds. Only
+   // the round note needs a tap, always at the start of the mark.
+   g.lineCap='round';
+   for(let t=first;t<=last;t++){
+     const {code,ids}=level.tiles[t];
+     const beats=code==='W'?4:code==='H'?2:code==='D'?1.5:code==='S'?1:0;
+     if(!beats)continue;
+     const id=ids[code==='S'?1:0],x=xAt(level.notes[id]),end=x+beats*stride-r*1.42;
+     const c=run.status[id]<0?'#ffa088':run.status[id]>0?'#77e9ce':'#f8cd61';
+     line(g,x,lane,end,lane,ink,r*.29);line(g,x,lane,end,lane,c,r*.14);
+     line(g,end,lane-r*.16,end,lane+r*.16,c,r*.095);
+   }
    for(let t=first;t<=last;t++){
      const x=xAt(t), {code,ids}=level.tiles[t];
      if(t%4===0)line(g,x-stride*.25,lane-r*1.36,x-stride*.25,lane+r*1.33,'#d3e3ff70',2.5);
      if(code==='R'||code==='O')symbol(g,code==='R'?'R':'r',x,lane,r);
-     for(let id of ids)symbol(g,code,xAt(level.notes[id]),lane,r,run.status[id]);
+     for(let id of ids){
+       const kind=code==='S'?(id===ids[0]?'O':'Q'):(code==='T'||code==='F')?'O':code;
+       symbol(g,kind,xAt(level.notes[id]),lane,r,run.status[id]);
+     }
      if(code==='E'&&ids.every(i=>!run.status[i]))beam(g,x,x+stride*.5,lane,r);
      const labelY=lane+r*1.65+font*.16;
      text(g,''+(1+t%4),x,labelY,font,t%4===0?gold:'#fff');
-     if(code==='E'||code==='O')text(g,'+',x+stride*.5,labelY,font,'#fff');
+     if('EOSTFD'.includes(code))text(g,'+',x+stride*.5,labelY,font,'#fff');
    }
    if(beat<0)for(let t=-4;t<0;t++){
      const x=xAt(t);circle(g,x,lane,r*.62,'#223666','#9eb5eb',2);
@@ -312,5 +353,5 @@ function create(canvas,index,level,run){
  }
  resize();return {draw,hit,resize};
 }
-window.ParadeScene={create,demo,maps,hero,props};
+window.ParadeScene={create,demo,maps,hero,props,stageIDs};
 })();
