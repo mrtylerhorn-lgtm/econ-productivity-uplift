@@ -375,7 +375,7 @@ games_body = """<style>
 <main class="wrap gm"><span class="k">The Imbalance · 不均衡</span><h1>Hornsoft</h1>
 <p class="lede">Eleven free games to play in your browser. Pick a cover to start.</p>
 <a class="beat-feature" href="/games/tokyo-beat-parade/"><img src="/games/tokyo-beat-parade/parade.webp" alt="" width="800" height="450">
-<span><span class="k">Mrs. Musical Pants · Created by Ema Horn</span><b>Tokyo Beat Parade →</b><em>Tap across taiko drums, ride a flying koi and outrun a festival dragon in five original songs.</em></span></a>
+<span><span class="k">Mrs. Musical Pants · Created by Ema Horn</span><b>Tokyo Beat Parade →</b><em>Jump from drum to drum across Tokyo. Tap along to five original songs, from a lantern market to the rooftop fireworks.</em></span></a>
 <ul class="gl">""" + "".join(arcade_tile(*g) for g in GAMES) + "</ul></main>"
 open(os.path.join(OUT, "games", "index.html"), "w", encoding="utf-8").write(
     page("Hornsoft · Tyler Horn", "Eleven free browser games, including Tokyo Beat Parade by Mrs. Musical Pants, Bellfall, The Last Cistern, Ironline and Saltfront.", "/games/", games_body, "/games/"))

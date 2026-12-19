@@ -262,30 +262,3 @@ kbd{border:1px solid #c8dbff8c;border-radius:6px;padding:.02em .5em .1em;font:in
  .credit{font-size:11px}
  #home h1{margin-bottom:0}
 }
-
-#life{margin-left:auto;display:flex;align-items:center;gap:3px}
-#life svg{width:clamp(19px,2vw,30px);height:auto;stroke-width:1.6;filter:drop-shadow(0px 2px 1px #150f39)}
-#life .full{fill:#ff665d;stroke:#fff1d4}
-#life .empty{fill:#342d54;stroke:#aaa7c1}
-#life b{font:900 28px/1 Parade,sans-serif;color:#91fbe5}
-.stats{margin-left:0}
-#progress div{position:relative}
-#progress i.checkpoint{position:absolute;top:0;height:100%;transform:none;width:3px;background:#fffcda}
-@media (max-width:640px) and (orientation:landscape){
- #progress{width:23vw;left:49%}
- #hud{gap:1.2vw}
- .track{font-size:13px}#tempo{font-size:10px}
- #life svg{width:14px}
-}
-@media(max-width:470px) and (orientation:portrait){
- .track{font-size:clamp(13px,4vw,18px)}#tempo{font-size:clamp(9px,2.7vw,13px)}
- #life{gap:1px}#life svg{width:4.3vw}
- #hud{gap:2.2vw}
- #tapHint{font-size:clamp(12px,3.45vw,16px)}
- .stats b{font-size:21px}.stats small{font-size:10px}
- #freeze{min-width:34px;height:34px;padding:0}
-}
-@media(max-width:350px) and (orientation:portrait){
- #hud{gap:1.5vw}
-}
-@media(max-height:410px) and (orientation:landscape){#count b{font-size:11vh}#count span{font-size:14px}}

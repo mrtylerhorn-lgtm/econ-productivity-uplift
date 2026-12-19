@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#0a1439">
 <title>Tokyo Beat Parade · Mrs. Musical Pants</title>
 <meta name="author" content="Ema Horn">
-<meta name="description" content="A rhythm adventure by Ema Horn of Mrs. Musical Pants. Jump across drums, ride a flying koi and escape a dragon in five original songs set in Tokyo.">
+<meta name="description" content="A rhythm game by Ema Horn of Mrs. Musical Pants. Tap along to five original songs and practice steady beats, rests, eighth notes and offbeats.">
 <meta property="og:title" content="Tokyo Beat Parade · Mrs. Musical Pants">
 <link rel="canonical" href="https://mrsmusicalpants.com/learning-tools/tokyo-beat-parade/">
 <meta property="og:image" content="https://mrsmusicalpants.com/learning-tools/tokyo-beat-parade/parade.webp">
 <link rel="preload" href="festival.webp" as="image"><link rel="preload" href="title.webp" as="image">
-<link rel="stylesheet" href="game.css?v=parade2">
-<script src="music.js?v=parade2" defer></script><script src="rhythm.js?v=parade2" defer></script><script src="scene.js?v=parade2" defer></script><script src="game.js?v=parade2" defer></script>
+<link rel="stylesheet" href="game.css?v=classic3">
+<script src="music.js?v=classic3" defer></script><script src="rhythm.js?v=classic3" defer></script><script src="scene.js?v=classic3" defer></script><script src="game.js?v=classic3" defer></script>
 </head>
 <body>
 <svg class="hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -45,7 +45,7 @@
    <h1><img src="title.webp" alt="Tokyo Beat Parade"></h1>
    <div class="play-row">
     <button id="play" class="action"><svg><use href="#start"/></svg><span>Play level 1</span></button>
-    <button id="speed" title="Play at 80% speed with unlimited hearts" aria-pressed="false"><i></i>Slow practice</button>
+    <button id="speed" title="Play at 80% speed" aria-pressed="false"><i></i>Slow practice</button>
    </div>
   </div>
   <div class="selection">
@@ -54,7 +54,7 @@
   </div>
  </section>
  <section id="stage" hidden aria-label="Play along">
-  <canvas id="world" aria-label="Tap gold notes in the ring below the fox. Hold hollow notes for two beats and stay quiet on blue."></canvas>
+  <canvas id="world" aria-label="Tap each golden note as it meets the ring below the fox. Let blue rests pass."></canvas>
   <div id="hud">
    <div class="track"><strong id="trackName"></strong><span id="tempo"></span></div>
    <div id="progress"><div><i></i></div><span id="bar"></span></div>
