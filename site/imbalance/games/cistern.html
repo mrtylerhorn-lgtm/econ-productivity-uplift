@@ -4756,7 +4756,7 @@ function allocation(){
  }
  if(e<3)return card('The flow valve',resources(),'valve',r.fork,note+(R.food<3?' Visit the outfitter for water.':''),[opt('Public tap  ·  3 L',go('commit',0),R.food<3),menu('Freight  ·  +'+(R.food?6:3)+' spice','commit',1),...(!found?[relic]:[]),done]);
  let n=tapsOpen();
- return card('The last valve',n+' public taps   ·   '+wheels()+' of 4 handwheels','valve','The keys can go to the outposts or the captain. Four handwheels would let each district control its own supply.',n>=2?'The public taps give the council a working majority.':'The freight office has a strong hold on the council.',[opt('Outposts',()=>endGame(n>=2?0:1)),opt('Freight',()=>endGame(2)),opt('Install four wheels',()=>endGame(3),wheels()!==4,'teal'),...(!found?[relic]:[]),done])
+ return card('The last valve',n+(n===1?' public tap':' public taps')+'   ·   '+wheels()+' of 4 handwheels','valve','The keys can go to the outposts or the captain. Four handwheels would let each district control its own supply.',n>=2?'The public taps give the council a working majority.':'The freight office has a strong hold on the council.',[opt('Outposts',()=>endGame(n>=2?0:1)),opt('Freight',()=>endGame(2)),opt('Install four wheels',()=>endGame(3),wheels()!==4,'teal'),...(!found?[relic]:[]),done])
 }
 function pushSeal(j){
  const e=R.era,seq=flag('seq'),code=region().code;
@@ -4850,7 +4850,7 @@ function journalMap(){
   panel(listX,detailY,gridW,dh,'#101d32','#415a75');
   icon(k,listX+36,detailY+dh*.52,min(52,dh-8));
   text(view.label,listX+74,detailY+dh*.5-10,15,cream,'left',gridW-85);
-  text(road.length?road.length+' steps away':'Beside you',listX+74,detailY+dh*.5+11,12,cyan,'left',gridW-85)
+  text(road.length?road.length+(road.length===1?' step away':' steps away'):'Beside you',listX+74,detailY+dh*.5+11,12,cyan,'left',gridW-85)
  }
  let u=tx(R.pos),v=ty(R.pos);
  // Keep the marker outside a numbered pin when standing beside it.
@@ -4977,7 +4977,7 @@ function journal(){
    logRow('runner','Side jobs',(sideDone()+places.filter((_,i)=>entry(i,'trade')).length)+' / 8 rewards earned','jJobs'),
    logRow('relic','Handwheels',wheels()+' / 4 recovered','jWheels'),
    logRow('note','Dispatches',notes+' / 4 read','jNotes'),
-   logRow('water','Water ledger',tapsOpen()+' public taps opened','jWater'),
+   logRow('water','Water ledger',tapsOpen()+(tapsOpen()===1?' public tap opened':' public taps opened'),'jWater'),
    logRow('ticket','Machines',seen.length+' / '+Object.keys(foes).length+' defeated','jMachines')
   ]);return
  }
@@ -5208,7 +5208,7 @@ function battleScreen(){
  if(screen==='defeat')return card('Crew down',modes[R.difficulty],B.o.k,'The caravan pulled you out. Your health and water are back where they were before the fight.','Guard heavy blows. Use a team attack on broken armor.',[opt('Retry',()=>startBattle(B.o)),opt('Regroup',retreat),menu('Battle tips','tactics')],'idle',false);
  let {id,coins,litres,xp,lv}=data,bonus=lv<level();
  let note=id==='warden'?'Intake key recovered. The gate is open.':id==='ambush'?'Return to '+names[region().side[0]]+' for your reward.':id==='boss'?'The valve is clear. Look for the handwheel before you go.':'Supplies secured. The passage is clear.';
- return card(bonus?'Level '+level()+' reached':'Victory',B.o.label+'   ·   '+(B.round-1)+' turns   ·   '+B.guarded+' blocked',HEROES[B.actor],note,'+'+xp+' XP     +'+coins+' spice'+(litres?'     +'+litres+' L':''),[opt('Continue',play)],'cheer',false)
+ return card(bonus?'Level '+level()+' reached':'Victory',B.o.label+'   ·   '+(B.round-1)+(B.round===2?' turn':' turns')+'   ·   '+B.guarded+' blocked',HEROES[B.actor],note,'+'+xp+' XP     +'+coins+' spice'+(litres?'     +'+litres+' L':''),[opt('Continue',play)],'cheer',false)
 }
 
 function skip(){
@@ -5239,7 +5239,7 @@ function title(){
 }
 function saves(){
  if(screen==='slots'){
-  let rows=S.slots.map((r,i)=>valid(r)?row(HEROES[i],'Slot '+(i+1)+'  ·  '+places[r.era].name,(r.ending>=0?'Finished':modes[r.difficulty])+'  ·  Level '+level(r)+'  ·  '+r.wins+' wins',go('slot',i)):row('camp','Slot '+(i+1)+'  ·  Empty','Start a new journey',go('difficulty',i)));
+  let rows=S.slots.map((r,i)=>valid(r)?row(HEROES[i],'Slot '+(i+1)+'  ·  '+places[r.era].name,(r.ending>=0?'Finished':modes[r.difficulty])+'  ·  Level '+level(r)+'  ·  '+r.wins+(r.wins===1?' win':' wins'),go('slot',i)):row('camp','Slot '+(i+1)+'  ·  Empty','Start a new journey',go('difficulty',i)));
   if(legacy())rows.push(row('relic','Import old save',places[old.run.era].name+'  ·  Level '+level(old.run),go('import')));
   return list('Save slots','Progress saves automatically in this browser.',rows)
  }
@@ -5252,7 +5252,7 @@ function saves(){
  }
  let r=S.slots[data];
  if(screen==='erase')return card('Clear slot '+(data+1)+'?',places[r.era].name+'   ·   Level '+level(r),'chest','This will erase this caravan’s progress from this browser. Unlocked endings will stay in the gallery.','This cannot be undone.',[opt('Keep save',back),opt('Erase',()=>{S.slots[data]=null;save();root('title');open('slots')},false,'red')]);
- return card('Slot '+(data+1),modes[r.difficulty]+'   ·   '+places[r.era].name,'camp','Level '+level(r)+'    ·    '+r.wins+' wins    ·    '+r.cash+' spice    ·    '+r.food+' L',r.ending>=0?conclusions[r.ending][0]:'Chapter '+(r.era+1)+' of 4',[opt('Continue',()=>resumeSlot(data)),opt('Clear slot',go('erase',data),false,'red')])
+ return card('Slot '+(data+1),modes[r.difficulty]+'   ·   '+places[r.era].name,'camp','Level '+level(r)+'    ·    '+r.wins+(r.wins===1?' win':' wins')+'    ·    '+r.cash+' spice    ·    '+r.food+' L',r.ending>=0?conclusions[r.ending][0]:'Chapter '+(r.era+1)+' of 4',[opt('Continue',()=>resumeSlot(data)),opt('Clear slot',go('erase',data),false,'red')])
 }
 function tune(k){S[k]=['music','effects'].includes(k)?(S[k]+1)%5:k==='pace'?3-S.pace:!S[k];uiSound();save()}
 function settings(){
