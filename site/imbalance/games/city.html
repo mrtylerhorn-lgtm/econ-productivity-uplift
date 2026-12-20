@@ -4385,7 +4385,7 @@ function bound(){
  cam.x=(a-b)*32;cam.y=(a+b)*16
 }
 function zoom(f,x=W/2,y=H/2){
- let z=cam.z;cam.z=limit(z*f,.45,2.45);
+ let z=cam.z;cam.z=limit(z*f,.38,2.45);
  cam.x+=(x-W/2)*(1/z-1/cam.z);cam.y+=(y-H/2)*(1/z-1/cam.z);bound()
 }
 function mask(i,a,water=false){
