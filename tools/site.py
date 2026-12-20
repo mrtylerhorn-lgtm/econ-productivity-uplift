@@ -7,7 +7,7 @@
   /pears/           essay (site/imbalance/pears/pears.txt)
   /china-spillover/ post (site/imbalance/spillover/body.html)
   /japan-poor-country/ essay (site/imbalance/japan-poor/body.html)
-  /games/           Hornsoft: nine Practice Dojo games plus Ironline and Saltfront
+  /games/           Hornsoft: nine Practice Dojo games plus Ironline, Saltfront and Bannerfall
   /productivity/    the tracker (site/index.html; run tools/build.py first), wrapped and restyled red
 
 Usage: python3 tools/site.py [outdir]
@@ -325,7 +325,7 @@ open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
 # ---------- Hornsoft and the featured rhythm game ----------
 GAMES = [
     ("cistern", "The Last Cistern", "Cross the desert with three travelers and one dwindling water supply."),
-    ("saltfront", "Ironline & Saltfront", "Command an armored column or fight for the wells in two real-time strategy games."),
+    ("saltfront", "Ironline, Saltfront & Bannerfall", "Lead an armored column, fight for desert wells or build a medieval kingdom in three real-time strategy campaigns."),
     ("bell", "Bellfall", "Leap between floating shrines and ring the bells of a lost summer festival."),
     ("star", "Star Dojo", "Rescue stranded pilots and dodge laser fire on your way to the next boss."),
     ("dash", "Dojo Dash", "Race over rooftops and hunt for hidden scrolls."),
@@ -339,8 +339,8 @@ GAMES = [
 def arcade_tile(gid, title, blurb):
     if gid == "saltfront":
         art = "".join(f'<span style="background-image:url(/assets/{g}-scene.webp)"><img src="/assets/{g}-title.png" alt=""></span>'
-                      for g in ("ironline", "saltfront"))
-        art = f'<span class="duo">{art}</span>'
+                      for g in ("ironline", "saltfront", "bannerfall"))
+        art = f'<span class="fronts">{art}</span>'
     else:
         load = "eager" if gid in ("cistern", "bell") else "lazy"
         art = f'<img src="/games/assets/{gid}-cover-v1.webp" width="480" height="640" alt="" loading="{load}">'
@@ -360,25 +360,25 @@ games_body = """<style>
 @media(max-width:580px){.beat-feature{grid-template-columns:1fr;gap:12px}}
 .gl{list-style:none;margin:0;padding:24px 0 0;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
 .gl a{display:block;text-decoration:none}
-.gl a>img,.gl .duo{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:3px;background:var(--soft);overflow:hidden}
-.gl .duo{display:grid;grid-template-rows:1fr 1fr;gap:2px;background:var(--ink)}
-.gl .duo span{display:grid;place-items:end center;background-size:cover;background-position:center}
-.gl .duo img{width:87%;height:auto;margin-bottom:6%;filter:drop-shadow(0 3px 2px #081629)}
+.gl a>img,.gl .fronts{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:3px;background:var(--soft);overflow:hidden}
+.gl .fronts{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;background:var(--ink)}
+.gl .fronts span{display:grid;place-items:end center;background-size:cover;background-position:center}
+.gl .fronts img{width:87%;height:auto;margin-bottom:6%;filter:drop-shadow(0 3px 2px #081629)}
 .gl b{display:block;font:600 clamp(1.04rem,2.7vw,1.35rem)/1.2 var(--serif);margin:12px 0 4px}
 .gl a:is(:hover,:focus-visible) b{color:var(--red);text-decoration:underline}
 .gl a:focus-visible{outline:2px solid var(--red);outline-offset:5px}
 .gl .story{display:block;font:italic 400 16px/1.38 var(--serif);color:var(--mut)}
-@media(prefers-reduced-motion:no-preference){.gl a>img,.gl .duo{transition:transform .2s}.gl a:is(:hover,:focus-visible)>:first-child{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:no-preference){.gl a>img,.gl .fronts{transition:transform .2s}.gl a:is(:hover,:focus-visible)>:first-child{transform:translateY(-4px)}}
 @media(max-width:700px){.gl{gap:24px 14px}.gl .story{font-size:15px}}
 @media(max-width:580px){.gl{grid-template-columns:1fr;gap:20px}.gl a{display:grid;grid-template-columns:34% 1fr;grid-template-rows:1fr 1fr;column-gap:16px}.gl a>:first-child{grid-row:1/3;align-self:center}.gl b{margin:0 0 5px;align-self:end;font-size:clamp(18px,5.1vw,24px)}.gl .story{font-size:clamp(15px,4vw,17px)}}
 </style>
 <main class="wrap gm"><span class="k">The Imbalance · 不均衡</span><h1>Hornsoft</h1>
-<p class="lede">Eleven free games to play in your browser. Pick a cover to start.</p>
+<p class="lede">Twelve free games to play in your browser. Pick a cover to start.</p>
 <a class="beat-feature" href="/games/tokyo-beat-parade/"><img src="/games/tokyo-beat-parade/parade.webp" alt="" width="800" height="450">
 <span><span class="k">Mrs. Musical Pants · Created by Ema Horn</span><b>Tokyo Beat Parade →</b><em>Jump from drum to drum across Tokyo. Tap through 24 rhythm levels, from a steady beat to syncopation and dotted rhythms.</em></span></a>
 <ul class="gl">""" + "".join(arcade_tile(*g) for g in GAMES) + "</ul></main>"
 open(os.path.join(OUT, "games", "index.html"), "w", encoding="utf-8").write(
-    page("Hornsoft · Tyler Horn", "Eleven free browser games, including Tokyo Beat Parade by Mrs. Musical Pants, Bellfall, The Last Cistern, Ironline and Saltfront.", "/games/", games_body, "/games/"))
+    page("Hornsoft · Tyler Horn", "Twelve free browser games, including Tokyo Beat Parade by Mrs. Musical Pants, Bellfall, The Last Cistern, Ironline, Saltfront and Bannerfall.", "/games/", games_body, "/games/"))
 
 # ---------- Japan vitals ----------
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -549,7 +549,7 @@ home_body = f"""<style>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
-    <li><a href="/games/">Hornsoft</a><span class="dk">Eleven browser games, including Bellfall, The Last Cistern and Tokyo Beat Parade.</span></li>
+    <li><a href="/games/">Hornsoft</a><span class="dk">Twelve browser games, including Bellfall, The Last Cistern and Tokyo Beat Parade.</span></li>
     {f'<li><a href="{STOLEN_PEARS}">Stolen Pears ↗</a><span class="dk">Things I’m thinking about.</span></li>' if SHOW_STOLEN_PEARS else ""}
     <li><a href="#contact">Work with me</a><span class="dk">Teaching, writing, speaking or research.</span></li>
   </ul></div>
