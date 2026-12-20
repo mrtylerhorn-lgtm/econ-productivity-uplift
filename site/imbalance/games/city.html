@@ -5,7 +5,7 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0e162b">
-<title>Dojopolis · Living Bay III</title>
+<title>Dojopolis · Living Bay IV</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
@@ -3919,7 +3919,7 @@ function save(){
   if(writing){
    if(!sameTown(active))return saveFailure(staleMessage);
    if(typeof rememberPort==='function')rememberPort(M,F);
-   M.cam={...cam,z:max(.38,cam.z)};let encoded=JSON.stringify(serialize(M));
+   M.cam=cameraForSave();let encoded=JSON.stringify(serialize(M));
    if(encoded!==slotBytes[active])localStorage.setItem(slotKey(active),encoded);
    slotBytes[active]=encoded;S.slots[active]=summaryOf(M);S.cur=active
   }
@@ -4008,7 +4008,7 @@ function create(name,n,seed,scheme=0,sandbox=false,challengeMap=false){
 }
 function initialize(){
  N=M.size;F=null;monthClock=0;undoLog=[];glow=[];alerts=[];preview=null;tip=point=selection=null;layer='';tool='hand';mapCache=null;
- if(M.cam&&Number.isFinite(M.cam.x))Object.assign(cam,M.cam);else{cam.z=port?.72:1;center(M.entry)}
+ loadCamera(M.cam)
  analyze();
 }
 function launch(j){
@@ -4405,20 +4405,24 @@ const serviceTypes={
  clinic:{reach:6,places:1200,extension:3,price:390,wing:'Family practice'},
  hospital:{reach:14,places:6500,extension:4,price:1650,wing:'Outpatient wing'}
 };
-function serviceSpec(m,k,wing=false){
+function serviceSpec(m,k,wing=false,team=false){
  let s=serviceTypes[k],educ=B[k].cat==='edu',fund=(m.fund[educ?'edu':'health']??100)/100;
- return {educ,radius:round((s.reach+(wing?s.extension:0))*fund),cap:round(s.places*fund*(wing?2:1))}
+ return {educ,radius:round((s.reach+(wing?s.extension:0)+(team?siteTeams[k].reach:0))*fund),cap:round(s.places*fund*(wing?2:1)*(team?1.4:1))}
 }
-function serviceSurvey(m,f,widen=-1){
+function serviceSurvey(m,f,widen=-1,switchAt=-1){
  if(m.scn)return;
  const n=N*N;
+ // Store basic coverage only if a forecast may need to remove a team's contribution.
+ if(widen<0&&switchAt<0&&m.blds.some(o=>o?.team===1&&serviceTypes[o.type])){
+  f.basicCare=f.care.slice();f.basicEduc=f.educ.slice()
+ }
  f.facilities=new Map();
  f.schoolPlaces=new Uint16Array(n);f.healthPlaces=new Uint16Array(n);f.serviceBoost=new Uint8Array(n);
  const groups=[[],[]],need=[new Int32Array(n).fill(-1),new Int32Array(n).fill(-1)];
  for(let o of m.blds){
   if(!o||!serviceTypes[o.type])continue;
-  let i=o.tiles[0],k=o.type,wing=o.wing===1||widen===i,{educ,radius,cap}=serviceSpec(m,k,wing);
-  let b={k,i,wing,connected:!!f.id[i],radius,cap,educ,used:0,extra:0};
+  let i=o.tiles[0],k=o.type,wing=o.wing===1||widen===i,team=(o.team===1)!==(switchAt===i),{educ,radius,cap}=serviceSpec(m,k,wing,team);
+  let b={k,i,wing,team,connected:!!f.id[i],radius,cap,educ,used:0,extra:0};
   f.facilities.set(i,b);
   if(!b.connected||!radius)continue;
   let group=groups[+educ],cover=educ?f.educ:f.care;
@@ -4481,25 +4485,45 @@ function serviceSummary(){
  if(school.waiting+care.waiting)return 'See where to add more places';
  return 'Review coverage and plan sites'
 }
+// Bring the buildings near unserved homes to the front. A candidate may
+// overlap another site's coverage, so show the exact change on its card.
+const serviceListCache=new WeakMap();
+function prioritySites(){
+ if(serviceListCache.has(F))return serviceListCache.get(F);
+ let sites=Array.from(F.facilities.values());
+ for(let b of sites){
+  b.need=0;
+  if(!b.connected||!b.cap||b.team&&b.wing||F.serviceTotals[b.educ?'education':'health'].assigned===M.pop)continue;
+  let places=b.educ?F.schoolPlaces:F.healthPlaces;
+  let radius=max(serviceSpec(M,b.k,true,b.team).radius,serviceSpec(M,b.k,b.wing,true).radius);
+  reach(b.i,radius,j=>{if(M.zone[j]===1)b.need+=units[1][M.lvl[j]]-places[j]})
+ }
+ sites.sort((a,b)=>a.connected-b.connected||b.need-a.need||b.extra-a.extra||a.i-b.i);
+ serviceListCache.set(F,sites);return sites
+}
 function serviceBoard(){
  if(!F.facilities)return;
- let ranges=F.serviceTotals,pc=a=>M.pop?round(a*100/M.pop)+'% in reach':'Plan a site';
+ let ranges=F.serviceTotals,pc=a=>M.pop?floor(a*100/M.pop)+'% served':'Plan a site';
  let homes=F.road.length;
  let rows=['school','clinic'].map(k=>{
   let v=k==='school'?ranges.education:ranges.health,locked=lock(k),blocked=!M.fund[B[k].cat];
   let action=blocked?go('funds'):!homes?()=>choose('road'):()=>suggest(k);
   let info=blocked?'Restore funding':!homes?'Build a road first':locked?'Unlocks at '+locked:'Find a site  ·  '+(M.sandbox?'Free':money(B[k].cost));
-  return row(k,(k==='school'?'Schools':'Health care')+'  ·  '+pc(v.covered),info,action,!!(homes&&!blocked&&locked),'plan'+k)
+  if(!blocked&&homes&&!locked&&M.pop){
+   let left=M.pop-v.covered,short=v.covered-v.assigned;
+   info=v.assigned===M.pop?'Everyone has a place  ·  Plan ahead':(left?fmt(left)+' out of reach  ·  ':'')+(short?fmt(short)+' need places  ·  ':'')+'Find a site'
+  }
+  return row(k,(k==='school'?'Schools':'Health care')+'  ·  '+pc(v.assigned),info,action,!!(homes&&!blocked&&locked),'plan'+k)
  });
- let names=new Map(),sites=Array.from(F.facilities.values()).sort((a,b)=>a.connected-b.connected||b.extra-a.extra||a.i-b.i);
+ let names=new Map(),sites=prioritySites();
  for(let site of sites){
   let {i,k,connected,cap,used,extra,wing}=site,area=districtAt(i)?.name||'Block '+(X(i)+1)+'–'+(Y(i)+1);
-  let stats=!connected?'Needs a road':!cap?'Funding paused':fmt(used)+' / '+fmt(cap)+' places'+(extra?'  ·  '+fmt(extra)+' on basic access':wing?'  ·  Expanded':'');
+  let stats=!connected?'Needs a road':!cap?'Funding paused':site.need?fmt(site.need)+' nearby need a place':fmt(used)+' / '+fmt(cap)+' places'+(extra?'  ·  '+fmt(extra)+' waiting':site.team?'  ·  '+siteTeams[k].name:wing?'  ·  Expanded':'');
   let name=B[k].name+'  ·  '+area,n=(names.get(name)||0)+1;
   names.set(name,n);
   rows.push(row(k,name+(n>1?' ('+n+')':''),stats,go('facility',i),false,'office'+i))
  }
- list('Schools & health',sites.length?'Select a building to check capacity or add a wing.':'Choose a site to preview coverage and cost.',rows)
+ list('Schools & health',sites.length?'Compare a permanent wing with an extra team.':'Choose a site to preview coverage and cost.',rows)
 }
 function serviceUpgrade(b){
  if(M.scn||b.wing||F.facilities.get(b.i)!==b||!b.connected||!b.radius)return;
@@ -4512,54 +4536,162 @@ function serviceUpgrade(b){
  news(name+' opened at '+(districtAt(b.i)?.name||M.name)+'.');
  analyze();save();sound('unlock')
 }
-let serviceForecastCache;
-function serviceForecast(b){
- if(serviceForecastCache?.b===b)return serviceForecastCache;
- let copy={id:F.id,lots:F.lots,educ:F.educ.slice(),care:F.care.slice()};
- serviceSurvey(M,copy,b.i);
+const serviceForecastCache=new WeakMap();
+function serviceForecast(b,toggle=false){
+ let prior=serviceForecastCache.get(b)||[];
+ if(prior[+toggle])return prior[+toggle];
+ let copy={id:F.id,lots:F.lots,educ:(F.basicEduc||F.educ).slice(),care:(F.basicCare||F.care).slice()};
+ serviceSurvey(M,copy,toggle?-1:b.i,toggle?b.i:-1);
  let next=copy.facilities.get(b.i),cat=b.educ?'education':'health',v=F.serviceTotals[cat],w=copy.serviceTotals[cat];
- return serviceForecastCache={b,next,newReach:w.covered-v.covered,newPlaces:w.assigned-v.assigned}
+ serviceForecastCache.set(b,prior);
+ return prior[+toggle]={next,newReach:w.covered-v.covered,newPlaces:w.assigned-v.assigned}
 }
 function servicePage(i){
  let b=F.facilities?.get(i);if(!b)return serviceBoard();
- let {k,cap,used,extra,connected,educ,radius,wing}=b,o=B[k],cfg=serviceTypes[k],area=districtAt(i),price=M.sandbox?0:cfg.price;
- let location=area?.name||'Block '+(X(i)+1)+'–'+(Y(i)+1),layerName=educ?'education':'health',run=connected&&radius>0;
- let {x,y,w,h}=header(o.name,location+'   ·   '+(M.sandbox?'Sandbox':money(serviceBill(o))+' upkeep / mo'),min(H-20,port?604:445));
- let iw=port?84:116,txt=x+iw+8,width=w-iw-17,block=port?101:112;
- panel(x,y,w,block,'#e0eee3',null,9);
- icon(k,x+iw/2+4,y+block/2,port?77:99);
- text(!connected?'Road needed':!radius?'Funding paused':fmt(used)+' / '+fmt(cap)+' places',txt,y+23,port?17:21,ink,'left',width);
- meter(txt,y+block*.46,width,10,used,cap,used===cap?gold:teal);
- text(!run?'Out of service':radius+' tiles  ·  '+(extra?fmt(extra)+' on basic access':fmt(cap-used)+' free places'),txt,y+block*.74,port?14:17,teal,'left',width);
- let t=y+block+17;
- let canBuy=!price||price<=M.funds,board=stack.at(-1)?.[0]==='services'?back:go('services');
- let body=(extra?'Basic access continues. ':'')+'Homes gain 2 land value when everyone has a regular place.';
- let title=cfg.wing+(wing?'  ·  Open':''),note='',label='',fn,off=false;
- if(!connected){
-  body='A street beside the building will restore access.';title='Connect to a road';
-  note='A road can meet any edge of the site.';label='Draw road';fn=()=>{choose('road');center(i)}
- }else if(!radius){
-  body='Resume city funding to reopen this site.';title='Service budget';
-  note='A higher budget adds reach and places.';label='Adjust funding';fn=go('funds')
- }else if(wing){
-  note='The new wing doubled capacity without using more land.';label='All facilities';fn=board
- }else{
-  let {next,newReach,newPlaces}=serviceForecast(b);
-  title+='  ·  '+fmt(next.cap)+' places  ·  '+next.radius+' tiles';
-  note=((newReach?'+'+fmt(newReach)+' people in reach. ':'')+(newPlaces?fmt(newPlaces)+' more places filled. ':'')||'Double capacity without taking more land. ')+'No extra upkeep.';
-  label='Expand  ·  '+(M.sandbox?'Free':money(price));fn=()=>serviceUpgrade(b);off=!canBuy;
-  if(!canBuy)note='Save another '+money(price-M.funds)+' for this expansion. No extra upkeep.'
+ return siteOffice(M.blds[M.bld[i]],b)
+}
+
+// A wing is a permanent construction project. Local teams only draw a monthly
+// salary while their building is connected and the department has funding.
+const siteTeams={
+ school:{name:'School bus',reach:4,fee:14},academy:{name:'Campus shuttle',reach:6,fee:62},
+ clinic:{name:'Mobile clinic',reach:4,fee:8},hospital:{name:'Home visits',reach:5,fee:21},
+ fire:{name:'Rescue crew',reach:5,fee:13},police:{name:'Bike patrol',reach:5,fee:13}
+};
+function teamFee(m,o,f){
+ if(m.scn||!siteTeams[o.type]||!f.id[o.tiles[0]])return 0;
+ return round(siteTeams[o.type].fee*(m.fund[B[o.type].cat]??100)/100)
+}
+function patrolRadius(m,k,team){
+ return round((11+(team?siteTeams[k].reach:0))*(m.fund[k]??100)/100)
+}
+function staffSite(o){
+ let i=o.tiles[0],j=M.bld[i];
+ if(M.scn||!siteTeams[o.type]||M.blds[j]!==o||(!teamFee(M,o,F)&&o.team!==1))return;
+ undoLog.push({before:[],buildings:new Map([[j,{...o}]]),newIds:[],fields:[],cost:0,peak:M.peak});
+ if(undoLog.length>16)undoLog.shift();
+ if(o.team===1)delete o.team;else o.team=1;
+ analyze();save();sound(o.team?'unlock':'undo');
+ status.textContent=siteTeams[o.type].name+(o.team?' started.':' stopped.')+' Monthly balance '+plus(M.balance)
+}
+// Count unique covered homes and workplaces. Overlap with another station
+// or a district project must not be presented as a gain.
+const patrolCache=new WeakMap();
+function patrolSurvey(o){
+ if(patrolCache.get(F)?.o===o)return patrolCache.get(F);
+ let i=o.tiles[0],k=o.type,team=o.team===1,connected=!!F.id[i];
+ let radius=patrolRadius(M,k,team),next=patrolRadius(M,k,!team);
+ let prior=k==='fire'?F.fire:F.safe,grid=new Uint8Array(N*N);
+ for(let site of M.blds)if(site?.type===k&&F.id[site.tiles[0]]){
+  let r=site===o?next:patrolRadius(M,k,site.team===1);
+  if(r>0)reach(site.tiles[0],r,j=>grid[j]=1)
  }
- wrap(body,x,t,w,port?16:17,ink,2);
- let line=t+(port?65:54);
- text(title,x,line,port?17:19,teal,'left',w);
- wrap(note,x,line+28,w,port?15:16,ink,2);
- let opts=[opt(label,fn,off,'gold','expand'),opt('Coverage map',()=>{enterLayer(layerName);center(i);cam.z=port?.53:.68},false,'mint','coverage'),opt('Find building',()=>{choose('hand');snapTo(i)},false,'','locate'),opt('Clear tile',()=>{choose('hand');offer(plan('bull',X(i),Y(i)))},false,'red','clearSite')];
- if(area?.lots.length)opts.splice(3,0,opt('District',go('localWard',area.id),false,'','district'));
- if(!wing||!run)opts.splice(opts.length-1,0,opt('All facilities',board,false,'','facilities'));
+ let covered=0,unique=0,inside=0,count=0,residents=0;
+ for(let j of F.lots)if(M.lvl[j]){
+  let has=grid[j]||(k==='police'&&reserved(districtAt(j))==='safe')?1:0;
+  count++;covered+=prior[j];unique+=has-prior[j];
+  if(connected&&radius&&abs(X(j)-X(i))+abs(Y(j)-Y(i))<=radius){
+   inside++;
+   if(M.zone[j]===1)residents+=units[1][M.lvl[j]]
+  }
+ }
+ let summary={o,i,k,team,connected,radius,next,covered,unique,inside,residents,count};
+ patrolCache.set(F,summary);return summary
+}
+function patrolPage(o){siteOffice(o,patrolSurvey(o))}
+function siteOffice(o,b){
+ let {k,i,connected,radius,team}=b,t=siteTeams[k],bill=teamFee(M,o,F),service=serviceTypes[k],area=districtAt(i);
+ let ready=connected&&radius>0,where=area?.name||'Block '+(X(i)+1)+'–'+(Y(i)+1);
+ let layerName=service?b.educ?'education':'health':k==='fire'?'fire':'crime';
+ let runCost=serviceBill(B[k])+(team?bill:0);
+ let {x,y,w,h}=header(B[k].name,where+'   ·   '+money(runCost)+'/mo'+(M.sandbox?' simulated':'   ·   City '+plus(M.balance)+'/mo'),min(H-20,port?631:470));
+ let size=port?86:91,info=x+size+6,span=w-size-13;
+ panel(x,y,w,size,'#deeee5',null,10);icon(k,x+size/2,y+size/2,size-10);
+ let n=service?b.used:b.covered,cap=service?b.cap:b.count;
+ let main=!connected?'Road needed':!radius?'Funding paused':fmt(n)+' / '+fmt(cap)+(service?' places filled':' city lots protected');
+ let detail=service?b.extra?fmt(b.extra)+' on basic access':fmt(cap-n)+' open places':fmt(b.inside)+' local lots  ·  '+fmt(b.residents)+' residents';
+ text(main,info,y+size*.24,port?17:20,ink,'left',span);
+ meter(info,y+size*.445,span,9,n,cap,service&&b.extra?gold:teal);
+ text(ready?radius+' tiles  ·  '+detail:team?'Extra team on hold at no cost.':'Out of service',info,y+size*.755,port?15:16,teal,'left',span);
+ const board=stack.at(-1)?.[0]==='services'?back:go('services');
+ const show=()=>{
+  enterLayer(layerName);serviceFocus={i,o,layerName};
+  let r=max(2,radius),x=wx(i),y=wy(i);
+  if(typeof frameSites==='function')frameSites(x-32*r,x+32*r,y-16*r,y+16*r,.67);
+  else{center(i);cam.z=min(.67,(W-105)/(64*(r+1)),(H-214)/(32*(r+1)))}
+ };
+ let opts=service?[opt('Coverage map',show,false,'mint','coverage'),opt('Find building',()=>{choose('hand');snapTo(i)},false,'','locate')]:
+ [opt('Map views',go('layers'),false,'','go'),opt('Center here',()=>snapTo(i),false,'','alt1')];
+ if(area?.lots.length)opts.push(opt('District',go('localWard',area.id),false,'',service?'district':'alt2'));
+ if(service&&(!b.wing||!ready))opts.push(opt('All facilities',board,false,'','facilities'));
+ if(!service&&!ready)opts.push(opt('Coverage map',show,false,'mint','coverage'));
+ opts.push(opt('Clear tile',()=>{choose('hand');offer(plan('bull',X(i),Y(i)))},false,'red',service?'clearSite':area?.lots.length?'alt3':'alt2'));
+ const gap=8,rowY=y+size+gap,rowH=port?78:70;
+ function option(n,title,note,id,label,act,off=false,color=''){
+  let p=rowY+(gap+rowH)*n,button=port?127:178,left=w-button-31;
+  panel(x,p,w,rowH,'#fffdf7','#9dbdad',9,1.5);
+  text(title,x+11,p+rowH*.31,port?16:18,ink,'left',left);
+  text(note,x+11,p+rowH*.695,port?14:16,teal,'left',left,false);
+  btn(id,x+w-button-9,p+(rowH-45)/2,button,45,label,act,color,off)
+ }
+ const scope=(n,a,b)=>n>0?'+'+fmt(n)+' '+a:n<0?fmt(-n)+' '+b:'No change today';
+ let note='Stop a team anytime to end its monthly fee.';
+ if(!ready){
+  option(0,connected?'Service budget':'Connect a road',connected?'Restore department funding.':'A street can meet any edge.',service?'expand':'repair',connected?'Funding':'Draw road',connected?go('funds'):()=>{choose('road');center(i)},false,'gold');
+  option(1,t.name,team?'Paused until service returns.':'Service must be open first.','team',team?'Stop team':'Unavailable',()=>staffSite(o),!team);
+  note='Coverage resumes once the site reopens.'
+ }else{
+  let delta,range;
+  if(service){
+   if(b.wing)option(0,service.wing,'Open  ·  Twice the original capacity','expand','All facilities',board);
+   else{
+    let price=M.sandbox?0:service.price,q=serviceForecast(b),lacks=price>M.funds&&price>0;
+    let benefit=lacks?'Save '+money(price-M.funds)+' more':scope(q.newPlaces,'served','fewer served');
+    option(0,service.wing,benefit+'  ·  '+q.next.radius+' tiles','expand',price?'Add '+money(price):'Add free',()=>serviceUpgrade(b),lacks,'gold')
+   }
+   let alt=serviceForecast(b,true);delta=scope(alt.newPlaces,'served','fewer served');range=alt.next.radius;
+   note=b.wing?'Teams are optional. Your wing stays open.':'Wings double capacity. No extra upkeep.'
+  }else{
+   option(0,k==='fire'?'Fire coverage':'Police coverage',k==='fire'?'Free dispatch in range':'Less crime within reach','coverage','See map',show,false,'mint');
+   delta=scope(b.unique,'lots protected','lots lose cover');range=b.next;
+  }
+  option(1,t.name+(team?'  ·  Active':''),delta+'  ·  '+range+' tiles','team',(team?'Stop ':'Add ')+money(bill)+'/mo',()=>staffSite(o),false,team?'':'mint');
+  if(team)note='Stop to save '+money(bill)+'/mo. Restart anytime.'
+ }
+ let ty=rowY+2*(rowH+gap)+10;
+ if(port)wrap(note,x+2,ty,w-4,15,mute,2);
+ else text(note,x+2,ty,16,mute,'left',w-4,false);
  if(port)choices(opts,x,y,w,h);else{
-  let n=opts.length,d=(w+7)/n;
+  let d=(w+7)/opts.length;
   opts.forEach((v,j)=>btn(v.key,x+j*d,y+h-47,d-7,45,v.label,v.fn,v.tone,v.off))
+ }
+}
+
+
+// Show only the selected site's reach. Clips the catchment to the map.
+// Color underneath remains the citywide measure on the chosen layer.
+let serviceFocus=null;
+function serviceOutline(){
+ if(!serviceFocus)return;
+ let {i,o,layerName}=serviceFocus;
+ if(layer!==layerName||!M||M.blds[M.bld[i]]!==o){serviceFocus=null;return}
+ if(screen!=='play')return;
+ let radius=F.id[i]?(F.facilities?.get(i)?.radius??patrolRadius(M,o.type,o.team===1)):0;
+ let [x,y]=project(i),z=cam.z,rx=(radius+.5)*32*z,ry=(radius+.5)*16*z;
+ let [a,b]=project(0),u=32*N*z,v=u/2;
+ c.save();c.beginPath();c.moveTo(a,b-16*z);c.lineTo(a+u,b+v-16*z);c.lineTo(a,b+2*v-16*z);c.lineTo(a-u,b+v-16*z);c.closePath();c.clip();
+ if(radius){
+  c.beginPath();c.rect(0,0,W,H);c.rect(x-rx,y-ry,rx*2,ry*2);c.fillStyle='#0c294557';c.fill('evenodd');
+  c.strokeStyle=navy;c.lineWidth=4;c.strokeRect(x-rx,y-ry,2*rx,2*ry);
+  c.strokeStyle=gold;c.lineWidth=2;c.strokeRect(x-rx,y-ry,2*rx,2*ry);
+ }
+ c.restore();
+ dot(x,y,6,gold,navy,2);
+ let name=B[o.type].name+'  ·  '+(radius?radius+' tiles':'Closed');
+ let len=min(180,23+name.length*7),tx=limit(x,len/2+8,W-len/2-8),ty=y-ry-16;
+ if(x>=0&&x<W&&ty>0&&ty<H){
+  panel(tx-len/2,ty-12,len,24,navy,gold,9,1.4);
+  text(name,tx,ty,13,paper,'center',len-10)
  }
 }
 
@@ -5288,13 +5420,15 @@ function nextStage(i){
  if(l>=(M.dens[i]||3))return 'cap';
  if(l&&[0,M.taxR,M.taxC,M.taxI][z]>=15)return 'tax';
  if(l===2&&M.pop<1100)return 'town';
- if(l===2&&f.access[i]<22)return 'access';
+ // Small homes and shops can open on a new street. Expanding them
+ // needs workers and employers who can actually reach one another.
+ if(l&&f.access[i]<22&&(l===2||!M.sandbox))return 'access';
  if(l===2&&f.trip[i]>75)return 'traffic';
  if(l>0&&f.site[z][i]<(l===1?36:61))return 'appeal';
  let net=f.nets[f.id[i]];
  if(useAt(z,l+1)-useAt(z,l)+net.used>net.p)return 'power';
  if(waterAt(z,l+1)-waterAt(z,l)+net.drank>net.w)return 'water';
- if(l&&f.demand[z]<=0)return 'demand';
+ if((l||!M.sandbox)&&f.demand[z]<=0)return 'demand';
  return 'ready'
 }
 function shippingPath(i){
@@ -5330,10 +5464,11 @@ function networks(cells,links){
  return components
 }
 const count=k=>F.counts[k]||0,peers=()=>S.slots.slice(0,4).reduce((s,o,i)=>s+(active===i||o?.sandbox||o?.broken?0:o?.pop||0),0);
+const admission={stadium:125,pagoda:140,fair:400};
 const busRadius=()=>M.scn?.id==='jam'?13:M.ord.pass?10:7;
 function analyze(){
  const m=M,n=N*N,a=()=>new Int32Array(n),b=()=>new Uint8Array(n);
- let f=F={id:a(),line:a(),roadAt:new Int32Array(n).fill(-1),value:a(),poll:a(),crime:a(),flow:a(),busy:b(),link:b(),educ:b(),care:b(),safe:b(),fire:b(),transit:b(),green:b(),counted:b(),demand:[0,0,0,0],nets:null,rail:null,pow:0,wat:0,use:0,water:0,counts:{},lots:[],open:[],tall:0,prime:0,st:0,z:[0,0,0,0],jobs:0,peak:0,road:[],rails:[],trouble:[],jams:[],risk:0,avg:0,served:0,delays:0,crimeAvg:0,buses:0,trees:0,schools:0,commute:0,visitors:0};
+ let f=F={id:a(),line:a(),roadAt:new Int32Array(n).fill(-1),value:a(),poll:a(),crime:a(),flow:a(),busy:b(),link:b(),educ:b(),care:b(),safe:b(),fire:b(),transit:b(),green:b(),counted:b(),demand:[0,0,0,0],nets:null,rail:null,pow:0,wat:0,use:0,water:0,counts:{},lots:[],open:[],tall:0,prime:0,st:0,z:[0,0,0,0],jobs:0,peak:0,road:[],rails:[],trouble:[],jams:[],risk:0,avg:0,served:0,delays:0,crimeAvg:0,buses:0,trees:0,schools:0,commute:0,venues:0,tickets:0};
  f.nets=networks(m.road,f.id);f.rail=networks(m.rail,f.line);
  for(let i=0;i<n;i++){
   if(m.rail[i])f.rails.push(i);
@@ -5350,6 +5485,7 @@ function analyze(){
   let j=-1,l=-1;for(let i of tiles)for(let p of around(i)){if(m.road[p])j=p;if(m.rail[p])l=p}
   let net=f.nets[f.id[j]],line=f.rail[f.line[l]];
   for(let i of tiles){f.id[i]=f.id[j]||0;f.roadAt[i]=j;f.line[i]=f.line[l]||0}
+  if(admission[k]&&(net||m.scn||m.sandbox)){f.venues++;f.tickets+=admission[k]}
   if(!net){f.trouble.push([tiles[0],'Connect '+t.name+' to a road','road']);continue}
   if(t.pow){net.p+=t.pow;f.pow+=t.pow}
   if(t.wat){net.w+=t.wat;f.wat+=t.wat}
@@ -5363,6 +5499,7 @@ function analyze(){
   if(k==='power')reach(i,6,(j,d)=>f.poll[j]+=(7-d)*6);
   if(cov){
    let r=round(({school:9,clinic:6,academy:16,hospital:14,library:13}[k]||11)*(m.fund[cov]??100)*.01);
+   if(!m.scn&&o.team===1&&(k==='fire'||k==='police'))r=patrolRadius(m,k,true);
    if(r>0)reach(i,r,j=>{f[{police:'safe',fire:'fire',edu:'educ',health:'care'}[cov]][j]=1})
   }
   if(k==='bus'||(k==='station'&&f.rail[f.line[i]]?.stations>=2)){
@@ -5422,7 +5559,9 @@ function analyze(){
   else f.open.push(i)
  }
  f.cover=round(100*safe/max(1,occupied));f.commute=round(speed/max(1,occupied));f.avg=round(area/max(1,occupied));f.air=round(dirty/max(1,occupied));f.crimeAvg=round(f.crimeAvg/max(1,occupied));
- let promo=m.festival?.id,boost=peers()>0?8:0,visits=(count('stadium')+count('pagoda')+count('fair'))*10+boost+(m.ord.tourism?14:0);
+ // A visitor attraction needs a street and a town to visit.
+ if(!pop&&!m.scn&&!m.sandbox)f.tickets=f.venues=0;
+ let promo=m.festival?.id,boost=peers()>0?8:0,visits=f.venues*10+boost+(m.ord.tourism?14:0);
  f.demand=[0,limit(round(57+(f.jobs-.52*pop)/max(5,pop*.013)-(m.taxR-9)*8+boost+(m.ord.study?8:0)+(promo===0?32:0)),0,100),limit(round(60+(.46*pop-c)/max(6,pop*.01)-(m.taxC-9)*7+visits+(promo===1?25:0)+count('academy')*9),0,100),limit(round(55+(.28*pop-d)/max(6,pop*.01)-(m.taxI-9)*7-(m.ord.clean?14:0)),0,100)];
  if(!m.scn){
   if(f.front)scoreMarkets(m,f);
@@ -5446,12 +5585,25 @@ function analyze(){
   if(served>works)f.demand[3]=min(100,f.demand[3]+round(6*(served-works)/max(1,pop)));
   f.demand[1]=limit(f.demand[1]-round(f.rent*f.capital*.18+max(0,f.commute-22)*.6),0,100)
  }
- moneyFlow();if(typeof applyBayExchange==='function')applyBayExchange(m,f);mapCache=null
+ moneyFlow();if(typeof applyBayExchange==='function')applyBayExchange(m,f);
+ if(!m.scn){
+  // Include workers arriving by ferry. Residents leaving for work don't
+  // staff a local business. A new town still has room for its first street.
+  const filled=min(f.jobs,f.modes.total+(f.harbor?.incoming||0));
+  f.openJobs=f.jobs-filled;
+  f.staffing=f.jobs?round(filled*100/f.jobs):0;
+  // Unmatched residents can also take a job on their side of a river.
+  const pool=filled+f.unmatched,share=pool/max(1,f.jobs);
+  const demandScale=max(limit((share-.18)/.5,0,1),limit((240-f.jobs)/100,0,1));
+  f.hiringSlow=!m.sandbox&&demandScale<1;
+  if(f.hiringSlow)for(let z=2;z<=3;z++)f.demand[z]=round(f.demand[z]*demandScale)
+ }
+ mapCache=null
 }
 function serviceBill(b){return round(b.up*(b.cat?M.fund[b.cat]/100:1))}
 function moneyFlow(){
  let m=M,f=F,up=0,delta=0,fees=0,ap=0,loans=0;
- for(let o of m.blds)if(o){let b=B[o.type];up+=serviceBill(b);ap+=b.ap||0;if(b.inc)fees+=b.inc(m)}
+ for(let o of m.blds)if(o){let b=B[o.type];up+=serviceBill(b)+(o.team===1?teamFee(m,o,f):0);ap+=b.ap||0;if(b.inc&&(m.scn||m.sandbox||m.pop&&f.id[o.tiles[0]]))fees+=b.inc(m)}
  for(let o of ORDS)if(m.ord[o.id]){let v=o.c(m);if(v<0&&!m.scn)fees-=v;else delta+=v;ap+=o.ap||0}
  for(let l of m.loans)loans+=l.pay;
  let trade=!m.scn&&!m.sandbox&&peers()>0?(m.deal.power?min(peers()*.06,max(0,f.pow-f.use)*.12):0)+(m.deal.water?min(peers()*.04,max(0,f.wat-f.water)*.02):0):0;
@@ -5459,7 +5611,7 @@ function moneyFlow(){
   f.exchange=bayExchange(m,f);fees+=f.exchange.income;
  }
  fees+=f.bayIncome||0;
- let visitor=min(1400,(count('stadium')*125+count('pagoda')*140+count('fair')*400)*(m.ord.tourism?1.5:1));
+ let visitor=min(1400,f.tickets*(m.ord.tourism?1.5:1));
  let [,people,shops,work]=f.output||[0,m.pop,m.jobsC,m.jobsI];
  // Local spending gives a new town a cushion; short trips and visitor souvenirs add lasting value.
  f.streetIncome=0;f.tourIncome=0;
@@ -5719,6 +5871,7 @@ function affordable(p){return M.sandbox||p.cost===0||p.cost<=M.funds}
 function apply(p,silent=false){
  if(p?.terrain)return landscapeApply(p,silent);
  if(!p||p.error||!affordable(p)){if(!silent){flash(p?.error||'Not enough cash. Try a smaller plan.');sound('error')}return false}
+ if(p.wonderChoice)M.wonder=p.wonderChoice;
  let before=[],buildings=new Map(),newIds=[],seen=new Set();
  let fields=['road','rail','tree','rub','zone','lvl','age','dens','bld'];
  let slot=0;
@@ -5924,6 +6077,7 @@ function streetExtension(id,skip){
 
 
 function buildPreviewTitle(p,name){
+ if(p.utility)return p.utility.label;
  if(p.kind==='renew')return 'Allow high rises';
  if(p.kind==='infill')return 'Fill the gaps';
  if(p.kind==='exportRoad')return 'Freight road';
@@ -5937,6 +6091,8 @@ function buildVerb(p){
  return p.kind==='bull'?'Clear':p.changed?'Rezone':p.resized?'Update':p.wider&&p.wider===p.out.length?'Upgrade':'Build'
 }
 function buildPreviewNote(p,extra){
+ if(p.utility)return p.utility.note;
+ if(p.wonderChoice)return 'Build to make this your permanent city wonder.';
  if(p.terrain)return p.note;
  if(p.railNote)return p.railNote;
  if(p.kind==='renew')return p.out.length+' lots  ·  No demolition  ·  No one moves out';
@@ -6016,17 +6172,17 @@ function chooseSite(p,previous=[]){
  center(p.mid);cam.z=port?.72:limit(cam.z,.5,1.13);
  if(p.kind==='renew'||p.kind==='infill'||p.kind==='seed'||p.kind==='mixed'||p.kind==='commuter'){
   let x=p.out.map(o=>wx(o.i)),y=p.out.map(o=>wy(o.i)),l=min(...x),r=max(...x),t=min(...y),b=max(...y);
-  cam.z=limit(min((W-132)/max(1,r-l),(H-(port?315:237))/max(1,b-t)),.38,port?.86:1.16);
-  cam.x=(l+r)/2+19/cam.z;cam.y=(t+b)/2-10/cam.z;bound()
+  frameSites(l,r,t,b,port?.86:1.16,5)
  }
  sound('page')
 }
 function nextSite(p){
+ if(p.utility)return nextUtilitySite(p);
  if(p.railStudy)return railNextSite(p);
- let q=autoPlan(p.kind,new Set(p.next));
+ let q=p.wonderChoice?planWonder(p.kind,new Set(p.next)):autoPlan(p.kind,new Set(p.next));
  if(!q.error)return chooseSite(q,p.next);
  if(p.next.length>1){
-  let first=autoPlan(p.kind);
+  let first=p.wonderChoice?planWonder(p.kind):autoPlan(p.kind);
   if(!first.error){chooseSite(first);flash('Back to the first site');return}
  }
  p.next=null;flash('Only one clear site found.')
@@ -6150,7 +6306,7 @@ function check(){
  if(m.sandbox)return;
  if(m.chapter<tasks.length){
   let [s,,,reward,ok]=tasks[m.chapter];
-  if(ok(m)){m.chapter++;m.funds+=reward;news(s+'  ·  '+plus(reward));sound('unlock');flash('Goal met  ·  '+plus(reward),3)}
+  if(ok(m)){m.chapter++;m.funds+=reward;news(s+'  ·  '+plus(reward));sound('unlock');flash(m.chapter===1?'Welcome, '+fmt(m.pop)+' neighbors!  ·  '+plus(reward):'Goal met  ·  '+plus(reward),3)}
  }
  if(m.request){
   let v=m.request,[n,,k,,r]=jobs[v.id];
@@ -6170,12 +6326,15 @@ function objective(){
  }
  if(M.sandbox)return ['Sandbox','Unlimited building  ·  Plans',go('plans')];
  let n=M.chapter,e=tasks[n];
- if(F.trouble.length)return ['Check '+F.trouble.length+' lots',F.trouble[0][1],go('issues')];
- if(F.pow&&F.use>=.91*F.pow||F.wat&&F.water>=.91*F.wat)return ['Expand utilities','Supply near capacity',go('issues')];
+ let supply=utilityNeed();if(supply)return utilityObjective(supply);
+ if(n===0&&F.z[1]&&(F.z[2]||F.z[3])){
+  if(M.pop&&M.pop<40)return ['Welcome 40 people',fmt(M.pop)+' so far  ·  Add homes',go('goal')];
+  return ['Moving day',M.speed?'New arrivals this month':'Start the clock to grow',go('goal')]
+ }
  if(!e&&mPinned())return [mPinned()[1],charterHint(mPinned()[0]),go('rCharter',charters.indexOf(mPinned()))];
  if(!e&&charters.every(([id])=>M.honors[id]))return ['Capital of the bay','All four charters  ·  City story',go('outlook')];
  if(!e)return ['Capital charters',fmt(M.pop)+' people  ·  '+M.appr+'% approval',go('charters')];
- let hint=n===0?F.lots.length?!F.z[1]?'Add homes by a road':!F.z[2]&&!F.z[3]?'Add shops or industry':!M.speed?'Press Run to grow':'Wait for neighbors to move in':'Preview the street plan':n===1||n===4||n===6||n===8||n===10?fmt(M.pop)+' people   ·   '+plus(e[3]):'Next goal  ·  '+plus(e[3]);
+ let hint=n===0?F.lots.length?!F.z[1]?'Add homes by a road':'Add shops or industry':'Preview the street plan':n===1||n===4||n===6||n===8||n===10?fmt(M.pop)+' people   ·   '+plus(e[3]):'Next goal  ·  '+plus(e[3]);
  return [e[0],hint,()=>n===0&&!F.lots.length?suggest('seed'):open('goal')]
 }
 function guide(){
@@ -6184,7 +6343,7 @@ function guide(){
  if(n===5&&count('fire'))id='police';
  if(n===7)return suggest('commuter');
  if(n===0&&F.lots.length)id='mixed';
- if(id==='landmarks')return open('palette','Landmarks');
+ if(id==='landmarks')return open('goal','landmarks');
  if(id==='festivals'||id==='wonder')return open(id);
  suggest(id)
 }
@@ -6196,6 +6355,8 @@ function party(j){
 }
 function taskPage(){
  if(screen==='goal'){
+  if(data==='landmarks')return goalLandmarks();
+  if(!M.chapter&&F.lots.length)return firstNeighbors();
   let [s,d,k,r]=tasks[M.chapter],kind=plans.find(p=>p[0]===k)?.[3]||({festivals:'nightMarket',landmarks:'atelier',wonder:'skydojo'})[k]||k;
   if(k==='mixed'||k==='gardenRow')return growthCard(s,r);
   return card('City goals','Goal '+(M.chapter+1)+' of '+tasks.length+'   ·   '+plus(r),kind,s+'. '+d,k==='mixed'?'Preview a new block or fill gaps along your streets.':'Build your own way or preview a plan.',[opt(k==='festivals'||k==='landmarks'||k==='wonder'?'Show me':'Preview plan',guide),...(k==='station'?[opt('Train lines',go('railPlan')),opt('Draw rails',()=>choose('rail'))]:[]),opt('City plans',go('plans')),...(k==='mixed'?[opt('Fill gaps',()=>fillGaps(-1))]:[])])
@@ -6207,12 +6368,168 @@ function taskPage(){
  }
  if(screen==='wonder'){
   let k=M.wonder;
-  if(k)return card('City wonder',M.name,k,B[k].name+'  ·  '+helpText[k],count(k)?'Already standing':money(B[k].cost),[opt('Place',()=>choose(k),!!count(k)),opt('Back',back)]);
+  if(k)return card('City wonder',M.name,k,B[k].name+'  ·  '+helpText[k],count(k)?'Already standing':money(B[k].cost),[opt('Find a site',()=>suggest(k),!!count(k)),opt('Place by hand',()=>choose(k),!!count(k)),opt('Back',back)]);
   return list('Choose a wonder',M.peak>=30000||M.sandbox?'One permanent choice per city':'Unlock at 30,000 residents',['skydojo','arena'].map(k=>row(k,B[k].name,helpText[k],go('confirmWonder',k),M.peak<30000&&!M.sandbox)))
  }
- if(screen==='confirmWonder')return card(B[data].name,'One wonder for '+M.name,data,helpText[data],'This choice is permanent. Construction costs '+money(B[data].cost)+'.',[opt('Choose',()=>{M.wonder=data;save();choose(data)}),opt('Cancel',back)])
+ if(screen==='confirmWonder')return card(B[data].name,'One wonder for '+M.name,data,helpText[data],'Construction costs '+money(B[data].cost)+'. Preview a site for free. Building it makes your choice permanent.',[opt('Preview site',()=>previewWonder(data)),opt('Cancel',back)])
 }
 
+
+// Match the suggested utility to a specific road network. A surplus on a
+// different island cannot put the lights on here.
+const utilityPlans=new WeakMap();
+function utilityNeed(){
+ if(!F||M.scn||M.sandbox||screen==='issues'&&data==='all')return;
+ if(utilityPlans.has(F))return utilityPlans.get(F);
+ let first=F.trouble[0],need;
+ if(first){
+  let [i,,kind]=first;
+  need={i,kind,id:F.id[i],urgent:true}
+ }else{
+  let limit=.91;
+  for(let id=1;id<F.nets.length;id++){
+   let n=F.nets[id];
+   for(let kind of ['wind','wtower']){
+    let used=kind==='wind'?n.used:n.drank,total=kind==='wind'?n.p:n.w;
+    if(!total||used<limit*total)continue;
+    need={i:n.group[floor(n.group.length/2)],kind,id};
+    limit=used/total
+   }
+  }
+ }
+ if(need){
+  let g=F.nets[need.id],power=need.kind==='wind';
+  need.name=power?'Power':need.kind==='road'?'Road':'Water';
+  if(g){
+   need.used=power?g.used:g.drank;need.total=power?g.p:g.w;
+   need.left=max(0,need.total-need.used)
+  }
+ }
+ utilityPlans.set(F,need);return need
+}
+function utilityObjective(u){
+ let scope=u.urgent?u.kind==='road'?'Connect to a street':u.name+' needed here':u.name+' running low';
+ let hint=u.kind==='road'?'Find a route':u.urgent?'Preview a fix':'Only '+fmt(u.left)+' left  ·  Add supply';
+ return [scope,hint,go('issues')]
+}
+// Build a short approach only if the network has no free frontage.
+// A batch consists of neighboring utility tiles and its connecting road.
+// The normal quote, preview, confirmation and undo treat it as one project.
+function utilityPlan(need,kind,num,skip=[]){
+ const n=F.nets[need.id],water=kind==='wtower',size=B[kind].n,prior=new Set(skip);
+ if(!n||lock(kind))return;
+ let dist=i=>abs(X(i)-X(need.i))+abs(Y(i)-Y(need.i));
+ let q=n.group.slice().sort((a,b)=>dist(a)-dist(b));
+ let seen=new Uint8Array(N*N),from=new Int32Array(N*N).fill(-1);
+ for(let i of q)seen[i]=1;
+ let free=i=>i>=0&&empty(i)&&land(i)&&!F.bayTiles?.[i];
+ for(let r of q){
+  let x=X(r),y=Y(r);
+  for(let [dx,dy,sx,sy] of [[0,1,1,0],[0,-size,1,0],[1,0,0,1],[-size,0,0,1]]){
+   let a=x+dx,b=y+dy,first=I(a,b);
+   if(!free(first)||prior.has(first))continue;
+   let raw=[],ok=true;
+   for(let j=0;j<num;j++){
+    let l=a+j*sx,t=b+j*sy;
+    if(!at(l,t,size).every(free)){ok=false;break}
+    raw.push({k:kind,i:I(l,t)})
+   }
+   if(!ok)continue;
+   for(let j=r;from[j]>=0;j=from[j])raw.push({k:'road',i:j});
+   for(let j=1;j<num;j++){
+    let i=I(x+j*sx,y+j*sy);
+    if(i<0||(!free(i)&&!M.road[i])){ok=false;break}
+    if(!M.road[i]&&!raw.some(v=>v.i===i))raw.push({k:'road',i})
+   }
+   if(!ok)continue;
+   let p=quote(raw,kind,true);if(p.error)continue;
+   let added=num*(water?B[kind].wat:B[kind].pow),up=round(serviceBill(B[kind])*num+(raw.length-num)*.39);
+   p.mid=first;
+   p.utility={kind,num,label:num===1?B[kind].name:num+' '+B[kind].name.toLowerCase()+'s',
+    note:'+'+fmt(added)+' '+need.name.toLowerCase()+'  ·  '+money(up)+'/mo'+(raw.length>num?'  ·  Includes road':'')};
+   return p
+  }
+  if(seen[r]<13)for(let i of around(r))if(free(i)&&!seen[i]){
+   seen[i]=seen[r]+1;from[i]=r;q.push(i)
+  }
+ }
+}
+function nextUtilitySite(p){
+ let need=utilityNeed();if(!need)return;
+ let {kind,num}=p.utility;
+ let q=utilityPlan(need,kind,num,p.next);
+ if(q)return chooseSite(q,p.next);
+ if(p.next.length>1){
+  q=utilityPlan(need,kind,num);if(q){chooseSite(q);flash('Back to the first site');return}
+ }
+ p.next=null;flash('Only one site fits this plan.')
+}
+function utilityServices(){
+ let u=utilityNeed(),k=u.kind;
+ const more=row('cityhall','All services','Utilities, care, jobs and travel',go('issues','all'),false,'allServices');
+ if(k==='road')return list('Road access',F.trouble[0][1],[
+  row('road','Draw a connection','Start a street by the marked site.',()=>{choose('road');snapTo(u.i)}),
+  row('hand','Locate issue','Zoom in on the site',()=>snapTo(u.i)),more
+ ]);
+ let water=k==='wtower',title=u.name+(u.urgent?' needed':' running low');
+ // Cache the alternatives while this month's simulation is paused.
+ if(!u.options){
+  let batch=water?3:4;
+  let raw=[[k,1]];
+  if(u.total||u.used){
+   raw.push([k,batch]);
+   if(!water&&!lock('sun'))raw.push(['sun',1])
+  }
+  u.options=raw.map(([kind,num])=>utilityPlan(u,kind,num)).filter(Boolean)
+ }
+ let sorted=u.options.slice();
+ if(M.pop>=2500&&M.balance>=130&&sorted.length>1){
+  let best=sorted.find(p=>p.utility.num>1&&M.funds-p.cost>=8000);
+  if(best)sorted=[best,...sorted.filter(p=>p!==best)]
+ }
+ let rows=sorted.map(p=>row(p.kind,p.utility.label+'  ·  '+money(p.cost),p.utility.note,()=>chooseSite(p),!affordable(p)));
+ if(!sorted.length)rows.push(row('road','Extend the street','Open up a site for a '+B[k].name.toLowerCase(),()=>{choose('road');snapTo(u.i)}));
+ if(sorted.length&&!sorted.some(affordable))rows.push(row('cityhall','Budget','Raise funds or borrow for construction.',go('budget')));
+ let subtitle='This network   ·   '+fmt(u.used)+' used of '+fmt(u.total);
+ rows.push(row('hand','See this network',u.urgent?'Find the lot that needs help.':'Check the supply map.',()=>{enterLayer(water?'water':'power');snapTo(u.i)}),more);
+ return list(title,subtitle,rows)
+}
+function firstNeighbors(){
+ let ready=F.z[1]&&(F.z[2]||F.z[3]);
+ if(!ready||M.pop&&M.pop<40){
+  let homes=!F.z[1]||!!(F.z[2]||F.z[3]),what=homes?'gardenRow':'market';
+  return card(homes?'Add homes':'Bring in jobs','First block   ·   Reward +$500',homes?'R':'C',
+   homes?'The shops and workshops are looking for people to hire. Add homes on their road.':'Families need nearby jobs. Add a shopping street or draw your own shops and workshops.',
+   'Connect at least 40 people and a workplace.',[opt('Preview '+(homes?'homes':'shops'),()=>suggest(what)),opt('Draw my own',()=>choose(homes?'R':'C'))])
+ }
+ let paused=!M.speed;
+ return card('Moving day',M.name,'R2','The first street is ready. Look for little lights as families move in and shops open.',
+  paused?'Time is paused. Run the city to welcome your neighbors.':'New arrivals come at the start of the next month.',
+  [opt(paused?'Run at 1×':'Watch arrivals',()=>{choose('hand');if(paused)velocity(1)}),opt('City plans',go('plans'))])
+}
+function goalLandmarks(){
+ return list('City landmark','Choose any one   ·   Reward +$12,000',Object.keys(BIG_WORKS).map(k=>{
+  let b=B[k],l=lock(k);
+  return row(k,b.name+'  ·  '+money(b.cost),l?'At '+l:b.short+'  ·  '+money(b.up)+'/mo upkeep',go('detail',k),false,k)
+ }))
+}
+
+// A preview can be moved or cancelled without locking in a one-per-city award.
+function planWonder(k,skip=new Set()){
+ if(!B[k]?.won||M.wonder&&M.wonder!==k||M.peak<30000&&!M.sandbox)return {error:'Choose an available city wonder.'};
+ let old=M.wonder;
+ try{
+  M.wonder=k;
+  let p=autoPlan(k,skip);
+  if(!p.error)p.wonderChoice=k;
+  return p
+ }finally{M.wonder=old}
+}
+function previewWonder(k){
+ let p=planWonder(k);
+ if(p.error)return flash(p.error);
+ chooseSite(p)
+}
 
 /* Living streets. Movers belong to their current isometric tile for depth sorting. */
 let fleet=null;
@@ -6751,20 +7068,353 @@ function scenarioTick(){
  sound(won?'unlock':'error');root('result');save()
 }
 
+// Frame the projected diamond inside the playable rectangle, including controls and tall roofs.
+let beforeFit=null;
+const locationOfView=()=>({x:cam.x,y:cam.y,z:cam.z});
+function cityWindow(){
+ let top=port?225:135,bottom=H-(port?139:145),left=port?13:23,right=W-(port?61:72);
+ return {x:(left+right)/2,y:(top+bottom)/2,w:right-left,h:bottom-top}
+}
+function cityScale(){
+ let {w,h}=cityWindow();
+ return min(.195,w/(64*N+48),h/(32*N+179))
+}
+const fullMap=()=>!!N&&cam.z<=cityScale()+.000001;
+const distantTap=()=>cam.z<.20;
+function wholeCity(){
+ let a=cityWindow(),z=cityScale();
+ cam.x=(W/2-a.x)/z;cam.y=16*(N-1)-74+(H/2-a.y)/z;cam.z=z;
+ point=tip=selection=null
+}
+function toggleCity(){
+ if(fullMap()){
+  if(beforeFit&&beforeFit.z>cityScale()+.00001){Object.assign(cam,beforeFit);beforeFit=null}
+  else{cam.z=port?.72:1;center(M.entry)}
+  point=tip=selection=null
+ }else{beforeFit=locationOfView();wholeCity()}
+}
+function loadCamera(v){
+ const valid=o=>o&&[o.x,o.y,o.z].every(Number.isFinite)&&o.z>0&&o.z<=2.45&&abs(o.x)<10000&&abs(o.y)<10000;
+ beforeFit=valid(v?.prior)?{x:v.prior.x,y:v.prior.y,z:v.prior.z}:null;
+ if(!valid(v)){cam.z=port?.72:1;center(M.entry);return}
+ cam.x=v.x;cam.y=v.y;cam.z=v.z;
+ if(v.whole||fullMap())wholeCity()
+}
+function cameraForSave(){
+ return fullMap()?{...locationOfView(),whole:true,prior:beforeFit}:locationOfView()
+}
+function resizeCity(){
+ const fitted=M&&fullMap();fit();if(M&&(fitted||fullMap()))wholeCity()
+}
+function dive(i){
+ if(i<0)return;
+ cam.z=port?.8:1;center(i);tip=point=null;selection={i,t:clock}
+}
+function zoom(f,x=W/2,y=H/2){
+ if(!N||!Number.isFinite(f)||f<=0||f===1)return;
+ let z=cam.z,low=cityScale();
+ if(f>1&&fullMap()&&x===W/2&&y===H/2){cam.x=0;cam.y=16*(N-1)-48}
+ if(f<1&&z>=.2&&z*f<.2)beforeFit=locationOfView();
+ let next=limit(z*f,low,2.45);
+ if(next<=low+.000001){wholeCity();return}
+ cam.z=next;cam.x+=(x-W/2)*(1/z-1/next);cam.y+=(y-H/2)*(1/z-1/next);
+ // Ease the island into the center in the last portion of a zoom gesture.
+ if(f<1&&next<low*1.65){
+  let a=cityWindow(),p=(next/low-1)/.65;
+  cam.x=cam.x*p+(1-p)*(W/2-a.x)/next;
+  cam.y=cam.y*p+(1-p)*(16*(N-1)-74+(H/2-a.y)/next)
+ }
+ bound();tip=point=null
+}
+function frameSites(left,right,top,bottom,ceiling,margin=0){
+ let l=port?16:24,r=port?65:76;
+ let y=preview?(port?120:75):(port?184:136),foot=H-(preview?(port?119:87):(port?135:146));
+ if(M.incident)y=port?183:135;
+ let w=W-l-r-2*margin,h=foot-y-2*margin;
+ let z=min(ceiling,w/max(1,right-left+80),h/max(1,bottom-top+105));
+ if(z<=cityScale()){wholeCity();return}
+ cam.z=z;cam.x=(left+right)/2+(r-l)*.5/z;cam.y=(top+bottom-48)/2+(H-y-foot)*.5/z;
+ point=tip=null
+}
+function builtArea(){
+ let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+ function add(i){let x=wx(i),y=wy(i);l=min(l,x);r=max(r,x);t=min(t,y);b=max(b,y)}
+ for(let i of F.lots)add(i);
+ for(let o of M.blds)if(o)for(let i of o.tiles)add(i);
+ if(!isFinite(l)){cam.z=port?.72:1;center(M.entry);return}
+ frameSites(l-65,r+65,t-40,b+40,port?.86:1.12,7)
+}
+function townFromMap(){root('play');preview=tip=null;tool='hand';layer='';followingStreet=null;builtArea()}
+
+
+// High-altitude diorama. The horizon and roofs stay registered to the same world
+// coordinates as Look, the street tools and the full-size isometric art.
+const distantWorld=(()=>{
+ const groundColors=[
+  ['#71ae5a','#80bb60','#88bf66','#92c76d','#a3ce74','#c5e183'],
+  ['#629f4a','#70b051','#79b75c','#85bf60','#94c56a','#bce171'],
+  ['#ab9b4f','#c0ae5b','#c8b864','#d3c26a','#dcca76','#f9e392'],
+  ['#aacac7','#bcd6d2','#c4ddd7','#d0e5e0','#dceee9','#fff6df']
+ ];
+ const gravel=['#667670','#7c897e','#8b9281','#a2a68b','#b7bb9c','#e1daac'];
+ const debris=['#6e5243','#a46947','#655651','#9b8273','#b9a092','#c2ab86'];
+ const lagoon=['#259bac','#2ea6b5','#34acb9','#39b0bc','#41b9c4','#6bc9cb'];
+ const sand=['#cc9867','#e5b678','#f1c78b','#ffda9e','#ffe0a6','#fff0bf'];
+ // A diamond spans eight pixel rows. Pixel centres on one edge belong
+ // exclusively to the next tile, leaving no seams under fractional zoom.
+ const rows=[],dy=4,dx=8,pixel=new Uint32Array(1),channels=new Uint8Array(pixel.buffer);
+ const colors=new Map();
+ function rgba(s){
+  let c=colors.get(s);if(c!==undefined)return c;
+  let n=parseInt(s.slice(1),16);
+  channels.set([n>>16,n>>8&255,n&255,255]);
+  c=pixel[0];colors.set(s,c);return c
+ }
+ for(let y=-dy;y<dy;y++){
+  let w=dx-abs(y*2+1),row=[];
+  for(let x=-w;x<w;x++){
+   let a=x+2*y+1.5,b=-x+2*y+.5;
+   row.push({x,y,a,b,l:max(abs(a),abs(b)),t:min(abs(a),abs(b)),bit:abs(a)>abs(b)?a>0?2:8:b>0?4:1})
+  }
+  rows.push(row)
+ }
+ const stamps=new Map();
+ function tile(code,kind,wet,road,rail,style,s){
+  let stamp=stamps.get(code);
+  if(stamp)return stamp;
+  const sea=kind===1,beach=kind===2,bank=sea?15^wet:wet,ave=road>=32,
+   terrain=sea?lagoon:beach?sand:kind===3?gravel:kind===4?debris:groundColors[s],
+   hue=(style>>2)-1;
+  stamp=new Uint32Array(64);
+  let j=0;
+  for(let row of rows)for(let p of row){
+   let {x,y,a,b,l,t,bit}=p,q=hash(style*128+j);
+   let d=bank?min(bank&1?8+b:20,bank&2?8-a:20,bank&4?8-b:20,bank&8?8+a:20):20;
+   let h=(q&7)===0?1:(q&7)===1?-1:0;
+   let color=terrain[(q&63)===17?5:2+h+hue];
+   if(sea){
+    if(d<.76)color=q&1?'#e3ffde':'#a4eee0';
+    else if(d<2.6)color=d<1.6?'#76dfd4':'#54c9c4';
+    else if((q&31)===3)color='#62c9ce'
+   }else if(beach){
+    if(d<.84)color='#ffedc4';
+    else if(d<1.8)color='#e5af6e';
+    else if(d>6.4+(q%5)*.7)color=groundColors[s][3+h]
+   }else if(d<2.8)color=d<.84?'#455966':d<1.6?'#a67a5b':'#f7d088';
+   if(road||rail){
+    let thick=ave?4.6:3.2,side=(abs(a)>abs(b)?b:a),r=road&bit?t:l,f=rail&bit?t:l;
+    if(sea&&(road&&r<thick+2.6||rail&&f<4.6))color='#245064';
+    if(road&&r<thick+1){
+     color=r>thick?(side<0?'#e8debf':'#7e8a87'):r<.8&&(ave||l>4)?'#f7ce70':ave?'#435574':'#516078'
+    }
+    if(rail&&f<2.6)color=f>=1.3?'#344053':l%4>2?'#f7d79d':'#ab7a58'
+   }
+   stamp[j++]=rgba(color)
+  }
+  if(stamps.size>=2800)stamps.clear();
+  stamps.set(code,stamp);return stamp
+ }
+ let cache;
+ function newPlate(){
+  // Keep one town, bounded by map dimensions. Reuse the canvases on reload.
+  let w=N*dx*2,h=N*dy*2;
+  if(!cache||cache.w!==w){
+   if(cache)for(let a of [cache.bed,cache.skyline])a.width=a.height=1;
+   let density=w<=1480?2:w<=2688?1.5:1;
+   let bed=canvas(w,h),skyline=canvas(w*density,(h+48)*density);
+   let g=bed.getContext('2d'),b=skyline.getContext('2d');
+   cache={w,h,density,bed,skyline,g,b,im:g.createImageData(w,h),keys:new Int32Array(N*N),canopy:new Int32Array(N*N),styles:new Uint8Array(N*N)}
+  }
+  let a=cache;
+  a.city=M;a.snapshot=null;a.keys.fill(-1);a.canopy.fill(-1);a.sparkles=[];a.foliage=null;
+  for(let i=0;i<N*N;i++){
+   let x=X(i),y=Y(i),q=hash(i+M.seed);
+   let grain=sin(.042*x+.18*y+M.seed)+cos(.30*x-.095*y)+.48*sin(.4*x+.54*y)+((q&7)-3)*.11;
+   a.styles[i]=(q>>3&3)+(grain>.97?8:grain<-.97?0:4)
+  }
+ }
+ function refresh(a,s){
+  let m=M,changed=false,roofs=false,dst=new Uint32Array(a.im.data.buffer),shine=[],sites=[];
+  for(let i=0;i<N*N;i++){
+   let g=m.terr[i],r=m.road[i],l=m.rail[i],kind=m.rub[i]?4:g===3&&!empty(i)?0:g;
+   let wet=mask(i,m.terr,true),road=r?r*16+mask(i,m.road):0,rail=l?16+mask(i,m.rail):0;
+   let style=a.styles[i],code=(((kind*16+wet)*64+road)*32+rail)*64+s*16+style;
+   if(F.front&&F.front[i]>=0&&!m.zone[i])sites.push(i);
+   if(g===1&&!l&&!r&&style%4===1&&hash(i)%9===1)shine.push(i);
+   if(code!==a.keys[i]){
+    let art=tile(code,kind,wet,road,rail,style,s),u=(X(i)-Y(i)+N)*dx,v=(X(i)+Y(i)+1)*dy,
+     j=0;
+    for(let y=-dy;y<dy;y++){
+     let half=dx-abs(y*2+1),at=(v+y)*a.w+u-half;
+     for(let x=0;x<2*half;x++)dst[at+x]=art[j++]
+    }
+    changed=true;a.keys[i]=code
+   }
+   let v=m.bld[i]>=0?1e7+(m.bld[i]<<4):m.zone[i]?m.zone[i]*1024+m.lvl[i]*64+F.link[i]*4+(F.cleanWorks?.[i]||0):m.tree[i];
+   if(v!==a.canopy[i]){a.canopy[i]=v;roofs=true}
+  }
+  if(changed)a.g.putImageData(a.im,0,0);
+  a.sparkles=shine;a.sites=sites;a.snapshot=F;
+  // Undo can reuse a civic ID for another building of exactly the same size.
+  let landmarks=m.blds.map(o=>o?.type).join(',')+'#'+F.bayStage+'#'+F.bayCenter;
+  if(changed||roofs||layer||a.landmarks!==landmarks)a.foliage=null;
+  a.landmarks=landmarks
+ }
+ function rooftops(a,s,nightOn){
+  let g=a.b;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,a.skyline.width,a.skyline.height);
+  let ratio=a.density;g.setTransform(ratio*.25,0,0,ratio*.25,ratio*a.w/2,ratio*(dy+48));g.imageSmoothingEnabled=false;
+  g.globalAlpha=layer?.33:1;
+  let m=M;
+  if(nightOn&&!layer)for(let i of F.road){
+   if(!F.flow[i]&&F.road.length>48)continue;
+   let x=wx(i),y=wy(i),b=M.road[i]===2,lit=hash(i)%4!==0;
+   g.fillStyle=b?'#fda35150':'#ff9f492c';g.fillRect(x-16,y-7,32,14);
+   if(lit){
+    g.fillStyle='#ffb85075';g.fillRect(x-9,y-5,18,10);
+    g.fillStyle=b?'#fff9ce':'#ffdd81';g.fillRect(x-4,y-3,8,5)
+   }
+  }
+  for(let d=0;d<=2*N-2;d++){
+   for(let j=max(0,d-N+1),end=min(d,N-1);j<=end;j++){
+    let i=j+(d-j)*N,x=(j+j-d)*32,y=d*16,k=m.zone[i],l=m.lvl[i],o=m.blds[m.bld[i]];
+    if(!layer&&F.bayTiles?.[i])bayPixel(g,F.bayTiles[i],x,y,nightOn,s,0);
+    if(o){
+     if(i===o.tiles.at(-1))Civic.draw(g,o.type,x,y-16*(o.n-1),nightOn,s,0)
+    }else if(k){
+     if(l){
+      cityLot(g,i,x,y,.25,nightOn,s,0,true);
+      if(nightOn&&F.link[i]===3){
+       let seed=hash(i),h=l===3&&k!==3?43:l===1?8:17;
+       let u=x+(seed%2?7:-14),v=y-h;
+       g.fillStyle=k===2?'#72f6fb47':'#ff9d4d4c';g.fillRect(u-4,v-5,16,13);
+       g.fillStyle=k===2?'#aef8ff':'#ffe485';g.fillRect(u,v,7,4);
+       if(l>1&&seed%3)g.fillRect(u,v+7,7,4)
+      }
+     }
+     else diamond(g,x,y,inks[k],.96)
+    }else if(m.tree[i])Land.tree(g,x,y,hash(i+m.seed),s,0)
+   }
+  }
+  g.globalAlpha=1;
+  if(layer)for(let i=0;i<N*N;i++){
+   let color=layerColor(i);if(color)diamond(g,wx(i),wy(i),color,.97)
+  }
+  a.foliage=layer+'|'+s+'|'+nightOn
+ }
+ function diamond(g,x,y,color,size){
+  let h=16*size;
+  g.beginPath();g.moveTo(x-2*h,y);g.lineTo(x,y-h);g.lineTo(x+2*h,y);g.lineTo(x,y+h);g.closePath();g.fillStyle=color;g.fill()
+ }
+ function movement(a,z,t,nightOn){
+  if(layer||S.calm)return;
+  if(fleet?.net!==F||fleet.city!==M)vehicles(0);
+  if(!nightOn){
+   c.fillStyle='#d7fff7ca';
+   for(let i of a.sparkles){
+    let phase=(t*.08+i*17)%26;
+    if(phase<=8)c.fillRect(wx(i)-6+phase,wy(i)-3,3+min(phase,8-phase)*2.7,2)
+   }
+  }
+  for(let i of fleet.drawn){
+   let x=wx(i),y=wy(i);
+   for(let b of fleet.by[i]){
+    if(b.kind==='boat'||b.kind==='bus'||b.kind==='rail'||b.kind==='car'||b.kind==='parade'||b.kind==='engine'){
+     if(z>.17)Life.draw(c,b.kind,x+b.x,y+b.y,b.d,b.s,t,nightOn);
+     else{
+      let boat=b.kind==='boat',train=b.kind==='rail',w=boat?24:train?20:10;
+      c.fillStyle=boat?'#f6fff6':train?'#ff7e45':nightOn?'#ffef9b':b.kind==='car'?'#fff4cd':'#ffd64f';
+      c.fillRect(x+b.x-w/2,y+b.y-5,w,boat?10:7)
+     }
+    }
+   }
+  }
+ }
+ // The strait around the playable diamond. Anchor boats to the chart so a
+ // pan can never carry an offshore boat over a neighborhood.
+ function seaView(u,v,z,t,dark){
+  if(z>=.30)return;
+  let fade=limit((.30-z)*9,0,1),seaY=v+16*(N-1)*z,r=N*32*z;
+  c.save();
+  c.globalAlpha=fade;
+  box(0,0,W,H,grad(0,H,'#7de2db','#269bb6','#115b8c'));
+  if(dark)box(0,0,W,H,'rgba(5,17,61,'+dark*.79+')');
+  let shine=dark>.6?'#c5eaff':'#fffbe2';
+  for(let i=0;i<235;i++){
+   let q=hash(391+i),x=q%W,y=(q>>>10)%H;
+   if(abs(x-u)+abs(y-seaY)*2<r-20)continue;
+   let a=sin(t*.019+i*25),b=sin(t*.004+i),w=(q%8+3)*(1+.25*a);
+   x+=round(b*4);y+=round(a);
+   c.globalAlpha=fade*(.11+.04*a);
+   box(x,y,w+6,1,shine);box(x-5,y+2,w*.5,1,shine);
+   if(i%3===0){box(x+6,y+1,w*.45,1,shine);box(x+9,y+4,4,1,shine)}
+   if(i%7===0&&a>.1){
+    c.globalAlpha=fade*(a-.1)*.77;
+    box(x+2,y,w*.75,1,shine);
+    if(a>.8&&i%2===0)box(x+4,y-2,1,5,shine)
+   }
+  }
+  for(let side of [-1,1]){
+   let x=round(u+side*(r*.67+sin(t*.0009)*r*.14)),y=round(seaY+side*(r*.36+(port?45:0))+sin(t*.029));
+   if(x< -20||x>W+20||y<0||y>H)continue;
+   c.globalAlpha=fade*.48;
+   box(x-10,y+1,21,1,'#09355f');box(x-5,y+2,11,1,'#0c4167');
+   for(let j=0;j<3;j++)box(x-11+round(sin(t*.021+j)*3)+j*4,y+4+j*2,9-j*2,1,shine);
+   c.globalAlpha=fade;
+   box(x-9,y-2,19,1,'#143455');box(x-8,y-1,16,2,'#153758');
+   box(x-7,y-1,14,1,side<0?'#ff946e':'#ffd058');
+   box(x-1,y-17,1,15,'#234664');
+   for(let j=0;j<12;j++){
+    let w=1+floor(j*.58);
+    box(x-w-1,y-15+j,w,1,dark>.6?'#9dcbe0':'#fff5cf');
+    if(j>3)box(x,y-15+j,w-2,1,dark>.6?'#7392b3':'#e1f7f0')
+   }
+   box(x,y-17,4,2,side>0?'#fe7452':'#ffd25c');
+   if(dark>.5){box(x-2,y-17,2,2,'#fff5aa');box(x-4,y-19,6,6,'#fce5773f')}
+  }
+  c.restore()
+ }
+ return function(z,u,v,t,s,nightOn,dark){
+  if(z>=.365)return false;
+  if(!cache||cache.city!==M||cache.w!==N*16)newPlate();
+  let a=cache;
+  if(a.snapshot!==F||a.season!==s)refresh(a,s);
+  a.season=s;
+  if(a.foliage!==layer+'|'+s+'|'+nightOn)rooftops(a,s,nightOn);
+  c.save();
+  try{
+   if(dark)box(0,0,W,H,'rgba(15,33,95,'+dark*.68+')');
+   seaView(u,v,z,t,dark);
+   c.translate(u,v);c.scale(z,z);c.imageSmoothingEnabled=true;
+   const l=-a.w*2,r=a.w*2,h=(N-1)*16,b=h+N*16;
+   let edge=limit(2/z,9,40);
+   poly([l,h,0,b+edge*2.2,r,h,0,b+edge*3.8],'#163e5a40');
+   if(z<.25)poly([l,h,0,b,r,h,0,b+edge*4],'#17375944','#a8f2f34d',1/z);
+   poly([l,h,r,h,r,h+edge,0,b+edge,l,h+edge],'#155770');
+   poly([l,h,l,h+edge,0,b+edge,0,b],'#247082');
+   c.drawImage(a.bed,l,-16,a.w*4,a.h*4);
+   if(z<.2)poly([0,-16,r,h,0,b,l,h],null,'#e2fff874',.85/z);
+   if(dark)poly([0,-16,r,h,0,b,l,h],'rgba(19,29,96,'+dark*.47+')');
+   movement(a,z,t,nightOn);
+   c.drawImage(a.skyline,l,-208,a.w*4,(a.h+48)*4);
+   if(dark&&!layer)poly([0,-16,r,h,0,b,l,h],'rgba(20,28,90,'+dark*.1+')');
+   if(screen==='play'&&!layer&&!M.scn&&z>=.2)siteGlow(a.sites,z)
+  }finally{c.restore()}
+  return true
+ }
+})();
+
 const wx=i=>(X(i)-Y(i))*32,wy=i=>(X(i)+Y(i))*16;
 function project(i){return [W/2+(wx(i)-cam.x)*cam.z,H/2+(wy(i)-cam.y)*cam.z]}
 function toTile(x,y){
  let dx=((x-W/2)/cam.z+cam.x)/64,dy=((y-H/2)/cam.z+cam.y)/32;
  return I(round(dy+dx),round(dy-dx))
 }
-function center(i){if(i>=0&&i<N*N){cam.x=wx(i);cam.y=wy(i)-12}}
+function center(i){if(i>=0&&i<N*N){if(distantTap())cam.z=port?.72:1;cam.x=wx(i);cam.y=wy(i)-12}}
 function bound(){
+ if(fullMap()){wholeCity();return}
  let a=limit(cam.y/32+cam.x/64,0,N-1),b=limit(cam.y/32-cam.x/64,0,N-1);
  cam.x=(a-b)*32;cam.y=(a+b)*16
-}
-function zoom(f,x=W/2,y=H/2){
- let z=cam.z;cam.z=limit(z*f,min(z,.38),2.45);
- cam.x+=(x-W/2)*(1/z-1/cam.z);cam.y+=(y-H/2)*(1/z-1/cam.z);bound()
 }
 function mask(i,a,water=false){
  let bits=0,d=0;
@@ -6821,6 +7471,8 @@ function world(){
  let time=phase(),dark=S.lights?limit(min((time-.62)*7,(1.21-time)*8),0,1):0;
  if(S.lights&&time<.22)dark=limit((.22-time)*8,0,1);
  box(0,0,W,H,grad(0,H,'#61c7db','#299bb8','#14819a'));
+ let seen=[];
+ if(!distantWorld(z,u,v,t,s,nightOn,dark)){
  let start=max(0,ceil((-v/z-22)/16)),end=min(2*(N-1),floor(((H-v)/z+182)/16));
  let left=floor((-u/z-112)/32),right=ceil(((W-u)/z+112)/32);
  c.save();c.translate(u,v);c.scale(z,z);
@@ -6838,7 +7490,6 @@ function world(){
   }
  }
  if(dark>0)box(-u/z,-v/z,W/z,H/z,'rgba(19,29,96,'+dark*.56+')');
- let seen=[];
  for(let i of shown){
   let x=wx(i),y=wy(i),id=m.bld[i],b=m.blds[id],k=m.zone[i],l=m.lvl[i];
   if(!layer&&F.bayTiles?.[i])bayWorksDraw(i,x,y,z,nightOn,s,t);
@@ -6857,6 +7508,9 @@ function world(){
  if(dark>0)box(-u/z,-v/z,W/z,H/z,'rgba(20,28,90,'+dark*.19+')');
  if(layer)for(let i of shown){let col=layerColor(i);if(col)tileMark(wx(i),wy(i),col,null,.93)}
  if(screen==='play'&&!layer&&!M.scn)siteGlow(shown,z);
+ }else{
+  c.save();c.translate(u,v);c.scale(z,z);
+ }
  if(S.assist&&!layer&&z>.59)for(let i of seen.slice(0,25)){
   let x=wx(i),y=wy(i)-27;dot(x,y,10,red,paper);text(['R','P','W'][F.link[i]],x,y,12,paper,'center')
  }
@@ -6866,16 +7520,22 @@ function world(){
  }
  if(screen==='play'){
   if(preview||tip)drawPreview(preview||tip);
-  else if(point?.i>=0)tileMark(wx(point.i),wy(point.i),'#ffffff37','#fff8d0')
+  else if(point?.i>=0){
+   if(distantTap()){
+    let x=wx(point.i),y=wy(point.i);
+    dot(x,y,7/z,'#ffffff44',navy,3/z);dot(x,y,7/z,null,gold,1.6/z)
+   }else tileMark(wx(point.i),wy(point.i),'#ffffff37','#fff8d0')
+  }
  }
  c.restore();
+ if(typeof serviceOutline==='function')serviceOutline();
  trafficDraw();
  if(screen==='play'&&preview?.railStudy)drawRailStudy(preview);
  if(typeof peopleDraw==='function')peopleDraw();
  if(layer==='traffic'&&typeof junctionDraw==='function')junctionDraw();
- if(screen==='play'&&!M.scn)siteLabel();
- if(layer==='shipping')drawShipping();if(layer==='local')wardLabels();if(layer==='work')commuterLineDraw();if(M.incident)drawHazard();
- if(S.weather&&!S.calm)for(let i=0;i<(s===3?84:22);i++){
+ if(screen==='play'&&!M.scn&&!distantTap())siteLabel();
+ if(layer==='shipping')drawShipping();if(layer==='local'&&!distantTap())wardLabels();if(layer==='work')commuterLineDraw();if(M.incident)drawHazard();
+ if(S.weather&&!S.calm&&z>=.21)for(let i=0;i<(s===3?84:22);i++){
   let q=hash(i),x=(q%W+t*(s===3?.17:.39)+W+sin(i+t*.02)*10)%W,y=((q>>8)%H+H+t*(s===3?.43:.25))%H;
   if(s!==1)box(round(x),round(y),s===3?2:4,2,['#ffb8cabf','','#ffad52cb','#fffde6cf'][s])
  }
@@ -8300,7 +8960,7 @@ function wardScreens(){
 const pace=[0,1,2,5],metricPages=['stats','budget','stats','stats'];
 function choose(k){
  if(lock(k))return flash(lock(k));
- if(cam.z<.38){let j=layer==='shipping'?cargoTrace?.i:layer==='work'?checkedTrip():-1;cam.z=port?.72:1;if(j>=0)center(j)}
+
  root('play');preview=tip=null;layer='';followingStreet=null;tool=k;sound('page')
 }
 function velocity(j){M.speed=j;save()}
@@ -8346,8 +9006,9 @@ function hud(){
  }
  let railX=W-(p?54:62),dy=p?46:51,top=a+(r&&p?62:0);
  let tools=p?[['in','+',()=>zoom(1.25)],['out','−',()=>zoom(.8)],['undo','Undo',undo],['layers','View',go('layers')]]:[['in','+',()=>zoom(1.25)],['out','−',()=>zoom(.8)],['home','Home',resetView],['map','Map',go('map')],['layers','View',go('layers')],['undo','Undo',undo]];
- for(let [i,[k,l,fn]] of tools.entries())btn(k,railX,top+i*dy,p?44:52,dy-5,l,fn,k==='layers'&&layer?'mint':'',k==='undo'&&!undoLog.length);
- if(selection&&clock-selection.t<3.5){
+ tools.splice(2,0,['fit',fullMap()?'Back':'Fit',toggleCity]);
+ for(let [i,[k,l,fn]] of tools.entries())btn(k,railX,top+i*dy,p?44:52,dy-5,l,fn,k==='fit'?fullMap()?'gold':'mint':k==='layers'&&layer?'mint':'',k==='undo'&&!undoLog.length);
+ if(selection&&clock-selection.t<3.5&&!distantTap()){
   let [u,v]=project(selection.i);tileMark(u,v,null,gold,cam.z);text('▼',u,v-47+sin(ticks()*.08)*3,22,gold,'center',40,true,3)
  }
  if(preview){
@@ -8384,7 +9045,7 @@ function hud(){
   let key=k==='all'?'cityhall':k==='plans'?'mansion':k;
   icon(key,u+ww/2,b+(p?21:25),p?40:49);
   text(name,u+ww/2,b+hh-12,p?12.5:15,ink,'center',ww-5);
-  if(zkeys.includes(k))meter(u+6,b+hh-4,ww-12,3,f.demand[zkeys.indexOf(k)],100,inks[zkeys.indexOf(k)])
+  if((m.scn||tool!=='hand'||layer)&&zkeys.includes(k))meter(u+6,b+hh-4,ww-12,3,f.demand[zkeys.indexOf(k)],100,inks[zkeys.indexOf(k)])
  });
  let bar=base-53,w2=p?W-16:638,u=(W-w2)/2;
  if(!m.scn&&tool==='hand'&&!layer&&f.districts.length&&!r){
@@ -8406,6 +9067,12 @@ function hud(){
  if(layer||tool!=='hand'){
   let k=layer||tool,t=layer?layers.find(q=>q[0]===layer)[1]:B[k].name+'  ·  '+money(B[k].cost);
   let d=layer?layers.find(q=>q[0]===layer)[2]:tip?.error|| (tip?.out?.length>1?tip.changes+' plots  ·  '+money(tip.cost):brush(k)||lineTool(k)?'Drag to draw. Tap to place one.':'Place on clear land beside a road.');
+  if(!layer&&distantTap()){
+   panel(u,bar,w2,42,navy,navy);
+   text(B[k].name+'   ·   Tap to zoom in',u+12,bar+20,16,paper,'left',w2-191);
+   btn('townZoom',u+w2-176,bar+3,93,36,'Built area',builtArea,'mint');
+   btn('done',u+w2-77,bar+3,72,36,'Done',()=>choose('hand'),'gold');return
+  }
   if(!layer&&drawBuildControls(k,u,bar,w2))return;
   if(currentJunction())return junctionBar(u,bar,w2);
   if(['homes','shops','works'].includes(layer)){siteControls(layer,u,bar,w2);return}
@@ -8427,14 +9094,45 @@ function hud(){
   text(t,u+11,bar+14,15,paper,'left',w2-104);
   text(d,u+11,bar+31,13,tip?.error?blush:mint,'left',w2-104,false);
   btn('done',u+w2-77,bar+3,72,36,'Done',()=>choose('hand'),'gold')
- }else if(!p){
-  let info=[['Power',f.use,f.pow],['Water',f.water,f.wat],['Jobs',f.jobs,ceil(m.pop*.45)]];
-  let xx=W/2-233;
-  panel(xx,base-42,466,32,'#10384def',navy,9);
-  for(let j=0;j<3;j++){
-   let [name,q,cap]=info[j];text(name+'  '+fmt(q)+(j===2?(m.scn||!m.pop?'':'  ·  '+f.employed+'% employed'):' / '+fmt(cap)),xx+78+155*j,base-26,14,(j===2?f.employed<65:q>cap)?blush:paper,'center',143)
-  }
-  grab('resources',xx,base-42,466,32,'Utility and job report',go('issues'))
+ }else bottomRow(base)
+}
+
+// A live zoning gauge leads to the breakdown and site map for each use.
+function demandStrip(x,y,w){
+ let f=F,values=f.demand.slice(1),len=port?83:75,part=(w-len-9)/3;
+ let hot=grab('markets',x,y,w,40,'Demand · '+values.map((v,i)=>zones[i+1]+' '+v+'%').join(' · '),go('demand'));
+ panel(x,y,w,40,hot?'#155475':'#0b324ced',navy,9);
+ text('Demand',x+9,y+19,port?15:14,paper,'left',len-18);
+ text('›',x+len-6,y+18,20,mint,'center');
+ for(let j=0;j<3;j++){
+  let a=x+len+part*j+6,b=part-11,col=[mint,'#8acaff','#ffba6e'][j];
+  text(zones[j+1],a,y+13,port?14:12.5,paper,'left',b*.62);
+  text(values[j]+'%',a+b,y+13,port?13:12,col,'right',b*.36);
+  panel(a,y+25,b,6,'#365971',null,3);
+  if(values[j])panel(a,y+25,max(2,b*values[j]/100),6,col,null,3)
+ }
+}
+function bottomRow(base){
+ let p=port,f=F,m=M,y=base-47;
+ if(distantTap()){
+  let x=p?8:224,w=p?W-16:661,h=p?92:123;
+  panel(x,y,w,40,'#0b324cef',navy,9);
+  let labels=[['townZoom','Built area',builtArea],['quickZones','Land use',()=>enterLayer('zones')],['quickFlow','Traffic',()=>enterLayer('traffic')]];
+  let span=w-3*h;
+  text(p?'Tap to zoom in':'Tap the map to zoom in',x+span/2,y+19,15,paper,'center',span-12);
+  labels.forEach(([id,name,fn],j)=>btn(id,x+span+h*j,y+2,h-5,36,name,fn,j===0?'mint':'dark'));
+  return
+ }
+ if(!m.scn)demandStrip(p?8:224,y,p?W-16:324);
+ if(p)return;
+ let x=m.scn?245:555,w=m.scn?470:330;
+ let hot=grab('resources',x,y,w,40,'Utility and job report',go('issues'));
+ panel(x,y,w,40,hot?'#155475':'#0b324ced',navy,9);
+ for(let [j,[name,q,cap]] of [['Power',f.use,f.pow],['Water',f.water,f.wat],['Jobs',f.jobs,ceil(m.pop*.45)]].entries()){
+  let cx=x+w*(j+.5)/3,jobs=j===2,muted=jobs?!m.pop||m.scn:!cap;
+  text(jobs?fmt(q)+' jobs':name,cx,y+11,13,sky,'center',w/3-8);
+  text(jobs?(muted?fmt(cap)+' workers':f.employed+'% employed'):fmt(q)+' / '+fmt(cap),cx,y+27,13,muted?paper:(jobs?f.employed<70:q>cap)?blush:!jobs&&q>=.91*cap?gold:paper,'center',w/3-7);
+  if(j)box(x+w*j/3,y+8,1,24,'#44768b')
  }
 }
 
@@ -8662,7 +9360,7 @@ function growthReason(i,z,reason){
  if(reason==='traffic')return ['A trip over 75 minutes is holding back growth.','See trips',go('journeys')];
  if(reason==='appeal')return ['The next stage needs '+need+' site points. '+['','Try a park or a school.','Add homes or transit nearby.','Connect an avenue or link to freight.'][z],'Compare sites',()=>enterLayer(siteKeys[z])];
  if(reason==='power'||reason==='water')return ['The next stage needs more '+reason+' on this road.','See utilities',go('issues')];
- if(reason==='demand')return ['City demand is low. '+(z===1?'Add jobs and check taxes.':'Add homes and check taxes.'),'See demand',go('taxes')];
+ if(reason==='demand')return [z>1&&F.hiringSlow?fmt(F.openJobs)+' jobs are open. Bring workers closer to restore demand.':'City demand is low. '+(z===1?'Add jobs and check taxes.':'Add homes and check taxes.'),'See demand',go('demand')];
  let n=max(0,[1,4,7][M.lvl[i]]-M.age[i]);
  return [n>1?'Earliest expansion in '+n+' months. Then demand sets the pace.':'Ready to grow. Higher demand helps buildings fill and expand.','Compare sites',()=>enterLayer(siteKeys[z])]
 }
@@ -8725,8 +9423,7 @@ function showFreightPlan(i){
  if(p.error){flash(p.error);return}
  choose('hand');offer(p);
  let xs=p.out.map(o=>wx(o.i)),ys=p.out.map(o=>wy(o.i)),left=min(...xs),right=max(...xs),top=min(...ys),bottom=max(...ys);
- cam.z=limit(min((W-128)/max(1,right-left),(H-(port?315:234))/max(1,bottom-top)),.38,1.2);
- cam.x=(left+right)/2+17/cam.z;cam.y=(top+bottom)/2+15/cam.z;bound()
+ frameSites(left,right,top,bottom,1.2,7)
 }
 // Pair homes with passing trade in gaps along existing streets. Reserve space for every new first floor.
 function infillPlan(at,skip=new Set()){
@@ -8763,8 +9460,7 @@ function fillGaps(i){
 function fitTrip(path){
  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
  for(let i of path){left=min(left,wx(i));right=max(right,wx(i));top=min(top,wy(i));bottom=max(bottom,wy(i))}
- cam.z=limit(min((W-156)/max(1,right-left),(H-(port?401:377))/max(1,bottom-top)),.105,1.32);
- cam.x=(left+right)/2+22/cam.z;cam.y=(top+bottom)/2+(port?-26:9)/cam.z;bound()
+ frameSites(left,right,top,bottom,1.32,34)
 }
 
 // Water, shore and trees are part of the normal city layers, including in old saves.
@@ -9143,8 +9839,7 @@ function railPreview(index){
  let {plans}=railOffice(),p=plans[index];if(!p)return;
  chooseSite(p);p.next=plans.length>1?[index]:null;
  let xs=p.railPath.map(wx),ys=p.railPath.map(wy),l=min(...xs),r=max(...xs),t=min(...ys),b=max(...ys);
- cam.z=limit(min((W-150)/max(1,r-l),(H-(port?316:249))/max(1,b-t)),.16,port?.93:1.22);
- cam.x=(l+r)/2+21/cam.z;cam.y=(t+b)/2-12/cam.z;bound()
+ frameSites(l,r,t,b,port?.93:1.22,19)
 }
 function railNextSite(p){
  let {plans}=railOffice();
@@ -9865,7 +10560,7 @@ function growthProposal(){
  let schools=s.education?.assigned||0,clinics=s.health?.assigned||0;
  let short=f.lots.filter(i=>m.zone[i]===1&&m.lvl[i]&&(m.dens[i]||3)<3).length;
  if(n>0&&short>=5)list.push(['renew','Allow taller buildings','Raise the limit on one block for free. Current residents and jobs stay. Buildings grow when demand and services allow.']);
- if(f.workforce&&f.employed<76)list.push(['market','Open a shopping street',fmt(f.unmatched)+' residents need work. New shops offer nearby jobs and serve local customers.']);
+ if(f.workforce&&f.employed<76&&!f.hiringSlow)list.push(['market','Open a shopping street',fmt(f.unmatched)+' residents need work. New shops offer nearby jobs and serve local customers.']);
  if(n>=2000){
   if(n>=6000&&f.jams.length>10&&f.commute>18&&m.months%4===0)list.push(['rapid','Ease the commute',fmt(f.jams.length)+' road tiles are busy. Upgrade the hardest trips with avenues or bus stops.']);
   if(n>=9000&&schools<.65*n&&cash>55000&&count('academy')<floor(n/7000))list.push(['academy','Open a Bay Academy','Only '+round(100*schools/n)+'% have school places. An academy supports taller homes and cleaner industry.']);
@@ -9899,7 +10594,7 @@ function demandPage(){
  let head=p?130:95,step=(h-head-52)/3;
  panel(x,y,w,head-7,navy,null,11);
  let bw=(w-20)/(p?2:4);
- let facts=[['Local shoppers',fmt(f.customers)],['Buying local goods',fmt(f.stocked)],['Supply income',plus(f.localTrade)+'/mo'],['Looking for work',fmt(f.unmatched)]];
+ let facts=[['Local shoppers',fmt(f.customers)],['Buying local goods',fmt(f.stocked)],['Open jobs',fmt(f.openJobs)],['Looking for work',fmt(f.unmatched)]];
  for(let [j,[label,value]] of facts.entries()){
   let left=x+15+j%(p?2:4)*bw,t=y+floor(j/(p?2:4))*(p?56:0);
   text(label,left,t+(p?19:26),14,sky,'left',bw-11,false);
@@ -9929,9 +10624,11 @@ function prospectsPage(z){
  let txt=z===1?f.unmatched>m.pop*.05?fmt(f.unmatched)+' people need work. New shops or a quicker connection to jobs can help.':f.rent>20?'Rent pressure is '+f.rent+'%. Keep some low homes or add a housing project.':'Parks, schools and short trips support taller housing. Homes need nearby jobs to keep growing.':
  z===2?fmt(f.retailStaff)+' shop workers serve '+fmt(f.customers)+' shoppers. Build near homes and along busy transit routes.':
  fmt(f.cleanCount)+' clean workshops earn 14% more with less smoke. They need shipping access, trained residents and enough workers.';
+ if(z===1&&f.unmatched&&f.openJobs)txt=fmt(f.unmatched)+' residents need work while '+fmt(f.openJobs)+' jobs sit open. Check road links or add a train between neighborhoods.';
+ if(z>1&&f.hiringSlow)txt=fmt(f.openJobs)+' jobs are open. Staff the businesses you have to bring back demand. Build homes near work or connect more workers by road, rail or ferry.';
  let note=tax>=15?'At 15% or above, occupied lots stop expanding. Try lowering the tax rate.':fmt(lots.length)+' lots   ·   '+fmt(idle.length)+' vacant   ·   '+fmt(full.length)+' towers';
  let next=z===1?'gardenRow':z===2?'market':'factory';
- return card(zones[z],f.demand[z]+'% demand   ·   '+tax+'% tax   ·   '+money(f.income[z-1])+'/mo',zkeys[z],txt,note,[opt('Find a site',()=>enterLayer(siteKeys[z])),opt('Preview block',()=>suggest(next)),opt(z===1?'City life':z===2?'Local supply':'Freight map',z===1?go('outlook'):z===2?go('prospects',4):()=>enterLayer('shipping')),opt('Tax rates',go('taxes'))])
+ return card(zones[z],f.demand[z]+'% demand   ·   '+tax+'% tax   ·   '+money(f.income[z-1])+'/mo',zkeys[z],txt,note,[opt(z>1&&f.hiringSlow?'Find home sites':'Find a site',()=>enterLayer(siteKeys[z>1&&f.hiringSlow?1:z])),opt(z>1&&f.hiringSlow?'Preview homes':'Preview block',()=>suggest(z>1&&f.hiringSlow?'gardenRow':next)),opt(z===1?'City life':z===2?'Local supply':'Freight map',z===1?go('outlook'):z===2?go('prospects',4):()=>enterLayer('shipping')),opt('Tax rates',go('taxes'))])
 }
 
 const layers=[
@@ -9960,6 +10657,7 @@ function inspect(i,more=false){
  let name=B[k]?.name||'Water',body=helpText[k]||B[k]?.d||B[k]?.effect||'Use a road to cross water. Bridges cost an extra $48 per tile.',note='',step;
  let d=districtAt(i);
  if(o&&f.facilities?.has(o.tiles[0]))return servicePage(o.tiles[0]);
+ if(!m.scn&&o&&(k==='fire'||k==='police'))return patrolPage(o);
  if(f.bayTiles?.[i])return bayWorksPage();
  if(!more&&!m.scn&&m.road[i])return junctionPage(i);
  if(!more&&!m.scn&&z)return plotPage(i,d);
@@ -10016,9 +10714,10 @@ function atlas(){
  if(M.incident)dot(l+(X(M.incident.i)+.5)*s,y+(Y(M.incident.i)+.5)*s,6,red,paper);
  c.restore();
  grab('atlas',l,y,side,side,'Go to map position',()=>{let u=lastClick||{x:l+side/2,y:y+side/2};snapTo(I(limit(floor((u.x-l)/s),0,N-1),limit(floor((u.y-y)/s),0,N-1)))});
- choices([opt('Home',()=>{root('play');resetView()}),opt('Map views',go('layers'))],x,y,w,h)
+ choices([opt('Home',()=>{root('play');resetView()}),opt('Map views',go('layers')),opt('Built area',townFromMap,false,'mint','built')],x,y,w,h,3)
 }
 function issues(){
+ if(!M.scn&&!M.sandbox&&utilityNeed())return utilityServices();
  let f=F,short=f.trouble[0],t=f.use>=.91*f.pow?'wind':f.water>=.91*f.wat?'wtower':null;
  let rows=[];
  if(short)rows.push(row(short[2],'Locate issue',short[1],()=>snapTo(short[0])));
@@ -10182,7 +10881,7 @@ function reports(){
   for(let [i,id] of a.entries()){
    let t=y+i*(bh+g),cy=t+bh/2;
    let v=obj[id]??norm,label=tax?zones[i+1]:departments[i],wbtn=port?46:54,hbtn=min(bh-10,port?51:49),span=port?148:180;
-   let bill=tax?f.income[i]:m.blds.reduce((n,o)=>n+(o&&B[o.type].cat===id?round(B[o.type].up*v/100):0),0);
+   let bill=tax?f.income[i]:m.blds.reduce((n,o)=>n+(o&&B[o.type].cat===id?serviceBill(B[o.type])+(o.team===1?teamFee(m,o,f):0):0),0);
    let info=tax?'Demand '+f.demand[i+1]+'%':covered(['safe','fire','care','educ'][i]);
    let l=x+w-span-pad,ww=w-span-pad*3;
    panel(x,t,w,bh,wash,border);
@@ -10402,7 +11101,7 @@ function baySign(x,y){
  for(let sign of [-1,1]){
   let u=x+sign*81;box(u-8,y-.8,16,2,mint);dot(u,y,3.4,gold)
  }
- text('L I V I N G   B A Y   III',x,y,16,paper,'center',130)
+ text('L I V I N G   B A Y   IV',x,y,16,paper,'center',130)
 }
 function title(){
  cover();
@@ -10599,6 +11298,9 @@ const lessons=[
  ['garden','Meet the neighbors','Tap a home or open Neighbors at City Hall. Keep in touch with a family, follow their trip and help with a wish. Their letters stay in your city.','No deadlines. A family can move if you rezone.'],
  ['C','Local supply','Open Economy at City Hall. A shop worker serves six people, a workshop worker supplies ten. Connect both to housing by road to earn a little extra.','Select a business type to see what helps it grow.'],
  ['R3','Room to grow','A growth goal can suggest a new school, clinic or neighborhood. Choose Allow high rises to lift a block’s height limit for free. Homes stay in place.','Preview another site or build your own way.'],
+ ['hand','See the whole city','Tap Fit or press 0 to see the entire island. Back returns to your previous view. At a distance, tap any part of town to zoom in.','Map › Built area or 9 frames your buildings. H returns home.'],
+ ['school','Local teams','Tap a school, clinic, police or fire station. Extra staff reach more neighbors for a monthly fee. Stop the team at any time.','Schools and clinics can also add a permanent wing.'],
+ ['C','Reading demand','In Look mode, tap Demand above the build tools. A long bar means more people want that type of building. Tap Homes, Shops or Industry in the report for local advice.','If jobs are sitting open, build homes or link workers by road, rail or ferry.'],
  ['fire','Incidents','No disasters for the first 16 minutes of active play. After that you get at least ten minutes between them. Game speed does not change those timers.','Select Locate for the scene or Dispatch to send crews.']
 ];
 function help(){
@@ -10624,9 +11326,10 @@ function paint(){
   else inTown()
  }
  if(noticeEnd>clock){
-  let y=s==='play'?(port?223:138):3;
-  let w=min(W-(s==='play'?110:10),max(170,notice.length*8.4+29));
-  panel((W-w)/2,y,w,32,navy,sky,9);text(notice,W/2,y+16,15,paper,'center',w-16)
+  let wide=s==='play'&&fullMap()&&!port;
+  let x=wide?706:W/2,y=s==='play'?(port?223:wide?80:138):3;
+  let w=min(wide?352:W-(s==='play'?118:10),max(170,notice.length*8.4+29));
+  panel(x-w/2,y,w,32,navy,sky,9);text(notice,x,y+16,15,paper,'center',w-16)
  }
  if(saveErr||trash)text(saveErr?saveProblem:'An older save could not be read.',W/2,H-9,13,paper,'center',W-24,true,3);
  syncButtons();screenKey=screen
@@ -10668,7 +11371,7 @@ function key(k){
  if(k==='Escape'){back();paint();return}
  if(k==='KeyF'){fullscreen();return}
  if(k==='Enter'||k==='Space'&&(screen!=='play'||nav)){
-  if(screen==='play'&&!nav&&!preview){let i=toTile(W/2,H/2);if(i<0)flash('Choose a tile on the map');else if(tool==='hand')open('inspect',i);else offer(plan(tool,X(i),Y(i)));paint();return}
+  if(screen==='play'&&!nav&&!preview){let i=toTile(W/2,H/2);if(i<0)flash('Choose a tile on the map');else if(distantTap())dive(i);else if(tool==='hand')open('inspect',i);else offer(plan(tool,X(i),Y(i)));paint();return}
   lastClick=null;doAction(nav?focus:items.some(v=>v.a==='go')?'go':focus);return
  }
  if(k==='Tab'||k==='BackTab'||k.startsWith('Arrow')&&(nav||screen!=='play')){navTo(k);paint();return}
@@ -10679,6 +11382,8 @@ function key(k){
  if(k==='KeyM')open('map');
  if(k==='KeyP')open('plans');
  if(k==='KeyH')resetView();
+ if(k==='Digit0'||k==='Numpad0')toggleCity();
+ if((k==='Digit9'||k==='Numpad9')&&!preview)builtArea();
  if(k==='KeyZ'){if(preview)preview=null;else undo()}
  if(k==='KeyC'&&!M.scn&&!preview)open('hall');
  if(k==='KeyN'&&!M.scn&&!preview)open('districts');
@@ -10695,7 +11400,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Enter'||e.code==='Escape'){e.preventDefault();input.blur?.();draft.name=input.value;paint()}
   return
  }
- if(screen!=='intro'&&!/^(Enter|Escape|Space|Tab|Arrow.*|Key[WASDFBMPHZVGNC]|Minus|Equal|NumpadSubtract|NumpadAdd|Digit[1-8])$/.test(e.code))return;
+ if(screen!=='intro'&&!/^(Enter|Escape|Space|Tab|Arrow.*|Key[WASDFBMPHZVGNC]|Minus|Equal|NumpadSubtract|NumpadAdd|Digit[0-9]|Numpad[09])$/.test(e.code))return;
  e.preventDefault();if(e.repeat)return;
  wake();held.add(e.code);if(/^Key[WASD]$/.test(e.code))nav=false;
  key(e.code==='Tab'&&e.shiftKey?'BackTab':e.code)
@@ -10725,7 +11430,7 @@ stage.addEventListener('pointerdown',e=>{
  if(screen!=='play')return;
  e.preventDefault();
  let v=where(e),i=toTile(v.x,v.y);
- stage.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,{...v,i,origin:v,moved:false,pan:e.button!==0||tool==='hand'||!!preview||i<0});
+ stage.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,{...v,i,origin:v,moved:false,pan:e.button!==0||tool==='hand'||!!preview||distantTap()||i<0});
  if(pointers.size>1){tip=point=null;finger=pair();for(let a of pointers.values())a.pan=a.moved=true}
 });
 stage.addEventListener('pointermove',e=>{
@@ -10736,7 +11441,7 @@ stage.addEventListener('pointermove',e=>{
  if(!a){
   if(e.pointerType!=='mouse'||preview)return;
   if(hover||i<0){tip=point=null;return}
-  point={i};tip=tool==='hand'?null:plan(tool,X(i),Y(i));return
+  point={i};tip=tool==='hand'||distantTap()?null:plan(tool,X(i),Y(i));return
  }
  let old={x:a.x,y:a.y};a.x=v.x;a.y=v.y;
  if(pointers.size>=2){
@@ -10753,6 +11458,7 @@ stage.addEventListener('pointerup',e=>{
  if(preview)return;
  if(e.button===2){if(!a.moved)choose('hand');return}
  if(i<0)return;
+ if(distantTap()){if(!a.moved)dive(i);paint();return}
  if(a.pan){
   if(!a.moved&&tool==='hand'){let d=districtAt(i);if(layer==='local'&&d?.lots.length)open('localWard',d.id);else open('inspect',i)}
  }else{
@@ -10797,7 +11503,7 @@ function background(){
  held.clear();pointers.clear();tip=point=null;Music.pause(true);lastFrame=-1
 }
 function foreground(){if(document.hidden)return;away=false;Music.pause(false);lastFrame=-1}
-addEventListener('resize',()=>{if(screen==='create'&&document.activeElement===input)return;fit();paint()});
+addEventListener('resize',()=>{if(screen==='create'&&document.activeElement===input)return;resizeCity();paint()});
 input.addEventListener('blur',()=>{if(screen==='create')fit()});
 addEventListener('blur',background);addEventListener('focus',foreground);addEventListener('pagehide',background);addEventListener('pageshow',foreground);
 document.addEventListener('visibilitychange',()=>document.hidden?background():foreground());
