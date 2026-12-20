@@ -3774,7 +3774,7 @@ function award(n){
  speak(powers[n],items[n],'bell',n,n===4?()=>set('ending'):null)
 }
 function simulate(data){
- Adventure.step(g,data||input());active++;Lights.tick();if(trial)trial.ticks++;
+ Adventure.step(g,data||input());active++;Lights.tick();if(trial&&g.frame)trial.ticks++;
  const events=g.events;
  for(let e of events){
   const k=e.type,i=e.value;
@@ -4116,7 +4116,11 @@ function control(k,x,y,w,h,col=cream){
 function pathHint(){
  const {r,p,boss:b}=g,raw=near(g),a=r.exits.find(o=>o.to===next);
  if(p.dead)return 'Return to the entrance…';
- if(b)return b.warn||(trial?elapsed(trial.ticks):S.guide?'Hold Strike to attack. Time it to reflect.':'');
+ if(b){
+  if(b.warn)return b.warn;
+  if(trial)return b.state==='rest'?'Opening! Move in and strike.':b.state==='live'?'':!b.age?'Move to begin.':['','Leap over the antlers.','Strike to send stars back.','Dash through the hammer.','Watch the Crown’s blade.'][b.n];
+  return S.guide?'Hold Strike to attack. Time it to reflect.':''
+ }
  if(g.cleared)return raw?.kind==='bell'?'Ring the bell':'Stand beneath the bell.';
  if(until>active)return tip;
  if(r.song&&!S.gone.includes(Adventure.tuneKey(r)))return 'Strike in order    '+r.song.map((k,j)=>j<g.tune?'✓':k).join('   ›   ');
@@ -4144,22 +4148,32 @@ function gameView(){
  let m=port?180:311,met=port?70:17;
  text(b?bosses[b.n]:r.name,m,met,port?18:16,cream,'center',port?330:248,true);
  if(b)bar(m-101,met+14,202,5,b.hp/b.max,pink);
- else if(trial)tiny(elapsed(trial.ticks),m,met+15,cyan,'center');
+ 
  else tiny(regions[r.biome],m,met+15,gold,'center');
  if(!port){
   if(!trial){
    Lights.icon(c,'seed',455,20,.78);text(count(S,'seed'),470,20,13,gold);Lights.icon(c,'lark',498,20,.76);text(count(S,'lark'),515,20,13,cyan)
-  }else text(elapsed(trial.ticks),487,20,15,gold,'center')
+  }else{
+   text(elapsed(trial.ticks),475,21,16,gold,'center');
+   tiny(trial.choice?'Echo Hall':'Round '+trial.n+' / 4',553,21,cyan,'center',65)
+  }
  }
  if(!trial)button('map',port?204:538,port?8:6,port?80:45,port?37:27,'Map',openMap);
  button('pause',port?292:590,port?8:6,port?56:43,port?37:27,'Pause',leave);
  let msg=pathHint();
  if(port){
-  box(0,309,W,2,'#ae846d');medalRow(29,340);
+  box(0,309,W,2,'#ae846d');
+  if(trial){
+   text(elapsed(trial.ticks),226,25,18,gold,'center');
+   text(trial.choice?'Echo Hall':'Round '+trial.n+' of 4',17,342,16,cyan);
+   text('Falls   '+trial.falls,W-17,342,15,cream,'right')
+  }else{
+  medalRow(29,340);
   Lights.icon(c,'seed',235,340,.86);text(count(S,'seed')+' / 8',248,340,13,gold);
   Lights.icon(c,'lark',299,340,.8);text(count(S,'lark')+' / 5',314,340,13,cyan);
+  }
   text(msg,180,388,15.3,b?.warn?gold:cream,'center',334,true);
-  text(v?'Use   /   '+v.label:b?elapsed(trial?trial.ticks:S.elapsed):waypoint?'Heading to '+rooms[waypoint].name:Journal.failed?'Progress is temporary.':S.rank===4?'All four bells sing.':'Find '+bosses[S.rank+1],180,421,13.5,cyan,'center',329)
+  text(trial?(S.records[trial.choice]?'Best   '+elapsed(S.records[trial.choice]):'Time a strike to reflect bright shots.'):v?'Use   /   '+v.label:b?elapsed(S.elapsed):waypoint?'Heading to '+rooms[waypoint].name:Journal.failed?'Progress is temporary.':S.rank===4?'All four bells sing.':'Find '+bosses[S.rank+1],180,421,13.5,cyan,'center',329)
  }else if(msg){
   let w=limit(msg.length*6.9+25,117,362);
   if(p.y>125||abs(p.x-g.cam-m)>w/2+32){panel(m-w/2,46,w,23,'#130d25e5',b?.warn?pink:'#8f717f',4);text(msg,m,57.5,12.5,b?.warn?gold:cream,'center',w-15)}else if(b?.warn){let cx=p.x-g.cam<m?498:137;w=min(w,252);panel(cx-w/2,46,w,23,'#130d25f5',pink,4);text(msg,cx,57.5,12.5,gold,'center',w-12)}
@@ -4171,14 +4185,14 @@ function gameView(){
  let dash=g.S.rank>=2;
  if(port){
   control('left',10,487,63,110,cyan);control('right',79,487,63,110,cyan);
-  if(dash)control('dash',151,459,96,69,cyan);
-  control('use',dash?254:151,459,dash?96:199,69,v?gold:mute);
-  control('hit',151,536,96,79,pink);control('jump',254,536,96,79,gold)
+  if(dash)control('dash',151,459,trial?199:96,69,cyan);
+  if(!trial)control('use',dash?254:151,459,dash?96:199,69,v?gold:mute);
+  let h=trial&&!dash?125:79;control('hit',151,615-h,96,h,pink);control('jump',254,615-h,96,h,gold)
  }else{
   let y=touch?297:319,h=touch?57:33,w=touch?82:50,x=touch?8:32;
   control('left',x,y,w,h,cyan);control('right',x+w+5,y,w,h,cyan);
-  if(dash)control('dash',touch?231:151,y,touch?86:106,h,cyan);
-  control('use',touch?323:267,y,touch?82:91,h,v?gold:mute);
+  if(dash)control('dash',touch?231:151,y,trial?(touch?174:207):touch?86:106,h,cyan);
+  if(!trial)control('use',touch?323:267,y,touch?82:91,h,v?gold:mute);
   control('hit',touch?411:368,y,touch?104:106,h,pink);
   control('jump',touch?521:484,y,touch?111:124,h,gold)
  }
