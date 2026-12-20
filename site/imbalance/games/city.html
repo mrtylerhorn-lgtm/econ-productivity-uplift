@@ -5,7 +5,7 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0e162b">
-<title>Dojopolis · Living Bay II</title>
+<title>Dojopolis · Living Bay III</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
@@ -282,7 +282,11 @@ function base(kind,s,edges,season,frame){
      let front=((wet&2)&&16-u<d+2||(wet&4)&&16-v<d+2),slope=beach?d:d+(front?0:2.1);
      let j=slope+(n%5)*.29+(b===9?.68:0);
      if(beach){
-      if(j<1.6)c=surf[8+(b&1)];else if(j<3)c=sand[1+(b&1)];else if(j<5)c=sand[3+noise];else if(j<7)c=sand[5+noise]
+      if(j<1.6)c=surf[8+(b&1)];else if(j<3)c=sand[1+(b&1)];else if(j<5)c=sand[3+noise];else if(j<7)c=sand[5+noise];
+      // Banks run into grass as the sand dries. Keep their inland edge irregular.
+      else if(j>12+(n%7)*.65+(r%4)*.37){
+       let z=j>18?3:5;c=grass[season][z+noise]
+      }
      }else if(j<5.2){
       c=j<1?cliff[0]:j<3.8?cliff[min(6,2+noise+((x>>2)&1)+(front&&u>5?1:0))]:cliff[6+(b&1)]
      }else if(j<6.2)c=p[1+(b&1)]
@@ -518,11 +522,42 @@ function crown(n,season){
   if(species===3||n%5===1)spot(x-1,-1,pale[n%5],2)
  }
 }
+// Tiny waterside details only at the quiet tips of pools and sheltered inlets.
+const rippleSheets=[];
+function cove(g,x,y,s,edge,season,ticks){
+ let n=s>>>8,kind=edge===0?0:(edge===2||edge===8)?1:2;
+ let tint=season===2?1:0,id=kind+tint*3,frame=(floor(ticks/8)+(n&15))&15;
+ if(!rippleSheets[id]){
+  let el=document.createElement('canvas');el.width=32*16;el.height=20;
+  let a=el.getContext('2d');rippleSheets[id]=el;
+  function pixel(x,y,w,h,c){a.fillStyle=c;a.fillRect(round(x)+16,round(y)+10,w,h)}
+  for(let i=0;i<16;i++){
+   if(kind!==2){
+    let l=kind===0?-8:-2,t=-3;
+    for(let [u,v] of [[l-2,t+4],[l+5,t],[l-2,t]]){
+     pixel(u-2,v+1,6,2,'#157c7d');pixel(u-3,v,6,2,tint?'#928742':'#52884e');
+     pixel(u-2,v-1,4,2,tint?'#d5ac45':'#8cc758');pixel(u-1,v-1,2,1,'#dded93')
+    }
+    pixel(l-4,t-2,5,2,'#eb778a');pixel(l-3,t-3,3,2,'#ffbeb3');pixel(l-2,t-4,1,3,'#fff9cf')
+   }
+   if(kind!==1){
+    let phase=i*Math.PI/8,u=round(8*sin(phase)),v=round((kind?0:4)+2*Math.cos(phase)),d=i<4||i>=12?1:-1;
+    let tail=(i%4===0?-1:i%4===2?1:0);
+    pixel(u-2,v+2,6,1,'#1e929e');pixel(u-d*4,v+tail,2,1,'#ffc57f');
+    pixel(u-2,v,6,2,'#fff6cb');pixel(u-1+d*2,v,3,2,'#fc672d');pixel(u-d*2,v,1,2,'#ff852c');
+    if(i===1||i===2||i===9||i===10)pixel(u-4,v-2,3,1,'#c4f7ea')
+   }
+   a.translate(32,0)
+  }
+ }
+ g.drawImage(rippleSheets[id],frame*32,0,32,20,x-16,y-10,32,20)
+}
 function tile(g,kind,x,y,s,edges,road=0,rail=0,season=0,ticks=0){
  let sea=kind==='water',sand=kind==='sand',k=sea?0:sand?1:kind==='rock'?2:kind==='rubble'?3:4,
-     v=(s>>>5)%(sea?6:edges?5:16),t=sea?floor(ticks/13)&7:0,d=sea||sand||k===3?0:season;
+     v=(s>>>5)%(sea?6:edges?5:16),t=sea?floor(ticks/13)&7:0,d=sea||k===3?0:season;
  let key=(((k*4+d)*16+edges)*16+v)*8+t;
  stamp(g,key,x,y,false,base,kind,v,edges,d,t);
+ if(sea&&!(edges&(edges-1))&&!road&&!rail&&season!==3)cove(g,x,y,s,edges,season,ticks);
  if(road||rail)stamp(g,200000+((road*32+rail)*2+(sea?1:0))*2+(season===3?1:0),x,y,false,ways,road,rail,sea,season===3)
 }
 function tree(g,x,y,s,season=0,ticks=0){
@@ -1989,6 +2024,130 @@ function pedestrian(){
  else if(n%3===1)ball(-2,-10+b,1,hair);
  if(n%4===1)box(-2,-6+b,2,3,orange)
 }
+// Short trips along local streets. There is a distinct silhouette for each traveler.
+function ride(){
+ let [body,hi]=paints[n],step=R(C(phase)),rise=F((frame+1)%4*.5);
+ shade(0,0,6,2);
+ for(let i of [-4,4]){
+  let [x,y]=P(i,0,2);
+  oval(x,y,2,2,ink);oval(x,y,1,1,silver);
+  dot(x+step,y,white);dot(x,y,iron);
+ }
+ path(hi,1,...P(-4,0,2),...P(-2,0,5),...P(0,0,2),...P(3,0,5),...P(4,0,2));
+ line(...P(3,0,5),...P(3,0,7),silver);
+ dot(...P(5,0,4),dim?snow:gold);
+ let corner=P(1,0,10+rise);
+ line(...P(-2,0,6),...P(2+step,0,5-rise),ink,2);line(...P(2+step,0,5-rise),...P(step,0,2+rise),navy);
+ dot(...P(step,0,2+rise),white);
+ line(...P(-2,0,7),...corner,body,3);line(...corner,...P(3,0,7),hi);dot(...P(3,0,7),skin);
+ let [a,b]=P(2,0,12+rise);
+ ball(a,b,2,n===4?0xaf6945:skin);dot(a+1,b,ink);dot(a+2,b+1,orange);
+ oval(a,b-1,2,1,[orange,sea,red,leaf,lemon][n]);run(a-1,a+3,b-1,white);
+ if(n===0||n===2){cabin(-6,-3,2,4,8,wine,red,white);dot(...P(-4,-sign*2,6),lemon)}
+ else{box(-4,-11,3,4,hi);run(-4,-2,-11,white)}
+}
+function dogWalk(){
+ let a=R(S(phase)),tail=R(C(phase)),coat=[0xc96d31,0x935439,iron,white][n];
+ function dog(){
+  let x=9,y=sign*4;
+  shade(x,y,5,1);
+  line(1,-5,x,y-4,0xc4defa);
+  for(let i of [-1,1]){
+   let q=x+i*2,b=y+i*sign;
+   line(q,b-3,q+i*a,b-1,coat);dot(q+i*a,b,white)
+  }
+  oval(x,y-3,3,1,coat);
+  path(coat,2,x-2,y-4,x-4,y-6-tail,x-3,y-7-tail);dot(x-3,y-7-tail,white);
+  let h=y-4+(a===1?1:0);
+  box(x+1,h-2,4,4,coat);
+  dot(x+1,h-3,coat);dot(x+4,h-3,coat);dot(x+4,h-1,ink);
+  run(x+3,x+5,h+1,white);dot(x+5,h,ink);dot(x+2,h+2,red)
+ }
+ if(sign<0)dog();pedestrian();if(sign>=0)dog()
+}
+function scholar(){
+ let bounce=frame===1?1:0,foot=R(C(phase));
+ shade(0,0,3,1);
+ for(let d of [-1,1])line(d,-2,d*foot,0,ink);
+ box(-1,-5+bounce,3,4,navy);
+ line(-1,-5+bounce,foot*2,-3+bounce,white);
+ box(-2,-8+bounce,5,3,ink);box(0,-7+bounce,3,2,skin);dot(1,-7+bounce,ink);
+ run(-2,3,-8+bounce,gold);run(-1,1,-9+bounce,lemon);
+ box(-2,-5+bounce,sign>0?2:4,3,n%2?red:blue);
+ dot(-1,-5+bounce,white)
+}
+function visitor(){
+ let [body,hi]=paints[n],hair=[ink,0x974d37,0x442648,iron][n%4],tone=[skin,0xffd3a9,0xb36c4b,skin][n%4];
+ shade(0,0,3,1);box(-1,-3,3,4,ink);dot(2,0,white);
+ box(-2,-6,5,4,body);box(-1,-6,3,3,hi);
+ oval(0,-9,2,2,hair);if(sign>0)box(0,-9,3,2,tone);
+ if(sign>0&&frame!==3)dot(1,-9,ink);
+ if(n===1||n===4){run(-3,3,-10,white);run(-2,1,-11,n===1?pink:orange)}
+ if(n===3)ball(-2,-10,1,hair);
+ box(-3,-4,3,4,n%2?gold:0xbd6136);dot(-2,-4,white);
+ let hand=frame===1?-7:-5;
+ line(1,-6,3,hand,body);dot(3,hand,tone)
+}
+// A temporary gateway spanning the road in one of two orientations.
+function festoon(){
+ let blossom=n===0,lantern=n===1,reunion=n===3,accent=[pink,red,sea,gold][n],deep=[wine,wine,navy,wine][n];
+ const left=-12,right=12;
+ for(let a of [left,right]){
+  let [x,y]=P(0,a);shade(x,y,3,1);line(x,y,x,y-21,0x99583f,2);
+  line(x-1,y-1,x-1,y-21,gold);run(x-2,x+2,y-21,deep);
+  box(x-1,y-24,3,3,accent);dot(x,y-24,snow)
+ }
+ for(let a=left;a<=right;a++){
+  let height=17+R(a*a/48);
+  let [x,y]=P(0,a,height);dot(x,y,deep);dot(x,y+1,lemon);
+  if(blossom){
+   let hue=a%3?[0xf17091,0xff96b3,0xff689b][(a+12)%3]:0xd75887;
+   oval(x,y-1,1,1,hue);dot(x,y-2,a%2?snow:pink);
+   if(a%4===0)dot(x,y+2,pink);
+   if(a%7===1)dot(x-1,y+4+frame*2,snow)
+  }
+  if(a%5!==0)continue;
+  if(lantern||reunion){
+   oval(x,y+4,2,2,deep);oval(x,y+3,2,2,(a%2)?accent:orange);
+   run(x-1,x+1,y+1,ink);run(x-1,x+1,y+5,ink);
+   line(x-1,y+2,x-1,y+4,dim?snow:lemon);dot(x,y+6,gold);
+  }else if(!blossom)poly([red,gold,blue,orange,white][a/5+2],x-1,y+1,x+2,y+1,x+frame%2,y+5)
+ }
+}
+function cart(){
+ shade(0,0,10,4);
+ cabin(-6,6,3,1,4,0x9c4946,0xb96e49,gold);
+ for(let i of [-6,6]){
+  let [x,y]=P(i,-sign*2,1);ball(x,y,2,ink);ball(x,y,1,0x925348);dot(x,y,silver);
+  line(...P(i,0,4),...P(i,0,15),0xa56241)
+ }
+ let [a,b]=P(0,3*sign,8);
+ ball(a,b,2,skin);run(a-2,a+2,b-2,snow);line(a-3,b+3,a+3,b+3,navy,2);dot(a+1,b,ink);
+ for(let j=-5;j<=5;j+=2){
+  let [x,y]=P(j,-sign*2,5);
+  ball(x,y,1,[orange,white,red,lemon,leaf,pink][(j+5)/2]);dot(x,y-1,white);
+ }
+ let hue=[blue,red,sea,pink][n];
+ if(n===2||n===3){
+  // Tea and sweets stalls carry a round, segmented parasol.
+  let deep=n===2?navy:wine;
+  oval(0,-13,11,3,deep);
+  for(let k=-2;k<=2;k++){
+   let y=-12+R(2*C(k*.86));
+   poly(k%2?white:hue,0,-20,k*4-2,y-1,k*4+2,y-1);
+   run(k*4-2,k*4+1,y,k%2?gold:deep)
+  }
+  box(-1,-22,3,3,gold);dot(0,-22,snow)
+ }else for(let j=-7;j<=7;j++){
+  let [x,y]=P(j,-sign*4,15),bright=(j+7)%6>2?white:hue;
+  line(...P(j,sign*4,15),x,y,bright);line(x,y,x,y+3,bright);dot(x,y+4,dim?gold:wine);
+ }
+ let [x,y]=P(-7,-sign*4,8);
+ oval(x,y,2,3,orange);run(x-1,x+1,y-3,wine);line(x-1,y-2,x-1,y+1,dim?snow:lemon);
+ dot(x,y+3,red);
+ if(n%2)for(let k=0;k<2;k++)dot(x+5+k,y-5-2*k-frame,white,164)
+}
+
 function launch(){
  let sail=n%3===0,barge=n%3===2,a=sail?8:barge?14:12,b=sail?3:5;
  for(let i of [-1,1])for(let j=0;j<12;j++){
@@ -2387,8 +2546,9 @@ function comet(){
  line(x,z,x+4,z-5,j%3?orange:lemon,2);dot(x,z,white)
  }
 }
-const jobs={car:transport,bus:transport,rail:transport,engine:transport,boat:launch,person:pedestrian,plane:aircraft,parade:float,smoke,fire:blaze,firework:fireworks,ufo:saucer,lizard:gecko,robot:titan,ape:monkey,octopus:kraken,tornado:cyclone,volcano:eruption,meteor:comet};
+const jobs={cycle:ride,shiba:dogWalk,scholar,visitor,festoon,cart,car:transport,bus:transport,rail:transport,engine:transport,boat:launch,person:pedestrian,plane:aircraft,parade:float,smoke,fire:blaze,firework:fireworks,ufo:saucer,lizard:gecko,robot:titan,ape:monkey,octopus:kraken,tornado:cyclone,volcano:eruption,meteor:comet};
 const bounds={
+ cycle:[22,28,9],shiba:[36,30,11],scholar:[14,17,4],visitor:[14,20,5],festoon:[39,44,11],cart:[31,39,11],
  car:[22,21,7],bus:[34,27,9],rail:[38,29,10],engine:[29,27,10],boat:[78,51,22],person:[14,20,5],plane:[89,65,31],parade:[56,52,10],
  smoke:[36,38,9],fire:[60,59,17],firework:[136,148,76],
  ufo:[110,133,15],lizard:[162,120,17],robot:[112,134,20],ape:[112,125,20],octopus:[140,136,35],tornado:[148,145,18],volcano:[132,158,18],meteor:[176,160,18]
@@ -2419,11 +2579,11 @@ function stamp(g,k){
 }
 function draw(g,k,x,y,dir=0,seed=0,ticks=0,night=false){
  if(!Object.hasOwn(jobs,k))return;
- let walking=k==='person',vehicle=k==='bus'||k==='rail'||k==='car'||k==='engine',road=vehicle||walking||k==='boat'||k==='plane'||k==='parade';
+ let local=k==='cycle'||k==='shiba'||k==='scholar'||k==='visitor'||k==='festoon'||k==='cart',walking=local||k==='person',vehicle=k==='bus'||k==='rail'||k==='car'||k==='engine',road=vehicle||walking||k==='boat'||k==='plane'||k==='parade';
  let d=road?dir&3:Number(k==='lizard'&&((dir&3)>1))*2;
- n=(seed>>>0)%(walking?12:k==='car'?8:k==='boat'||k==='rail'?3:k==='bus'||k==='firework'?5:k==='fire'?4:1);
- dim=night&&(vehicle||k==='boat');
- let speed=vehicle?k==='engine'?6:0:walking?7:k==='fire'||k==='firework'?4:k==='smoke'?7:k==='plane'?6:5,
+ n=(seed>>>0)%(local?k==='cycle'?5:k==='visitor'?8:k==='scholar'?2:4:walking?12:k==='car'?8:k==='boat'||k==='rail'?3:k==='bus'||k==='firework'?5:k==='fire'?4:1);
+ dim=night&&(vehicle||k==='boat'||k==='cart'||k==='cycle'||k==='festoon');
+ let speed=vehicle?k==='engine'?6:0:walking?k==='visitor'?31:k==='festoon'||k==='cart'?17:7:k==='fire'||k==='firework'?4:k==='smoke'?7:k==='plane'?6:5,
  frames=vehicle?2:walking||k==='plane'||k==='boat'?4:k==='firework'?30:12;
  frame=speed?(F(ticks/speed)+(seed>>>0)%frames)%frames:0;
  let id=k+':'+d+':'+n+':'+Number(dim)+':'+frame;
@@ -3575,7 +3735,7 @@ const B={
  mansion:{n:1,cost:0,up:0,name:"Mayor's House",rew:1,ap:2,d:"Free. Raises land value nearby.",req:"400 people, 55% rating",ok:m=>m.pop>=400&&m.appr>=55},
  statue:{n:1,cost:0,up:0,name:"Mayor Statue",rew:1,ap:3,d:"Free. People feel proud (+3 rating).",req:"1,000 people, 70% rating",ok:m=>m.pop>=1000&&m.appr>=70},
  cityhall:{n:2,cost:2000,up:20,name:"City Hall",rew:1,ap:3,d:"+3 rating and higher land value.",req:"2,000 people, 50% rating",ok:m=>m.pop>=2000&&m.appr>=50},
- nightMarket:{n:2,cost:4000,up:0,name:"Night Market",rew:1,ap:-2,inc:m=>40+m.pop*.03,d:"Earns stall fees each month. Crowds require extra police coverage.",req:"2,500 people, Extended Market Hours",ok:m=>m.pop>=2500&&!!(m.ord&&m.ord.lateShops)},
+ nightMarket:{n:2,cost:4000,up:0,name:"Night Market",rew:1,ap:-2,inc:m=>m.scn?40+m.pop*.03:.03*F.customers,d:"Stall fees depend on customers and staffed shops. Crowds require extra police coverage.",req:"2,500 people, Extended Market Hours",ok:m=>m.pop>=2500&&!!(m.ord&&m.ord.lateShops)},
  garden:{n:2,cost:3000,up:30,name:"Botanical Garden",rew:1,ap:2,d:"Big land value boost around it.",req:"3,500 people, 60% rating",ok:m=>m.pop>=3500&&m.appr>=60},
  library:{n:2,cost:5000,up:40,name:"Grand Library",rew:1,ap:3,d:"Works like a giant school (+3 rating).",req:"5,000 people, 65% rating",ok:m=>m.pop>=5000&&m.appr>=65}};
 Object.assign(B,{
@@ -3612,12 +3772,12 @@ const ORDS=[
  {id:"smoke",name:"Smoke Detectors",need:150,d:"Cuts the risk of an emergency at home or work.",c:m=>15+m.pop*.01},
  {id:"watch",name:"Neighborhood Watch",need:300,d:"Crime 30% lower. People like it (+2).",c:m=>10+m.pop*.015,ap:2},
  {id:"study",name:"Study Hall Program",need:300,d:"Free after-school tutoring. More families want to move in (+2).",c:m=>20+m.pop*.015,ap:2},
- {id:"parking",name:"Parking Fines",need:400,d:"Brings in money, but drivers grumble (−2).",c:m=>-(10+m.pop*.025),ap:-2},
+ {id:"parking",name:"Parking Fines",need:400,d:"Brings in money, but drivers grumble (−2).",c:m=>m.scn?-(10+m.pop*.025):-min(.025*m.pop,.09*(F.modes?.road||0)),ap:-2},
  {id:"water",name:"Water Conservation",need:500,d:"Buildings use 20% less water.",c:m=>20+m.pop*.01},
  {id:"curfew",name:"Youth Curfew",need:600,d:"Crime 25% lower, but teens are annoyed (−1).",c:m=>10,ap:-1},
  {id:"clinic",name:"Free Clinics",need:800,d:"Healthier citizens. People love it (+5).",c:m=>30+m.pop*.03,ap:5},
  {id:"recycle",name:"Recycling Program",need:1000,d:"20% less pollution everywhere (+2).",c:m=>40+m.pop*.02,ap:2},
- {id:"lateShops",name:"Extended Market Hours",need:1000,d:"Earn vendor fees and unlock the Night Market. Busier streets raise crime and lower approval by 4.",c:m=>-(m.pop*.04),ap:-4},
+ {id:"lateShops",name:"Extended Market Hours",need:1000,d:"Earn vendor fees and unlock the Night Market. Busier streets raise crime and lower approval by 4.",c:m=>-.04*(m.scn?m.pop:F.customers),ap:-4},
  {id:"tourism",name:"Tourism Promotion",need:1500,d:"Visitors boost demand for shops.",c:m=>60+m.pop*.01},
  {id:"clean",name:"Clean Air Act",need:2000,d:"Industry pollutes 40% less, but fewer factories want to come (+2).",c:m=>0,ap:2},
  {id:"shuttles",name:"Commuter shuttles",need:6000,d:"Run shared vans to workplaces across the city. Cut commuter car traffic by 45% and raise approval by 2 points.",c:m=>70+m.pop*.009,ap:2}];
@@ -3757,8 +3917,9 @@ function save(){
   const current=read(KEY),writing=M&&active>=0;
   syncLedger(current);
   if(writing){
-   M.cam={...cam,z:max(.38,cam.z)};let encoded=JSON.stringify(serialize(M));
    if(!sameTown(active))return saveFailure(staleMessage);
+   if(typeof rememberPort==='function')rememberPort(M,F);
+   M.cam={...cam,z:max(.38,cam.z)};let encoded=JSON.stringify(serialize(M));
    if(encoded!==slotBytes[active])localStorage.setItem(slotKey(active),encoded);
    slotBytes[active]=encoded;S.slots[active]=summaryOf(M);S.cur=active
   }
@@ -3872,6 +4033,7 @@ function routeCommutes(m,f){
  const n=N*N,ints=()=>new Int32Array(n);
  f.access=ints();f.trip=ints();f.routeTo=ints().fill(-1);f.paths=new Map();
  f.tripMode=[];f.modes={foot:0,road:0,bus:0,rail:0,total:0};
+ f.trainStops=new Map();f.trainLoads=new Map();f.voyages=[];
  f.employed=100;f.unmatched=0;f.workforce=round(m.pop*.45);
  if(m.scn){f.access.fill(100);return} // timed scenarios retain their authored loads
  // Growth, construction and transit change commuting. Tax, building
@@ -3961,7 +4123,7 @@ function routeCommutes(m,f){
  // Small integer travel costs and equal entry cost from every direction
  // let a bucket queue settle each intersection on first discovery.
  const seen=new Int32Array(size),from=new Int32Array(size),q=new Int32Array(size),bins=new Int32Array(16);
- const load=Float64Array.from(f.flow),pairs=[],largest=new Float64Array(n);
+ const load=Float64Array.from(f.flow),pairs=f.voyages,largest=new Float64Array(n);
  // Share the same shortest-path tree between houses on one entrance.
  const entrances=[],first=ints().fill(-1);
  for(let i of home){
@@ -4014,13 +4176,21 @@ function routeCommutes(m,f){
        stop===2?(m.ord.pass?.39:.65):stop?(m.ord.pass?.66:.81):1;
     if(!train&&m.ord.shuttles)share*=.55;
     let travel=train?'rail':foot?'foot':share<.5?'bus':'road';
-    if(train)mode.rail+=num;
+    if(train){
+     mode.rail+=num;
+     let used=new Set();
+     for(let k of path)if(k<n&&m.bld[k]>=0){
+      let line=f.line[k];
+      f.trainStops.set(k,(f.trainStops.get(k)||0)+num);
+      if(!used.has(line)){used.add(line);f.trainLoads.set(line,(f.trainLoads.get(line)||0)+num)}
+     }
+    }
     else if(foot)mode.foot+=num;
     else{mode.road+=num*share;mode.bus+=num*(1-share)}
     // For a rail journey, a small share arrives at a station by car.
     let cars=num*.245*share;
     if(cars)for(let k of path)if(m.road[k])load[k]+=cars;
-    pairs.push({i,work,num,path,train,steps:foot?streetSteps:0});
+    pairs.push({i,work,num,path,train,share,steps:foot?streetSteps:0});
     if(num>largest[i]||num>largest[work]){
      let track=train?path.map(k=>k>=n?k-n:k):path;
      if(num>largest[i]){largest[i]=num;f.routeTo[i]=work;f.tripMode[i]=travel;f.paths.set(i,track.slice().reverse())}
@@ -4032,7 +4202,7 @@ function routeCommutes(m,f){
    for(let h=j*4,end=h+degree[j];h<end;h++){
     let k=adj[h];if(seen[k]===mark)continue;
     seen[k]=mark;from[k]=j;
-    let cost=k>=n?1:!m.road[k]?5:(m.road[k]===2?2:3)+min(8,floor(load[k]/(m.road[k]===2?171:57)*2));
+    let cost=k>=n?1:!m.road[k]?max(2,5-(m.ord.pass?2:0)-(f.transit[k]===3?1:0)):(m.road[k]===2?2:3)+min(8,floor(load[k]/(m.road[k]===2?171:57)*2));
     let bin=(time+cost)&15;q[k]=bins[bin];bins[bin]=k;pending++
    }
   }
@@ -4078,16 +4248,18 @@ function routeCommutes(m,f){
  }
  // Price trips after the morning peak so that the first and last people
  // assigned to the same bridge experience the same queue.
- for(let {i,work,num,path,train,steps} of pairs){
+ for(let voyage of pairs){
+  let {i,work,num,path,train,steps}=voyage;
   let t=steps?2+steps*1.5:train?9:12-min(f.transit[i],f.transit[work]);
-  if(!steps)for(let k of path)t+=k>=n?.235:!m.road[k]?2:delay[k];
+  if(!steps)for(let k of path)t+=k>=n?.235:!m.road[k]?max(.75,2-(m.ord.pass?.75:0)-(f.transit[k]===3?.5:0)):delay[k];
   let weighted=min(120,t)*num;
+  voyage.minutes=min(120,t);
   minutes[i]+=weighted;minutes[work]+=weighted;
   riders[i]+=num;riders[work]+=num
  }
  for(let i of f.lots)if(riders[i])f.trip[i]=round(minutes[i]/riders[i]);
  const result={};
- for(let k of ['access','trip','routeTo','paths','employed','unmatched','tripMode','modes'])result[k]=f[k];
+ for(let k of ['access','trip','routeTo','paths','employed','unmatched','tripMode','modes','trainStops','trainLoads','voyages'])result[k]=f[k];
  recentTraffic={city:m,signature,fields,result,flow:f.flow.slice()}
 }
 
@@ -4410,15 +4582,18 @@ function bayProfile(m,f){
   }
  }
  let role=shops+works<m.pop*.45||!shops&&!works?'residential':works>shops?'industrial':'retail';
- return {role,shops,works,shore:m.marks?.bayworks?.stage||0,seed:m.seed,ferry:m.deal?.ferry||null}
+ let offer=f?f.portOffer:m.marks?.portOffer;
+ if(offer&&!['workers','vacancies','orders','crates','docks'].every(k=>Number.isSafeInteger(offer[k])&&offer[k]>=0))offer=null;
+ return {role,shops,works,offer,shore:m.marks?.bayworks?.stage||0,seed:m.seed,ferry:m.deal?.ferry||null}
 }
 function bayExchange(m,f){
  if(m.scn||m.sandbox||active<0||active>=4)return {income:0};
- let home=bayProfile(m,f),plan=home.ferry,stops=S.slots.slice(0,4),supply=[0,0,0,0];
+ if(f.bayTimetable)return f.bayTimetable;
+ let home=bayProfile(m,f),plan=home.ferry,stops=S.slots.slice(0,4),supply=f.portSupplies||[0,0,0,0];
  stops[active]={name:m.name,pop:m.pop,bay:home};
- stops.push({name:'Nami Harbor',bay:{seed:-1,role:'harbor'}});
+ stops.push({name:'Nami Harbor',bay:{seed:-1,role:'harbor',offer:{docks:230,workers:155,vacancies:180,crates:68,orders:68}}});
  // Count only local capacity with working power, water and a road.
- for(let i of f.lots)if(m.lvl[i]&&f.link[i]===3)supply[m.zone[i]]+=units[m.zone[i]][m.lvl[i]];
+ if(!f.portSupplies)for(let i of f.lots)if(m.lvl[i]&&f.link[i]===3)supply[m.zone[i]]+=units[m.zone[i]][m.lvl[i]];
  let link;
  const ports=stops.map((v,j)=>{
   let b=v?.bay,here=j===active,solo=j===4;
@@ -4429,47 +4604,193 @@ function bayExchange(m,f){
   let rate=solo?.055:paired?.15:.12,cap=solo?65:min(400,60+floor(v.pop*.025))*(paired?1.25:1);
   let served=supply[z],fare=m.pop?min(round(cap),round(rate*served*(z===1?.45:1))):0;
   let route={j,v,here,solo,available:true,paired,boost,z,story,art,label,fare,served,cap:round(cap)};
-  if(plan?.slot===j&&plan.seed===b.seed)link=route;
+  route.passenger=fare;
+  let selected=plan?.slot===j&&plan.seed===b.seed;
+  Object.assign(route,sailingQuote(route,home,selected?plan.mode:0));
+  if(selected)link=route;
   return route
  });
  return {home,ports,link,income:link?.fare||0}
 }
 function applyBayExchange(m,f){
  let a=f.exchange?.link;
- if(a&&m.pop)f.demand[a.z]=min(100,f.demand[a.z]+a.boost)
+ if(a&&m.pop)for(let z=1;z<=3;z++)f.demand[z]=min(100,f.demand[z]+a.demand[z])
 }
+// A new trip is allowed only if it has a place to go on the other side.
+// Keep the pre-ferry figures in the save. Mutually linked cities then agree
+// on the numbers without charging or advancing a town in another slot.
+const sailings=['Mixed','Commuter','Cargo'];
+function rememberPort(m,f){
+ if(!m.scn&&!m.sandbox&&f?.portOffer&&m.marks)m.marks.portOffer={...f.portOffer}
+}
+function sailingQuote(o,home,mode){
+ let other=o.v.bay,local=home.offer,remote=other.offer;
+ let cleanMode=k=>[1,2].includes(k)?k:0;
+ mode=cleanMode(mode);
+ let seats=k=>[1,1.65,.45][cleanMode(k)],holds=k=>[1,.45,1.65][cleanMode(k)];
+ let riders=0,boxes=0,incoming=0,outgoing=0,imports=0,exports=0,fees=0;
+ if(local&&remote){
+  // A single mayor can arrange a crossing. Return sailings widen each
+  // deck by a quarter, averaging the two schedules.
+  let d=o.paired?1.25:1;
+  let base=d*min(local.docks,remote.docks);
+  riders=round(base*(o.paired?(seats(mode)+seats(other.ferry?.mode))*.5:seats(mode)));
+  boxes=round(base*.36*(o.paired?(holds(mode)+holds(other.ferry?.mode))*.5:holds(mode)));
+  incoming=min(riders,local.vacancies,remote.workers);
+  outgoing=min(riders,remote.vacancies,local.workers);
+  imports=min(boxes,local.orders,remote.crates);
+  exports=min(boxes,remote.orders,local.crates);
+  fees=round((incoming+outgoing)*.19+(exports+imports)*.69);
+ }
+ let demand=[0,0,min(6,Math.ceil(imports/10)),min(6,Math.ceil(exports/10))];
+ if(!local||local.docks)demand[o.z]+=o.boost;
+ return {mode,incoming,outgoing,imports,exports,riders,boxes,fees,demand,fare:o.passenger+fees}
+}
+function harborTrips(m,f){
+ if(m.scn||m.sandbox||active<0||active>=4||!f.freight)return;
+ // Save both offers and needs before a single worker or crate changes hands.
+ let totals=[0,0,0,0],volume=[0,0,0,0],waiting=max(0,f.unmatched),staff=max(0,f.jobs-f.modes.total);
+ const route=m.deal?.ferry,loads=route?[[],[],[],[]]:null;
+ for(let i of f.lots)if(m.lvl[i]){
+  let j=f.roadAt[i],g=f.nets[f.id[i]];
+  if(!g||g.p<=0||g.w<=0||g.p<g.used||g.w<g.drank)continue;
+  let z=m.zone[i],n=units[z][m.lvl[i]],fill=f.access[i]*.01;
+  if(!(f.freight[j]>=0))continue;
+  volume[z]+=n;
+  let k=z===1?0:1,need=n*(1-fill)*(z===1?.45:1);
+  totals[k]+=need;
+  if(loads&&need>0)loads[k].push(i,need);
+  if(z!==1){
+   let boxes=fill*n/(z===2?5:6);
+   totals[z]+=boxes;
+   if(loads&&boxes>0)loads[z].push(i,boxes)
+  }
+ }
+ f.portOffer={workers:min(round(totals[0]),waiting),vacancies:min(round(totals[1]),staff),orders:floor(totals[2]),crates:floor(totals[3]),
+  docks:m.pop&&volume[1]+volume[2]+volume[3]>0?min(600,20+floor(volume[1]*.022)+14*f.st+26*(f.bayStage||0)):0};
+ f.portSupplies=volume;
+ let e=f.bayTimetable=bayExchange(m,f),link=e.link;
+ if(!link)return;
+ let n=m.zone.length,commuters=new Uint16Array(n),crates=new Uint16Array(n),traffic=new Uint16Array(n),freight=new Uint16Array(n);
+ let {incoming,outgoing,imports,exports}=link;
+ f.harbor={incoming,outgoing,imports,exports,traffic,freight,commuters,crates};
+ if(!incoming&&!outgoing&&!imports&&!exports)return;
+ // Never modify arrays from the local traffic cache. Round over each whole
+ // manifest, preserving both the number of paid fares and total job counts.
+ f.access=f.access.slice();
+ let manifest=[outgoing,incoming,imports,exports];
+ for(let k=0;k<4;k++){
+  let sum=0,moved=0,bucket=loads[k],full=manifest[k];
+  if(!full)continue;
+  for(let q=0;q<bucket.length;q+=2){
+   let i=bucket[q],n=bucket[q+1];sum+=n;
+   let qty=round(sum*full/totals[k])-moved;
+   if(!qty)continue;
+   moved+=qty;
+   if(k<2){
+    commuters[i]=qty;
+    let size=units[m.zone[i]][m.lvl[i]]*(k===0?.45:1);
+    f.access[i]=min(100,f.access[i]+round(qty*100/size))
+   }else crates[i]=qty;
+   for(let j=f.roadAt[i];j>=0;j=f.exportHop[j]){
+    if(k<2)traffic[j]+=qty;else freight[j]+=qty
+   }
+  }
+ }
+ // Group passengers on buses and crates into delivery vans. Street load is
+ // intentionally small. The harbor is useful long before a rail line opens.
+ for(let j of f.road)if(traffic[j]||freight[j])f.flow[j]+=min(14,round(traffic[j]/16+freight[j]/8));
+ if(outgoing){
+  f.unmatched=max(0,f.unmatched-outgoing);
+  f.employed=max(f.employed,min(100,round(100*(f.workforce-f.unmatched)/max(1,f.workforce))))
+ }
+}
+
 function bayRouteDetails(e,o){
  let v=o.v;
  if(o.here){
-  let b=e.home;
-  return card(M.name,bayPorts[b.role][0]+' town',bayPorts[b.role][1],
-   'Other towns see '+fmt(M.pop)+' residents, '+fmt(b.shops)+' shop jobs and '+fmt(b.works)+' industrial jobs.',
-   'Homes lead below 45 jobs per 100 residents. Above that, the bigger job sector sets the specialty.',
-   [opt('Back to map',back)])
+  let b=e.home,k=b.offer;
+  let {x,y,w,h}=header(M.name,bayPorts[b.role][0]+' town   ·   '+fmt(M.pop)+' residents',min(H-20,port?590:440));
+  let size=port?84:98;
+  icon(bayPorts[b.role][1],x+size*.5,y+size*.48,size);
+  text('Our side of the bay',x+size+10,y+24,20,ink,'left',w-size-20);
+  text(fmt(b.shops)+' shop jobs   ·   '+fmt(b.works)+' workshop jobs',x+size+10,y+50,15,teal,'left',w-size-20);
+  let yy=y+size+4,ht=(h-size-(port?151:118))/2,bw=(w-8)/2;
+  let lines=[['Workers seeking jobs',k?.workers],['Jobs to fill',k?.vacancies],['Orders from shops',k?.orders],['Crates to sell',k?.crates]];
+  for(let [j,[title,qty]] of lines.entries()){
+   let a=x+(j%2)*(bw+8),t=yy+floor(j/2)*ht;
+   panel(a,t,bw,ht-6,'#dbefdf',null,9);
+   text(title,a+12,t+(ht-6)*.29,15,ink,'left',bw-24);text(fmt(qty),a+12,t+(ht-6)*.70,20,teal)
+  }
+  wrap('Before ferries, with utilities and a road to an exit or linked station. Staffed shops place orders. Busy workshops send crates.',x,yy+ht*2+14,w,15,mute,port?3:2);
+  btn('go',x,y+h-43,w,43,'Back to map',back,'mint');return
  }
- let on=e.link===o,prior=e.link&&!on?e.link.v.name:'',extra=o.paired?'Two-way fares pay 25% more.':o.solo?'Settle another town for more routes.':'Link back from there for 25% more.';
+ let on=e.link===o,prior=e.link&&!on?e.link.v.name:'',preview=sailingQuote(o,e.home,data.mode??o.mode);
+ let stop=on&&preview.mode===o.mode,p=port;
  let action=()=>{
-  if(on)delete M.deal.ferry;
-  else M.deal.ferry={slot:o.j,seed:v.bay.seed};
-  news(on?'Ferry to '+v.name+' ended.':'The first ferry leaves for '+v.name+'.');
-  analyze();save();back();sound(on?'back':'coin')
+  let destination=S.slots[o.j];
+  if(!o.solo&&(!destination||destination.bay?.seed!==v.bay.seed)){flash('That town changed. Choose another ferry.');return}
+  if(stop)delete M.deal.ferry;
+  else M.deal.ferry={slot:o.j,seed:v.bay.seed,mode:preview.mode};
+  news(stop?'Ferry to '+v.name+' ended.':sailings[preview.mode]+' ferry to '+v.name+'  ·  '+fmt(preview.incoming+preview.outgoing)+' commuters, '+fmt(preview.imports+preview.exports)+' crates.');
+  analyze();save();back();sound(stop?'back':'coin')
  };
- let need=['','residents','shop jobs','industrial jobs'][o.z];
- let subtitle=(o.solo?'Fishing port':o.label+' town   ·   '+fmt(v.pop)+' people')+(on?'   ·   Sailing':'');
- let body=o.story+' '+(M.pop?'Demand for '+zones[o.z].toLowerCase()+' rises by up to '+o.boost+' points.':'Demand and fares start when residents move in.');
- let note=(!o.served?'Add '+need+' with utilities. ':fmt(o.served)+' local '+need+' served. ')+extra;
- let {x,y,w,h}=header(v.name,subtitle,min(H-20,port?562:431));
- let cx=port?W/2:x+75,cy=y+(port?47:66),l=port?W/2:x+164,a=port?'center':'left',ww=port?w:w-164;
- dot(cx,cy,port?46:65,'#d8efe1','#a6d3c8',2);icon(o.art,cx,cy,port?87:132);
- let top=port?y+117:y+12;
- let hh=wrap(body,l,top,ww,port?17:18,ink,3,a);
- wrap(note,l,top+hh+5,ww,port?15:16,teal,3,a);
- panel(x,y+h-161,w,63,'#e3eee0',null,11);
- text(money(o.fare)+' / mo in fares',W/2,y+h-141,20,ink,'center',w-18);
- text((prior?'Replaces '+prior:'Free to switch')+'   ·   Up to '+money(o.cap)+' a month',W/2,y+h-116,15,teal,'center',w-18);
- choices([opt(on?'Stop ferry':prior?'Switch ferry':'Start ferry',action,false,on?'':'gold','route'),
-  o.solo?opt('Back to map',back):opt('Visit city',()=>launch(o.j),false,'mint','visit')],x,y,w,h-16)
+ let {x,y,w,h}=header(v.name,(o.solo?'Fishing port':o.label+' town   ·   '+fmt(v.pop)+' people')+'   ·   '+(o.paired&&on?'Two-way route':on?'Sailing':'Preview route'),min(H-20,p?665:515));
+ let side=p?0:252,space=w-side,tx=x+side;
+ const {incoming,outgoing,imports,exports,riders,boxes,fees,fare}=preview;
+ // Screen sizes range from short phones and landscape tablets to desktop.
+ let body=!M.pop?'Welcome your first residents to open the ferry.':!v.bay.offer?'Visit this town to start carrying commuters and cargo.':o.solo?'Fishers can work here. We ship workshop goods and bring fresh seafood back.':o.story+' A return route gives both cities 25% more capacity.';
+ let gains=[1,2,3].filter(z=>preview.demand[z]).map(z=>zones[z]+' +'+preview.demand[z]);
+ let sub=gains.length?'Demand up to   '+gains.join('   '):'Add homes and connect a road to an exit.';
+ function banner(x,y,size){
+  if(!o.solo)return icon(o.art,x,y,size);
+  c.save();c.translate(x,y);c.scale(size/72,size/72);
+  dot(0,0,34,'#91d8d7',navy,1.5);
+  c.clip();box(-35,0,70,35,'#2488a7');dot(16,-18,8,'#ffdf85');
+  for(let j=0;j<9;j++)box((j*29+ticks()*.07)%64-33,6+j*3,8,1,mint);
+  c.scale(1.6,1.6);Life.draw(c,'boat',0,9+sin(ticks()*.022),0,preview.mode===2?2:1,ticks(),false);c.restore()
+ }
+ if(!p){
+  panel(x,y,side-14,h-59,'#d7efe6',null,12);
+  banner(x+(side-14)*.5,y+58,98);
+  text(o.solo?'Nami fishery':o.label+' town',x+14,y+122,18,ink,'left',side-42);
+  wrap(body,x+14,y+148,side-42,15,mute,4);
+  text(sub,x+14,y+h-86,14,teal,'left',side-42)
+ }else{
+  banner(x+30,y+36,60);
+  text(sub,x+69,y+10,15,teal,'left',w-70);
+  wrap(body,x+69,y+32,w-70,14,mute,3)
+ }
+ let start=y+(p?93:0),bw=(space-14)/3;
+ for(let [j,s] of sailings.entries()){
+  btn('service'+j,tx+j*(bw+7),start,bw,44,s,()=>{data.mode=j},j===preview.mode?'mint':'')
+ }
+ let fy=start+53,fh=y+h-fy-58,br=fy+fh-(p?83:73),th=br-fy-8;
+ panel(tx,fy,space,th,navy,null,10);
+ let left=tx+14,u=tx+space*.64,z=tx+space*.88,bar=th/4;
+ text('Each way',left,fy+bar*.53,15,mint);
+ text('Coming in',u,fy+bar*.53,15,mint,'center',space*.22);
+ text('Going out',z,fy+bar*.53,15,mint,'center',space*.22);
+ for(let [j,[title,here,there,limit]] of [['Workers',incoming,outgoing,riders],['Crates',imports,exports,boxes]].entries()){
+  let t=fy+bar*(j+1.51);
+  text(title+'   /   '+fmt(limit)+' max',left,t,16,paper,'left',space*.48);
+  for(let [a,n] of [[u,here],[z,there]]){
+   text(fmt(n),a,t-3,18,gold,'center',space*.20);
+   meter(a-space*.095,t+12,space*.19,4,n,limit,mint)
+  }
+ }
+ let tip=!M.pop?'Service starts when residents arrive.':!v.bay.offer?'Visit this town to update its trade figures.':!riders?'Link a road to an exit or a rail station.':incoming&&outgoing?'Commuters fill open jobs on both shores.':incoming?'Arrivals fill jobs in our town.':outgoing?'Residents find jobs across the bay.':imports||exports?'More staffed workshops can supply the shops.':'Try a town with jobs or orders to fill.';
+ text(tip,tx+space*.5,fy+bar*3.55,14,sky,'center',space-20,false);
+ text(plus(fare)+' / mo',tx,br+13,21,teal);
+ text((prior?'Replaces '+prior:stop?'Current service':on?'New schedule':'Free to start'),tx+space,br+13,15,ink,'right',space-138);
+ text(money(o.passenger)+' visitor fares   +   '+money(fees)+' for trips and freight',tx,br+38,15,mute,'left',space);
+ text(preview.mode===0?'Try a schedule to compare seats and cargo.':preview.mode===1?'Extra seats for workers, fewer crates.':'More crates for shops, fewer seats.',tx,br+60,14,teal,'left',space);
+ let gap=(w-9)*.5;
+ btn('route',x,y+h-44,gap,44,stop?'Stop ferry':on?'Update service':prior?'Switch ferry':'Start ferry',action,stop?'':'gold');
+ if(o.solo)btn('go',x+gap+9,y+h-44,gap,44,'Back to map',back,'mint');
+ else btn('visit',x+gap+9,y+h-44,gap,44,'Visit city',()=>launch(o.j),'mint')
 }
+
 function bayChart(e,x,y,w,h){
  const t=ticks(),scale=min(1.15,h/314,w/365),spots=[
   [.176,.202],[.824,.202],[.176,.787],[.824,.787],[.5,.474]
@@ -4538,7 +4859,7 @@ function bayChart(e,x,y,w,h){
  function boat(a,b,s){
   let wave=sin(t*.018+s),z=.50+.19*wave,dir=b[0]>a[0]?(b[1]>a[1]?1:0):(b[1]>a[1]?2:3);
   if(cos(t*.018+s)<0)dir=(dir+2)%4;
-  c.save();c.translate(a[0]+(b[0]-a[0])*z,a[1]+(b[1]-a[1])*z);c.scale(.68,.68);Life.draw(c,'boat',0,0,dir,1,t,false);c.restore()
+  c.save();c.translate(a[0]+(b[0]-a[0])*z,a[1]+(b[1]-a[1])*z);c.scale(.68,.68);Life.draw(c,'boat',0,0,dir,e.link?.mode===2?2:1,t,false);c.restore()
  }
  if(target!=null){boat(...sail[active],0);if(target!==4)boat(...sail[target],2)}
  else{c.save();c.translate(x+w*.465+14*sin(t*.009),y+h*.18);c.scale(.81,.81);Life.draw(c,'boat',0,0,0,0,t,false);c.restore()}
@@ -4567,10 +4888,10 @@ function bayTrade(){
  bayChart(e,x,y,cw,ch);
  let a=p?x:x+cw+18,b=p?y+ch+8:y,r=p?w:w-cw-18,q=p?207:h,route=e.link;
  let dest=route||e.ports[4];
- let title=route?'Ferry to '+dest.v.name:'Nami Harbor ferry',sub=route?'Up to +'+route.boost+' demand for '+zones[route.z].toLowerCase():'Pick a port to start a free ferry route.';
+ let title=route?'Ferry to '+dest.v.name:'Nami Harbor ferry',sub=route?sailings[dest.mode]+'   ·   '+fmt(dest.incoming+dest.outgoing)+' workers   ·   '+fmt(dest.imports+dest.exports)+' crates':'Choose a free route for workers and cargo.';
  if(!p){
   tag('Bay ferries',a,b+16);
-  text(route?'Fares count toward fees and visitors.':'Start with Nami Harbor or a nearby city.',a,b+114,14,mute,'left',r,false)
+  text(route?'Tap your ferry to switch schedules.':'Start with Nami Harbor or a nearby city.',a,b+114,14,mute,'left',r,false)
  }
  let y1=p?b:b+38;
  let hot=grab('ferry',a,y1,r,55,title+' · '+sub,go('trade',{bay:dest.j}));
@@ -4919,6 +5240,7 @@ function surveyMarkets(m,f){
   }
  }
  fill(exits,f.freight,f.exportHop);fill(homes,f.nearHome,null);
+ if(typeof harborTrips==='function')harborTrips(m,f);
  // Match the tie-breaking rule of nearest() at street corners.
  for(let road of f.road)reach(road,2,(i,d)=>{
   if(!d||!land(i)||m.bld[i]>=0||m.road[i]||m.rail[i])return;
@@ -5074,7 +5396,7 @@ function analyze(){
  routeCommutes(m,f);
  if(!m.scn){
   wardTraffic(f);
-  if(typeof surveyMarkets==='function')surveyMarkets(m,f)
+  if(typeof surveyMarkets==='function')surveyMarkets(m,f);
  }
  for(let j of f.road){
   let q=f.flow[j]/(m.road[j]===2?171:57);
@@ -5105,19 +5427,36 @@ function analyze(){
  if(!m.scn){
   if(f.front)scoreMarkets(m,f);
   settleWards(m,f);
+  // A shop worker serves up to six customers. A district needs occupied, connected homes and shop jobs to make sales.
+  let service=0,served=0,works=0;
+  for(let i of f.lots)if(m.lvl[i]&&f.link[i]===3){
+   let z=m.zone[i],n=units[z][m.lvl[i]],net=f.nets[f.id[i]];
+   if(z===1)net.clients=(net.clients||0)+n;
+   if(z===2)net.sellers=(net.sellers||0)+f.access[i]*.01*n;
+   if(z===3)net.makers=(net.makers||0)+f.access[i]*.01*n
+  }
+  for(let net of f.nets)if(net){
+   let sales=net.sales=min(net.clients||0,6*(net.sellers||0));
+   net.goods=min(sales,(net.makers||0)*10);
+   service+=net.sellers||0;served+=sales;works+=net.goods
+  }
+  f.customers=round(served);f.stocked=round(works);f.retailStaff=round(service);
+  f.localTrade=round(works*.009);
+  if(works>0)f.demand[2]=min(100,f.demand[2]+round(5*works/max(1,pop)));
+  if(served>works)f.demand[3]=min(100,f.demand[3]+round(6*(served-works)/max(1,pop)));
   f.demand[1]=limit(f.demand[1]-round(f.rent*f.capital*.18+max(0,f.commute-22)*.6),0,100)
  }
- moneyFlow();mapCache=null
+ moneyFlow();if(typeof applyBayExchange==='function')applyBayExchange(m,f);mapCache=null
 }
 function serviceBill(b){return round(b.up*(b.cat?M.fund[b.cat]/100:1))}
 function moneyFlow(){
  let m=M,f=F,up=0,delta=0,fees=0,ap=0,loans=0;
  for(let o of m.blds)if(o){let b=B[o.type];up+=serviceBill(b);ap+=b.ap||0;if(b.inc)fees+=b.inc(m)}
- for(let o of ORDS)if(m.ord[o.id]){delta+=o.c(m);ap+=o.ap||0}
+ for(let o of ORDS)if(m.ord[o.id]){let v=o.c(m);if(v<0&&!m.scn)fees-=v;else delta+=v;ap+=o.ap||0}
  for(let l of m.loans)loans+=l.pay;
  let trade=!m.scn&&!m.sandbox&&peers()>0?(m.deal.power?min(peers()*.06,max(0,f.pow-f.use)*.12):0)+(m.deal.water?min(peers()*.04,max(0,f.wat-f.water)*.02):0):0;
  if(typeof bayExchange==='function'){
-  f.exchange=bayExchange(m,f);fees+=f.exchange.income;applyBayExchange(m,f)
+  f.exchange=bayExchange(m,f);fees+=f.exchange.income;
  }
  fees+=f.bayIncome||0;
  let visitor=min(1400,(count('stadium')*125+count('pagoda')*140+count('fair')*400)*(m.ord.tourism?1.5:1));
@@ -5128,16 +5467,22 @@ function moneyFlow(){
   const tradeShare=min(1,max(0,shops+work)/max(1,m.pop*.22))*f.employed/100;
   f.streetIncome=round(tradeShare*(min(105,people*.65)+min(340,m.pop*.018)*limit((32-f.commute)/14,.25,1)));
   f.tourIncome=Object.keys(m.marks.postcards||{}).length*24;
-  fees+=f.streetIncome+f.tourIncome
+  fees+=f.streetIncome+f.tourIncome+(f.localTrade||0)
  }
  let income=[people*m.taxR*.026,shops*m.taxC*.032*(m.festival?.id===1?1.65:1),work*m.taxI*.027,trade,fees+visitor+max(0,-delta)].map(round);
  let cost=[up,f.road.length*.39+f.rails.length*.65,m.pop*.119+f.jobs*.076+f.jams.length*3+max(0,m.pop-9000-count('atelier')*3000)*.04+(f.maintenance||0),max(0,delta),loans].map(round);
- f.feeItems=[f.streetIncome,f.tourIncome,f.bayIncome||0,f.exchange?.income||0];
+ f.feeItems=[f.streetIncome,f.tourIncome,f.bayIncome||0,f.exchange?.income||0,f.localTrade||0];
  f.feeItems.push(income[4]-f.feeItems.reduce((a,b)=>a+b,0));
  f.income=income;f.cost=cost;f.inflow=income.reduce((s,v)=>s+v,0);f.out=cost.reduce((s,v)=>s+v,0);m.balance=f.inflow-f.out;f.repayment=min(m.recovery||0,floor(max(0,m.balance)/4));cost[4]+=f.repayment;f.out+=f.repayment;m.balance-=f.repayment;
  f.target=limit(round(55+.36*f.avg+min(10,count('park')*1.4)+min(20,ap)+([2,3].includes(m.festival?.id)?12:0)-f.air*.16-f.crimeAvg*.22-max(0,m.taxR-9)*3-min(35,f.trouble.length*70/max(1,f.lots.length))-(m.scn?min(20,f.jams.length*70/max(1,f.road.length)):min(14,f.jams.length*28/max(1,f.road.length))*limit(f.commute/31,.25,1))-(f.jobs<m.pop*.32?7:0)),10,99);
  if(!m.scn&&m.pop){
   f.target=limit(round(f.target*.66+f.local*.34-f.pressure-(100-f.employed)*.08+min(5,f.healthy.length*1.5)-min(9,max(0,m.taxI+m.taxC-22)*1.1)),10,99);
+  // Crowded schools and clinics leave room to improve even in a prosperous capital.
+  if(f.serviceTotals&&m.pop>5500){
+   let s=f.serviceTotals,e=s.education.assigned/m.pop,h=s.health.assigned/m.pop;
+   f.careGap=round(limit((m.pop-5500)/18000,0,1)*(7*(1-e)+6*(1-h)));
+   f.target=min(f.target,99-f.careGap)
+  }
   let welcome=limit(1-(m.pop-1000)/3800,0,1);
   if(f.jobs&&f.trouble.length<=f.lots.length*.1)f.target=max(f.target,round(75*welcome))
  }
@@ -5173,8 +5518,10 @@ function grow(){
 function month(){
  let m=M;m.months++;if(++m.month===12){m.month=0;m.year++}
  grow();analyze();if(!m.sandbox)m.funds+=m.balance;
+ const refreshDebt=m.loans.some(v=>v.left===1)||F.repayment;
  if(F.repayment){m.recovery-=F.repayment;if(!m.recovery)news("City recovery debt paid in full.")}
  m.loans=m.loans.filter(o=>--o.left>0);
+ if(refreshDebt)moneyFlow();
  m.appr=round((m.appr*2+F.target)/3);
  if(m.festival&&--m.festival.left<=0){news('The festival closed. Neighbors are already planning the next one.');m.festival=null;analyze()}
  if(m.bonus&&--m.bonus.left<=0)m.bonus=null;
@@ -5185,7 +5532,7 @@ function month(){
   m.marks.cleanFirst=1;news('Our first clean workshop opened! Local training and freight access helped it switch to cleaner production.')
  }
  m.trends.push([m.pop,m.balance,m.appr,F.employed,F.commute,F.rent,F.cleanCount||0]);if(m.trends.length>48)m.trends.shift();
- check();wardMonth();if(m.months%2===0||screen!=='play')save()
+ check();wardMonth();if(typeof peopleMonth==='function')peopleMonth();if(m.months%2===0||screen!=='play')save()
 }
 
 
@@ -5221,7 +5568,7 @@ function pathLine(x,y,a,b,v=abs(a-x)<abs(b-y)){
 const growthNames=['','Low','Mid','High'];
 let roadBend=0;
 function streetTrace(x,y,a,b,k){
- const source=I(x,y),end=I(a,b),clear=i=>i>=0&&!M.zone[i]&&M.bld[i]<0;
+ const source=I(x,y),end=I(a,b),clear=i=>i>=0&&!M.zone[i]&&M.bld[i]<0&&!F.bayTiles?.[i];
  const reject=bad=>({error:'Start and end on open land or streets.',bad});
  if(!clear(source)||!clear(end))return reject([source,end].filter(i=>!clear(i)));
  let straight=x===a||y===b;
@@ -5291,6 +5638,7 @@ function gridStreets(x,y,w,h){
  return streets
 }
 function plan(k,x,y,a=x,b=y){
+ if(B[k]?.terrain)return landscapePlan(k,x,y,a,b);
  let list=[],n=B[k]?.n,route;
  if(!inMap(x,y)||!inMap(a,b))return {error:'Choose a tile on the map'};
  if(n)list.push({i:I(x,y),k});
@@ -5313,10 +5661,10 @@ function plan(k,x,y,a=x,b=y){
  if(route?.detour)q.detour=true;
  return q
 }
-function quote(raw,kind,strict=false){
+function quote(raw,kind,strict=false,height=M.zoneCap){
  let used=new Set(),roads=new Set(),out=[],bad=[],cost=0,bridges=0,removed=new Set(),first='',fail=s=>{if(!first)first=s};
  let loss=0,people=0,jobs=0,changed=0,resized=0,wider=0,homes=0,work=0,streets=0;
- let cap=limit(round(M.zoneCap||3),1,3);
+ let cap=limit(round(height||3),1,3);
  for(let p of raw){
   let {i,k}=p,o=B[k],n=o?.n||1,z=zkeys.indexOf(k);
   if(!Number.isInteger(i)||i<0||i>=N*N||!o){fail('Outside the map');bad.push(i);continue}
@@ -5330,6 +5678,7 @@ function quote(raw,kind,strict=false){
    if(empty(i)&&!M.rub[i]&&!M.tree[i])continue;
    let id=M.bld[i];if(id>=0){removed.add(id);tiles=M.blds[id].tiles}
   }else if(lineTool(k)){
+   if(F.bayTiles?.[i]){fail('Protect the pier. Cross beside it.');bad.push(i);continue}
    if(M.zone[i]||M.bld[i]>=0){fail('Clear buildings and zones first');bad.push(i);continue}
    if(k==='rail'&&M.rail[i])continue;
    if(isRoad(k)){
@@ -5368,6 +5717,7 @@ function quote(raw,kind,strict=false){
 function offer(p){if(p.error){flash(p.error);sound('error');return}preview=p}
 function affordable(p){return M.sandbox||p.cost===0||p.cost<=M.funds}
 function apply(p,silent=false){
+ if(p?.terrain)return landscapeApply(p,silent);
  if(!p||p.error||!affordable(p)){if(!silent){flash(p?.error||'Not enough cash. Try a smaller plan.');sound('error')}return false}
  let before=[],buildings=new Map(),newIds=[],seen=new Set();
  let fields=['road','rail','tree','rub','zone','lvl','age','dens','bld'];
@@ -5407,12 +5757,14 @@ function apply(p,silent=false){
 }
 function undo(){
  if(preview){preview=tip=null;return}
+ if(undoLog.at(-1)?.terrain&&landscapeLocked(undoLog.at(-1)))return flash('This shore now supports the pier.');
  let q=undoLog.pop();if(!q)return flash('No recent construction');
  for(let j of q.newIds)M.blds[j]=null;
  for(let [j,b] of q.buildings)M.blds[j]=b;
  for(let [t,...vals] of q.before)q.fields.forEach((k,j)=>M[k][t]=vals[j]);
  while(M.blds.length&&M.blds.at(-1)==null)M.blds.pop();
  if(!M.sandbox)M.funds+=q.cost;
+ if(q.terrain)resetTraffic();
  preview=tip=null;analyze();save();sound('undo');flash('Undone  ·  '+(M.sandbox||!q.cost?'Map restored':plus(q.cost)))
 }
 function block(id,x,y,flip=1){
@@ -5467,6 +5819,7 @@ function commuterLine(skip){
  return {error:'Extend a road to a clear 9 × 3 site.'}
 }
 function autoPlan(id,skip=new Set()){
+ if(id==='renew')return renewPlan(skip);
  if(id==='infill')return infillPlan(-1,skip);
  if(id==='commuter')return commuterLine(skip);
  if(id==='rapid'){
@@ -5571,6 +5924,7 @@ function streetExtension(id,skip){
 
 
 function buildPreviewTitle(p,name){
+ if(p.kind==='renew')return 'Allow high rises';
  if(p.kind==='infill')return 'Fill the gaps';
  if(p.kind==='exportRoad')return 'Freight road';
  if(p.changed)return 'Rezone as '+name.toLowerCase();
@@ -5579,9 +5933,13 @@ function buildPreviewTitle(p,name){
  return name
 }
 function buildVerb(p){
+ if(p.terrain)return B[p.kind].verb;
  return p.kind==='bull'?'Clear':p.changed?'Rezone':p.resized?'Update':p.wider&&p.wider===p.out.length?'Upgrade':'Build'
 }
 function buildPreviewNote(p,extra){
+ if(p.terrain)return p.note;
+ if(p.railNote)return p.railNote;
+ if(p.kind==='renew')return p.out.length+' lots  ·  No demolition  ·  No one moves out';
  const k=p.kind;
  if(k==='infill')return p.newHomes+(p.newHomes===1?' home lot':' home lots')+'  ·  '+p.newShops+(p.newShops===1?' shop lot':' shop lots')+'  ·  '+growthNames[p.cap]+' rise';
  if(k==='exportRoad')return p.out.length+(p.out.length===1?' road tile':' road tiles')+(p.bridges?'  ·  '+p.bridges+' over water':'')+'  ·  No demolition';
@@ -5627,6 +5985,7 @@ function drawBuildActions(p,ok,x,y,phone){
  btn('go',a,y,w+x-a,43,buildVerb(p),()=>apply(p),p.kind==='bull'||p.loss?'red':'gold',!ok)
 }
 function drawBuildControls(k,x,y,width){
+ if(B[k]?.terrain)return landscapeControls(k,x,y,width);
  let zoning=zkeys.indexOf(k)>0;
  if(!zoning&&!lineTool(k))return false;
  let choices=zoning?['Low','Mid','High']:['Road','Avenue','Rail'],p=port;
@@ -5655,7 +6014,7 @@ function chooseSite(p,previous=[]){
  root('play');tool='hand';layer='';preview=p;
  if(p.kind!=='rapid'&&F.road.length)p.next=[...previous,p.mid];
  center(p.mid);cam.z=port?.72:limit(cam.z,.5,1.13);
- if(p.kind==='infill'||p.kind==='seed'||p.kind==='mixed'||p.kind==='commuter'){
+ if(p.kind==='renew'||p.kind==='infill'||p.kind==='seed'||p.kind==='mixed'||p.kind==='commuter'){
   let x=p.out.map(o=>wx(o.i)),y=p.out.map(o=>wy(o.i)),l=min(...x),r=max(...x),t=min(...y),b=max(...y);
   cam.z=limit(min((W-132)/max(1,r-l),(H-(port?315:237))/max(1,b-t)),.38,port?.86:1.16);
   cam.x=(l+r)/2+19/cam.z;cam.y=(t+b)/2-10/cam.z;bound()
@@ -5663,6 +6022,7 @@ function chooseSite(p,previous=[]){
  sound('page')
 }
 function nextSite(p){
+ if(p.railStudy)return railNextSite(p);
  let q=autoPlan(p.kind,new Set(p.next));
  if(!q.error)return chooseSite(q,p.next);
  if(p.next.length>1){
@@ -5728,16 +6088,21 @@ function grantsAndAwards(){
  if(m.sandbox)return;
  // A second check after a build or reload must never advance a streak.
  if(!m.scn&&m.peak>=30000&&m.marks.lastCharterMonth!==m.months){
-  const current=charters.find(([id])=>!m.honors[id]);
-  if(current){
-   let [id,name,,meets]=current,prior=m.marks.lastCharterMonth;
-   m.marks.lastCharterMonth=m.months;
-   const run=prior==null||prior===m.months-1?m.marks.streak||0:0;
-   m.marks.streak=meets(m)?run+1:0;
-   if(m.marks.streak>=(id==='golden'?12:1)){
-    m.honors[id]=1;m.marks.streak=0;m.funds+=10000;medal=name
+  const prior=m.marks.lastCharterMonth;
+  m.marks.lastCharterMonth=m.months;
+  let names=[];
+  for(let [id,name,,meets] of charters){
+   if(m.honors[id])continue;
+   let ok=meets(m);
+   if(id==='golden'){
+    let run=prior==null||prior===m.months-1?m.marks.streak||0:0;
+    m.marks.streak=ok?run+1:0;ok=m.marks.streak>=12
    }
+   if(!ok)continue;
+   m.honors[id]=1;m.funds+=10000;names.push(name);
+   if(m.marks.pin===id)delete m.marks.pin
   }
+  medal=names.join(' & ')
  }
  for(const [id,label,,meets] of badges)if(!S.ach[id]&&meets(m)){
   S.ach[id]=1;earned.push(label)
@@ -5746,9 +6111,10 @@ function grantsAndAwards(){
  if(studyTools.length)news('Study rewards  ·  Early access to '+studyTools.join(', '));
  if(rewards.length)news('New in Rewards  ·  '+rewards.join(', '));
  if(total)news('Study grants paid to '+m.name+'  ·  +'+money(total));
- if(medal)news(medal+' charter awarded  ·  +$10,000');
+ let purse=medal?plus(10000*medal.split(' & ').length):'';
+ if(medal)news(medal+' charter awarded  ·  '+purse);
  if(medal||total||rewards.length){
-  flash(medal?medal+'  ·  +$10,000':total?'Study grants  ·  +'+money(total):rewards.length===1?rewards[0]+' unlocked':rewards.length+' rewards unlocked',3.2);
+  flash(medal?medal+'  ·  '+purse:total?'Study grants  ·  +'+money(total):rewards.length===1?rewards[0]+' unlocked':rewards.length+' rewards unlocked',3.2);
   sound(medal||rewards.length?'unlock':'coin')
  }
  if(total||medal)save()
@@ -5806,6 +6172,8 @@ function objective(){
  let n=M.chapter,e=tasks[n];
  if(F.trouble.length)return ['Check '+F.trouble.length+' lots',F.trouble[0][1],go('issues')];
  if(F.pow&&F.use>=.91*F.pow||F.wat&&F.water>=.91*F.wat)return ['Expand utilities','Supply near capacity',go('issues')];
+ if(!e&&mPinned())return [mPinned()[1],charterHint(mPinned()[0]),go('rCharter',charters.indexOf(mPinned()))];
+ if(!e&&charters.every(([id])=>M.honors[id]))return ['Capital of the bay','All four charters  ·  City story',go('outlook')];
  if(!e)return ['Capital charters',fmt(M.pop)+' people  ·  '+M.appr+'% approval',go('charters')];
  let hint=n===0?F.lots.length?!F.z[1]?'Add homes by a road':!F.z[2]&&!F.z[3]?'Add shops or industry':!M.speed?'Press Run to grow':'Wait for neighbors to move in':'Preview the street plan':n===1||n===4||n===6||n===8||n===10?fmt(M.pop)+' people   ·   '+plus(e[3]):'Next goal  ·  '+plus(e[3]);
  return [e[0],hint,()=>n===0&&!F.lots.length?suggest('seed'):open('goal')]
@@ -5829,7 +6197,8 @@ function party(j){
 function taskPage(){
  if(screen==='goal'){
   let [s,d,k,r]=tasks[M.chapter],kind=plans.find(p=>p[0]===k)?.[3]||({festivals:'nightMarket',landmarks:'atelier',wonder:'skydojo'})[k]||k;
-  return card('City goals','Goal '+(M.chapter+1)+' of '+tasks.length+'   ·   '+plus(r),kind,s+'. '+d,k==='mixed'?'Preview a new block or fill gaps along your streets.':'Build your own way or preview a plan.',[opt(k==='festivals'||k==='landmarks'||k==='wonder'?'Show me':'Preview plan',guide),...(k==='station'?[opt('Draw rails',()=>choose('rail'))]:[]),opt('City plans',go('plans')),...(k==='mixed'?[opt('Fill gaps',()=>fillGaps(-1))]:[])])
+  if(k==='mixed'||k==='gardenRow')return growthCard(s,r);
+  return card('City goals','Goal '+(M.chapter+1)+' of '+tasks.length+'   ·   '+plus(r),kind,s+'. '+d,k==='mixed'?'Preview a new block or fill gaps along your streets.':'Build your own way or preview a plan.',[opt(k==='festivals'||k==='landmarks'||k==='wonder'?'Show me':'Preview plan',guide),...(k==='station'?[opt('Train lines',go('railPlan')),opt('Draw rails',()=>choose('rail'))]:[]),opt('City plans',go('plans')),...(k==='mixed'?[opt('Fill gaps',()=>fillGaps(-1))]:[])])
  }
  if(screen==='festivals')return list('Festivals',M.festival?fests[M.festival.id][0]+'   ·   '+M.festival.left+' months left':'Each festival runs for six months.',fests.filter((e,i)=>i<3||!M.scn&&stampCount()===7).map(([name,k,n,cost,d],i)=>row(k,name+'   ·   '+(cost?money(cost):'Free'),n>M.peak&&!M.sandbox?'At '+fmt(n)+' residents':d,()=>i===3?open('reunion'):party(i),!!M.festival||!M.sandbox&&(n>M.peak||M.funds<cost))));
  if(screen==='request'){
@@ -5901,11 +6270,85 @@ function trafficTile(f,i,kind,d,s,x,y){
  if(!b.length)f.drawn.push(i);
  b.push({kind,d,s,x,y})
 }
+// Sample short, continuous stretches of the routes people really take.
+// The seed and home remain fixed when the simulation recomputes the same trip.
+function localJourneys(f){
+ f.errands=[];f.lights=new Map();f.festive=new Map();f.boarding=new Set();
+ if(!M.pop||!f.activity.length)return;
+ let venues=[],parks=[],market=[];
+ for(let i of f.activity){
+  if(M.rail[i]||M.terr[i]===1)continue;
+  let edges=0,houses=0,business=0,park=false;
+  for(let [h,j] of around(i).entries())if(j>=0){
+   if(M.road[j])edges|=1<<h;
+   if(M.lvl[j]&&M.zone[j]===1)houses++;
+   if(M.lvl[j]&&M.zone[j]===2)business++;
+   if(M.bld[j]>=0&&M.blds[M.bld[j]]?.type==='park')park=true
+  }
+  let dir=edges===5?0:edges===10?1:-1;
+  if(dir>=0&&(business||houses||park)){
+   venues.push([i,dir]);if(park)parks.push([i,dir]);else if(business)market.push([i,dir]);
+   // Stagger the lamps along continuous streets.
+   if((X(i)+Y(i))%4===0)f.lights.set(i,dir)
+  }
+ }
+ let count=min(18,ceil(venues.length/6));
+ for(let slots of [parks,market,venues]){
+  for(let [i,d] of slots){
+   if(f.festive.size>=count)break;
+   if(f.festive.has(i)||around(i).some(j=>f.festive.has(j)))continue;
+   f.festive.set(i,d)
+  }
+ }
+ let routes=f.errands,candidates=F.lots||[],len=candidates.length;
+ let cap=min(54,1+ceil(f.activity.length*.27)),seen=new Set();
+ for(let v=0;v<len&&routes.length<cap;v++){
+  let i=candidates[(v+M.seed)%len];
+  if(M.zone[i]!==1||!M.lvl[i])continue;
+  let path=F.paths?.get(i);
+  if(!path||path.length<2||seen.has(path[0]))continue;
+  let end=1;
+  while(end<min(12,path.length)&&M.road[path[end]])end++;
+  if(end<2||!M.road[path[0]])continue;
+  seen.add(path[0]);
+  let seed=hash(i+M.seed),k=routes.length===0?'cycle':routes.length===1||seed%9===0?'shiba':seed%4===1?'cycle':seed%4===2&&F.educ[i]?'scholar':'person';
+  if(k==='cycle'&&end===2&&routes.length>1)k='person';
+  routes.push({path:path.slice(0,end),kind:k,seed,rate:(k==='cycle'?1.13:k==='shiba'?.38:.46)*(1+(seed%23)/100)})
+ }
+}
+function localTravel(f){
+ let afterHours=phase()>=.73||phase()<.11;
+ for(let a of f.errands){
+  let p=a.path,len=p.length-1,r=(f.time*a.rate+(a.seed%347)*.017)%(len*2+.65);
+  let reverse=r>len+.325,s=limit(reverse?2*len+.325-r:r,.04,len-.04),j=floor(s),t=s-j;
+  let i=p[j],u=p[j+1],dir=streetDir(i,u),road=t>.5?u:i,offs=t>.5?t-1:t;
+  let lane=M.road[road]===2?10.5:7.8;
+  if(a.kind==='cycle')lane-=2;
+  // Keep both ends of a turn on the pavement rather than cutting across a roof.
+  let side=(a.seed&1?1:-1),d=dir;
+  if(t<.3&&j>0)d=streetDir(p[j-1],i);
+  if(t>.7&&j<len-1)d=streetDir(u,p[j+2]);
+  let blend=(abs(t-.5)-.2)/.6;
+  let bx=streetDY[dir]+(streetDY[d]-streetDY[dir])*blend,by=streetDX[dir]+(streetDX[d]-streetDX[dir])*blend;
+  trafficTile(f,road,afterHours&&a.kind==='scholar'?'person':a.kind,reverse?(dir+2)%4:dir,a.seed,offs*streetDX[dir]+side*lane*bx/16,offs*streetDY[dir]-side*lane*by/64)
+ }
+}
+function eveningLamp(x,y,d,nightOn){
+ let prev=c.fillStyle,dx=d?10:-10,px=x+dx,py=y-5;
+ if(nightOn){
+  c.fillStyle='#ffe58929';c.fillRect(px-5,py-1,11,2);c.fillRect(px-3,py-2,7,4)
+ }
+ c.fillStyle='#26435b';c.fillRect(px-1,py-14,2,15);c.fillRect(px-1,py-15,6,2);c.fillRect(px+2,py-13,4,4);
+ c.fillStyle=nightOn?'#ffd667':'#ff925d';c.fillRect(px+2,py-13,3,3);
+ c.fillStyle='#fff9cc';c.fillRect(px+2,py-13,1,2);
+ if(nightOn){c.fillStyle='#ffffaa37';c.fillRect(px,py-15,7,7)}
+ c.fillStyle=prev
+}
+
 function vehicles(dt){
  if(!M||!F){resetTraffic();return}
  if(fleet?.city!==M){
   fleet={city:M,net:null,water:[],walkers:[],trains:[],by:Array(N*N),drawn:[],time:0,serial:0};
-  for(let i=0;i<N*N;i++)if(M.terr[i]===1)fleet.water.push(i)
  }
  let f=fleet;
  if(S.calm)dt=0;
@@ -5914,6 +6357,9 @@ function vehicles(dt){
   f.busStops=[];f.activity=[];
   for(let b of M.blds)if(b?.type==='bus'){let j=F.roadAt[b.tiles[0]];if(j>=0)f.busStops.push(j)}
   for(let j of F.road)if(F.flow[j]>0)f.activity.push(j)
+  localJourneys(f);
+  // Water can move when the mayor sculpts a shoreline.
+  f.water.length=0;for(let i=0;i<N*N;i++)if(M.terr[i]===1)f.water.push(i)
  }
  f.time+=dt;
  for(let i of f.drawn)f.by[i].length=0;
@@ -5921,7 +6367,7 @@ function vehicles(dt){
  let n=F.road.length,parade=M.festival?.id===2||M.festival?.id===3||M.festival?.id==='parade',residents=M.pop;
  let goals={
   car:n>1?min(140,ceil(n*.27),2+ceil(residents/120)+ceil(f.activity.length*.24)):0,
-  person:residents?min(65,ceil(n*.16),ceil(residents/90))+(parade?4:0):0,
+  person:residents?min(38,ceil(n*.09),ceil(residents/140))+(M.festival?5:0):0,
   bus:min(F.buses,12),boat:min(18,floor(f.water.length/64)),
   parade:parade&&n>2?(M.festival?.id===3?7:1):0,engine:M.incident?.id==='fire'?1:0
  };
@@ -5978,6 +6424,7 @@ function vehicles(dt){
   let offs=p>.5?p-1:p;
   trafficTile(f,i,a.k,a.d,a.seed,offs*streetDX[a.d]+l[0]+(r[0]-l[0])*t,offs*streetDY[a.d]+l[1]+(r[1]-l[1])*t)
  }
+ localTravel(f);f.boarding.clear();
  for(let a of f.trains){
   if(a.dwell>0)a.dwell-=dt;
   else{
@@ -5999,6 +6446,7 @@ function vehicles(dt){
      y=back*streetDY[incoming]+forward*streetDY[outgoing]
     }
    }
+   if(a.dwell>0&&a.stops.has(i))f.boarding.add(i);
    trafficTile(f,i,'rail',a.sign>0?d:(d+2)%4,a.path[0],x,y)
   }
  }
@@ -6008,10 +6456,15 @@ function trafficDraw(i){
  if(fleet?.net!==F||fleet.city!==M)vehicles(0);
  const f=fleet;
  if(i!==undefined){
-  let bucket=f.by[i];if(!bucket?.length)return;
+  let bucket=f.by[i],detail=!layer&&M.road[i]&&cam.z>=.5;
+  let fest=detail&&M.festival&&f.festive.has(i),lamp=detail&&!fest&&f.lights.has(i);
+  if(!bucket?.length&&!lamp&&!fest)return;
   let x=(X(i)-Y(i))*32,y=(X(i)+Y(i))*16;
+  if(lamp)eveningLamp(x,y,f.lights.get(i),night());
+  if(fest)Life.draw(c,'festoon',x,y,f.festive.get(i),M.festival.id,f.time*60,night());
+  if(!bucket?.length)return;
   if(bucket.length>1)bucket.sort((a,b)=>a.y-b.y);
-  for(let b of bucket)Life.draw(c,b.kind,x+b.x,y+b.y,b.d,b.s,f.time*60,night());
+  for(let b of bucket)if(!layer&&cam.z>.47||b.kind==='bus'||b.kind==='rail'||b.kind==='car'||b.kind==='parade'||b.kind==='boat'||b.kind==='engine')Life.draw(c,b.kind,x+b.x,y+b.y,b.d,b.s,f.time*60,night());
   return
  }
  if(S.calm)return;
@@ -6348,6 +6801,7 @@ function stamp(i,k,t,nightOn){
  else if(lineTool(k))Land.tile(c,M.terr[i]===1?'water':'grass',x,y,0,0,isRoad(k)?k==='avenue'?37:21:0,k==='rail'?21:0,s,t)
 }
 function drawPreview(p){
+ if(p.terrain)return landscapePreview(p);
  if(p.error){
   for(let i of p.bad||[])if(i>=0)tileMark(wx(i),wy(i),'#ff452d9f','#fff6cc');return
  }
@@ -6395,7 +6849,8 @@ function world(){
   if(fade<1)c.globalAlpha=fade;
   if(b)Civic.draw(c,b.type,x,y-16*(b.n-1),nightOn,s,t);
   else if(k){cityLot(c,i,x,y,z,nightOn,s,t,!!layer)}
-  else if(m.tree[i])Land.tree(c,x,y,hash(i+m.seed),s,t);
+  else if(m.tree[i]&&!(preview||tip)?.dig?.has(i))Land.tree(c,x,y,hash(i+m.seed),s,t);
+  if(typeof streetVisit==='function'&&!layer&&z>=.51&&(b||(!k&&!m.tree[i]&&!m.road[i]&&!m.rail[i]&&!m.rub[i]&&m.terr[i]===0)))streetVisit(b,i,x,y,z,nightOn,s,t);
   if(fade<1)c.globalAlpha=1;
   if(k&&F.link[i]!==3)seen.push(i)
  }
@@ -6415,6 +6870,9 @@ function world(){
  }
  c.restore();
  trafficDraw();
+ if(screen==='play'&&preview?.railStudy)drawRailStudy(preview);
+ if(typeof peopleDraw==='function')peopleDraw();
+ if(layer==='traffic'&&typeof junctionDraw==='function')junctionDraw();
  if(screen==='play'&&!M.scn)siteLabel();
  if(layer==='shipping')drawShipping();if(layer==='local')wardLabels();if(layer==='work')commuterLineDraw();if(M.incident)drawHazard();
  if(S.weather&&!S.calm)for(let i=0;i<(s===3?84:22);i++){
@@ -6776,6 +7234,14 @@ const residentFace=(()=>{
 
 /* Pocket scenery on front pavements and flat roofs. Reuse the same pixel stamps
    on all lots, including when the city has grown to cover the whole map. */
+// Vary the lot family across four consecutive sites on either axis.
+// Random upper bits and the map seed give parallel streets different roofs.
+function streetSeed(i){
+ let base=hash(i+M.seed),slot=(base^base>>>8^base>>>20)&15;
+ let x=i%N,y=floor(i/N),family=((x+y)&1)+2*(((x>>1)+(y>>1)+(x&1))&1);
+ let v=((base>>>5)&3)*4+(family^(M.seed&3));
+ return (base^slot^v)>>>0
+}
 const streetscape=(()=>{
  const colors={
   village:['#ff7953','#ba4044','#ffd26f'],
@@ -7069,7 +7535,7 @@ const streetscape=(()=>{
  }
  return function streetscape(g,i,u,v,z,district,dark=night(),s=season(),t=ticks()){
   if(!district||!district.level||F.link[i]!==3)return;
-  const seed=hash(i+M.seed),kind=district.kind,k=kindNames.indexOf(kind);
+  const seed=streetSeed(i),kind=district.kind,k=kindNames.indexOf(kind);
   if(k<0)return;
   const a=seed>>>12,zone=M.zone[i],height=M.lvl[i],n=(seed^seed>>>8^seed>>>20)&15;
   let alt=z>=.85&&t?(floor(t/24)+(seed&1))&1:0;
@@ -7248,7 +7714,7 @@ const cityLot=(()=>{
   if(dark)pixel(-4,-1,10,2,'#ffda693d',true)
  }
  return (g,i,x,y,z,dark,s,t,layer)=>{
-  let zone=M.zone[i],level=M.lvl[i],link=F.link[i],seed=hash(i+M.seed),alt=t&&z>.77?(floor(t/35)+i)&1:0;
+  let zone=M.zone[i],level=M.lvl[i],link=F.link[i],seed=streetSeed(i),alt=t&&z>.77?(floor(t/35)+i)&1:0;
   if(!level){
    if(!layer&&z>=.55&&link===3)overlay(g,x,y,(F.demand[zone]?2*zone-2:6)+alt,dark,s);
    return
@@ -7277,6 +7743,147 @@ const cityLot=(()=>{
  }
 })();
 
+/* Yard borders and seasonally changing public spaces. Planning can
+   reuse all of the adjacent land. */
+const streetVisit=(()=>{
+ const ribbon=[
+  ['#338157','#77b94f','#a4d959','#fcf7c6','#f9a0b1','#e26a87'],
+  ['#19714f','#62af3c','#99da49','#fff0a4','#ffb545','#fc7d47'],
+  ['#8b473f','#d37d2a','#efac48','#ffedab','#fff1db','#c9432f'],
+  ['#4a737c','#90bed4','#e1fafb','#fcfdff','#daf4f6','#6bc4d2']
+ ];
+ const pages=[],cols=18,w=68,h=48;
+ function edgeStyle(id,season,dark){
+  let where=season+4*Number(dark),p=pages[where];
+  if(!p){let sheet=canvas(cols*w,4*h);p=pages[where]={sheet,g:sheet.getContext('2d'),made:new Uint8Array(cols*4)}}
+  let cx=id%cols*w+34,cy=floor(id/cols)*h+30;
+  if(p.made[id])return p;
+  p.made[id]=1;
+  let g=p.g,hue=ribbon[season],shade='#406054',timber=season===3?'#96afba':'#976545',fence=season===3?'#e1f9ff':'#e4aa69',white=season===3?'#fffefd':'#fff2ba',seed=hash(id+53);
+  function dot(x,y,hue,w=1,l=1){g.fillStyle=hue;g.fillRect(cx+round(x),cy+round(y),w,l)}
+  function bush(x,y,z,flower){
+   dot(x-4,y-1,shade,9,2);dot(x-3,y-3,hue[0],7,3);
+   dot(x-4,y-2,hue[1],6,2);dot(x-2,y-4,hue[1],5,3);dot(x-2,y-4,hue[2],3,1);
+   dot(x-3,y-3,hue[2],2,2);dot(x+1,y-2,hue[2]);
+   if(flower){dot(x-3,y-4,hue[3],2,2);dot(x,y-5,hue[4],2,2);dot(x+2,y-2,hue[5],2,2);dot(x,y-3,hue[3])}
+   if(z){dot(x-1,y-6,hue[2],2,4);dot(x,y-8,hue[4],2,2);dot(x-1,y-7,hue[3])}
+  }
+  if(id<8){
+   // Wild garlic, cosmos, oxeye daisies and the last berries of winter.
+   for(let j=0;j<5;j++){
+    let n=hash(seed+33*j),x=(n%25)-12,y=(n>>12&7)-2;
+    dot(x-2,y,hue[1],5,1);dot(x-1,y-2,hue[0],1,2);dot(x,y-1,hue[2],2,1);
+    if((n&15)<9){dot(x-1,y-3,hue[3+n%3],2,2);dot(x-1,y-3,white)}
+   }
+  }else if(id===8){
+   // A low, unlabelled country milestone at the end of an undeveloped road.
+   dot(-4,-1,shade,12,2);dot(-1,-13,shade,3,13);dot(-1,-12,fence,1,11);
+   dot(-7,-14,'#205369',16,8);dot(-6,-13,'#83ddb2',14,6);dot(-5,-12,'#277067',12,4);
+   dot(-4,-11,white,9,1);dot(3,-12,white);dot(4,-10,white);
+   bush(5,0,1,true);bush(-4,2,0,true)
+  }else if(id<12){
+   // A calico above the town sign before move-in, then sunning along fences.
+   const ink='#293751',cream='#fff6d8',ginger='#f49640';
+   let wag=id===10?2:id===11?1:0;
+   dot(-5,-1,shade,11,2);
+   dot(2,-3,ink,6,3);dot(5,-5-wag,ink,3,4+wag);
+   dot(3,-2,ginger,4);dot(6,-4-wag,cream,1,3+wag);
+   dot(-4,-6,ink,9,7);dot(-3,-5,cream,7,5);
+   dot(1,-5,ginger,3,3);dot(3,-5,shade,1,2);
+   dot(-5,-8,ink,7,6);dot(-5,-10,ink,2,3);dot(0,-10,ink,2,3);
+   dot(-4,-7,cream,5,4);dot(-4,-8,ginger,2,2);dot(-1,-7,ginger,2,2);
+   dot(-4,-6,ink);dot(-1,-6,ink);dot(-3,-5,'#cc6861',2);
+   dot(-3,-2,'#c93939',3);dot(-2,-2,'#ffdc48')
+  }else{
+   let k=id-12,d=k%4,v=floor(k/4),front=d===1||d===2;
+   function xy(n,b){let u=d===1?b:d===3?-b:n,v=d===2?b:d===0?-b:n;return [u-v,(u+v)*.5]}
+   let back=front?14:13;
+   function border(){
+    if((v%3)===0||v>10)return;
+    for(let n=-13;n<=12;n++){
+     let [x,y]=xy(n,back);dot(x,y-3,timber,1,2);dot(x,y-4,fence);dot(x,y,shade);
+     if((n+13)%8===0){dot(x,y-6,timber,2,6);dot(x,y-6,white,2,1);dot(x,y-5,fence,1,4)}
+    }
+   }
+   if(!front)border();
+   let count=2+v%3;
+   for(let t=0;t<count;t++){
+    let [x,y]=xy(-9+t*8+(v%5),9);
+    bush(x,y,(v+t)%3===1,v%4!==0)
+   }
+   if(front)border();
+   if(v===7||v===9){
+    let [x,y]=xy(3,7);
+    dot(x-1,y-10,'#613947',3,11);dot(x,y-9,timber,1,8);
+    for(let [a,b] of [[-4,-9],[4,-9],[0,-8],[0,-12]]){
+     dot(x+a-3,y+b-3,hue[0],7,6);dot(x+a-4,y+b-2,hue[1],8,4);
+     dot(x+a-3,y+b-4,hue[season?2:4],5,4);dot(x+a-2,y+b-4,hue[3],3,1);
+     dot(x+a,y+b-2,season===1?'#fe7687':hue[3],2,2)
+    }
+   }
+  }
+  if(dark){g.globalCompositeOperation='source-atop';dot(-34,-30,'#14295180',68,48);g.globalCompositeOperation='source-over'}
+  return p
+ }
+ function bed(x,y,id,s,dark){
+  let p=edgeStyle(id,s,dark);c.drawImage(p.sheet,id%cols*w,floor(id/cols)*h,w,h,x-34,y-30,w,h)
+ }
+ return (b,i,x,y,z,dark,s,t)=>{
+  if(!b){
+   let seed=hash(M.seed+i);
+   let wag=9+(floor(t/28)+i)%3;
+   if(!M.pop&&i===M.entry+6&&!M.scn&&M.road[i-1]){
+    bed(x-11,y,8,s,dark);bed(x-11,y-14,wag,s,dark);return
+   }
+   if(!M.pop||z<.59){
+    if(z>.66&&seed%13===4)bed(x,y,(seed>>8)&7,s,dark);
+    return
+   }
+   let a=i-N,q=i+N,left=i%N?i-1:-1,right=i%N<N-1?i+1:-1;
+   let d=M.lvl[a]?0:M.lvl[right]?1:M.lvl[q]?2:M.lvl[left]?3:-1;
+   if(d<0){
+    if(z>.68&&seed%16===4)bed(x,y,(seed>>8)&7,s,dark);
+    return
+   }
+   let j=d===0?a:d===1?right:d===2?q:left;
+   if(F.link[j]!==3||F.front?.[i]>=0&&seed%4===0)return;
+   let home=M.zone[j]===1,shop=M.zone[j]===2;
+   if(M.festival&&(home&&M.festival.id===0||shop&&M.festival.id!==0)&&(X(i)+Y(i))%3===0){
+    let stall=(X(i)+Y(i)+M.seed+M.festival.id)%4;
+    Life.draw(c,'cart',x,y,d===0||d===2?1:2,stall,t,dark);
+    Life.draw(c,'visitor',x+9,y+4,2,seed,t,dark);
+    if(M.festival.id===1||M.festival.id===3)Life.draw(c,'visitor',x-6,y+8,0,seed+2,t,dark)
+   }else if(home||shop||seed%2===0){
+    bed(x,y,12+d+4*(home?seed%10:shop?seed%5:10),s,dark);
+    if(home&&seed%11===2&&z>.75)bed(x,y+2,wag,s,dark)
+   }
+   return
+  }
+  if(!M.pop||z<.68||!F.id[i])return;
+  let k=b.type,seed=hash(i+M.seed),v=(F.trainStops?.get(i)||0);
+  function guest(dx,dy,h,dir=1){
+   Life.draw(c,'visitor',x+dx,y+dy,dir,seed+h,t,dark)
+  }
+  if(k==='station'||k==='bus'){
+   let train=k==='station',live=train?F.rail[F.line[i]]?.stations>=2:F.buses;
+   if(!live)return;
+   let stop=train&&typeof fleet!=='undefined'&&fleet?.city===M&&around(i).some(j=>fleet.boarding?.has(j));
+   guest(-12,5,1,1);
+   if(!dark||v>10)guest(-6,8,3,2);
+   if((v>65||stop)&&z>.87)guest(7,7,2,2);
+   if(stop&&z>.77)Life.draw(c,'person',x+10+round(sin(t*.05)*4),y+4,0,seed,t,dark)
+  }else if(k==='park'||k==='garden'){
+   if(!dark){guest(-11,5,5);if((seed&1)||M.festival)guest(11,5,3,2)}
+   if(M.festival&&(M.festival.id===1||M.festival.id===3))Life.draw(c,'cart',x+12,y+6,2,seed,t,dark)
+  }else if((k==='school'||k==='academy')&&!dark&&M.fund.edu>0){
+   let a=sin(t*.024+seed%15)*8;
+   Life.draw(c,'scholar',x-15+a,y-6+a*.5,cos(t*.024+seed%15)>=0?1:3,seed,t,dark);
+   Life.draw(c,'scholar',x-2,y+5,3,seed+1,0,dark);guest(6,5,3,2)
+  }else if(k==='fair'||k==='nightMarket'||k==='stadium'){
+   guest(5,6,1);guest(-3,11,2,0);guest(-12,7,1);guest(19,2,4,2)
+  }else if(k==='mansion'&&!dark)guest(10,6,3,2)
+ }
+})();
 
 /* The little moments in Koharu Bay. Each print is a static, seeded 160 × 90 scene. */
 const drawSouvenir=(()=>{
@@ -7579,7 +8186,7 @@ function areaOverview(){
  let cols=port?1:2,sz=4,ds=F.districts,rows=ceil(min(sz,ds.length)/cols),pages=ceil(ds.length/sz);
  if(!ds.length)return card('Neighborhoods',M.name,'R','Build a block of homes and jobs to meet your first neighbor. Local buildings shape the character of each area.','A single city can grow seven kinds of district.',[opt('First block',()=>suggest('seed')),opt('Build by hand',go('build')),opt('Bay postcards',go('album'))]);
  page=limit(page,0,pages-1);
- let {x,y,w,h}=header('Neighborhoods',fmt(ds.length)+(ds.length===1?' district':' districts')+'   ·   '+(M.pop?F.employed+'% employed':'Ready to grow')+'   ·   '+(F.commute?F.commute+' min commute':'No trips yet'),min(H-20,(port?277:258)+(port?98:132)*rows));
+ let {x,y,w,h}=header('Neighborhoods',fmt(ds.length)+(ds.length===1?' district':' districts')+'   ·   '+(F.workforce?F.employed+'% employed':'Ready to grow')+'   ·   '+(F.commute?F.commute+' min commute':'No trips yet'),min(H-20,(port?277:258)+(port?98:132)*rows));
  let btm=y+h-44,q=btm-(pages>1?54:0),bw=(w+9)/cols,step=min(port?98:132,(q-y-7)/rows);
  for(let [j,d] of ds.slice(page*sz,(page+1)*sz).entries()){
   let a=x+(j%cols)*bw,b=y+floor(j/cols)*step,bh=step-7,z=min(bh-12,port?70:82),u=a+z+20;
@@ -7694,7 +8301,7 @@ const pace=[0,1,2,5],metricPages=['stats','budget','stats','stats'];
 function choose(k){
  if(lock(k))return flash(lock(k));
  if(cam.z<.38){let j=layer==='shipping'?cargoTrace?.i:layer==='work'?checkedTrip():-1;cam.z=port?.72:1;if(j>=0)center(j)}
- root('play');preview=tip=null;layer='';tool=k;sound('page')
+ root('play');preview=tip=null;layer='';followingStreet=null;tool=k;sound('page')
 }
 function velocity(j){M.speed=j;save()}
 function snapTo(i){root('play');preview=null;cam.z=max(.82,cam.z);center(i);selection={i,t:clock}}
@@ -7706,7 +8313,7 @@ function hud(){
  let widths=p?[101,102,73,62]:[158,151,119,92];
  for(let j=0;j<4;j++){
   let [a,b]=stats[j],d=widths[j];
-  if(grab('stat'+j,x,y,d,s,a+' · '+b,j?go(metricPages[j]):go('hall')))panel(x+2,y+3,d-4,s-6,'#245575',null,7);
+  if(grab('stat'+j,x,y,d,s,a+' · '+b,j===3&&!m.scn?go('outlook'):j?go(metricPages[j]):go('hall')))panel(x+2,y+3,d-4,s-6,'#245575',null,7);
   text(a,x+d/2,y+s*.34,p?15:20,j===1?gold:paper,'center',d-11);text(b,x+d/2,y+s*.72,p?11.5:14,j===1&&m.balance<0?blush:mint,'center',d-7,false);
   if(j<3||!p)box(x+d-1,y+10,1,s-20,'#406379');x+=d
  }
@@ -7800,6 +8407,7 @@ function hud(){
   let k=layer||tool,t=layer?layers.find(q=>q[0]===layer)[1]:B[k].name+'  ·  '+money(B[k].cost);
   let d=layer?layers.find(q=>q[0]===layer)[2]:tip?.error|| (tip?.out?.length>1?tip.changes+' plots  ·  '+money(tip.cost):brush(k)||lineTool(k)?'Drag to draw. Tap to place one.':'Place on clear land beside a road.');
   if(!layer&&drawBuildControls(k,u,bar,w2))return;
+  if(currentJunction())return junctionBar(u,bar,w2);
   if(['homes','shops','works'].includes(layer)){siteControls(layer,u,bar,w2);return}
   if(layer==='work'&&checkedTrip()>=0){
    let j=checkedTrip(),dest=F.routeTo[j],route=F.paths.get(j);
@@ -7842,6 +8450,8 @@ function mayorTip(){
  if(!m.sandbox&&!m.marks.projectGift&&d)return [d.kind,'We saved a welcome gift for you in '+d.name+'. Pick a project for our street.','Choose a gift',go('localWard',d.id)];
  if(f.pow&&f.use>=.91*f.pow||f.wat&&f.water>=.91*f.wat)return ['works','The next building could use up our spare capacity. Let’s plan ahead.','See utilities',go('issues')];
  if(m.balance<0&&!m.sandbox)return ['market','We’re spending '+money(-m.balance)+' more than we earn each month. Let’s check costs.','Balance budget',go('budget')];
+ let mail=Array.isArray(m.marks?.penpals)&&m.marks.penpals.find(p=>p?.unread);
+ if(mail)return ['village',mail.name+' left a letter for you. Want to hear how things are going on their street?','Read mail',go('people')];
  if(!m.sandbox&&b&&m.peak>=b.need&&m.funds>b.cost+5000)return ['waterfront','We have enough saved for the '+b.name.toLowerCase()+'. Shall we take a walk along the shore?','Scout the coast',go('bayworks')];
  if(f.employed<74)return ['market',fmt(f.unmatched)+' people are looking for work. Open shops near homes or link to jobs across town.','Scout shop sites',()=>enterLayer('shops')];
  if(f.jams.length&&(f.commute>=23||f.jams.length>f.road.length*.2))return ['station','Morning traffic backs up on '+fmt(f.jams.length)+' road tiles. Let’s follow a commuter home.','See trips',go('journeys')];
@@ -7884,14 +8494,17 @@ function mayorDesk(){
   let tx=side?a+ic+9:a+bw/2,tw=side?bw-ic-15:bw-8,al=side?'left':'center';
   text(l,tx,b+(side?bh/2-9:bh-32),p?16:17,ink,al,tw);text(desc,tx,b+(side?bh/2+11:bh-13),13,teal,al,tw,false)
  });
- let n=(w-9)/2;
- btn('policies',x,y+h-43,n,43,'Policies',go('policies'),'mint');
- btn('directory',x+n+9,y+h-43,n,43,'All city tools  ›',go('directory'),'gold')
+ let n=(w-16)/3;
+ let unread=Array.isArray(m.marks?.penpals)&&m.marks.penpals.filter(p=>p?.unread).length;
+ btn('people',x,y+h-43,n,43,unread?'Neighbors ('+unread+')':'Neighbors',go('people'),'gold');
+ btn('demand',x+n+8,y+h-43,n,43,'Economy',go('demand'),'mint');
+ btn('directory',x+2*(n+8),y+h-43,n,43,'More tools  ›',go('directory'))
 }
 function travelPage(){
- let f=F,p=port,{x,y,w,h}=header('Getting to work',f.workforce?fmt(f.modes.total)+' commuters   ·   '+f.employed+'% employed   ·   '+(f.commute||0)+' min average':'Connect housing and jobs to start a commute.');
+ let f=F,p=port,{x,y,w,h}=header('Getting to work',f.workforce?fmt(f.modes.total)+' local trips   ·   '+f.employed+'% employed   ·   '+(f.commute||0)+' min average':'Connect housing and jobs to start a commute.');
  let total=f.modes.total,kinds=['foot','bus','rail','road'],colors=['#66e4b5','#ffce5e','#c8afff','#ff9584'];
- let top=y+(p?167:133),ww=w-28;
+ let ferry=f.harbor&&(f.harbor.incoming||f.harbor.outgoing);
+ let top=y+(p?167:133)+(ferry?21:0),ww=w-28;
  panel(x,y,w,top-y-9,navy,null,11);
  let l=x+14;panel(l,y+16,ww,18,'#234f63',null,4);
  for(let [j,k] of kinds.entries()){
@@ -7901,12 +8514,13 @@ function travelPage(){
   dot(tx+5,ty,5,colors[j]);text(travelNames[k],tx+17,ty,16,paper);
   text(fmt(n)+'   ·   '+round(100*n/max(1,total))+'%',tx+17,ty+21,15,colors[j],'left',ww/(p?2:4)-21)
  }
+ if(ferry)text('Ferry commuters   ·   '+fmt(f.harbor.incoming)+' arriving   ·   '+fmt(f.harbor.outgoing)+' leaving',W/2,top-26,14,mint,'center',ww-8);
  let longest=f.districts.filter(d=>d.longest).sort((a,b)=>b.longest-a.longest)[0];
  let opts=[
  ['example','Follow a commute',longest?longest.name+'   ·   '+longest.longest+' min':'No trips yet',()=>trace(longest.at),!longest,'R'],
- ['traffic','Road delays',f.jams.length?fmt(f.jams.length)+' busy tiles  ·  Locate':'See traffic on the map',()=>{enterLayer('traffic');if(f.jams.length)center(f.jams[0])},false,'avenue'],
+ ['traffic','Road delays',f.jams.length?fmt(f.jams.length)+' busy tiles  ·  See worst':'Tap a road to follow trips',()=>f.jams.length?open('junction',f.jams[0]):enterLayer('traffic'),false,'avenue'],
  ['rapid','Transit upgrade','Preview buses and avenues',()=>suggest('rapid'),!f.road.length,'bus'],
- ['commuter','New train line',lock('station')||'Preview two linked stations',()=>suggest('commuter'),!!lock('station'),'station'],
+ ['commuter','Train lines','Riders and route proposals',go('railPlan'),false,'station'],
  ['pass','Transit pass',M.ord.pass?'In service':'Help more people ride',go('policy','pass'),false,'terminal'],
  ['shuttles','Shuttles',M.ord.shuttles?'In service':'Shared rides to work',go('policy','shuttles'),false,'bus']];
  let bw=(w-8)/2,step=(y+h-top)/3;
@@ -7927,13 +8541,14 @@ function atlasSites(){
   row('terminal','Freight','Trace a shipment to rail or a road exit',()=>enterLayer('shipping'))])
 }
 function incomeDetail(){
- let [street,album,coast,ferry,fees]=F.feeItems;
+ let [street,album,coast,ferry,local,fees]=F.feeItems;
  return list('Fees and visitors',money(F.income[4])+' a month   ·   '+plus(M.balance)+' city balance',[
-  row('C','Local shopping   '+money(street),'Nearby jobs and short trips keep money in town.',go('journeys')),
+  row('C','Local spending   '+money(street),'Nearby jobs and short trips keep money in town.',go('journeys')),
   row('garden','Postcards   '+money(album),'Each design brings in $24 a month with residents.',go('album')),
   row('water','Waterfront   '+money(coast),'Add attractions along the shore.',go('bayworks')),
   row('fair','Ferries   '+money(ferry),M.sandbox?'Available in regional cities':'Choose a partner across the bay.',go('trade'),M.sandbox),
-  row('arena','City attractions   '+money(fees),'Tickets, visitors, market stalls and policy income.',go('policies'))])
+  row('I','Local supply   '+money(local),'Workshops stock the shops along connected streets.',go('demand')),
+  row('arena','Events and policies   '+money(fees),'Tickets, visitors, market stalls and policy income.',go('policies'))])
 }
 
 const siteKeys=['','homes','shops','works'];
@@ -8074,7 +8689,7 @@ function plotPage(i,d){
  wrap(advice,split,a+39,w-iconH-40,p?16:15,paper,3);
  let primary=ok?opt('Trace trip',()=>trace(i)):opt(jump,act);
  let secondary=z===3?(freight?opt('Trace freight',()=>traceFreight(i)):F.roadAt[i]>=0?opt('Link freight',()=>showFreightPlan(i)):opt('Draw road',()=>{choose('road');center(i)})):ok?opt(jump,act):opt('City map',go('map'));
- choices([primary,secondary,opt('District',go('localWard',d.id)),opt('Lot details',go('property',i))],x,y,w,h)
+ choices([primary,secondary,z===1&&n?opt('Meet neighbors',go('people',i)):opt('District',go('localWard',d.id)),opt('Lot details',go('property',i))],x,y,w,h)
 }
 
 // Add occupied streets to the plan only as links. Never replace a building or zone.
@@ -8152,13 +8767,1180 @@ function fitTrip(path){
  cam.x=(left+right)/2+22/cam.z;cam.y=(top+bottom)/2+(port?-26:9)/cam.z;bound()
 }
 
+// Water, shore and trees are part of the normal city layers, including in old saves.
+const landscapeKeys=['canal','pond','island','orchard'];
+Object.assign(B,{
+ canal:{terrain:true,name:'Canal',cost:26,verb:'Dig',hint:'Drag a channel',about:'Each road crossing adds $48.'},
+ pond:{terrain:true,name:'Pond',cost:26,verb:'Dig',hint:'Drag for a pond',about:'Drag to shape a pool on land.'},
+ island:{terrain:true,name:'Island',cost:52,verb:'Raise',hint:'Drag on water',about:'Raise land or fill in a channel.'},
+ orchard:{terrain:true,name:'Grove',cost:B.tree.cost,verb:'Plant',hint:'Drag on land',about:'Plant trees on open land.'},
+ koiGarden:{terrain:true,name:'Koi garden',verb:'Create',cost:0}
+});
+function landscapeNearPier(i){
+ return !!F.bayTiles&&(F.bayTiles[i]||around(i).some(t=>F.bayTiles[t]))
+}
+function landscapeLocked(q){
+ return !!F.bayTiles&&q.before.some(([i,old])=>(old===1)!==(M.terr[i]===1)&&landscapeNearPier(i))
+}
+function landscapeStarter(i){
+ return !M.sandbox&&!M.peak&&!F.lots.length&&X(i)>=X(M.entry)-7&&X(i)<=X(M.entry)+5&&abs(Y(i)-Y(M.entry))<=1
+}
+// A staircase line keeps the channel navigable at a diagonal. No corner-only water connections.
+function landscapeShape(k,x,y,a,b){
+ let cells=[],dx=abs(a-x),dy=abs(b-y);
+ if(k==='canal'){
+  let u=0,v=0;
+  cells.push(I(x,y));
+  while(u<dx||v<dy){
+   if((u+.5)*dy<(v+.5)*dx){x+=Math.sign(a-x);u++}
+   else{y+=Math.sign(b-y);v++}
+   cells.push(I(x,y))
+  }
+ }else{
+  for(let j=min(y,b);j<=max(y,b);j++)for(let i=min(x,a);i<=max(x,a);i++){
+   if(k==='pond'&&min(dx,dy)>1&&((2*i-x-a)/(dx+.75))**2+((2*j-y-b)/(dy+.75))**2>1)continue;
+   cells.push(I(i,j))
+  }
+ }
+ return cells
+}
+function landscapePlan(k,x,y,a=x,b=y,grove=[]){
+ let out=[],bad=[],dig=new Set(),trees=new Set(),cost=0,bridges=0,removed=0,first='';
+ function reject(s){return {error:s,terrain:true,bad}}
+ if(M.scn)return reject('Landscape is available outside challenges.');
+ if(!inMap(x,y)||!inMap(a,b))return reject('Choose a tile on the map.');
+ let garden=k==='koiGarden',work=garden?'pond':k;
+ let cells=landscapeShape(work,x,y,a,b);
+ for(let j=0;j<cells.length+grove.length;j++){
+  let i=j<cells.length?cells[j]:grove[j-cells.length],plant=j>=cells.length||work==='orchard';
+  if(plant&&M.tree[i]||!plant&&land(i)===(work==='island'))continue;
+  let bridge=!!(M.road[i]||M.rail[i]);
+  let reason=M.zone[i]||M.bld[i]>=0?'Keep lots clear.':M.rub[i]?'Clear the debris first.':
+   landscapeNearPier(i)?'Protected pier.':landscapeStarter(i)?'First street reserved.':
+   bridge&&(work==='pond'||plant)?'Road protected.':plant&&!land(i)?'Plant on dry land.':'';
+  if(reason){bad.push(i);first=first||reason;continue}
+  if(plant)trees.add(i);
+  else{
+   dig.add(i);
+   if(M.tree[i])removed++;
+   if(bridge&&work==='canal'){cost+=48;bridges++}
+  }
+  let op=plant?'orchard':work;
+  cost+=B[op].cost;
+  out.push({i,k:op,tiles:[i]})
+ }
+ if(k==='canal'&&bad.length)return reject(first);
+ if(!out.length)return reject(first||(work==='island'?'Choose open water.':work==='orchard'?'Choose land without trees.':'Choose dry land.'));
+ let raised=work==='island',water=i=>i>=0&&(dig.has(i)?!raised:M.terr[i]===1);
+ let adjacent=new Set(),paint=new Map(),benefit=0,loss=0;
+ for(let i of dig){
+  paint.set(i,raised?0:1);
+  for(let j of around(i))if(j>=0)adjacent.add(j);
+  if(raised)adjacent.add(i)
+ }
+ for(let i of trees)for(let j of around(i))if(M.zone[j])adjacent.add(j);
+ for(let i of adjacent){
+  if(water(i))continue;
+  let nearby=around(i),after=nearby.some(water),before=nearby.some(j=>M.terr[j]===1);
+  if(dig.has(i)||before!==after)paint.set(i,after?2:0);
+  if(M.zone[i]){
+   let diff=9*(+after-before);
+   for(let j of nearby)diff+=trees.has(j)?3:dig.has(j)&&M.tree[j]?-3:0;
+   if(diff>0)benefit++;if(diff<0)loss++
+  }
+ }
+ for(let o of out)o.edges=around(o.i).reduce((n,j,d)=>water(j)?n|1<<d:n,0);
+ const msg=[garden?'5 water tiles':fmt(out.length)+(out.length===1?' tile':' tiles')];
+ if(bridges)msg.push(bridges+(bridges===1?' bridge':' bridges'));
+ if(garden)msg.push('Trees included');
+ if(bad.length)msg.push(bad.length+' skipped');
+ if(removed&&!garden)msg.push(removed+(removed===1?' tree removed':' trees removed'));
+ if(loss)msg.push(loss+(loss===1?' lot loses value':' lots lose value'));
+ else if(benefit)msg.push(benefit+(benefit===1?' lot improved':' lots improved'));
+ if(msg.length===1)msg.push(work==='island'?'Buildable land':work==='orchard'?'Shade for neighbors':'New shoreline');
+ return {terrain:true,kind:k,out,bad,dig,trees,paint,cost,bridges,mid:out[floor(out.length/2)].i,changes:out.length,note:msg.join('  ·  ')}
+}
+function landscapeApply(p,silent=false){
+ if(M.scn||p.error||!affordable(p)){
+  if(!silent)flash(p.error||'Try a smaller area.');
+  return false
+ }
+ // Check again in case the player opened another tool during the preview.
+ for(let {k,i} of p.out)if(M.zone[i]||M.bld[i]>=0||M.rub[i]||landscapeNearPier(i)||landscapeStarter(i)||
+   (k!=='canal'&&k!=='island'&&(M.road[i]||M.rail[i]))||land(i)===(k==='island')||k==='orchard'&&M.tree[i]){
+  preview=tip=null;if(!silent)flash('The site changed. Choose a new spot.');return false
+ }
+ let before=[],fields=['terr','tree'];
+ for(let [i,t] of p.paint){
+  before.push([i,M.terr[i],M.tree[i]]);
+  M.terr[i]=t;if(p.dig.has(i))M.tree[i]=0
+ }
+ for(let i of p.trees){
+  if(!p.paint.has(i))before.push([i,M.terr[i],M.tree[i]]);
+  M.tree[i]=1+hash(M.seed+i)%6
+ }
+ if(!M.sandbox)M.funds-=p.cost;
+ if(p.dig.size)resetTraffic();
+ if(silent)return true;
+ undoLog.push({terrain:true,before,buildings:new Map(),newIds:[],fields,cost:p.cost,peak:M.peak});if(undoLog.length>16)undoLog.shift();
+ preview=tip=null;analyze();sound('build');
+ if(!S.calm)for(let {i} of p.out.slice(0,max(0,min(15,35-glow.length))))glow.push({i,t:clock});
+ flash(B[p.kind].name+'  ·  '+(M.sandbox?'Complete':money(p.cost))+'  ·  Undo available',1.75);
+ save();return true
+}
+function landscapePreview(p){
+ if(!p.error){
+  let ok=affordable(p),s=season(),t=ticks();
+  for(let {i,k,edges} of p.out){
+   let x=wx(i),y=wy(i);
+   if(abs(x-cam.x)*cam.z>W*.5+50||abs(y-cam.y)*cam.z>H*.5+60)continue;
+   if(k!=='orchard')Land.tile(c,terrain[p.paint.get(i)],x,y,hash(i+M.seed),edges,M.road[i]?M.road[i]*16+mask(i,M.road):0,M.rail[i]?16+mask(i,M.rail):0,s,t);
+   tileMark(x,y,ok?'#d3ffff20':'#e4574ca1',ok?'#fff6c5':'#ffb0a2',.96)
+  }
+  for(let i of p.trees){
+   let x=wx(i),y=wy(i);
+   if(abs(x-cam.x)*cam.z<W*.5+50&&abs(y-cam.y)*cam.z<H*.5+65)Land.tree(c,x,y,hash(i+M.seed),s,t)
+  }
+ }
+ for(let i of p.bad)tileMark(wx(i),wy(i),'#e950508b','#fff3ce',.91)
+}
+function landscapeControls(k,x,y,w){
+ panel(x,y,w,42,navy,navy);
+ let tab=port?54:78,end=port?60:80,start=x+w-end-(tab+5)*4-5;
+ let title=tip?.out?fmt(tip.changes)+(tip.changes===1?' tile':' tiles')+(M.sandbox?'':' · '+money(tip.cost)):B[k].name+(M.sandbox?'':' · '+money(B[k].cost));
+ let hint=tip?.error||(!tip?.out?B[k].hint:tip.bridges?'Bridge included':tip.bad?.length?'Skips obstacles':'Release to preview');
+ text(title,x+8,y+13,port?14:16,paper,'left',start-x-13);
+ text(hint,x+8,y+30,port?12.5:14,tip?.error?blush:mint,'left',start-x-13,false);
+ landscapeKeys.forEach((id,j)=>btn('shape'+j,start+j*(tab+5),y+3,tab,36,B[id].name,()=>choose(id),id===k?'mint':'dark'));
+ btn('done',x+w-end-4,y+3,end,36,'Done',()=>choose('hand'),'gold');
+ return true
+}
+// A ready-to-place pocket pond near the current view. Trees frame the four corners.
+function landscapeGarden(){
+ let near=toTile(W/2,H/2);if(near<0)near=M.entry;
+ let best=-1,low=Infinity;
+ for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
+  let d=(x-X(near))**2+(y-Y(near))**2;if(d>=low)continue;
+  let i=I(x,y),ring=at(x-1,y-1,3);
+  if(ring.some(j=>!empty(j)||!land(j)||M.rub[j]||landscapeNearPier(j)||landscapeStarter(j)))continue;
+  let n=d+ring.filter(j=>M.tree[j]).length*3;
+  if(n<low){low=n;best=i}
+ }
+ if(best<0){flash('The garden needs a clear 3 × 3 site.');return}
+ let x=X(best),y=Y(best),ring=at(x-1,y-1,3);
+ let p=landscapePlan('koiGarden',x-1,y-1,x+1,y+1,[ring[0],ring[2],ring[6],ring[8]]);
+ if(p.error){flash(p.error);return}
+ choose('hand');center(best);cam.z=port?1.36:1.65;offer(p)
+}
+// A miniature of each brush, painted with the same seasonal ground and sprites as the map.
+function landscapeStamp(k,x,y,size){
+ let s=season(),t=ticks(),list=[];
+ let water=(a,b)=>k==='canal'?a===0:k==='island'?abs(a)+abs(b)>1:k==='pond'?abs(a)+abs(b)<=1:false;
+ c.save();c.translate(round(x),round(y));c.scale(size/192,size/192);
+ for(let d=-2;d<=2;d++)for(let a=-1;a<=1;a++){
+  let b=d-a;if(abs(b)>1)continue;
+  let wet=water(a,b),road=k==='canal'&&b===0,edge=+water(a,b-1)+2*water(a+1,b)+4*water(a,b+1)+8*water(a-1,b);
+  let u=(a-b)*32,v=(a+b)*16+10;
+  Land.tile(c,wet?'water':k==='island'?'sand':'grass',u,v,hash(227+a*5+b),edge,road?26:0,0,s,t);
+  if(!wet&&!road&&(k==='orchard'?d!==2&&a!==0||a===0&&b===0:k==='island'?a===0&&b===0:d<=0))list.push([u,v,hash(201+a*30+b)])
+ }
+ for(let [u,v,n] of list)Land.tree(c,u,v,n,s,t);
+ c.restore()
+}
+function landscapePage(){
+ if(M.scn)return back();
+ let {x,y,w,h}=header('Landscape',M.sandbox?'Sandbox   ·   Free landscaping':'Preview every change   ·   Prices per tile',min(H-20,port?655:505));
+ let p=port,gap=9,span=(w-gap)/2,step=(h-(p?92:81))/2,bh=step-gap;
+ landscapeKeys.forEach((k,j)=>{
+  let a=x+j%2*(span+gap),b=y+floor(j/2)*step,v=B[k],fee=M.sandbox?'':money(v.cost);
+  let about=j===0&&M.sandbox?'Drag across roads for bridges.':v.about;
+  let hot=grab(k,a,b,span,bh,v.name+' '+fee+' · '+about,()=>choose(k));
+  panel(a,b,span,bh,hot?'#c2f3e0':milk,hot?teal:'#95bbaa',11,hot?2.5:1.6);
+  if(p){
+   landscapeStamp(k,a+span/2,b+(bh-76)*.5,min(158,(bh-80)*1.46));
+   text(v.name,a+11,b+bh-62,19,ink,'left',span-62);
+   text(fee,a+span-11,b+bh-62,16,teal,'right',50);
+   wrap(about,a+11,b+bh-36,span-20,14,mute,2)
+  }else{
+   landscapeStamp(k,a+85,b+bh*.5,151);
+   text(v.name,a+167,b+bh*.5-23,21,ink);
+   text(fee,a+span-14,b+bh*.5-23,17,teal,'right');
+   wrap(about,a+167,b+bh*.5+7,span-178,16,mute,2)
+  }
+ });
+ let top=y+2*step;
+ text('Land value   ·   +9 by water   ·   +3 per adjacent tree',W/2,top+12,15.5,teal,'center',w-4);
+ let bw=(w-8)/2;
+ btn('quickPond',x,y+h-45,bw,44,'Try a koi garden',landscapeGarden,'gold');
+ btn('shore',x+bw+8,y+h-45,bw,44,'Waterfront',go('bayworks'),'mint')
+}
+
+// The rail office compares candidate sites against actual trips and missing jobs.
+// A roadside catchment follows the street grid, so opposite riverbanks stay separate.
+const railDistance=(i,j)=>abs(X(i)-X(j))+abs(Y(i)-Y(j));
+const railOfficeCache=new WeakMap();
+function railStops(){
+ let f=F,m=M,n=N*N;
+ const fromHome=new Float64Array(n),toJob=new Float64Array(n),seekers=new Float64Array(n),openings=new Float64Array(n);
+ for(let i of f.lots){
+  let j=f.roadAt[i],z=m.zone[i],v=units[z][m.lvl[i]];if(!v||j<0)continue;
+  let people=v*(z===1?.45:1),unmet=people*(100-f.access[i])/100;
+  let weight=(people*(1+min(2,f.trip[i]/30))+unmet*3)*(f.tripMode[i]==='rail'?.15:1);
+  (z===1?fromHome:toJob)[j]+=weight;
+  (z===1?seekers:openings)[j]+=unmet
+ }
+ let sites=[],seen=new Int32Array(n),queue=new Int32Array(n),radius=new Uint8Array(n),pass=0;
+ function stop(i,j,exists){
+  let a={i,j,exists,line:exists?f.line[i]:0,homes:0,jobs:0,seek:0,open:0};
+  let end=1;queue[0]=j;seen[j]=++pass;radius[j]=0;
+  for(let q=0;q<end;q++){
+   let k=queue[q],weight=(7-radius[k])/7;
+   a.homes+=fromHome[k]*weight;a.jobs+=toJob[k]*weight;
+   a.seek+=seekers[k]*weight;a.open+=openings[k]*weight;
+   if(radius[k]<6)for(let v of around(k))if(m.road[v]&&seen[v]!==pass){
+    queue[end++]=v;seen[v]=pass;radius[v]=radius[k]+1
+   }
+  }
+  if(exists){a.homes*=1.24;a.jobs*=1.24}
+  if(a.homes||a.jobs)sites.push(a)
+ }
+ for(let o of m.blds)if(o?.type==='station'&&f.roadAt[o.tiles[0]]>=0)stop(o.tiles[0],f.roadAt[o.tiles[0]],true);
+ for(let i=0;i<n;i++)if(land(i)&&empty(i)){
+  let streets=around(i).filter(j=>m.road[j]);
+  if(streets.length)stop(i,streets.at(-1),false)
+ }
+ function top(key){
+  let picked=[];
+  for(let a of sites.sort((a,b)=>b[key]-a[key])){
+   if(!a[key])break;
+   if(!picked.some(b=>f.id[b.j]===f.id[a.j]&&railDistance(a.i,b.i)<4))picked.push(a);
+   if(picked.length===15)break
+  }
+  return picked
+ }
+ let homes=top('homes'),jobs=top('jobs'),candidates=[];
+ // A station across the water is only useful if workers can reach its entrance.
+ for(let a of new Set([...homes,...jobs])){
+  let hop=a.hops=new Uint8Array(n).fill(255),end=1;
+  queue[0]=a.j;hop[a.j]=0;
+  for(let t=0;t<end;t++){
+   let i=queue[t];
+   if(hop[i]>=15)continue;
+   for(let k of around(i))if(m.road[k]&&hop[k]===255){hop[k]=hop[i]+1;queue[end++]=k}
+  }
+ }
+ // Prefer pairs that shorten real non-rail trips over two crowded but unrelated stops.
+ const demand=f.voyages.filter(a=>!a.train&&!a.steps&&a.minutes>=12&&a.num>=1)
+  .map(a=>({i:a.i,work:a.work,weight:(min(60,a.minutes)-10)*a.num,distance:a.path.length-1}))
+  .sort((a,b)=>b.weight-a.weight).slice(0,240);
+ for(let a of homes)for(let b of jobs){
+  let len=railDistance(a.i,b.i);
+  if(a.line&&a.line===b.line||len<5)continue;
+  let separated=f.id[a.j]!==f.id[b.j],newJobs=separated?min(a.seek,b.open):0,traffic=0;
+  if(!separated)for(let pair of demand){
+   let steps=a.hops[f.roadAt[pair.i]]+b.hops[f.roadAt[pair.work]];
+   let gain=pair.distance-steps-len*.39-(m.ord.pass?2:3);
+   if(gain>0)traffic+=pair.weight*min(1,gain/6)
+  }
+  let score=(min(a.homes,b.jobs)*(1+min(20,len)/18)+traffic*6+newJobs*125)/(1+max(0,len-18)/55);
+  candidates.push({a,b,score})
+ }
+ return candidates.sort((a,b)=>b.score-a.score)
+}
+// Find a low-cost connection. Track crossings are legal, development and the pier are protected.
+function railLink(a,b){
+ let n=N*N,d=new Int32Array(n).fill(1e9),prev=new Int32Array(n).fill(-1),bins=[];
+ const ends=new Set(around(b.i));
+ function add(i,cost,last){
+  if(i<0||i===a.i||i===b.i||M.zone[i]||M.bld[i]>=0||F.bayTiles?.[i])return;
+  let distance=cost+(M.rail[i]?2:6+(M.road[i]?4:0)+(land(i)?0:11));
+  if(d[i]<=distance)return;
+  d[i]=distance;prev[i]=last;(bins[distance]??=[]).push(i)
+ }
+ for(let i of around(a.i))add(i,0,-1);
+ for(let t=0;t<bins.length;t++)if(bins[t])for(let i of bins[t]){
+  if(t!==d[i])continue;
+  if(ends.has(i)){
+   let raw=[],path=[];
+   for(let j=i;j>=0;j=prev[j]){
+    if(!M.rail[j])raw.push({k:'rail',i:j});
+    path.push(j)
+   }
+   if(!a.exists)raw.push({k:'station',i:a.i});
+   if(!b.exists)raw.push({k:'station',i:b.i});
+   let p=quote(raw,'commuter',true);if(p.error)return null;
+   p.mid=path[floor(path.length/2)];p.railPath=[a.i,...path.reverse(),b.i];
+   return p
+  }
+  for(let j of around(i))add(j,t,i)
+ }
+ return null
+}
+// Simulate on a disposable copy. The quoted proposal and the confirmed plan share the exact same code.
+function railForecast(p){
+ let town=M,base=F,traffic=recentTraffic,chart=mapCache;
+ try{
+  M={...town,blds:town.blds.slice()};
+  for(let key of ['road','rail','bld','tree','rub'])M[key]=town[key].slice();
+  M.funds=max(M.funds,p.cost);
+  if(!apply(p,true))return null;
+  analyze();
+  let a=p.railPath[0],b=p.railPath.at(-1);
+  if(!F.id[a]||!F.id[b]||!F.line[a]||F.line[a]!==F.line[b]||F.rail[F.line[a]].stations<2)return null;
+  // Reject accidental disconnection when passing a station with tracks on two sides.
+  for(let o of town.blds)if(o?.type==='station'){
+   let i=o.tiles[0];if(base.id[i]&&base.rail[base.line[i]]?.stations>=2&&!(F.rail[F.line[i]]?.stations>=2))return null
+  }
+  let rides=F.modes.rail-base.modes.rail,placed=base.unmatched-F.unmatched,relief=base.jams.length-F.jams.length;
+  let cost=p.out.reduce((s,t)=>s+(t.k==='station'?serviceBill(B.station):t.k==='road'?.39:.65),0);
+  let gains=(base.commute-F.commute)*base.modes.total;
+  p.railStudy=true;p.upkeep=round(cost);p.railGain=rides;p.railJobs=placed;p.railRelief=relief;
+  p.railStops=p.out.filter(t=>t.k==='station').length;
+  p.railNote=(!p.railStops?'Track link':p.railStops+(p.railStops===1?' new stop':' new stops'))+'  ·  '+fmt(F.modes.rail)+' riders total  ·  '+money(p.upkeep)+'/mo';
+  p.railScore=placed*12+rides*2+.035*gains+relief*4-p.cost*.01+(rides>=5?250:0);
+  p.railMinutes=F.commute;p.railBalance=M.balance;
+  return p
+ }finally{M=town;F=base;recentTraffic=traffic;mapCache=chart}
+}
+function railOffice(){
+ if(railOfficeCache.has(F))return railOfficeCache.get(F);
+ let plans=[],networks=[],lines=new Map(),offline=[];
+ for(let o of M.blds)if(o?.type==='station'){
+  let i=o.tiles[0],line=F.line[i];
+  if(!F.id[i]||!(F.rail[line]?.stations>=2)){offline.push(i);continue}
+  if(!lines.has(line))lines.set(line,{line,tracks:F.rail[line].group,stops:[],passengers:round(F.trainLoads.get(line)||0)});
+  lines.get(line).stops.push(i)
+ }
+ networks=[...lines.values()].sort((a,b)=>b.passengers-a.passengers);
+ let locked=lock('station')||lock('rail');
+ if(!locked&&F.road.length){
+  let count=0,maxPlans=F.lots.length>2200?2:4;
+  if(M.pop&&F.jobs)for(let {a,b} of railStops()){
+   if(plans.some(p=>railDistance(p.railPath[0],a.i)+railDistance(p.railPath.at(-1),b.i)<7||
+    railDistance(p.railPath[0],b.i)+railDistance(p.railPath.at(-1),a.i)<7))continue;
+   if(++count>18)break;
+   let p=railLink(a,b);
+   if(p&&railForecast(p))plans.push(p);
+   if(plans.length>=maxPlans&&(plans.some(p=>p.railGain>0)||plans.length>=2*maxPlans||F.lots.length>1400))break
+  }
+  if(!plans.length){
+   let p=commuterLine(new Set());
+   if(!p.error){
+    let stops=p.out.filter(t=>t.k==='station').map(t=>t.i);
+    p.railPath=[stops[0],...p.out.filter(t=>t.k==='rail').map(t=>t.i),stops[1]];
+    if(railForecast(p))plans.push(p)
+   }
+  }
+ }
+ plans=plans.sort((a,b)=>b.railScore-a.railScore).slice(0,4);
+ // Keep one alternative when demand is still low. Prefer lines with a real benefit now.
+ let useful=plans.filter(p=>p.railGain>0||p.railJobs>0||p.railRelief>0||p.railMinutes<F.commute);
+ if(useful.length>1)plans=useful;
+ else if(useful.length===1)plans=[useful[0],...plans.filter(p=>p!==useful[0]).slice(0,1)];
+ let office={plans,networks,locked,offline};railOfficeCache.set(F,office);return office
+}
+function railPreview(index){
+ let {plans}=railOffice(),p=plans[index];if(!p)return;
+ chooseSite(p);p.next=plans.length>1?[index]:null;
+ let xs=p.railPath.map(wx),ys=p.railPath.map(wy),l=min(...xs),r=max(...xs),t=min(...ys),b=max(...ys);
+ cam.z=limit(min((W-150)/max(1,r-l),(H-(port?316:249))/max(1,b-t)),.16,port?.93:1.22);
+ cam.x=(l+r)/2+21/cam.z;cam.y=(t+b)/2-12/cam.z;bound()
+}
+function railNextSite(p){
+ let {plans}=railOffice();
+ railPreview((plans.indexOf(p)+1)%plans.length)
+}
+function railName(i){
+ let d=districtAt(i);
+ if(!d?.lots.length){
+  let best=Infinity;
+  reach(i,7,(j,r)=>{if(M.zone[j]&&r<best){d=districtAt(j);best=r}})
+ }
+ return d?.name||'Stop '+(X(i)+1)+'–'+(Y(i)+1)
+}
+function railDiagram(item,project,x,y,w,h){
+ let stops=project?[item.railPath[0],item.railPath.at(-1)]:item.stops;
+ let line=project?item.railPath:item.tracks;
+ let sites=[...stops,...line],xs=sites.map(X),ys=sites.map(Y),lx=min(...xs),rx=max(...xs),ty=min(...ys),by=max(...ys);
+ let s=min(12,(w-48)/max(1,rx-lx),(h-42)/max(1,by-ty));
+ let u=x+w/2-(lx+rx)*s*.5,v=y+h/2-(ty+by)*s*.5;
+ let xAt=i=>u+X(i)*s,yAt=i=>v+Y(i)*s;
+ panel(x,y,w,h,'#112f46',null,11);
+ c.save();c.beginPath();c.roundRect(x+3,y+3,w-6,h-6,9);c.clip();
+ if(item.backdrop?.w!==w||item.backdrop.h!==h){
+  let cv=canvas(w*2,h*2),ctx=cv.getContext('2d');
+  ctx.scale(2,2);
+  for(let row=max(0,floor((y-v)/s));row<=min(N-1,ceil((y+h-v)/s));row++)for(let col=max(0,floor((x-u)/s));col<=min(N-1,ceil((x+w-u)/s));col++){
+   let i=I(col,row);
+   ctx.fillStyle=!land(i)?'#164565':M.road[i]?'#91bdbc':M.zone[i]===1?'#367865':M.zone[i]===2?'#386e93':M.zone[i]===3?'#875935':M.bld[i]>=0?'#935568':M.tree[i]?'#225956':'#2d5654';
+   let px=xAt(i)-x,py=yAt(i)-y,hsh=hash(i+M.seed);
+   ctx.fillRect(px-s/2,py-s/2,s+.35,s+.35);
+   if(s<4)continue;
+   if(M.rail[i]){
+    ctx.strokeStyle='#d1ebe4';ctx.lineWidth=1.5;ctx.beginPath();
+    for(let j of around(i))if(M.rail[j]){
+     ctx.moveTo(px,py);ctx.lineTo(px+(X(j)-col)*s*.5,py+(Y(j)-row)*s*.5)
+    }
+    ctx.stroke()
+   }else if(M.road[i]){
+    ctx.fillStyle='#518587';ctx.fillRect(px-1,py-1,2,2)
+   }else if(M.bld[i]>=0||M.zone[i]){
+    ctx.fillStyle=navy;ctx.fillRect(px-s*.27,py-s*.23,s*.62,s*.62);
+    ctx.fillStyle=M.bld[i]>=0?'#ec95a1':M.zone[i]===1?'#7ddbb7':M.zone[i]===2?'#7ac5ef':'#f1b972';
+    ctx.fillRect(px-s*.31,py-s*.32,s*.62,s*.6);
+    ctx.fillStyle='#fff5bf9b';ctx.fillRect(px-s*.28,py-s*.31,s*.54,1.4)
+   }else if(!land(i)&&hsh%4===0){
+    ctx.fillStyle='#4385a7';ctx.fillRect(px-s*.3,py,s*.54,1.3)
+   }else if(M.tree[i]){
+    ctx.fillStyle='#358069';ctx.beginPath();ctx.arc(px,py,s*.26,0,PI*2);ctx.fill()
+   }
+  }
+  item.backdrop={cv,w,h}
+ }
+ c.drawImage(item.backdrop.cv,x,y,w,h);
+ c.lineCap='round';c.lineJoin='round';
+ for(let [weight,col] of [[7,navy],[3,project?gold:mint]]){
+  c.lineWidth=weight;c.strokeStyle=col;c.beginPath();
+  if(project)for(let i of line)c.lineTo(xAt(i),yAt(i));
+  else{
+   for(let i of line)for(let j of [i+N,X(i)<N-1?i+1:-1])if(M.rail[j]){
+    c.moveTo(xAt(i),yAt(i));c.lineTo(xAt(j),yAt(j))
+   }
+   for(let i of stops){let j=around(i).find(k=>M.rail[k]&&F.line[k]===item.line);if(j!==undefined){c.moveTo(xAt(i),yAt(i));c.lineTo(xAt(j),yAt(j))}}
+  }
+  c.stroke()
+ }
+ for(let [j,i] of stops.entries()){
+  let size=project?10:6;
+  dot(xAt(i),yAt(i),size,project?gold:mint,navy,2);
+  if(project)text(j?'B':'A',xAt(i),yAt(i),13,ink,'center')
+ }
+ if(project&&!S.calm){
+  let pos=(1-cos(clock*1.05))*.5*(line.length-1),k=min(line.length-2,floor(pos)),q=pos-k;
+  if(pos>1&&pos<line.length-2)dot(xAt(line[k])*(1-q)+xAt(line[k+1])*q,yAt(line[k])*(1-q)+yAt(line[k+1])*q,4,paper,navy,1)
+ }
+ c.restore()
+}
+function railPage(){
+ let {plans,networks,locked,offline}=railOffice(),p=port;
+ let {x,y,w,h}=header('Railway office',fmt(F.modes.rail)+' train riders   ·   '+fmt(F.st)+' linked stations   ·   '+fmt(F.rails.length)+' rail tiles');
+ let project=data!=='running',rows=project?plans:networks;
+ let bw=(w-8)/2;
+ for(let [k,l] of ['Proposals','In service'].entries())btn('railTab'+k,x+k*(bw+8),y,bw,40,l,()=>{data=k?'running':'plans';page=0},project===!k?'mint':'');
+ if(!rows.length){
+  let r=y+48,g=h-102,isOff=!project&&offline.length;
+  panel(x,r,w,g,navy,null,12);
+  icon('station',W/2,r+g*.28,min(g*.45,120));
+  let title=project?locked?'Trains unlock at '+locked:'Make room for the platforms':isOff?'Check the first unlinked station':'No linked stations yet';
+  let tip=project?locked?'Grow your town, then return to plan a route.':'Leave room by a road for two stations and a clear path for the tracks.':isOff?'Stations need a road and a track to another station.':'Start with a proposal or draw a track between two roadside stations.';
+  text(title,W/2,r+g*.61,19,mint,'center',w-24);
+  wrap(tip,W/2,r+g*.76,w-40,15,paper,3,'center');
+  btn('railFocus',x,y+h-45,bw,44,isOff?'Find station':'Transit map',()=>{enterLayer('transit');if(isOff){center(offline[0]);cam.z=1.2}});
+  btn('railQuick',x+bw+8,y+h-45,bw,44,project?locked?'Add homes':'Draw road':'Find a line',project?()=>choose(locked?'R':'road'):()=>{data='plans';page=0},'gold');
+  return
+ }
+ page=limit(page,0,rows.length-1);
+ let item=rows[page],tx=p?x:x+w*.48+11,ty=p?y+h-239:y+49,tw=x+w-tx;
+ let mx=x,my=y+49,mw=p?w:tx-x-14,mh=p?ty-my-10:h-105;
+ railDiagram(item,project,mx,my,mw,mh);
+ let label=project?'Proposed line':'Rail network',stops=project?[item.railPath[0],item.railPath.at(-1)]:item.stops;
+ let names=stops.map(railName);
+ if(stops.length===2&&names[0]===names[1]){
+  let dx=X(stops[1])-X(stops[0]),dy=Y(stops[1])-Y(stops[0]);
+  let [a,b]=abs(dx)>=abs(dy)?dx>0?['West','East']:['East','West']:dy>0?['North','South']:['South','North'];
+  names=[names[0]+' '+a,names[1]+' '+b]
+ }
+ let heading=project?'A  '+names[0]+'   ›   B  '+names[1]:
+  fmt(item.stops.length)+' stations   ·   '+fmt(item.passengers)+' commuters';
+ let sub=project?(M.sandbox?'Free':money(item.cost))+' to build   ·   '+money(item.upkeep)+'/mo upkeep':
+  fmt(item.tracks.length)+' track tiles   ·   '+fmt(offline.length)+' unlinked stops in town';
+ text(heading,tx,ty+10,18,ink,'left',tw);
+ text(sub,tx,ty+35,15,teal,'left',tw);
+ let details=[];
+ if(project){
+  details=[
+   ['Train riders',fmt(F.modes.rail)+'  ›  '+fmt(F.modes.rail+item.railGain)],
+   ['People with jobs',fmt(F.workforce-F.unmatched)+'  ›  '+fmt(F.workforce-F.unmatched+item.railJobs)],
+   ['Average commute',F.commute+'  ›  '+item.railMinutes+' min'],
+   ['Monthly balance',plus(M.balance)+'  ›  '+plus(item.railBalance)]
+  ]
+ }else details=stops.slice().sort((a,b)=>(F.trainStops.get(b)||0)-(F.trainStops.get(a)||0)).slice(0,4).map(i=>[names[stops.indexOf(i)],fmt(F.trainStops.get(i))+' riders']);
+ let top=ty+52,dh=(y+h-85-top)/4;
+ for(let [j,[l,r]] of details.entries()){
+  let z=top+dh*j;
+  if(!(j%2))panel(tx,z,tw,dh-1,'#dfede1',null,6);
+  text(l,tx+8,z+dh*.5,14.5,ink,'left',tw*.44);
+  text(r,tx+tw-8,z+dh*.5,15,teal,'right',tw*.51)
+ }
+ let note=project?item.railGain>0?(!item.railStops?'Reuse both stations and complete the track.':'Forecast with today’s residents and jobs.'):'No extra riders yet. Try another route or add homes.':stops.length>4?'Four busiest stations by arrivals and departures.':'Riders include arrivals and departures.';
+ text(note,tx,y+h-68,14,mute,'left',tw,false);
+ let b=p?116:164,z=y+h-45;
+ btn('railNext',x,z,b,44,rows.length>1?'Next  '+(page+1)+' / '+rows.length:label,()=>{page=(page+1)%rows.length},'',rows.length<2);
+ btn('railTools',x+b+8,z,b,44,project?'Short line':offline.length?'Find gap':'Draw rail',project?()=>suggest('commuter'):offline.length?()=>{enterLayer('transit');center(offline[0]);cam.z=1.17}:()=>choose('rail'),'mint');
+ btn('railShow',x+2*(b+8),z,w-2*(b+8),44,project?'Preview':'See on map',project?()=>railPreview(page):()=>{enterLayer('transit');fitTrip(stops)},'gold')
+}
+function drawRailStudy(p){
+ let points=p.railPath.map(i=>project(i));
+ c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();
+ for(let v of points)c.lineTo(...v);
+ c.strokeStyle=navy;c.lineWidth=7;c.stroke();c.strokeStyle=gold;c.lineWidth=3;c.stroke();
+ c.setLineDash?.([6,8]);c.strokeStyle=milk;c.lineWidth=2;c.stroke();c.restore();
+ for(let [k,v] of [points[0],points.at(-1)].entries()){
+  let [x,y]=v;
+  dot(x,y,5,gold,navy,2);box(x-1,y-22,2,19,navy);
+  dot(x,y-27,12,gold,navy,2);text(k?'B':'A',x,y-27,16,navy,'center')
+ }
+}
+
+// A neighborhood address book. Only families the mayor chooses to follow are saved.
+const PenPals=(()=>{
+ const stories=[
+  {names:'Mika Airi Miku Yua An Hina Kaori Momoka Yume Noa',trade:['Baker','Flour miller'],lead:'I leave a loaf on the step for whoever gets home last.',ask:'park',gift:'A loaf of milk bread',note:'You get the first slice. The end piece is for me.',year:'My starter is older than my youngest now.'},
+  {names:'Issei Riku Renji Kento Osamu Sota Naoki Shin Kazuo Haru',trade:['Bicycle mechanic','Frame builder'],lead:'I put a different bell on each of my boys’ bikes.',ask:'bus',gift:'A brass bicycle bell',note:'Two rings means I’m home. You can try it.',year:'Both boys ride without training wheels now.'},
+  {names:'Keiko Satomi Tama Ayano Miki Noriko Eiko Chiyo Yoko Junko',trade:['Bookseller','Bookbinder'],lead:'I collect old maps. I’m drawing our lane in the margins.',ask:'school',gift:'A tiny street atlas',note:'I marked the shortcut to my kitchen in red.',year:'I needed a second notebook for my maps.'},
+  {names:'Itsuki Kei Taiga Ryo Renzo Taro Makoto Kaoru Hiroto Akira',trade:['Tea merchant','Tea roaster'],lead:'Dad and I drink tea on the doorstep before the city wakes.',ask:'clinic',gift:'A blue tea cup',note:'Dad picked the color. He says it matches the bay.',year:'Dad still gets up first to boil the kettle.'},
+  {names:'Aya Chika Nina Misaki Sara Sae Mirai Kira Emi Hinata',trade:['Music shop clerk','Instrument maker'],lead:'My brother plays the drum. I play everything else.',ask:'fest',gift:'A folded paper fan',note:'Here’s the fan I used to keep time for my brother.',year:'My brother finally lets me play the drum.'},
+  {names:'Kota Yuta Toru Eiji Daiki Shun Jo Kenji Masato Hideki',trade:['Florist','Woodworker'],lead:'I keep a list of all the birds I see from my window.',ask:'park',gift:'A carved sparrow',note:'I made this one for your desk. It won’t eat your lunch.',year:'A pair of swallows came back to the same nest.'}
+ ];
+ const newFloors=[
+  ['The couple upstairs came down to ask what smelled so good. I sent them home with a loaf.','The dough rises before the sun does. Now I can watch both.'],
+  ['My new neighbor rides to work, too. We’re building a bike rack together.','From up here I can trace the boys’ whole ride to school.'],
+  ['Our upstairs neighbor reads mysteries. We trade one every Sunday.','There’s enough light up here to read well past supper.'],
+  ['The family upstairs brought us oranges. Dad dried the peels to put in our tea.','Dad sits by the window with his cup and counts the rooftops.'],
+  ['The new upstairs neighbors play bass. We’ve almost got a band.','From up here, our street is a piano keyboard of little roofs.'],
+  ['We have new upstairs neighbors. One of them knows every bird by its call.','I keep binoculars by the window now. Birds fly past at eye level.']
+ ];
+ const surnames='Ota Sato Aoki Seki Ishii Ueda Tan Abe Kato Honda Fujii Hara Mori Ito Ueno Wada Ono Sano Kudo Kubo Ando Onozawa Yoshida Kida Matsuoka Inoue Arai Fujita Ikeda Nakai Hayashi Ogawa Hirano Okada Higashi Nishida Imai Miura Takeda Endo Matsui Nomura Itoi'.split(' ');
+ const requests={
+  park:['A little green space','Could we have a patch of green close to home for our picnics?','We shared our lunch on the grass today. Even the ants came.',i=>F.green[i]>=13],
+  clinic:['A clinic close by','Could we get a clinic within reach? Dad gets tired on long trips.','We were home from Dad’s checkup in time for breakfast.',i=>!!F.care[i]],
+  school:['A nearby school','Could our street have a school close by? We love a good story hour.','The kids borrowed every last book about dinosaurs.',i=>!!F.educ[i]],
+  bus:['A stop for our street','A bus or train stop nearby would be a treat on rainy days.','I rode past our stop on purpose. I wanted to see the whole line.',i=>!!F.transit[i]],
+  fest:['A town festival','Can we hold a festival? I’ve been practicing a little dance.','I taught everyone my dance. Even the mayor knew the steps.',(i,p)=>!!M.festival||M.festivals>p.before]
+ };
+ const familiar=i=>Number.isInteger(i)&&i>=0&&i<N*N&&M.zone[i]===1&&M.lvl[i]>0;
+ const friends=()=>Array.isArray(M?.marks?.penpals)?M.marks.penpals:[];
+ const current=i=>friends().find(p=>valid(p)&&p.i===i);
+ const block=i=>districtAt(i)?.name||M.name;
+ const valid=p=>p&&Number.isInteger(p.id)&&stories[p.kind]&&typeof p.name==='string'&&Array.isArray(p.letters)&&Array.isArray(requests[p.ask]);
+ const ferry=i=>F.harbor?.commuters?.[i]>0?F.exchange?.link?.v?.name:'';
+ function pick(i){
+  let kind=hash(M.seed+17*i)%stories.length,s=stories[kind],names=s.names.split(' '),n=hash(i+M.seed*2),first=names[n%names.length],k=hash(n+29)%surnames.length;
+  let name=first+' '+surnames[k];
+  for(let j=0;j<surnames.length&&friends().some(p=>p?.name===name);j++)name=first+' '+surnames[(k+j+1)%surnames.length];
+  let ask=[s.ask,'park','bus','school','fest'].find(k=>!(k!=='fest'&&lock(k))&&!requests[k][3](i,{before:M.festivals}))||'fest';
+  let id=1+friends().length;
+  return {id,i,name,n,kind,ask,letters:[],start:M.months,since:date(),before:M.festivals,done:false}
+ }
+ function trip(i){return familiar(i)&&F.paths.has(i)&&F.routeTo[i]>=0?F.routeTo[i]:-1}
+ function snapshot(i){
+  return {level:M.lvl[i],mode:F.tripMode[i]||'',time:F.trip[i]||0,work:trip(i),network:F.link[i]===3,boat:ferry(i)||'',shore:F.bayStage||0};
+ }
+ function write(p,msg,mark){
+  p.letters.unshift([date(),msg,mark]);p.unread=true;
+  if(p.letters.length>8)p.letters.splice(p.letters[7][1]===p.thanks?6:7,1)
+ }
+ function keep(p){
+  if(!familiar(p.i)||current(p.i)||M.scn)return;
+  if(!Array.isArray(M.marks.penpals))M.marks.penpals=[];
+  p.last=snapshot(p.i);
+  write(p,'A hello from '+block(p.i)+'. '+stories[p.kind].lead,'R');
+  p.unread=false;M.marks.penpals.push(p);save();sound('coin');
+  status.textContent='You’ll get letters from '+p.name+'.'
+ }
+ function relocate(p,occupied){
+  let best=-1,score=Infinity;
+  for(let i of F.lots)if(familiar(i)&&!occupied.has(i)){
+   let d=abs(X(p.i)-X(i))+abs(Y(p.i)-Y(i))+(F.link[i]===3?0:25);
+   if(d<score){best=i;score=d}
+  }
+  if(best<0)return false;
+  p.i=best;occupied.add(best);p.last=snapshot(best);
+  write(p,'We moved to '+block(best)+'. The boxes are still stacked up, but the curtains are hanging.','R');
+  return true
+ }
+ function month(){
+  if(!M||M.scn||!friends().length)return;
+  let occupied=new Set(friends().map(p=>p?.i)),celebrate=[];
+  for(let p of friends()){
+   if(!valid(p))continue;
+   if(!familiar(p.i)&&!relocate(p,occupied))continue;
+   let i=p.i,s=stories[p.kind],a=p.last||{},b=snapshot(i),age=M.months-p.start;
+   if(!p.done&&requests[p.ask][3](i,p)){
+    p.done=date();p.thanks=wish(p)[2];write(p,p.thanks,p.ask);celebrate.push(p.name);
+   }else if(!a.network&&b.network)write(p,'The kettle works again. I made a pot for the whole floor.','wind');
+   else if(b.level>a.level&&b.level>(p.tall||0)){
+    p.tall=b.level;
+    write(p,newFloors[p.kind][b.level-2],'R'+b.level)
+   }else if(!a.boat&&b.boat&&!p.crossing){
+    p.crossing=1;write(p,'Someone on our block takes the ferry to '+b.boat+' for work now. I wave from the pier.','water')
+   }else if(b.mode==='rail'&&!p.rail&&a.mode!=='rail'){
+    p.rail=1;write(p,'My first train to '+block(b.work)+'! I kept the ticket.','station')
+   }else if(a.work<0&&b.work>=0&&!p.hired){
+    p.hired=1;write(p,'I found a job in '+block(b.work)+'. I packed my lunch the night before.','C')
+   }else if(b.work>=0&&b.time&&a.time-b.time>=6&&!p.time){
+    p.time=1;write(p,'I get to work in '+b.time+' minutes now. That leaves time to sit down for breakfast.','bus')
+   }else if(b.shore>a.shore&&b.shore===3)write(p,'The lighthouse blinked on. The whole pier clapped.','water');
+   else if(age===12)write(p,'A year since we met! '+s.year,'tree');
+   else if(age>12&&age%60===0)write(p,age/12+' years of letters! I still have the first one with your return address.','garden');
+   p.last=b
+  }
+  if(celebrate.length){
+   let msg=celebrate.length===1?celebrate[0]+' sent you a keepsake.':celebrate.length+' neighbors sent you keepsakes.';
+   news(msg+' Open Neighbors at City Hall.');if(!M.incident&&noticeEnd<=clock)flash(msg)
+  }
+ }
+ // Portraits are drawn at sprite resolution and cached by appearance.
+ const portraits=new Map();
+ function portrait(p,x,y,size){
+  let id=p.kind,seed=p.n%12,f=id+':'+seed+':'+!!p.done;
+  if(!portraits.has(f)){
+   const a=canvas(48,48),g=a.getContext('2d');
+   const paint=(color,l,t,w=1,h=1)=>{g.fillStyle='#'+color;g.fillRect(l,t,w,h)};
+   function oval(color,x,y,r,h=r){for(let j=-h;j<=h;j++){let v=round(r*sqrt(1-j*j/(h+.28)**2));paint(color,x-v,y+j,v*2+1)}}
+   function line(color,...q){
+    for(let i=0;i<q.length-2;i+=2){
+     let x=q[i],y=q[i+1],dx=q[i+2]-x,dy=q[i+3]-y,n=max(abs(dx),abs(dy),1);
+     for(let j=0;j<=n;j++)paint(color,x+round(j*dx/n),y+round(j*dy/n))
+    }
+   }
+   let dark='222035',white='fff8dc',yellow='ffd259',berry='bb414c';
+   const [sky,city,dress,trim]=[
+    ['ffca8e','db816d','a34151','ff8267'],['89dadc','499fa9','275b8c','468fbd'],['a7c1e6','7778a5','844772','d18aac'],
+    ['ffc9a3','c48a84','316f70','60ae93'],['ef99b5','ac638a','843946','f25966'],['9adbaf','5d9c86','466175','7ba9b5']
+   ][id];
+   let [skin,shade,shine,blush]=[
+    ['ffc595','d77a58','ffe0b5','fc8b78'],['e8a46f','bb634f','ffd093','dd6a57'],['c97b51','9d4741','f7ad6d','bd4837'],['ffb377','bd5946','ffdc9e','f98158']
+   ][seed%4];
+   let [hair,rim]=[['553245','b85d43'],['38324d','6b638d'],['6f4146','c98064'],['35425c','7e86a6']][floor(seed/3)];
+   if(id===2)[hair,rim]=['767a94','cdd0cf'];
+   paint(sky,0,0,48,48);oval('fff1bb',39,10,6);paint('fff1ce',0,16,8);paint('fff1ce',4,15,7);
+   for(let j=0;j<48;j+=6){let h=10+hash(j*57+id)%16;paint(city,j,48-h,5,h);for(let t=50-h;t<43;t+=5)paint(white,j+1,t,2,2)}
+   paint(dress,0,37,48,11);
+   if(id===0||id===4)for(let j of [10,37]){
+    oval(dark,j,18,8,9);oval(hair,j,18,7,8);line(rim,j-5,16,j-3,13,j,12);
+    if(id===4){oval(dark,j,32,6,12);oval(hair,j,32,5,11);line(rim,j-3,26,j-3,34,j-1,38)}
+   }
+   oval(dark,23,20,16,16);oval(hair,23,19,15,14);
+   oval(dark,23,49,20,11);oval(dress,23,50,19,11);
+   oval(trim,19,49,13,10);
+   paint(dark,17,33,13,9);paint(shade,18,35,11,6);paint(skin,19,39,9,3);
+   for(let j of [9,37]){
+    oval(dark,j,26,3,4);oval(skin,j,26,2,3);paint(shade,j-1,25,2,3);
+    if(id===2||id===4){paint(white,j,30,1,2);oval(yellow,j,33,1,2)}
+   }
+   oval(dark,23,24,14,14);oval(shade,23,24,13,13);oval(skin,22,24,12,12);
+   paint(shine,14,24,4);paint(shine,25,19,6);
+   for(let j of [17,29]){
+    let k=j<20?1:-1;
+    paint(blush,j-3,27,6,2);paint(shine,j-2,27,2);
+    line(hair,j-3*k,20,j-k,19,j+2*k,19);
+    if(p.done){line(dark,j-2,24,j-1,22,j+1,22,j+2,24);paint(dark,j-1,23,3)}
+    else{paint(white,j-2,22,5,4);paint(dark,j-2,21,5);paint(dark,j-1,22,3,4);paint(hair,j,25,2);paint(white,j-1,22)}
+    if(id===0||id===5){paint(shade,j-3,28);paint(shade,j+1,28);paint(shade,j,27)}
+   }
+   line(shade,23,25,22,27,24,27);paint(shine,23,26);
+   line('903843',19,31,21,32,25,32,27,30);
+   if(p.done||id===4){paint(berry,20,31,7,3);paint(white,20,31,6);paint('ff8d75',21,33,4)}
+   if(id===3){for(let j of [16,19,27,30])paint(hair,j,31+floor((6-abs(j-23))*.45));paint(hair,21,35,5)}
+   if(id===0||id===2||id===5){
+    for(let j of [17,29]){
+     line(dark,j-5,22,j-3,20,j+3,20,j+5,22,j+5,25,j+3,27,j-3,27,j-5,25,j-5,22);
+     paint(white,j-4,22,2)
+    }
+    paint(dark,21,22,4)
+   }
+   for(let j=9;j<=37;j++){
+    let low=round((id===4?17:16)+5*(abs(j-23)/14)**3+2*sin((j+id*4)*.49));
+    paint(dark,j,13,1,low-12);paint(hair,j,12,1,low-12)
+   }
+   line(rim,12,14,15,10,21,8,26,8);line(rim,28,9,33,12,34,14);
+   if(id===0||id===2||id===3||id===5){
+    let color=id===0?white:id===2?dress:id===3?'377873':'ae3a35',shine=id===0?'ffffff':id===5?'f46c43':trim;
+    oval(dark,23,10,15,8);oval(color,23,10,14,7);
+    line(shine,11,9,16,5,22,4,27,4,30,5);paint(dark,7,12,33,5);paint(color,8,13,31,3);paint(shine,9,13,28);
+    if(id===0){oval(dark,18,7,7,5);oval(white,18,7,6,4);oval(white,24,8,9,4);paint('e1beac',11,14,25,2);paint(berry,28,11,4,4)}
+    if(id===2){oval(dark,22,2,2,1);oval(yellow,32,12,2);paint(white,31,11)}
+    if(id===3){paint(dark,19,9,10,7);paint(white,20,9,8,6);line('337b65',21,13,26,10,24,13,22,13)}
+    if(id===5){for(let j=10;j<39;j+=3)paint('853540',j,14,1,2);paint(white,14,12,5,4);paint(yellow,15,13,3,2)}
+   }
+   if(id===1||id===4){
+    for(let j of [13,19,25,31]){oval(dark,j,10-abs(j%5),5,5);oval(hair,j,11-abs(j%5),5,5);paint(rim,j-2,9-abs(j%5),4)}
+    if(id===1){paint(dark,8,10,30,5);paint(yellow,9,11,28,3);paint(white,11,11,13)}
+    else{for(let [a,b] of [[34,9],[31,12],[37,12],[34,15]])oval('fc6984',a,b,2);oval(yellow,34,12,2)}
+   }
+   line(dark,14,39,23,45,32,39);line(white,14,38,23,44,32,38);
+   if(id%2===0){for(let j of [13,30]){paint(white,j,40,3,8);paint(yellow,j+1,42)}paint(white,15,46,16,2)}
+   else{paint(dress,16,41,15,3);paint(white,16,41,13);paint(dark,27,43,5,5);paint(trim,28,43,3,5)}
+   portraits.set(f,a)
+  }
+  c.save();c.imageSmoothingEnabled=false;c.drawImage(portraits.get(f),x,y,size,size);c.restore()
+ }
+  // Tiny objects the families make for the mayor.
+ function gift(id,x,y,size){
+  c.save();c.translate(round(x),round(y));c.scale(size/24,size/24);
+  let berry='#c43956',dark='#512e47',gold='#ffc952',w='#fff9de',rust='#b84b36',blue='#28759a';
+  let b=(l,t,a,h,col)=>box(l-12,t-12,a,h,col);
+  function e(x,y,r,h,col){for(let j=-h;j<=h;j++){let s=round(r*sqrt(1-(j/(h+.25))**2));b(x-s,y+j,s*2+1,1,col)}}
+  e(12,20,9,1,'#cfa572');
+  if(id===0){
+   b(3,9,18,10,dark);b(4,9,16,9,rust);
+   for(let x of [6,12,18]){e(x,9,4,5,dark);e(x,9,3,4,'#e88533');b(x-2,8,5,8,'#e88533');b(x-1,6,3,2,gold);b(x-1,6,2,1,w)}
+   e(17,10,4,4,dark);b(14,10,7,7,dark);e(17,10,3,3,gold);b(15,10,5,6,gold);b(16,9,3,6,w);b(15,9,4,3,w);b(17,11,1,1,gold)
+  }else if(id===1){
+   b(7,15,10,5,dark);b(9,17,5,2,blue);b(10,3,4,5,dark);e(12,12,8,7,dark);e(12,12,7,6,'#d07a2c');e(11,11,6,5,gold);
+   b(3,14,18,3,dark);b(4,15,15,1,gold);b(7,9,2,3,w);b(9,8,3,2,w);b(16,12,6,2,dark);b(20,9,2,4,dark)
+  }else if(id===2){
+   b(3,4,18,16,dark);b(4,5,16,14,w);b(4,5,16,11,'#5fb89e');b(4,5,2,11,blue);b(8,7,10,7,w);
+   for(let i=0;i<6;i++)b(9+i,8+i,3,1,blue);
+   b(12,10,3,1,rust);b(13,9,1,3,rust);b(15,17,2,5,berry)
+  }else if(id===3){
+   b(14,8,8,8,dark);b(15,9,6,6,blue);b(16,10,4,4,'#ffefbf');b(4,8,14,9,dark);b(6,16,10,3,dark);b(5,9,12,7,blue);b(7,15,8,3,blue);b(5,11,12,2,'#4ec5d5');
+   e(10,8,7,2,dark);e(10,8,6,1,w);e(10,8,5,1,'#87ac38');b(7,11,2,4,w);b(8,3,1,2,w);b(9,1,1,3,w);b(13,2,1,3,w)
+  }else if(id===4){
+   for(let j=0;j<15;j++){let r=j<4?5+j:14-j;b(12-r,4+j,r*2+1,1,dark);b(13-r,4+j,r*2-1,1,j<5?rust:w)}
+   for(let i=0;i<12;i++){b(12-round(i*.5),17-i,1,1,gold);b(12+round(i*.5),17-i,1,1,gold)}
+   b(11,16,3,5,dark);b(12,17,1,3,gold);e(12,9,2,2,berry)
+  }else{
+   b(7,14,2,6,dark);b(13,14,2,6,dark);b(14,10,8,3,dark);b(16,9,5,2,rust);e(11,13,7,4,dark);e(11,13,6,3,gold);
+   e(7,9,5,5,dark);e(7,9,4,4,'#bb6839');e(7,11,3,2,w);b(5,7,2,2,dark);b(1,10,3,2,'#e98920');e(14,12,4,2,rust);b(12,11,3,1,gold)
+  }
+  c.restore()
+ }
+ const festivals=[
+  ['A bread stall','Would you host a festival? I want to sell my round melon buns.','I sold out by noon. There’s one bun left in a bag with your name on it.'],
+  ['A bicycle parade','Could we hold a festival? The boys want to decorate their bikes.','Two bikes, sixteen streamers. The boys rang their bells all the way home.'],
+  ['A festival map','I’d love to draw a festival map. Could you set a date?','The children used my festival map to find every last sweet stall.'],
+  ['An evening tea stall','Shall we hold a festival? Dad wants to serve tea in the street.','Dad poured a hundred cups. Then he took a little nap behind the stall.'],
+  ['A street concert','Could we have a festival? We’ve been rehearsing in the kitchen.','We played three encores. Dad danced so hard he lost a sandal.'],
+  ['A paper bird parade','Would you hold a festival? I’ll fold a paper bird for every child.','The children flew their birds over our heads. The whole street had wings.']
+ ];
+ function wish(p){return p.ask==='fest'?festivals[p.kind]:requests[p.ask]}
+
+ let visiting=null;
+ function show(p,follow=false){
+  if(!familiar(p.i))return;
+  if(follow&&trip(p.i)>=0)trace(p.i);
+  else{choose('hand');center(p.i);cam.z=max(cam.z,1.22)}
+  visiting={m:M,p,follow,t:clock}
+ }
+ function draw(){
+  if(!visiting||!M||M.scn||screen!=='play'||tool!=='hand'||preview||visiting.m!==M)return;
+  let {p,t,follow}=visiting,i=p.i;
+  if(!familiar(i)||clock-t>9||follow&&(checkedTrip()!==i||layer!=='work')||!follow&&layer)return;
+  let [x,y]=project(i);
+  if(follow&&!S.calm){
+   let arr=[i,...F.paths.get(i),F.routeTo[i]],val=min(1,(clock-t)/6)*(arr.length-1),j=min(floor(val),arr.length-2),u=val-j;
+   let a=project(arr[j]),b=project(arr[j+1]);
+   x=a[0]+u*(b[0]-a[0]);y=a[1]+u*(b[1]-a[1]);
+  }
+  let d=follow?35:limit(25*M.lvl[i]*cam.z,31,78);
+  let down=y-d-61<(port?174:134),v=down?y+(follow?36:15):y-d-59;
+  if(!follow)tileMark(x,y,'#feda5250',gold,cam.z);
+  panel(x-25,v,50,54,navy,gold,7);
+  portrait(p,round(x)-21,round(v)+5,42);
+  let b=down?v:v+54;poly([x-6,b,x+6,b,x,b+(down?-7:7)],gold)
+ }
+ function role(p){
+  let j=trip(p.i);
+  return j<0?'At home':stories[p.kind].trade[+(M.zone[j]===3)]
+ }
+ function help(p){
+  let i=p.i,k=p.ask;
+  if(k==='fest')return open('festivals');
+  if(k==='school'||k==='clinic'){
+   if(M.fund[B[k].cat]===0)return open('funds')
+  }
+  let r=k==='bus'?busRadius():k==='park'?5:round((k==='clinic'?6:9)*M.fund[B[k].cat]/100),best,cost=Infinity;
+  reach(i,r,(j,d)=>{
+   if(d>=cost||!empty(j)||!land(j))return;
+   let q=quote([{i:j,k}],k,true);
+   if(!q.error){cost=d;best=q}
+  });
+  if(!best)return open('people',{alternative:p.id});
+  choose('hand');center(best.mid);cam.z=port?.93:1.3;offer(best)
+ }
+ function letterPage(p){
+  let letters=p.letters,n=letters.length;page=limit(page,0,n-1);
+  let [when,line,k]=letters[page],{x,y,w,h}=header('Letters',p.name+'    ·    '+when,min(H-20,port?547:461));
+  panel(x,y,w,h-61,'#fffdf3','#d2bfa3',8);
+  for(let j=0;j<floor((w-24)/16);j++)box(x+12+j*16,y+10,10,4,j%2?'#e67b76':'#4e9dac');
+  portrait(p,x+17,y+28,72);
+  text('Dear Mayor,',x+104,y+68,21,ink);
+  icon(k==='fest'?'fair':k,x+w-55,y+59,65);
+  wrap(line,x+19,y+127,w-38,port?17:18,ink,port?4:3);
+  text('With love, '+p.name.split(' ')[0],x+w-19,y+h-92,18,teal,'right',w-35);
+  btn('newer',x,y+h-46,107,46,'Newer',()=>page--,'',page===0);
+  text((page+1)+' of '+n,W/2,y+h-24,16,teal,'center');
+  btn('older',x+w-107,y+h-46,107,46,'Older',()=>page++,'',page===n-1)
+ }
+ function profile(p){
+  let i=p.i,tracked=!!current(i),ok=familiar(i),j=trip(i),a=stories[p.kind],q=requests[p.ask];
+  let {x,y,w,h}=header(p.name,ok?block(i)+'    ·    '+role(p)+(tracked?'    ·    Since '+p.since:''):'Looking for a new home',min(H-20,port?638:491));
+  let face=port?89:80,boxh=port?130:98,tx=x+face+25;
+  panel(x,y,w,boxh,navy,null,10);portrait(p,x+10,y+floor((boxh-face)*.5),face);
+  let line=ok?a.lead:'We’ll write as soon as we have a new address.';
+  if(tracked&&p.letters.length>1)line=p.letters[0][1];
+  let intro=tracked?p.letters[0][0]+'   ·   '+(p.unread?'New letter':'Latest letter'):'Nice to meet you!';
+  text(intro,tx,y+22,15,gold,'left',x+w-tx-10);
+  wrap('“'+line+'”',tx,y+48,x+w-tx-12,port?15:17,paper,port?4:3);
+  let v=y+boxh+9,s=port?62:43,mid=w*.5;
+  panel(x,v,w,s,'#dcefe8',null,9);
+  let left=x+13,right=x+w-12;
+  let place=j>=0?block(j):ok?ferry(i)?'Ferry service':'No local trip':'Between homes';
+  let commute=j>=0?(travelNames[F.tripMode[i]]||'Trip')+'  ·  '+F.trip[i]+' min':ok&&ferry(i)?'To '+ferry(i):'';
+  text((j>=0?'Work in ':'')+place,left,v+s/2,16,ink,'left',mid-10);text(commute,right,v+s/2,15,teal,'right',mid-23);
+  v+=s+9;
+  let met=ok&&q[3](i,p),note=p.done?a.note:met&&tracked?'Thanks! Check my letters next month.':ok?wish(p)[1]:'Leave a home open for me. No rush!';
+  let bh=y+h-v-(port?123:108);
+  panel(x,v,w,bh,p.done?'#ffefbf':'#fffef9',p.done?'#e7bd55':'#a9c5b3',9);
+  let sz=min(bh-12,port?71:69),l=x+sz+20;
+  if(p.done)gift(p.kind,x+9+sz/2,v+bh/2,sz);else icon(p.ask==='fest'?'fair':p.ask,x+9+sz/2,v+bh/2,sz);
+  text(p.done?a.gift:met&&tracked?'A letter is on its way':ok?wish(p)[0]:'Moving day',l,v+bh*.5-(port?27:17),17,teal,'left',x+w-l-12);
+  wrap(note,l,v+bh*.5+(port?-2:7),x+w-l-12,port?15:16,ink,port?3:2);
+  let read=()=>{if(p.unread){p.unread=false;save()}open('people',{letters:p.id})};
+  let main=!tracked?opt('Keep in touch',()=>keep(p),false,'gold','keep'):opt((p.unread?'Read letters':'Letters')+' · '+p.letters.length,read,false,'gold','read');
+  let second=!tracked||!ok||met||p.done?opt('Neighbors',stack.at(-1)?.[0]==='people'?back:go('people'),false,'','all'):opt(p.ask==='fest'?'Plan festival':'Preview '+B[p.ask].name.toLowerCase(),()=>help(p),false,'mint','help');
+  choices([main,second,opt('Visit home',()=>show(p),!ok,'','visit'),j>=0?opt('Follow trip',()=>show(p,true),false,'','trip'):opt('Job access',()=>enterLayer('work'),!ok,'','jobs')],x,y,w,h)
+ }
+ function directory(){
+  let list=friends().filter(valid),occupied=new Set(list.map(p=>p.i)),seen=new Set(list.map(p=>p.kind)),extra=[],more=[];
+  for(let i of F.lots)if(familiar(i)&&!occupied.has(i)){
+   let kind=hash(M.seed+17*i)%stories.length;
+   if(!seen.has(kind)){seen.add(kind);extra.push(i)}else if(more.length<6)more.push(i);
+   if(seen.size===6&&more.length>=6)break
+  }
+  list.sort((a,b)=>Number(b.unread)-Number(a.unread));
+  let active=list.length;
+  list.push(...extra.concat(more).slice(0,6).map(pick));
+  if(!list.length)return card('Neighbors',M.name,'R','Occupied homes have people to meet. Choose a family to keep in touch as the town grows.','Tap a home any time.',[opt('Visit town',()=>choose('hand')),opt('City plans',go('plans'))]);
+  let cols=port?1:2,n=ceil(list.length/6),dy=port?83:104;
+  let {x,y,w,h}=header('Neighbors',active?active+' in touch    ·    '+list.filter(p=>p.done).length+' keepsakes':'Meet a family. Keep in touch for letters and wishes.',min(H-20,122+dy*ceil(min(6,list.length)/cols)+(n>1?55:0)));
+  page=limit(page,0,n-1);let sx=(w+9)/cols,sy=(h-(n>1?55:0))/ceil(min(6,list.length)/cols);
+  list.slice(page*6,page*6+6).forEach((p,j)=>{
+   let u=x+j%cols*sx,t=y+floor(j/cols)*sy,bh=sy-7,bw=sx-9,face=min(bh-12,78);
+   let tracked=page*6+j<active,flag=tracked?p.unread?'New letter':p.done?'Keepsake':'In touch':'Meet';
+   let line=familiar(p.i)?role(p)+'   ·   '+block(p.i):'Looking for a home';
+   let hot=grab('pal'+j,u,t,bw,bh,p.name+' · '+flag+' · '+line,go('people',tracked?{person:p.id}:p.i));
+   panel(u,t,bw,bh,hot?'#bef3e0':tracked?'#fff0bd':'#fffdf5','#a3c7b5',10);
+   portrait(p,u+7,t+6,face);
+   text(p.name,u+face+19,t+bh/2-11,18,ink,'left',bw-face-117);
+   text(flag+' ›',u+bw-10,t+bh/2-11,14,teal,'right',85);
+   text(line,u+face+19,t+bh/2+12,14,mute,'left',bw-face-30)
+  });
+  if(n>1){
+   btn('prev',x,y+h-46,105,45,'Previous',()=>page=(page+n-1)%n);
+   text((page+1)+' / '+n,W/2,y+h-24,16,teal,'center');
+   btn('more',x+w-105,y+h-46,105,45,'Next',()=>page=(page+1)%n)
+  }
+ }
+ function showPage(){
+  if(!M||M.scn)return back();
+  if(Number.isInteger(data)&&familiar(data))return profile(current(data)||pick(data));
+  let who=friends().find(p=>valid(p)&&p.id===(data?.person||data?.letters||data?.alternative));
+  if(who){
+   if(data.letters)return letterPage(who);
+   if(data.alternative)return card('Another wish?',who.name,who.ask,'No free site within reach. A festival would make this family just as happy. Their original wish can wait as long as you like.','Changing the wish costs nothing.',[opt('Switch to festival',()=>{who.ask='fest';who.before=M.festivals;save();back()}),opt('Keep wish',back)]);
+   return profile(who)
+  }
+  directory()
+ }
+ return {showPage,month,draw}
+})();
+function peoplePage(){PenPals.showPage()}
+function peopleDraw(){PenPals.draw()}
+function peopleMonth(){PenPals.month()}
+function peopleSummary(){
+ let folks=M?.marks?.penpals;
+ if(!Array.isArray(folks)||!folks.length)return 'Visit a home and follow a family';
+ let n=folks.filter(p=>p?.unread).length;
+ return n?n+(n===1?' new letter':' neighbors wrote to you'):folks.length+' in touch  ·  '+folks.filter(p=>p?.done).length+' keepsakes'
+}
+
+// Local traffic on one street, counted once per home / workplace pair.
+let streetCache,followingStreet;
+const streetModes=['foot','bus','rail','road'],streetInk=['#60e7b9','#ffc34b','#cfb5ff','#ff9477'];
+function streetSample(i){
+ if(streetCache?.i===i&&streetCache.f===F)return streetCache;
+ let trips=[],total=0,cost=0,modes=[0,0,0,0],rail=N*N;
+ for(let v of F.voyages||[]){
+  if(!v.path.includes(i))continue;
+  let parts=v.train?[0,0,v.num,0]:v.steps?[v.num,0,0,0]:[0,v.num*(1-v.share),0,v.num*v.share];
+  let mode=parts.indexOf(max(...parts));
+  for(let j=0;j<4;j++)modes[j]+=parts[j];
+  total+=v.num;cost+=v.minutes*v.num;
+  trips.push({source:v,mode,parts})
+ }
+ trips.sort((a,b)=>b.source.num-a.source.num);
+ for(let t of trips.slice(0,64)){
+  let v=t.source;t.path=[v.i,...v.path.map(k=>k>=rail?k-rail:k).reverse(),v.work]
+ }
+ const whole=modes.map(floor),order=[0,1,2,3].sort((a,b)=>(modes[b]%1)-(modes[a]%1));
+ for(let j=0,jmax=round(total)-whole.reduce((s,n)=>s+n,0);j<jmax;j++)whole[order[j]]++;
+ return streetCache={i,f:F,trips:trips.slice(0,64),modes:whole,count:trips.length,total:round(total),minutes:round(cost/max(.001,total))}
+}
+function junctionPage(i){
+ let p=port,v=streetSample(i),m=M,road=m.road[i],district=districtAt(i),f=F,traffic=round(100*f.flow[i]/(road===2?171:57)),net=f.nets[f.id[i]];
+ let {x,y,w,h}=header(road===2?'Avenue':'Street traffic',(district?.name||m.name)+'   ·   '+fmt(traffic)+'% of capacity   ·   '+(traffic>=100?'Busy':'Flowing'));
+ let top=p?155:118,dy=(h-top-(p?123:116))/3;
+ panel(x,y,w,top-6,navy,null,10);
+ text(fmt(v.total)+' local commuters',x+14,y+20,17,paper,'left',w-143);
+ text(v.total?v.minutes+' min average':'No trips yet',x+w-14,y+20,15,mint,'right',120);
+ let a=x+14,len=w-28;panel(a,y+39,len,10,'#245068',null,5);
+ for(let j=0;j<4;j++){
+  let n=v.modes[j],wide=len*n/max(1,v.total);
+  if(n)box(a,y+39,wide,10,streetInk[j]);a+=wide;
+  let l=x+14+(j%(p?2:4))*len/(p?2:4),t=y+68+(p?floor(j/2)*27:0);
+  dot(l+5,t,5,streetInk[j]);text(travelNames[streetModes[j]]+'  '+fmt(n),l+16,t,15,paper,'left',len/(p?2:4)-19)
+ }
+ let arrivals=f.harbor?.traffic[i]||0,crates=f.harbor?.freight[i]||0;
+ let hint=arrivals||crates?'Plus '+fmt(arrivals)+' ferry commuters and '+fmt(crates)+' crates.':'Deliveries and local errands also use this street.';
+ text(hint,W/2,y+top-25,p?14:15,sky,'center',w-24,false);
+ let options=[
+ ['trips','Follow trips',v.count?fmt(v.count)+' routes through here':'No local commuters yet',()=>showJunction(i),!v.count,'station'],
+ ['road','Street details',net?fmt(net.p)+' power  ·  '+fmt(net.w)+' water':'Check utilities',go('property',i),false,'road'],
+ ['upgrade','Widen here',road===2?'Already an avenue':lock('avenue')||'Triple capacity  ·  $15',()=>{choose('hand');center(i);cam.z=1.3;offer(quote([{i,k:'avenue'}],'avenue'))},road===2||!!lock('avenue'),'avenue'],
+ ['network','Transit upgrade','Preview buses and lanes',()=>suggest('rapid'),!!lock('bus'),'bus'],
+ ['trains','Train lines','Compare rail forecasts',go('railPlan'),false,'rail'],
+ ['map','Traffic map','Check nearby streets',()=>{enterLayer('traffic');center(i);cam.z=.88;selection={i,t:clock}},false,'hand']];
+ let half=(w-8)/2,step=(h-top)/3;
+ for(let [j,[id,name,sub,fn,off,k]] of options.entries()){
+  let l=x+j%2*(half+8),t=y+top+3+floor(j/2)*step,ht=step-9;
+  let hot=grab(id,l,t,half,ht,name+' · '+sub,fn,off);
+  panel(l,t,half,ht,hot?'#b7f1dd':off?'#edece0':j===0?'#ffdf8e':milk,'#a0beb4',9);
+  let left=l+(p?11:68),span=half-(left-l)-10;
+  if(!p)icon(k,l+33,t+ht*.5,min(53,ht-3));
+  text(name,left,t+ht*.5-10,17,off?mute:ink,'left',span);
+  text(sub,left,t+ht*.5+11,14,off?mute:teal,'left',span,false)
+ }
+}
+function showJunction(i){
+ enterLayer('traffic');followingStreet={town:M,i,selected:-1};frameJunction()
+}
+function currentJunction(){return layer==='traffic'&&followingStreet?.town===M&&M.road[followingStreet.i]?followingStreet:null}
+function frameJunction(){
+ let r=currentJunction(),v=streetSample(r.i),t=v.trips[r.selected];
+ if(t)fitTrip(t.path);else{
+  let pts=[r.i];for(let trip of v.trips)pts.push(...trip.path);
+  fitTrip(pts)
+ }
+}
+function junctionDraw(){
+ let r=currentJunction();if(!r)return;
+ let v=streetSample(r.i),t=v.trips[r.selected];
+ c.save();c.lineCap='round';c.lineJoin='round';
+ // Draw shared links under the selected trip. Route colors show the main mode.
+ for(let [width,border] of [[6,true],[3,false]]){
+  for(let a of t?[t]:v.trips){
+   c.beginPath();
+   for(let i of a.path)c.lineTo(...project(i));
+   c.lineWidth=width;c.strokeStyle=border?navy:streetInk[a.mode];c.stroke()
+  }
+ }
+ let [cx,cy]=project(r.i);dot(cx,cy,7,paper,navy,2);dot(cx,cy,4,gold);
+ if(t){
+  for(let [i,tag,y,col] of [[t.source.i,'Home',-32,mint],[t.source.work,'Work',10,gold]]){
+   let [a,b]=project(i);dot(a,b,5,col,navy,2);
+   panel(a-24,b+y,48,21,navy,null,6);text(tag,a,b+y+11,13,col,'center')
+  }
+  let x=(ticks()*.04)%(t.path.length-1),a=floor(x),u=x-a;
+  let l=project(t.path[a]),q=project(t.path[a+1]);
+  dot(l[0]+(q[0]-l[0])*u,l[1]+(q[1]-l[1])*u,4,paper,navy)
+ }
+ c.restore()
+}
+function junctionBar(x,y,w){
+ let r=currentJunction(),v=streetSample(r.i),t=v.trips[r.selected];
+ panel(x,y,w,42,navy,navy);
+ text(t?travelNames[streetModes[t.mode]]+'  ·  '+round(t.source.minutes)+' min':fmt(v.total)+' local commuters',x+10,y+13,15,paper,'left',w-186);
+ text(t?'Route '+(r.selected+1)+' / '+v.trips.length:v.count>64?'64 busiest routes':v.count?'Through the marked street':'No current trips',x+10,y+30,13,mint,'left',w-186,false);
+ btn('nextTrip',x+w-171,y+3,94,36,t&&r.selected===v.trips.length-1?'All routes':'Next trip',()=>{r.selected=t&&r.selected<v.trips.length-1?r.selected+1:t?-1:0;frameJunction()},'mint',!v.count);
+ btn('done',x+w-73,y+3,68,36,'Done',()=>choose('hand'),'gold')
+}
+
+function mPinned(){return charters.find(([id])=>id===M.marks.pin&&!M.honors[id])}
+function charterHint(id){
+ let m=M,f=F;
+ if(id==='clean')return min(2,count('sun'))+' / 2 solar   ·   '+min(1,count('canopy'))+' garden   ·   '+min(1,count('academy'))+' academy';
+ if(id==='network')return fmt(m.pop)+' people   ·   '+f.st+' stations   ·   '+f.commute+' min';
+ if(id==='twin')return fmt(peers())+' neighbors   ·   '+money(f.income[3])+'/mo sales';
+ return (m.marks.streak||0)+' of 12 months   ·   '+m.appr+'% approval'
+}
+function cityCharters(){
+ let m=M,honors=m?.honors||{},allowed=m&&!m.sandbox&&!m.scn&&m.peak>=30000;
+ let icons=['sun','terminal','wtower','fair'];
+ if(screen==='charters')return list('City charters',allowed?'Earn $10,000 each in any order.':'Reach 30,000 in a Mayor city to earn charters.',charters.map(([id,label],j)=>{
+  let info=honors[id]?'Earned  ·  +$10,000':allowed?charterHint(id):['Build clean energy and schools','Link stations and shorten trips','Trade with a second city','Keep a thriving capital for a year'][j];
+  return row(icons[j],label+(allowed&&m.marks.pin===id?'  ·  Pinned':''),info,go('rCharter',j),false,'charter'+j)
+ }));
+ let [id,name,desc]=charters[data],earned=honors[id],opts=[];
+ if(allowed&&!earned){
+  let pin=m.marks.pin===id;
+  if(id==='clean'){
+   let k=count('sun')<2?'sun':!count('canopy')?'canopy':!count('academy')?'academy':'';
+   if(k)opts.push(opt('Plan '+B[k].name,()=>suggest(k)))
+  }else if(id==='network')opts.push(opt('Train lines',go('railPlan')),opt('Travel',go('journeys')));
+  else if(id==='twin')opts.push(opt('Trade',go('trade')),opt('My cities',go('region')));
+  else opts.push(opt('City approval',go('outlook')),opt('Budget',go('budget')));
+  if(m.chapter>=12)opts.push(opt(pin?'Unpin':'Pin to map',()=>{if(pin)delete m.marks.pin;else m.marks.pin=id;save();choose('hand');flash(pin?'Charter unpinned':name+' pinned')},false,'mint','pin'))
+ }
+ opts.push(opt('All charters',back));
+ let status=earned?'Charter earned. Your grant is in the treasury.':allowed?charterHint(id):'Reach 30,000 residents in a Mayor city.';
+ return card(name,'Charter '+(data+1)+' of 4   ·   $10,000 grant',icons[data],desc,status,opts)
+}
+function buildShelf(){
+ let m=M,p=port,{x,y,w,h}=header('Build',m.sandbox?'Unlimited building':money(m.funds)+' available   ·   Preview every purchase');
+ let deck=[
+ ['plans','District plans','Complete blocks','R2',go('plans')],
+ ['r1','Streets','Roads and rail','station',go('palette','Streets')],
+ ['r2','Zones','Homes and jobs','C',go('palette','Zones')],
+ ['r3','Utilities','Water and power','wind',go('palette','Utilities')],
+ ['r4','Services','Care and safety','school',go('palette','Services')],
+ ['landscape','Landscape','Canals and groves','water',go('landscape')],
+ ['r5','Landmarks','City attractions','pagoda',go('palette','Landmarks')],
+ ['r6','Rewards','Gifts and wonders','statue',go('palette','Rewards')],
+ ['r7','Options','Roads and height','R3',go('construction')]];
+ if(m.scn)deck.splice(5,1);
+ let cols=p?2:m.scn?4:3,dy=h/ceil(deck.length/cols);
+ deck.forEach(([id,name,sub,k,act],j)=>{
+  let full=p&&!m.scn&&j===0,r=j+(p&&!m.scn&&!full?1:0);
+  let bw=full?w:(w+8)/cols-8,bh=dy-8,l=x+(r%cols)*(bw+8),t=y+floor(r/cols)*dy;
+  let hot=grab(id,l,t,bw,bh,name+' · '+sub,act),spot=j===0||id==='landscape';
+  panel(l,t,bw,bh,hot?'#baf4dc':spot?(id==='landscape'?'#d1f5f2':'#ffedb4'):milk,spot?teal:'#a3c2b3',11);
+  let s=min(p?53:80,bh-6),tx=l+s+8,tw=bw-s-15;
+  icon(k,l+s*.5+4,t+bh*.5,s);
+  text(name,tx,t+bh/2-10,p?16.5:18,ink,'left',tw);
+  text(sub,tx,t+bh/2+12,p?13.5:15,teal,'left',tw,false);
+  if(full)text('›',l+bw-18,t+bh/2,27,teal,'center')
+ })
+}
+function outlookPage(){
+ const f=F,m=M,p=port,s=f.serviceTotals;
+ if(!m.pop)return card('The first families',m.name,'R','The street is ready for a neighborhood. A starter block includes utilities, homes and work.','The first residents will move in when the city clock runs.',[opt('First block',()=>suggest('seed')),opt('City trends',go('stats',2))]);
+ let {x,y,w,h}=header('City life',m.name+'   ·   '+m.appr+'% approval   ·   '+fmt(m.pop)+' people');
+ let head=p?105:82,sz=min(63,head-14);
+ panel(x,y,w,head,navy,null,11);
+ let d=f.districts.filter(a=>a.pop).sort((a,b)=>a.score-b.score)[0];
+ if(d)residentFace(d.kind,x+11,y+(head-sz)*.5,sz,d.score>=75?1:0);
+ let a=x+sz+23,width=w-sz-33;
+ text(d?locals[d.kind].name+'  ·  '+d.name:'City Hall',a,y+22,17,mint,'left',width);
+ if(d)wrap('“'+concern(d)[0]+'”',a,y+46,width,16,paper,2);
+ let share=v=>round(100*v/max(1,m.pop))+'%';
+ let rows=[
+ ['school','School places',share(s.education.assigned),go('services')],
+ ['clinic','Medical care',share(s.health.assigned),go('services')],
+ ['R','Rent pressure',f.rent+'%',go('pressures')],
+ ['station','Trip to work',f.commute?f.commute+' min':'No local trips',go('journeys')],
+ ['C','Employment',f.employed+'%',go('demand')],
+ ['park','Clean air',100-f.air+' / 100',()=>enterLayer('air')]];
+ let dx=(w+7)/2,dy=(h-head-61)/3;
+ rows.forEach(([k,title,val,fn],j)=>{
+  let l=x+j%2*dx,b=y+head+9+floor(j/2)*dy,ht=dy-7,s=min(ht-7,57);
+  let hot=grab('well'+j,l,b,dx-7,ht,title+' · '+val,fn);
+  panel(l,b,dx-7,ht,hot?'#c4f7dc':milk,'#adc6b7',9);icon(k,l+s/2+5,b+ht/2,s);
+  text(title,l+s+11,b+ht/2-10,15,mute,'left',dx-s-27);text(val,l+s+11,b+ht/2+11,18,teal,'left',dx-s-27)
+ });
+ let bw=(w-16)/3;
+ for(let [j,[id,title,act]] of [['people','Neighbors',go('people')],['approval','Trend',go('stats',2)],['visit','Visit area',d?go('localWard',d.id):go('districts')]].entries())btn(id,x+j*(bw+8),y+h-43,bw,43,title,act,j===0?'gold':'')
+}
+
+// A higher height limit leaves current homes, jobs, and the player's brush setting intact.
+function renewPlan(skip=new Set()){
+ let best=-1,score=-Infinity,usable=i=>M.zone[i]&&(M.dens[i]||3)<3&&F.link[i]===3;
+ for(let i of F.lots)if(usable(i)&&!skip.has(i)){
+  let z=M.zone[i],v=F.site[z][i]+F.demand[z]*.34+(z===1?20:0)+(M.lvl[i]===M.dens[i]?20:0);
+  if(v>score){best=i;score=v}
+ }
+ if(best<0)return {error:'All connected lots already allow towers.'};
+ let cells=[];
+ reach(best,6,(i,d)=>{if(usable(i))cells.push({i,k:zkeys[M.zone[i]],paint:true,d})});
+ cells.sort((a,b)=>a.d-b.d);
+ let q=quote(cells.slice(0,28),'renew',true,3);q.mid=best;
+ return q
+}
+let recommendCache;
+function growthProposal(){
+ if(recommendCache?.state===F&&recommendCache.cash===M.funds&&recommendCache.height===M.zoneCap)return recommendCache.plan;
+ const m=M,f=F,n=m.pop,cash=m.funds,s=f.serviceTotals||{},list=[];
+ let schools=s.education?.assigned||0,clinics=s.health?.assigned||0;
+ let short=f.lots.filter(i=>m.zone[i]===1&&m.lvl[i]&&(m.dens[i]||3)<3).length;
+ if(n>0&&short>=5)list.push(['renew','Allow taller buildings','Raise the limit on one block for free. Current residents and jobs stay. Buildings grow when demand and services allow.']);
+ if(f.workforce&&f.employed<76)list.push(['market','Open a shopping street',fmt(f.unmatched)+' residents need work. New shops offer nearby jobs and serve local customers.']);
+ if(n>=2000){
+  if(n>=6000&&f.jams.length>10&&f.commute>18&&m.months%4===0)list.push(['rapid','Ease the commute',fmt(f.jams.length)+' road tiles are busy. Upgrade the hardest trips with avenues or bus stops.']);
+  if(n>=9000&&schools<.65*n&&cash>55000&&count('academy')<floor(n/7000))list.push(['academy','Open a Bay Academy','Only '+round(100*schools/n)+'% have school places. An academy supports taller homes and cleaner industry.']);
+  if(clinics<.55*n&&cash>16000&&count('hospital')*4000<n)list.push(['hospital','Build a hospital',fmt(n-clinics)+' people lack a clinic place. Bring care to a new area and help homes grow.']);
+  if(schools<.65*n&&cash>18000&&count('school')<ceil(n/2200))list.push(['school','Open a local school',fmt(n-schools)+' residents lack a school place. Education helps neighborhoods grow.']);
+  if(f.jobs<n*.39)list.push(['market','Add shop jobs','New shops will help people find work as the town grows.']);
+ }
+ if(n<500||f.jobs>n*.74&&n>1500)list.push(['gardenRow','Add a garden row','Homes around a park bring new families close to the jobs waiting for them.']);
+ list.push(['mixed','Start a neighborhood','Add a block of homes and jobs with a park. Check the price and try another location before building.'],['infill','Fill the gaps','Use spare lots along streets with water and power. No demolition is needed.'],['gardenRow','Add a garden row','A shorter row of homes and parks fits the space you have.'],['academy','Support taller homes','Education can unlock another stage of growth in an existing neighborhood.']);
+ let plan;
+ for(let [id,name,reason] of list){
+  let p=autoPlan(id);
+  if(!p.error&&affordable(p)){plan={id,name,reason,p};break}
+ }
+ recommendCache={state:f,cash,height:m.zoneCap,plan};
+ return plan
+}
+function growthCard(goal,reward){
+ let a=growthProposal();
+ if(!a)return card(goal,'Goal '+(M.chapter+1)+' of 12   ·   '+plus(reward),'R2','Your existing streets are full. Try opening a new route or improving school and clinic access.','Check the budget before expanding.',[opt('Draw road',()=>choose('road')),opt('Local care',go('services')),opt('Budget',go('budget'))]);
+ let iconName=a.id==='renew'?'R3':a.id==='infill'?'R2':plans.find(q=>q[0]===a.id)?.[3]||a.id;
+ let spend=a.p.cost?money(a.p.cost):'Free';
+ let opts=[opt('Preview  ·  '+spend,()=>chooseSite(a.p)),opt('City plans',go('plans')),opt('Fill gaps',()=>fillGaps(-1)),opt('View demand',go('demand'))];
+ if(a.id==='infill')opts.splice(2,1);
+ return card(goal,fmt(M.pop)+' residents   ·   Reward '+plus(reward),iconName,a.name+'. '+a.reason,'You can reach this goal any way you like.',opts)
+}
+// The figures here are calculated from the same monthly snapshot as taxes and growth.
+function demandPage(){
+ const m=M,f=F,p=port;
+ let {x,y,w,h}=header('City economy',m.sandbox?'Sandbox   ·   Simulated monthly earnings':money(m.funds)+' available   ·   '+plus(m.balance)+' per month');
+ let head=p?130:95,step=(h-head-52)/3;
+ panel(x,y,w,head-7,navy,null,11);
+ let bw=(w-20)/(p?2:4);
+ let facts=[['Local shoppers',fmt(f.customers)],['Buying local goods',fmt(f.stocked)],['Supply income',plus(f.localTrade)+'/mo'],['Looking for work',fmt(f.unmatched)]];
+ for(let [j,[label,value]] of facts.entries()){
+  let left=x+15+j%(p?2:4)*bw,t=y+floor(j/(p?2:4))*(p?56:0);
+  text(label,left,t+(p?19:26),14,sky,'left',bw-11,false);
+  text(value,left,t+(p?43:55),p?18:21,paper,'left',bw-13)
+ }
+ for(let z=1;z<=3;z++){
+  let t=y+head+step*(z-1)+2,ht=step-9,sz=min(ht-9,p?60:79),d=f.demand[z],tax=[0,m.taxR,m.taxC,m.taxI][z];
+  let k=zkeys[z],n=[0,m.pop,m.jobsC,m.jobsI][z],a=x+sz+17,wide=w-sz-34;
+  let hot=grab('demand'+z,x,t,w,ht,zones[z]+' · '+d+'% demand · '+money(f.income[z-1])+' tax',go('prospects',z));
+  panel(x,t,w,ht,hot?'#c2f5dc':milk,'#abc6b4',10);
+  icon(k,x+sz*.5+7,t+ht*.5,sz);
+  text(zones[z],a,t+ht*.25,18,ink,'left',wide*.46);
+  text('Demand '+d+'%   ›',a+wide,t+ht*.25,16,teal,'right',wide*.52);
+  meter(a,t+ht*.48,wide,6,d,100,inks[z]);
+  text(fmt(n)+(z===1?' residents':' jobs')+'   ·   '+tax+'% tax brings in '+money(f.income[z-1]),a,t+ht*.77,14,mute,'left',wide,false)
+ }
+ let d=(w-16)/3;
+ for(let [j,[label,fn]] of [['Taxes',go('taxes')],['Local supply',go('prospects',4)],['Budget',go('budget')]].entries())btn('market'+j,x+j*(d+8),y+h-44,d,44,label,fn,j===1?'mint':'')
+}
+function prospectsPage(z){
+ let m=M,f=F;
+ if(z===4){
+  let pct=f.customers?round(f.stocked*100/f.customers):0;
+  return card('Local supply',fmt(f.stocked)+' of '+fmt(f.customers)+' shoppers   ·   '+money(f.localTrade)+'/mo','I','Shopkeepers order from workshops on the same street network. A shop worker can serve six shoppers. A factory worker supplies ten.','Local goods cover '+pct+'% of sales. Supplying 1,000 shoppers earns $9 per month.',[opt('Shop sites',()=>enterLayer('shops')),opt('Factory sites',()=>enterLayer('works')),opt('Regional trade',go('trade')),opt('Back',back)])
+ }
+ let tax=[0,m.taxR,m.taxC,m.taxI][z],lots=f.lots.filter(i=>m.zone[i]===z),full=lots.filter(i=>m.lvl[i]===3),idle=lots.filter(i=>!m.lvl[i]);
+ let txt=z===1?f.unmatched>m.pop*.05?fmt(f.unmatched)+' people need work. New shops or a quicker connection to jobs can help.':f.rent>20?'Rent pressure is '+f.rent+'%. Keep some low homes or add a housing project.':'Parks, schools and short trips support taller housing. Homes need nearby jobs to keep growing.':
+ z===2?fmt(f.retailStaff)+' shop workers serve '+fmt(f.customers)+' shoppers. Build near homes and along busy transit routes.':
+ fmt(f.cleanCount)+' clean workshops earn 14% more with less smoke. They need shipping access, trained residents and enough workers.';
+ let note=tax>=15?'At 15% or above, occupied lots stop expanding. Try lowering the tax rate.':fmt(lots.length)+' lots   ·   '+fmt(idle.length)+' vacant   ·   '+fmt(full.length)+' towers';
+ let next=z===1?'gardenRow':z===2?'market':'factory';
+ return card(zones[z],f.demand[z]+'% demand   ·   '+tax+'% tax   ·   '+money(f.income[z-1])+'/mo',zkeys[z],txt,note,[opt('Find a site',()=>enterLayer(siteKeys[z])),opt('Preview block',()=>suggest(next)),opt(z===1?'City life':z===2?'Local supply':'Freight map',z===1?go('outlook'):z===2?go('prospects',4):()=>enterLayer('shipping')),opt('Tax rates',go('taxes'))])
+}
+
 const layers=[
  ['local','Districts','Colors show neighborhood types. Select a block.','mansion'],
  ['work','Job access','Green is good. Red means long trips or few jobs.','C'],
  ['zones','Land use','Green homes, blue shops, orange industry','R'],
  ['power','Power','Blue is powered. Orange needs power.','wind'],
  ['water','Water','Blue has water. Orange needs a tower.','wtower'],
- ['traffic','Traffic','Red roads need buses or more lanes.','avenue'],
+ ['traffic','Traffic','Tap a road for trips. Red means busy.','avenue'],
  ['transit','Transit','Blue lots have transit. Yellow marks rail.','bus'],
  ['value','Land value','Green is high. Red needs amenities.','park'],
  ['air','Air quality','Green is clean. Pink marks pollution.','canopy'],
@@ -8179,6 +9961,7 @@ function inspect(i,more=false){
  let d=districtAt(i);
  if(o&&f.facilities?.has(o.tiles[0]))return servicePage(o.tiles[0]);
  if(f.bayTiles?.[i])return bayWorksPage();
+ if(!more&&!m.scn&&m.road[i])return junctionPage(i);
  if(!more&&!m.scn&&z)return plotPage(i,d);
  if(!more&&!m.scn&&land(i)&&empty(i)&&!m.rub[i])return openSitePage(i);
  if(z){
@@ -8208,6 +9991,8 @@ function inspect(i,more=false){
   body=m.rub[i]?'Clear the debris or build here to reclaim this site.':nearest(i,m.road)>=0?'Close enough to a road for a home, shop or workshop.':'Extend a road within two tiles to serve new homes and jobs.';
   note='New roads carry power and water.';step=opt('Choose a tool',go('build'))
  }
+ if(!m.scn&&k==='station')step=opt('Train lines',go('railPlan'));
+ if(!m.scn&&k==='water')step=opt('Landscape',go('landscape'));
  if(!step)step=opt('Map views',go('layers'));
  card(name,(d?.lots.length?d.name+'    ·    ':'')+'Column '+(X(i)+1)+'   ·   Row '+(Y(i)+1),k,body||'',note,[step,opt('Center here',()=>snapTo(i)),...(d?.lots.length?[opt('District',go('localWard',d.id))]:[]),opt('Clear tile',()=>{choose('hand');offer(plan('bull',X(i),Y(i)))},!!empty(i)&&!m.rub[i]&&!m.tree[i],'red')])
 }
@@ -8245,15 +10030,11 @@ function issues(){
  if(!M.scn&&f.unmatched)rows.push(row('C','Jobs  ·  '+fmt(f.unmatched)+' workers looking','Connect homes and jobs',()=>enterLayer('work')));
  if(f.jams.length)rows.push(row('bus','Congestion  ·  '+f.jams.length,'Locate the busiest road',()=>snapTo(f.jams[0])));
  if(!M.scn&&(M.ord.shuttles||f.jams.length&&(M.sandbox||M.pop>=6000)))rows.push(row('bus','Commuter shuttles',M.ord.shuttles?'In service':'Cut commuter car traffic by 45%',go('policy','shuttles')));
- rows.push(row('road','Road access','Lots within two tiles of roads grow',()=>choose('road')),row('station','Map views','See networks and coverage',go('layers')),row('C',fmt(f.jobs)+' jobs','Open the demand report',go('stats')));
+ rows.push(row('road','Road access','Lots within two tiles of roads grow',()=>choose('road')),row('station','Map views','See networks and coverage',go('layers')),row('C',fmt(f.jobs)+' jobs',M.scn?'View city trends':'Open the demand report',go(M.scn?'stats':'demand')));
  list('City services',f.trouble.length?'Check roads and capacity on each connected network.':t?'Supplies are running low.':'All zones are connected.',rows)
 }
 function buildMenu(){
- if(screen==='build')return list('Build',M.sandbox?'Sandbox  ·  Free construction':money(M.funds)+' available',[
-  row('R','District plans','Preview complete neighborhoods',go('plans'),false,'plans'),
-  ...Object.entries(groups).map(([k,v],j)=>row(['station','C','wind','police','pagoda','skydojo'][j],k,v.slice(0,3).map(z=>B[z].name).join('  ·  '),go('palette',k))),
-  row('cityhall','Building options','Height, auto roads and alerts',go('construction'))
- ]);
+ if(screen==='build')return buildShelf();
  if(screen==='plans')return list('District plans','Review the price and try other sites before you build.',plans.map(([id,name,d,k])=>{
   if(id==='mixed'&&(M.scn||lock('bus')))d='Homes, shops, workshops and a park.';
   if(id==='rapid'&&!M.scn&&F.jams.length)d=fmt(F.jams.length)+' busy roads  ·  Widen streets or add buses';
@@ -8281,6 +10062,16 @@ function buildMenu(){
  }
 }
 function inTown(){
+ if(!M)return reports();
+ if(!M.scn){
+  if(screen==='people')return peoplePage();
+  if(screen==='railPlan')return railPage();
+  if(screen==='landscape')return landscapePage();
+  if(screen==='junction')return junctionPage(data);
+  if(screen==='demand')return demandPage();
+  if(screen==='prospects')return prospectsPage(data);
+  if(screen==='outlook')return outlookPage();
+ }
  if(['reunion','album','souvenir','districts','localWard','localPlan','bayPrize','ledger','types','kindDetails','pressures'].includes(screen))return wardScreens();
  if(screen==='menu')return list(M.name,date()+'   ·   '+(M.sandbox?'Sandbox':plus(M.balance)+' / mo')+'   ·   Paused',[
   row('hand','Resume','Return to the city',back,false,'go'),
@@ -8304,9 +10095,13 @@ function inTown(){
    ['wtower','Regional trade','Run ferries and sell utilities','trade'],['C','News','Recent headlines','news'],['statue','Awards','Regional achievements','awards'],
    ['skydojo','Wonder','Choose a city landmark','wonder'],['pagoda','Charters','Long-term goals','charters'],['stadium','Challenges','Six timed scenarios','challenges']
   ];
-  if(!M.scn)arr.splice(1,0,['R','Districts',F.districts.length+' neighborhoods  ·  Local projects','districts'],['bus','Travel','Jobs, transit and traffic','journeys'],['school','Schools and health',serviceSummary(),'services'],['hand','Where to build','Compare sites for growth','sites'],['water','Waterfront','Develop the coast','bayworks']);
-  if(IS_DOJO)arr.splice(3,0,['school','Study rewards',fmt(correct)+' correct answers','study']);
-  return list('City Hall',titleOf(M.pop)+'  ·  '+fmt(M.pop)+' residents   ·   '+M.appr+'% approval',arr.map(([k,n,d,s])=>row(k,n,d,go(s),false,s)))
+  if(!M.scn){
+   arr=arr.filter(v=>!['budget','issues','stats','trade'].includes(v[3]));
+   arr.splice(3,0,['station','Train lines','Compare routes and ridership','railPlan'],['water','Landscape','Carve canals, dig ponds or raise land','landscape']);
+   if(!M.sandbox)arr.splice(5,0,['hand','Where to build','Compare sites for growth','sites'])
+  }
+  if(IS_DOJO)arr.splice(M.scn?3:6,0,['school','Study rewards',fmt(correct)+' correct answers','study']);
+  return list(M.scn?'City Hall':'More tools',titleOf(M.pop)+'  ·  '+fmt(M.pop)+' residents   ·   '+M.appr+'% approval',arr.map(([k,n,d,s])=>row(k,n,d,go(s),false,s)))
  }
  if(screen==='layers'&&!M.scn)return mapIndex();
  if(screen==='layers')return list('Map views','Select a layer. Choose Done on the map to close it.',layers.filter(a=>!M.scn||!['local','work','education','health','shipping','homes','shops','works'].includes(a[0])).map(([k,n,d,kind])=>row(kind,n,d,()=>enterLayer(k),false,k)));
@@ -8335,8 +10130,9 @@ function reports(){
  const ordinanceIcons=['bus','fire','police','school','avenue','wtower','statue','clinic','park','nightMarket','pagoda','sun','bus'];
  const details={
   watch:'A neighborhood patrol cuts crime by 30% and raises approval by 2 points.',
+  parking:'Fines bring in money based on the number of drivers. Approval falls by 2 points.',
   curfew:'A curfew cuts crime by 25% and lowers approval by 1 point.',
-  lateShops:'Collect stall fees and qualify for the Night Market. Crime rises and approval drops by 4 points.',
+  lateShops:'Staffed shops earn extra stall fees from local customers. Qualifies for the Night Market. Crime rises and approval drops by 4 points.',
   study:'Free tutoring increases demand for homes and raises approval by 2 points.',
   smoke:'Early warnings give you more time to dispatch help and limit the spread of fire.',
   water:'Buildings use up to 20% less water. Check the utility report to see how much is available.',
@@ -8453,7 +10249,7 @@ function reports(){
   const base=which>=3?3:0;
   for(let j=base;j<base+3;j++){
    const bw=(w-14)/3;
-   btn('series'+j,x+(j-base)*(bw+7),y,bw,61,titles[j],()=>{data=j},j===which?'mint':'',false,pretty(j,now[j]))
+   btn('series'+j,x+(j-base)*(bw+7),y,bw,61,titles[j],()=>{data=j},j===which?'mint':'',false,j===3&&!f.workforce?'No workers':pretty(j,now[j]))
   }
   let gy=y+72,gh=h-127,x0=x+14,ww=w-28;
   panel(x,gy,w,gh,navy,null);
@@ -8534,22 +10330,7 @@ function reports(){
   const [id,label,desc]=badges[data],ok=!!S.ach[id];
   return card(label,ok?'Badge earned':'Regional badge',ok?'statue':'mansion',desc,ok?'Saved across all cities.':'Earn badges in a regular city or a challenge.',[opt('All badges',back)])
  }
- if(screen==='charters'||screen==='rCharter'){
-  let honors=m?.honors||{},current=charters.findIndex(([id])=>!honors[id]),allowed=m&&!m.sandbox&&!m.scn&&m.peak>=30000;
-  let ico=['sun','terminal','wtower','fair'];
-  if(screen==='charters')return list('City charters',allowed?'Each completed charter earns $10,000.':'Reach 30,000 residents in a regular city.',charters.map(([id,label],j)=>{
-   let info=honors[id]?'Earned':current!==j?'After '+charters[j-1][1]:allowed?j===3?(m.marks.streak||0)+' of 12 months':'Current charter':'Requires Dojopolis rank';
-   return row(ico[j],label,info,go('rCharter',j),false,'charter'+j)
-  }));
-  let [id,label,desc]=charters[data],earned=honors[id],next=current===data;
-  let status=earned?'Charter completed':!allowed?'Requires 30,000 residents in a regular city.':!next?'Complete earlier charters first.':[
-   count('sun')+' / 2 solar   ·   '+count('canopy')+' air gardens   ·   '+count('academy')+' academies',
-   fmt(m.pop)+' residents   ·   '+f.st+' stations   ·   '+f.commute+' min commute',
-   fmt(peers())+' neighbors   ·   '+money(f.income[3])+' / mo from sales',
-   (m.marks.streak||0)+' / 12 consecutive months'
-  ][data];
-  return card(label,'Charter '+(data+1)+' of 4   ·   $10,000 grant',ico[data],desc,status,[opt('All charters',back)])
- }
+ if(screen==='charters'||screen==='rCharter')return cityCharters();
  if(screen==='rReward'){
   const r=Object.keys(B).filter(k=>B[k].rew);
   return list('Reward buildings','Unlocked projects appear in the Rewards toolbox.',r.map(k=>row(k,B[k].name,
@@ -8621,7 +10402,7 @@ function baySign(x,y){
  for(let sign of [-1,1]){
   let u=x+sign*81;box(u-8,y-.8,16,2,mint);dot(u,y,3.4,gold)
  }
- text('L I V I N G   B A Y   II',x,y,16,paper,'center',130)
+ text('L I V I N G   B A Y   III',x,y,16,paper,'center',130)
 }
 function title(){
  cover();
@@ -8811,7 +10592,13 @@ const lessons=[
  ['cityhall','Where to build','Open View to compare sites for homes, shops and industry. Tap a lot to check the next step for growth. Shopkeepers like walkable streets. Families like parks and services.','Tap your city name for advice, travel, the coast and local services.'],
  ['C','Fill nearby','Tap an open plot on a street with power and water. Fill nearby fits homes and shops into up to twelve gaps along the street. Preview, pick a different site or cancel for free.','For more control, select a single use and drag to zone by hand.'],
  ['I','Clean workshops','Tap a workshop and choose Link freight for a road to an exit. A rail line also works. Educate 40% of local residents, at least 180 people, and fill 55% of jobs.','Mid-rise and larger workshops can then modernize. They pay 14% more and pollute less.'],
- ['fair','Across the bay','Open City Hall and Trade. Pick Nami Harbor or a saved city to start a ferry. The economy at the far end decides which kind of demand rises.','At 6,000 people, start a promenade under Waterfront.'],
+ ['fair','Across the bay','Open Trade in City Hall. Run a ferry to Nami Harbor or another town. Try different schedules. Workers fill open jobs and shops order goods.','Routes use the last save of each neighboring town.'],
+ ['hand','Street trips','Tap a road to see how many local commuters walk, ride or drive through it. Follow trips shows the busiest paths. Select Next trip for the journey from home to work.','Deliveries and local errands use the street too.'],
+ ['station','Train lines','Open City Hall, Travel, then Train lines. Compare costs, ridership, travel time and your monthly balance before you lay track.','Forecasts use the homes and jobs you have today.'],
+ ['water','Landscape','Open Build and choose Landscape. Drag to shape a pond, carve a canal or raise an island. New banks attract families. Roads can bridge open water.','Try a koi garden. The price appears before you build.'],
+ ['garden','Meet the neighbors','Tap a home or open Neighbors at City Hall. Keep in touch with a family, follow their trip and help with a wish. Their letters stay in your city.','No deadlines. A family can move if you rezone.'],
+ ['C','Local supply','Open Economy at City Hall. A shop worker serves six people, a workshop worker supplies ten. Connect both to housing by road to earn a little extra.','Select a business type to see what helps it grow.'],
+ ['R3','Room to grow','A growth goal can suggest a new school, clinic or neighborhood. Choose Allow high rises to lift a block’s height limit for free. Homes stay in place.','Preview another site or build your own way.'],
  ['fire','Incidents','No disasters for the first 16 minutes of active play. After that you get at least ten minutes between them. Game speed does not change those timers.','Select Locate for the scene or Dispatch to send crews.']
 ];
 function help(){
@@ -8908,7 +10695,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Enter'||e.code==='Escape'){e.preventDefault();input.blur?.();draft.name=input.value;paint()}
   return
  }
- if(screen!=='intro'&&!/^(Enter|Escape|Space|Tab|Arrow.*|Key[WASDFBMPHZVGN]|Minus|Equal|NumpadSubtract|NumpadAdd|Digit[1-8])$/.test(e.code))return;
+ if(screen!=='intro'&&!/^(Enter|Escape|Space|Tab|Arrow.*|Key[WASDFBMPHZVGNC]|Minus|Equal|NumpadSubtract|NumpadAdd|Digit[1-8])$/.test(e.code))return;
  e.preventDefault();if(e.repeat)return;
  wake();held.add(e.code);if(/^Key[WASD]$/.test(e.code))nav=false;
  key(e.code==='Tab'&&e.shiftKey?'BackTab':e.code)
