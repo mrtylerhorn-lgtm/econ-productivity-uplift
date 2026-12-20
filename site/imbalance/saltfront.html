@@ -18078,7 +18078,12 @@ function title(){
  button('settings',x+(a+10)/2,y,(a-10)/2,d,'Settings',()=>settingsPage('title'),'','','menu');
  if(badSave)label('Unreadable battle. Starting over will replace it.',x,y+d+19,14,red,'left',650,a)
 }
-function skip(){try{sessionStorage.setItem('hornsoft-fronts-intro','1')}catch{}go('choose')}
+function skip(){
+ try{sessionStorage.setItem('hornsoft-fronts-intro','1')}catch{}
+ // The catalog can open an individual title. The plain launcher still offers all three.
+ const front={'#ironline':true,'#saltfront':false,'#bannerfall':'crown'}[location.hash];
+ if(front===undefined)go('choose');else configure(front)
+}
 function exit(){location.href=location.protocol==='file:'?'index.html':DOJO?'/':'/games/'}
 
 
