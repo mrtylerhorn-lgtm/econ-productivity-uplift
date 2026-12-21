@@ -280,3 +280,24 @@ def sf_vintage(workbook, old, today):
                            "utilization", "underlying efficiency",
                            "of which IT capital deepening (info-processing equipment + software)"],
     }
+
+
+def table_rows(raw, fid):
+    """Read the published FRED Table Data document, including long series."""
+    page = raw.decode("utf-8-sig")
+    field = r'<th\b[^>]*>\s*%s\s*</th>\s*<td\b[^>]*>\s*([^<]*?)\s*</td>'
+    ident = re.search(field % "Series ID", page)
+    require(ident and ident[1] == fid, "wrong FRED table series")
+    dates = re.search(field % "Date Range", page)
+    table = re.search(r'<table\b[^>]*id="data-table-observations"[^>]*>(.*?)</table>', page, re.S)
+    require(table and dates, "missing FRED observation table")
+    rows = re.findall(field % r'(\d{4}-\d{2}-\d{2})', table[1])
+    more = re.search(r'<div id="extra-rows">([^<]*)</div>', page)
+    if more and more[1].strip():
+        for record in more[1].strip().split("#"):
+            if record.strip():
+                day, value = record.strip().split("|")
+                rows.append((day, value))
+    require(rows and dates[1] == rows[0][0] + " to " + rows[-1][0], "incomplete FRED table range")
+    return rows
+

@@ -66,6 +66,15 @@ class Replay(fetch.Feeds):
             stream = io.BytesIO()
             self.book.save(stream)
             return stream.getvalue()
+        if "/publicAPI/" in url:
+            raise TimeoutError()
+        if "/data/" in url:
+            fid = url.rsplit("/", 1)[-1]
+            self.calls.append(fid)
+            rows = self.samples[fid]
+            return (f'<th>Series ID</th><td>{fid}</td><th>Date Range</th><td>{rows[0][0]} to {rows[-1][0]}</td>'
+                    '<table id="data-table-observations">' +
+                    "".join(f"<tr><th>{d}</th><td>{v}</td></tr>" for d, v in rows) + "</table>").encode()
         fid = parse_qs(urlsplit(url).query)["id"][0]
         self.calls.append(fid)
         rows = self.samples[fid]
@@ -91,7 +100,7 @@ class CollectorTests(unittest.TestCase):
             folder = Path(path)
             (folder / "data.json").write_text(json.dumps(self.snapshot))
             with contextlib.redirect_stdout(io.StringIO()):
-                fetch.main(folder, feeds, today)
+                fetch.main(folder, feeds, today, include_legacy=True)
             updated = json.loads((folder / "data.json").read_text())
             audit = updated["intake"]["sources"]
             errors = {k: v["error"] for k, v in audit.items() if v["status"] != "ok"}
@@ -131,7 +140,7 @@ class CollectorTests(unittest.TestCase):
         feeds.samples["DFII10"] = [("2008-01-01", "0.51")]
         feeds.samples["HOANBS"][-1] = (feeds.samples["HOANBS"][-1][0], "150")
         before = copy.deepcopy(self.snapshot)
-        result = fetch.refresh(before, feeds, self.today)
+        result = fetch.refresh(before, feeds, self.today, include_legacy=True)
         self.assertEqual(before, self.snapshot)
         for key in ["tfp", "ai_use_work", "ai_daily_work", "tipsLatestDaily", "output_nfb", "hours_nfb"]:
             self.assertEqual(result["intake"]["sources"][key]["status"], "retained")
@@ -156,8 +165,21 @@ class CollectorTests(unittest.TestCase):
             intake.api_rows({"observations": [], "count": 10, "offset": 0}, "OPHNFB")
         feeds = fetch.Feeds()
         feeds.api_key = "mock"
-        with patch.object(feeds, "get", side_effect=[TimeoutError(), b"DATE,OPHNFB\n2000-01-01,23"]):
+        with patch.object(feeds, "get", side_effect=[TimeoutError(), b'<th>Series ID</th><td>OPHNFB</td><th>Date Range</th><td>2000-01-01 to 2000-01-01</td><table id="data-table-observations"><th>2000-01-01</th><td>23</td></table>' ]):
             self.assertEqual(feeds.fred("OPHNFB", self.today), [("2000-01-01", "23")])
+
+    def test_active_scope_and_table(self):
+        active = fetch.refresh(self.snapshot, Replay(self.snapshot, self.today), self.today)
+        self.assertEqual(set(active["intake"]["sources"]), set(fetch.PRIORITY) | {"tfp"})
+        self.assertEqual(active["series"]["unrate"], self.snapshot["series"]["unrate"])
+        raw = (b'<th>Series ID</th><td>OPHNFB</td><th>Date Range</th><td>2024-01-01 to 2024-04-01</td>'
+               b'<table id="data-table-observations"><th>2024-01-01</th><td>1.01</td></table>')
+        with self.assertRaises(ValueError):
+            intake.table_rows(raw, "OPHNFB")
+        full = raw + b'<div id="extra-rows">#2024-04-01|2.02</div>'
+        self.assertEqual(intake.table_rows(full, "OPHNFB")[-1], ("2024-04-01", "2.02"))
+        with self.assertRaises(ValueError):
+            intake.table_rows(full, "HOANBS")
 
     def test_invalid_dates_gaps_and_values(self):
         survey = {"freq": "X", "values": [10], "dates": ["2024-01-01"]}

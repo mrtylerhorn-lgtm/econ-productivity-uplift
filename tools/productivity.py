@@ -162,7 +162,7 @@ def sources(d, s, today):
         else:
             state = ""
         result[k] = dict(name=name, org=org, id=ident, url=url, period=label(end),
-                         fetched=fetched, state=state, event=info.get("lastChange"))
+                         fetched=fetched, state=state, via=info.get("via"), event=info.get("lastChange"))
     return result
 
 

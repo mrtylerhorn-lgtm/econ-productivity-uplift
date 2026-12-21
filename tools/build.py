@@ -60,6 +60,8 @@ def register(m):
         src = f'<a href="{escape(x["url"])}">{escape(x["org"])} ↗︎</a>'
         fetched = day(x["fetched"]) if x["fetched"] else "See vintage"
         flag = f'<b class="late">{x["state"]}</b>' if x["state"] else ""
+        if x.get("via"):
+            fetched += "<small>Recent BLS data</small>"
         rows.append(f'<tr><th scope="row">{escape(x["name"])}<small>{escape(x["id"])}</small></th>'
                     f'<td>{src}</td><td>{x["period"]}</td><td>{fetched}{flag}</td><td>{note}</td></tr>')
     return "".join(rows)

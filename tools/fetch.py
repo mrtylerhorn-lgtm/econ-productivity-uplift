@@ -16,9 +16,9 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import intake
+    from . import intake, bls_backup
 else:
-    import intake
+    import intake, bls_backup
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 SFPAGE = "https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/"
@@ -73,7 +73,7 @@ class Feeds:
             except (urllib.error.URLError, TimeoutError) as exc:
                 if attempt + 1 >= attempts:
                     raise
-                if isinstance(exc, urllib.error.HTTPError) and exc.code not in (403, 404, 429, 500, 502, 503, 504):
+                if isinstance(exc, urllib.error.HTTPError) and exc.code not in (429, 500, 502, 503, 504):
                     raise
                 time.sleep(5 if getattr(exc, "code", None) == 429 else 2)
 
@@ -88,6 +88,11 @@ class Feeds:
             except Exception:
                 # Never include a keyed URL or API response in the public log.
                 self.api_failures += 1
+        # Table Data has a source ID and an explicit date range. In contrast,
+        # the anonymous graph CSV export can be unavailable from hosted runners.
+        if fid != "DFII10":
+            return intake.table_rows(self.get("https://fred.stlouisfed.org/data/" + fid,
+                                              timeout=24, attempts=2, fred=True), fid)
         params = {"id": fid}
         if fid == "DFII10":
             params["cosd"] = str(today - dt.timedelta(days=45))
@@ -156,7 +161,7 @@ def reconcile(new, before, checks, today):
     quarantine(keys, new, before, checks, today, "output and hours inconsistent with OPHNFB")
 
 
-def refresh(snapshot, feeds, today):
+def refresh(snapshot, feeds, today, *, include_legacy=False):
     """Return a new snapshot without mutating the one read from disk."""
     old_checks = snapshot.get("intake", {}).get("sources", {})
     series = snapshot["series"].copy()
@@ -176,7 +181,7 @@ def refresh(snapshot, feeds, today):
 
     # Existing aliases for the same survey series must always use one response.
     cache = {}
-    for key in dict.fromkeys([*PRIORITY, *series]):
+    for key in dict.fromkeys([*PRIORITY, *(series if include_legacy else [])]):
         if key in series:
             old = series[key]
         elif key in NEW:
@@ -198,21 +203,31 @@ def refresh(snapshot, feeds, today):
                 series[key] = intake.validate_series(key, old, rows, today)
             except Exception as exc:
                 error = failure(exc)
+        backup = False
+        if error and key in PRIORITY and bls_backup.supports(fid) and old["values"]:
+            try:
+                series[key] = bls_backup.update(key, old, today, feeds.get)
+                backup, error = True, None
+            except Exception as exc:
+                error += " / BLS: " + failure(exc)
         checks[key] = intake.status(fid, old["freq"], intake.series_points(old),
                                     intake.series_points(series.get(key, old)), today, old.get("fetched"),
                                     old_checks.get(key, {}), error)
+        if backup:
+            checks[key]["via"] = "BLS recent history"
     reconcile(series, snapshot, checks, today)
 
-    daily = snapshot["tipsLatestDaily"]
-    error = None
-    try:
-        result["tipsLatestDaily"] = intake.daily_point(feeds.fred("DFII10", today), daily, today)
-    except Exception as exc:
-        error = failure(exc)
-    new = result["tipsLatestDaily"]
-    prev = old_checks.get("tipsLatestDaily", {})
-    checks["tipsLatestDaily"] = intake.status("DFII10", "D", {daily["date"]: daily["value"]},
-                                             {new["date"]: new["value"]}, today, prev.get("fetched"), prev, error)
+    if include_legacy:
+        daily = snapshot["tipsLatestDaily"]
+        error = None
+        try:
+            result["tipsLatestDaily"] = intake.daily_point(feeds.fred("DFII10", today), daily, today)
+        except Exception as exc:
+            error = failure(exc)
+        new = result["tipsLatestDaily"]
+        prev = old_checks.get("tipsLatestDaily", {})
+        checks["tipsLatestDaily"] = intake.status("DFII10", "D", {daily["date"]: daily["value"]},
+                                                 {new["date"]: new["value"]}, today, prev.get("fetched"), prev, error)
     if any(row["status"] == "ok" for row in checks.values()):
         result["asOf"] = str(today)
     return result
@@ -251,9 +266,9 @@ def save(path, content):
     temporary.replace(path)
 
 
-def main(data=DATA, feeds=None, today=None):
+def main(data=DATA, feeds=None, today=None, *, include_legacy=False):
     today = today or dt.datetime.now(ZoneInfo("Asia/Tokyo")).date()
-    snapshot = refresh(json.loads((data / "data.json").read_text()), feeds or Feeds(), today)
+    snapshot = refresh(json.loads((data / "data.json").read_text()), feeds or Feeds(), today, include_legacy=include_legacy)
     try:
         previous = json.loads((data / "news.json").read_text())
     except (FileNotFoundError, json.JSONDecodeError):
@@ -268,4 +283,7 @@ def main(data=DATA, feeds=None, today=None):
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--include-legacy", action="store_true", help="also check feeds retained for the retired tracker")
+    main(include_legacy=parser.parse_args().include_legacy)
