@@ -1,8 +1,8 @@
 # The Imbalance · AI and U.S. productivity
 
-[Dashboard](https://theimbalance.net/productivity/) · [Input data](data/data.json) · [Daily readings](data/productivity-history.csv)
+[Dashboard](https://theimbalance.net/productivity/) · [Input data](data/data.json) · [Daily readings](data/productivity-readings.csv)
 
-The tracker compares productivity, reported AI adoption, industry growth, growth accounting, compensation and investment. It does not score a probability of AI causation. The December 21, 2026 rebuild retired the old three-test verdict and fixed industry groups. [Earlier scores](data/history.csv) remain archived. The dated case notes in data/editorial.json are no longer used in the dashboard or homepage.
+The tracker presents official U.S. labor productivity measures, growth accounting and survey data on AI use. The source series do not identify a causal effect. Earlier [scores](data/history.csv) and [fixed-start growth readings](data/productivity-history.csv) remain frozen. The new daily file records four-quarter changes and the matching dates for each series. Prior scores and editorial notes are never displayed.
 
 ## Build and test
 
@@ -20,14 +20,14 @@ The GitHub workflow named Weekly data update is scheduled every day at 06:17 Tok
 
 * tools/fetch.py refreshes the 29 active dashboard inputs. It uses the FRED API when configured and the published Table Data documents otherwise. A direct BLS backup checks recent observations when available. Historical inputs for the retired tracker stay archived. Pass --include-legacy to refresh those separately. It reads the SF Fed workbook as a single vintage.
 * tools/intake.py validates periods, previous coverage, numeric bounds, source response shape, and accounting identities. A failed check retains the previous series. The intake.sources records in data/data.json distinguish the date checked, last successful retrieval, observation period, additions, revisions and most recent change. The public status register flags failures and checks more than four days late. It also flags data older than 135 days from quarter end, 180 for industry value added and 210 for survey data.
-* tools/productivity.py aligns dates before comparing series. It requires three months for industry hours and four complete shared quarters for the industry survey mean. The six industries map to RPS industry codes 3, 4, 5, 6, 7 and 9. This is a descriptive comparison of aggregate survey use and real value added per paid hour.
+* tools/productivity.py aligns dates before comparing series. It requires three months for industry hours. The six industries map to RPS industry codes 3, 4, 5, 6, 7 and 9. It compares the latest common survey wave with the same quarter a year earlier. The industry activity estimates use their own latest common reporting quarter.
 * tools/build.py generates the small summary shared by the homepage and dashboard. Repeated runs for a snapshot date update that date’s row. Individual retrieval dates and observation periods appear in the source register. data/fetch-log.md records problems for the existing site health check.
 
 ## Method
 
-The default rate is annualized growth in BLS OPHNFB from Q4 2023 to the latest observation. The main chart shows the cumulative change and a constant-growth path using the Q4 2003 to Q4 2019 rate, with alternative dates and benchmarks. Historical counts use overlapping equal-length periods without a significance test. The SF Fed panel averages quarterly annualized log growth from John Fernald’s separate business-sector estimates. Survey use and time saved are self-reports from Bick, Blandin and Deming, [The Rapid Adoption of Generative AI](https://doi.org/10.1287/mnsc.2025.02523), via FRED. See the on-page methods and linked series for detail.
+The main series is the seasonally adjusted BLS nonfarm business output per hour index (OPHNFB). The headline and site previews always use its four-quarter change. The default time range rolls over the past 20 years. Alternative ranges and rates must have explicit labels. Show the latest 1, 3, 5, 10 and 20 years alongside the preceding periods of equal length without directional coloring, projected trends or AI launch dates. Keep controls, CSV, page summary, accessible fallback and site previews consistent.
 
-The industry comparison ranks six sectors by reported AI use. It compares the equally weighted change in growth against each industry’s own 2010–19 trend in the two groups of three. The check excluding Information holds the ranking fixed. The productivity chart also reports output per hour for the exact dates covered by the AI survey.
+The growth accounting panel averages annualized quarterly log changes in John Fernald’s separate business-sector estimates. For six industries we show growth in real value added per paid payroll hour as a proxy. The separate survey view uses self-reported shares of employed adults aged 18–64 from Bick, Blandin and Deming, [The Rapid Adoption of Generative AI](https://doi.org/10.1287/mnsc.2025.02523), via FRED. Within either view the six industries are alphabetical and aligned to a common period. Avoid dividing them into adoption groups or presenting co-movement as attribution.
 
 ## The Big Economies
 

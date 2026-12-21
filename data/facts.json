@@ -1,32 +1,31 @@
 {
   "snapshot": "2026-12-21",
-  "verdict": "Growth has picked up",
-  "headline": "Output per hour grew 2.58% a year from Q4 2023 to Q3 2026, compared with 1.56% in 2004–19. These figures can’t tell us how much AI contributed.",
+  "headline": "Four-quarter growth in output per hour was 2.39% in Q3 2026 and 2.66% in Q3 2025.",
   "latest": "Q3 2026",
-  "pace": 2.5815998658593213,
-  "baseline": 1.5582196449445815,
-  "gap": 1.0233802209147398,
+  "fourQuarterGrowth": 2.388167146588094,
+  "priorFourQuarterGrowth": 2.662289672241025,
+  "priorEnd": "Q3 2025",
   "surveyQuarter": "Q3 2026",
   "use": 40.5455002479,
   "daily": 11.4691834418,
   "driverQuarter": "Q3 2026",
-  "adjustedTFP": 0.3651818181818182,
+  "adjustedTFPContribution4Q": 0.05249999999999999,
   "industryQuarter": "Q2 2026",
   "readings": [
     [
       "Output per hour",
-      "2.58%",
-      "Annual growth from Q4 2023 to Q3 2026"
+      "2.39%",
+      "Four-quarter change through Q3 2026"
     ],
     [
-      "Generative AI at work",
+      "Reported generative AI use for work",
       "40.5%",
       "Employed adults aged 18–64 · Q3 2026"
     ],
     [
-      "Adjusted productivity (TFP)",
-      "0.37%",
-      "Annual growth from Q4 2023 to Q3 2026"
+      "Utilization-adjusted TFP contribution",
+      "0.05 pp",
+      "Annual rate · Q4 2025 – Q3 2026"
     ]
   ]
 }

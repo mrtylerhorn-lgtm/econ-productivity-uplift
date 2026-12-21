@@ -4,7 +4,7 @@
     <span class="kicker">U.S. economy <i></i> Quarterly data</span>
     <a href="#sources">Data &amp; sources <span aria-hidden="true">↓</span></a>
   </div>
-  <h1>Is <em>AI</em> lifting U.S. productivity?</h1>
+  <h1>U.S. productivity and AI use</h1>
   <p class="dek" id="headline">@@headline@@</p>
   @@warning@@
   <p id="collection-delay" class="warning" hidden>The last collection run was on @@checked@@. <a href="#sources">Newer releases may be missing.</a></p>
@@ -24,10 +24,13 @@
         </div>
       </div>
       <p id="units"></p>
+      <div id="dates" hidden></div>
       <div class="layout">
         <div id="graphic"><div id="trend-type" role="group" aria-label="Measure of productivity growth" hidden>
-          <button type="button" value="total">Cumulative</button>
           <button type="button" value="annual">Year over year</button>
+          <button type="button" value="quarter">Quarterly</button>
+          <button type="button" value="three">3-year rate</button>
+          <button type="button" value="total">Cumulative</button>
         </div><div id="legend"></div><div id="plot"></div></div>
         <aside id="reading" aria-live="polite"></aside>
       </div>
@@ -50,23 +53,26 @@
       <p>@@vintage@@.</p>
       <p>Release schedules from the <a href="https://www.bls.gov/schedule/news_release/prod2.htm">Bureau of Labor Statistics</a> and the <a href="https://www.bea.gov/news/schedule">Bureau of Economic Analysis</a>.</p>
     </details>
-    <details><summary>How we calculate growth and compare periods</summary>
-      <p>The Productivity tab uses the BLS seasonally adjusted index of real output per hour for all workers in U.S. nonfarm businesses. We divide the end index by the start index, raise that ratio to four divided by the number of quarters, subtract one and multiply by 100. The chart shows total change from the start. The sidebar shows the equivalent yearly rate.</p>
-      <p>Year over year compares each quarter with the same quarter one year earlier. To see if the pace has changed, compare the latest four quarters with the previous four. This comparison uses two separate years. Adjacent points on the line chart overlap.</p>
-      <p>Q4 2023 is a reference point after the launch of widely used generative AI tools. Change the start date to see how much the result depends on it. Each benchmark starts in the fourth quarter before its first year and ends in the fourth quarter of its last year. For 2004–19, that’s Q4 2003 to Q4 2019.</p>
-      <p>The dashed path compounds the benchmark’s annual rate from the same starting point as the actual series. We compare the latest level with that projected level as a percentage. The annual growth gap is in percentage points (pp). For example, 2% a year compared with 1% is a gap of one point.</p>
-      <p>We count every stretch of equal length wholly inside the comparison period. In the small histogram, the red marker shows the selected rate against the distribution of past growth rates. The periods overlap and reflect revised data. They show how unusual the growth rate was. They cannot identify its cause.</p>
+    <details><summary>Productivity measures and time periods</summary>
+      <p>The Bureau of Labor Statistics (BLS) divides real output by hours worked by all workers in the U.S. nonfarm business sector. The default chart shows the percentage change in the seasonally adjusted index from the same quarter one year earlier. The horizontal axis covers the latest 20 years. The full series starts in 1947.</p>
+      <p>Quarterly growth is expressed at an annual rate. The three-year rate is compounded over 12 quarters. For an annualized rate over any interval, divide the ending index by the starting index, raise the result to four divided by the number of intervening quarters, subtract one and multiply by 100. The cumulative view shows total percentage change from the first displayed quarter.</p>
+      <p>Adjacent four-quarter changes share three quarters of data. The comparison table uses consecutive periods of the same length within each row. Different rows overlap. All calculations use the latest available data, including revisions. Rounding of published index levels can cause small differences from agency releases.</p>
+      <p>The BLS series measures output per hour across businesses using many technologies. It does not identify the contribution of AI. Estimating that contribution would require evidence about how productivity would have evolved without AI adoption.</p>
     </details>
-    <details><summary>AI use, industry matching and growth accounting</summary>
-      <p>AI use comes from the U.S. Real-Time Population Survey of employed adults aged 18–64, via FRED. The figures are quarterly and unadjusted for seasonality. We compare changes in AI use and output per hour only over quarters covered by both series. Nonusers count as zero in estimates of time saved.</p>
-      <p>We match six industries across survey responses, BEA real value added and BLS payroll hours. We divide value added by the quarterly mean of the three monthly aggregate weekly hours indexes. This proxy misses some self-employed work. Industry acceleration equals annual growth since Q4 2023 minus the industry’s own Q4 2009 to Q4 2019 rate. The four-quarter use measure gives equal weight to each survey wave. Small samples can make individual readings volatile.</p>
-      <p>We rank these industries by reported workplace AI use in the selected survey period. We average the growth changes of the top three and bottom three separately, giving each industry equal weight. We then remove Information without moving any other industry between groups. Industry data have a shorter history than the national series, so the 2010–19 benchmark stays fixed here.</p>
+    <details><summary>AI survey and industry coverage</summary>
+      <p>The Real-Time Population Survey (RPS) covers employed U.S. adults aged 18–64 for these questions. The work-use question concerns respondents’ current jobs. The daily-use question concerns every workday in the previous week. Both shares use all employed respondents in the age group as the denominator. Quarter labels identify survey waves. Survey estimates are not seasonally adjusted.</p>
+      <p>The time estimate uses respondents’ reports of the additional time the same tasks would have taken without generative AI in the previous week. Nonusers count as zero. This question does not measure changes in output or total hours worked.</p>
+      <p>Six industries have matching categories in the survey, Bureau of Economic Analysis (BEA) and BLS payroll data used here. The activity measure divides quarterly real value added by the average of three monthly indexes of aggregate weekly payroll hours. Paid hours include paid leave and omit self-employed work. This ratio is an industry proxy. The national BLS series uses a different output measure and hours worked.</p>
+      <p>Industry survey estimates and activity data are shown separately. They use the most recent common quarter across all six industries within each view. The underlying surveys do not match individual workers to firms or output. Small industry samples can produce large fluctuations.</p>
       <p>Survey credit · A. Bick, A. Blandin and D. Deming, <a href="https://pubsonline.informs.org/doi/10.1287/mnsc.2025.02523">The Rapid Adoption of Generative AI</a>, <em>Management Science</em> (2026). The <a href="https://www.genaiadoptiontracker.com/">survey series</a> are available through FRED.</p>
+    </details>
+    <details><summary>Growth accounting and related measures</summary>
       <p>John Fernald’s <a href="https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/">San Francisco Fed series</a> covers the business sector and blends output and income measures. We average annualized quarterly log changes. Capital and labor contributions use factor income shares. Utilization captures changes in labor effort and equipment use. Adjusted total factor productivity (TFP) is the remaining growth, which can reflect innovation, reorganization and measurement error.</p>
-      <p>For the utilization comparison, we subtract the estimated contribution from changes in labor effort and equipment use in each period. Capital per hour, workforce composition and adjusted TFP remain in the result. This is a calculation from the SF Fed’s business series. Its rates differ from BLS nonfarm business growth.</p>
+      <p>Each period averages the annualized quarterly log growth rates and component contributions from the same release. The components sum to business-sector labor productivity growth, subject to rounding. The residual has no breakdown by technology.</p>
+      <p>Real hourly compensation includes employer benefits and is deflated with consumer prices. Nonfinancial corporate productivity is measured per employee hour. The investment series measure real private fixed investment in information processing equipment and software across all uses.</p>
     </details>
     <details><summary>Downloads and update policy</summary>
-      <p>Use the download button above to save the displayed comparison as a CSV. The <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/data.json">full source data</a>, <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/productivity-history.csv">daily readings</a> and <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/tree/main/tools">calculation code</a> are public.</p>
+      <p>The CSV includes the displayed observations, units, reference dates and a link to the selected view. The <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/data.json">full source data</a>, <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/productivity-readings.csv">daily readings</a> and <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/tree/main/tools">calculation code</a> are public.</p>
       <p>The collector checks dates, gaps, value ranges and revisions before replacing saved observations. If a source fails validation, the last successful data stay in place. The register flags failed checks, collection delays over four days and old observations.</p>
     </details>
     <a class="back" href="#productivity">Back to top ↑</a>

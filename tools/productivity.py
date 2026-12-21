@@ -3,25 +3,20 @@ from datetime import date
 from statistics import fmean
 import math
 
-START = 2023 * 4 + 3
-OLD = (2003 * 4 + 3, 2019 * 4 + 3)
-BENCHMARKS = {
-    "base": (*OLD, "2004–19"),
-    "recent": (2009*4+3, OLD[1], "2010–19"),
-    "boom": (1995*4+3, OLD[0], "1996–2003"),
-}
+HORIZONS = (1, 3, 5, 10, 20)
+DEFAULT_YEARS = 20
 SF = "https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/"
 FRED = "https://fred.stlouisfed.org/series/"
 INDUSTRIES = [
     ("info", 9, "Information"), ("mfg", 4, "Manufacturing"),
     ("wholesale", 5, "Wholesale trade"), ("construction", 3, "Construction"),
-    ("retail", 6, "Retail trade"), ("transport", 7, "Transport & warehousing"),
+    ("retail", 6, "Retail trade"), ("transport", 7, "Transportation & warehousing"),
 ]
 NAMES = {
     "oph": "Output per hour", "output_nfb": "Real output", "hours_nfb": "Hours worked",
-    "pay_nfb": "Real hourly compensation", "ophnfc": "Corporate output per hour",
+    "pay_nfb": "Real hourly compensation", "ophnfc": "Output per hour · nonfinancial corporations",
     "ai_use_work": "AI use at work", "ai_daily_work": "Use every workday",
-    "ai_timesave": "Work hours saved", "tfp": "Growth accounting",
+    "ai_timesave": "Estimated time saved (survey)", "tfp": "Growth accounting",
     "ipe_real": "Information processing equipment", "software_real": "Software",
 }
 for key, n, name in INDUSTRIES:
@@ -83,76 +78,74 @@ def change(s, a, b):
     return 100 * (s[b] / s[a] - 1)
 
 
-def path(s, a, b):
-    return [round(change(s, a, q), 6) for q in range(a, b + 1)]
-
-
-def windows(end):
-    return [("2023", START), ("2022", START - 4), ("2019", OLD[1]),
-            ("year", end - 4)]
-
-
-def pace(s, a, b, comparison):
-    """Historical windows overlap. Counts describe history and have no p-value interpretation."""
-    u, v, era = comparison
-    n = b - a
-    rate, trend = annual(s, a, b), annual(s, u, v)
-    # A difference of growth rates is measured in points per year. The
-    # difference in levels is a percentage of the projected endpoint.
-    projected = (s[v] / s[u]) ** (n / (v - u))
-    level_gap = (s[b] / s[a] / projected - 1) * 100
-    past = [annual(s, k, k+n) for k in range(u, v-n+1)]
-    return dict(start=label(a), end=label(b), length=n, rate=rate, trend=trend, era=era,
-                gap=rate-trend, levelGap=level_gap, history=past, faster=sum(g >= rate for g in past),
-                labels=[label(i) for i in range(a, b+1)], series=[path(s, a, b),
-                [round(100 * math.expm1(math.log1p(trend/100)*i/4), 6) for i in range(n+1)]])
+def history(s, end=None):
+    """Use adjacent dates on the calendar. A missing quarter never shortens a rate."""
+    end = max(s) if end is None else end
+    points = range(min(s), end+1)
+    if any(t not in s for t in points):
+        raise ValueError("Gap in quarterly levels")
+    return dict(labels=[label(q) for q in points], levels=[s[q] for q in points])
 
 
 def four_quarters(levels):
-    """A rolling growth rate. Each observation uses its exact year-ago level."""
     last = max(levels)
-    rates = {label(q): change(levels, q-4, q) for q in range(OLD[1], last+1)}
-    prior = rates[label(last-4)]
-    return dict(rates=rates, priorEnd=label(last-4), prior=prior, current=rates[label(last)],
-                difference=rates[label(last)]-prior)
+    rates = {label(q): change(levels, q-4, q) for q in range(min(levels)+4, last+1)}
+    prior, current = rates[label(last-4)], rates[label(last)]
+    return dict(rates=rates, priorEnd=label(last-4), end=label(last), prior=prior,
+                current=current, difference=current-prior)
+
+
+def horizons(s):
+    """Compare each trailing period with its immediately preceding equal-length period."""
+    b=max(s)
+    rows=[]
+    for years in HORIZONS:
+        a=b-years*4
+        c=a-years*4
+        if c<min(s):continue
+        rows.append(dict(years=years, end=label(b), start=label(a), priorStart=label(c),
+                         current=annual(s,a,b), prior=annual(s,c,a)))
+    return rows
 
 
 def industry(s):
-    rows = []
+    series = []
     for k, i, name in INDUSTRIES:
         va, hr, use = s["va_"+k], s["hrs_"+k], s[f"ai_ind_{i}"]
-        ratio = {t: va[t] / hr[t] for t in va.keys() & hr.keys()}
-        rows.append((name, ratio, use, va, hr))
-    # Pin both survey variants and *all* sectors to the same complete endpoint.
-    ends = set.intersection(*(set(t) for _, p, u, _, _ in rows for t in (p, u)))
-    end = max(q for q in ends if all(q-i in ends for i in range(4)))
-    out = []
-    for name, p, use, va, hr in rows:
-        now, old = annual(p, START, end), annual(p, 2009*4+3, OLD[1])
-        out.append([name, fmean(use[t] for t in range(end-3, end+1)), use[end],
-                    now-old, now, old, annual(va, START, end), annual(hr, START, end)])
-    return dict(end=label(end), first=label(end-3), rows=sorted(out, key=lambda x: -x[1]))
+        ratio = {t: va[t]/hr[t] for t in va.keys() & hr.keys()}
+        series.append((name, ratio, use, va, hr))
+    # No ranking, cutoffs by adoption, selectively omitted sectors or mixed dates.
+    common_growth=set.intersection(*(set(row[1]) for row in series))
+    common_waves=set.intersection(*(set(row[2]) for row in series))
+    end=max(q for q in common_growth if q-4 in common_growth and q-8 in common_growth)
+    wave=max(q for q in common_waves if q-4 in common_waves)
+    activity, adoption=[], []
+    for name, p, use, va, hr in sorted(series):
+        activity.append([name, change(p,end-4,end),change(p,end-8,end-4),
+                         change(va,end-4,end),change(hr,end-4,end)])
+        adoption.append([name, use[wave],use[wave-4]])
+    return dict(end=label(end), prior=label(end-4), rows=activity, use=adoption,
+                surveyEnd=label(wave),surveyPrior=label(wave-4))
 
 
 def drivers(components):
-    fields = ["Capital per hour", "Worker composition", "Utilization", "Adjusted TFP"]
+    fields = ["Capital per hour", "Labor composition", "Utilization", "Adjusted TFP"]
     vals = {qnum(r[0]): r[1:6] for r in components}
-    if len(vals) != len(components) or any(abs(r[0] - sum(r[1:])) > .01 or
+    if len(vals)!=len(components) or any(len(r)!=5 or abs(r[0]-sum(r[1:]))>.01 or
             not all(math.isfinite(x) for x in r) for r in vals.values()):
         raise ValueError("SF Fed growth accounting does not reconcile")
-    def means(a, b):
-        return [fmean(vals[q][i] for q in range(a+1, b+1)) for i in range(5)]
-    end = max(vals)
-    benchmarks = {k: means(u, v) for k, (u, v, _) in BENCHMARKS.items()}
-    results = {}
-    for key, a in windows(end):
-        cur = means(a, end)
-        for ref, base in benchmarks.items():
-            current, historical = cur[0]-cur[3], base[0]-base[3]
-            results[key+"-"+ref] = dict(start=label(a), end=label(end), total=cur[0], old=base[0],
-                era=BENCHMARKS[ref][2], excludingUtilization=dict(current=current,
-                    benchmark=historical, gap=current-historical),
-                rows=[[f, c, b, c-b] for f, c, b in zip(fields, cur[1:], base[1:])])
+    def means(a,b):
+        return [fmean(vals[q][i] for q in range(a+1,b+1)) for i in range(5)]
+    end=max(vals)
+    results={}
+    for years in HORIZONS:
+        n=4*years
+        if end-2*n+1<min(vals):continue
+        cur,prev=means(end-n,end),means(end-2*n,end-n)
+        results[str(years)]=dict(start=label(end-n+1),end=label(end),
+              priorStart=label(end-2*n+1),priorEnd=label(end-n),
+              total=cur[0],prior=prev[0],
+              rows=[[f,c,b,c-b] for f,c,b in zip(fields,cur[1:],prev[1:])])
     return results
 
 
@@ -191,30 +184,20 @@ def sources(d, s, today):
 def model(d, today):
     s = {k: read_series(d["series"][k]) for k in NAMES if k != "tfp"}
     p = s["oph"]
-    last = max(p)
     output, hours, pay = [s[k] for k in ("output_nfb", "hours_nfb", "pay_nfb")]
     endpoint = common(p, output, hours)
-    # A partial refresh can mix different revisions. Reconcile every plotted
-    # quarter with the official index for every selectable window.
-    consistent = all(
-        abs(change(p, a, q) - (output[q]/output[a]*hours[a]/hours[q]-1)*100) < .05
-        for _, a in windows(endpoint) for q in range(a+1, endpoint+1)
-    )
-    trends = {}
-    for key, a in windows(last):
-        for ref, compare in BENCHMARKS.items():
-            row = pace(p, a, last, compare)
-            trends[key + "-" + ref] = row
-    comparisons = {}
+    common_points=sorted(p.keys() & output.keys() & hours.keys())
+    # Compare all common levels relative to the same base, including dates before 2019.
+    a=common_points[0]
+    consistent = all(abs(change(p,a,q) - (output[q]/output[a]*hours[a]/hours[q]-1)*100)<.05
+                     for q in common_points)
+    comparisons={}
     for kind, x, y in [("pay", p, pay), ("investment", s["ipe_real"], s["software_real"]),
-                        ("inputs", output, hours), ("business", p, s["ophnfc"])]:
-        end = endpoint if kind == "inputs" else common(x, y)
-        for key, a in windows(end):
-            comparisons[kind+"-"+key] = dict(start=label(a), end=label(end),
-                labels=[label(i) for i in range(a, end+1)], series=[path(v, a, end) for v in (x, y)],
-                rates=[annual(v, a, end) for v in (x, y)])
-            if kind == "inputs":
-                comparisons[kind+"-"+key]["productivity"] = annual(p, a, end)
+                       ("inputs", output, hours), ("business", p, s["ophnfc"])]:
+        end=endpoint if kind=="inputs" else common(x,y)
+        dates=range(max(min(x),min(y)),end+1)
+        comparisons[kind]=dict(end=label(end),labels=[label(t) for t in dates],
+                               levels=[[seq[t] for t in dates] for seq in (x,y)])
     adoption = {}
     for key, group in [("use", ["ai_use_work", "ai_daily_work"]), ("saved", ["ai_timesave"])]:
         group = [s[k] for k in group]
@@ -227,6 +210,7 @@ def model(d, today):
             series=[[v.get(i) for i in range(start, end+1)] for v in group],
             yoy=[v[end]-v[end-4] if end-4 in v else None for v in group])
     return dict(snapshot=d["asOf"], checked=d.get("intake", {}).get("checked", d["asOf"]),
-                trends=trends, annualGrowth=four_quarters(p), compare=comparisons, adoption=adoption, coherent=consistent,
+                productivity=history(p), defaultYears=DEFAULT_YEARS, horizons=horizons(p),
+                annualGrowth=four_quarters(p), compare=comparisons, adoption=adoption, coherent=consistent,
                 sectors=industry(s), drivers=drivers(d["tfp"]["components"]),
                 sources=sources(d, s, today), vintage=d["tfp"]["vintage"])

@@ -1,15 +1,19 @@
-"""End-to-end calculations against the current dated inputs and synthetic edge cases."""
+"""Check the dashboard against dated observations and synthetic edge cases."""
 import copy
+import csv
 import datetime as dt
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import productivity as p
 import build
+import publication
 
 
 class Dashboard(unittest.TestCase):
@@ -18,32 +22,29 @@ class Dashboard(unittest.TestCase):
         cls.data = json.loads((ROOT / "data/data.json").read_text())
         cls.today = dt.date.fromisoformat(cls.data["asOf"])
         cls.result = p.model(cls.data, cls.today)
+        cls.oph = p.read_series(cls.data["series"]["oph"])
 
     def test_annual_growth_uses_exact_four_quarter_endpoints(self):
-        s = p.read_series(self.data['series']['oph'])
-        a = self.result['annualGrowth']
-        for i in range(p.OLD[1], max(s)+1):
-            self.assertAlmostEqual(a['rates'][p.label(i)], 100*(s[i]/s[i-4]-1))
-        self.assertEqual(a['priorEnd'],p.label(max(s)-4))
-        self.assertAlmostEqual(a['current'],self.result['trends']['year-base']['rate'])
-        self.assertAlmostEqual(a['prior'],p.annual(s, max(s)-8, max(s)-4))
-        self.assertAlmostEqual(a['difference'],a['current']-a['prior'])
+        s = self.oph
+        a = self.result["annualGrowth"]
+        self.assertEqual(self.result["productivity"]["labels"], [p.label(i) for i in sorted(s)])
+        self.assertEqual(self.result["productivity"]["levels"], [s[i] for i in sorted(s)])
+        self.assertEqual(len(a["rates"]), len(s)-4)
+        for i in range(min(s)+4, max(s)+1):
+            self.assertAlmostEqual(a["rates"][p.label(i)], 100*(s[i]/s[i-4]-1))
+        self.assertEqual(a["end"], p.label(max(s)))
+        self.assertEqual(a["priorEnd"], p.label(max(s)-4))
+        self.assertAlmostEqual(a["current"], self.result["horizons"][0]["current"])
+        self.assertAlmostEqual(a["prior"], p.annual(s, max(s)-8, max(s)-4))
+        self.assertAlmostEqual(a["difference"], a["current"]-a["prior"])
 
     def test_year_ago_revision_moves_both_years(self):
         d = copy.deepcopy(self.data)
-        d['series']['oph']['values'][-5] *= 1.01
-        new = p.model(d, self.today)['annualGrowth']
-        old = self.result['annualGrowth']
-        self.assertGreater(new['prior'], old['prior'])
-        self.assertLess(new['current'], old['current'])
-
-    def test_utilization_in_both_periods(self):
-        for driver in self.result['drivers'].values():
-            kept = [r for r in driver['rows'] if r[0] != 'Utilization']
-            adjusted = driver['excludingUtilization']
-            for j,col in enumerate(('current','benchmark','gap'),1):
-                self.assertAlmostEqual(adjusted[col], sum(x[j] for x in kept),delta=.005)
-            self.assertAlmostEqual(adjusted['current']-adjusted['benchmark'],adjusted['gap'])
+        d["series"]["oph"]["values"][-5] *= 1.01
+        new = p.model(d, self.today)["annualGrowth"]
+        old = self.result["annualGrowth"]
+        self.assertGreater(new["prior"], old["prior"])
+        self.assertLess(new["current"], old["current"])
 
     def test_growth(self):
         s = {i: 110 * (1.025 ** (i/4)) for i in range(24)}
@@ -52,24 +53,27 @@ class Dashboard(unittest.TestCase):
         self.assertAlmostEqual(p.change(s, 0, 8), 5.0625)
         with self.assertRaises(ValueError):
             p.annual(s, 4, 4)
+        del s[7]
+        with self.assertRaises(ValueError):
+            p.history(s)
 
-    def test_windows(self):
-        s = {i: 100+i for i in range(86)}
-        a = p.pace(s, 73, 84, (0, 64, "comparison"))
-        self.assertEqual(len(a["history"]), 54)
-        self.assertEqual(a["faster"], 54)
-        self.assertEqual(a["series"][0][0], 0)
-        self.assertEqual(a["series"][1][0], 0)
-        self.assertFalse(p.pace(s, 0, 84, (0, 64, "comparison"))["history"])
-
-    def test_compounded_level_gap(self):
-        # 21% total growth vs 10% implies a level 10% above trend, not 11%.
-        levels = {0: 100, 1: 110, 2: 121, 3: 121, 4: 146.41}
-        r = p.pace(levels, 3, 4, (0, 2, "test"))
-        self.assertAlmostEqual(r["levelGap"], 10)
-        for r in self.result["trends"].values():
-            actual, projected = [100 + path[-1] for path in r["series"]]
-            self.assertAlmostEqual(r["levelGap"], 100 * (actual / projected - 1), places=5)
+    def test_equal_length_trailing_and_prior_windows(self):
+        s, last = self.oph, max(self.oph)
+        rows = self.result["horizons"]
+        self.assertEqual([r["years"] for r in rows], [1, 3, 5, 10, 20])
+        for row in rows:
+            years = row["years"]
+            start, previous = last - 4*years, last - 8*years
+            self.assertEqual(row["priorStart"], p.label(previous))
+            self.assertEqual(row["start"], p.label(start))
+            self.assertEqual(row["end"], p.label(last))
+            self.assertAlmostEqual((1+row["current"]/100)**years, s[last]/s[start])
+            self.assertAlmostEqual((1+row["prior"]/100)**years, s[start]/s[previous])
+        # Two three-year windows require 25 quarterly index readings.
+        levels = {i: 100+i for i in range(25)}
+        self.assertEqual([r["years"] for r in p.horizons(levels)], [1, 3])
+        del levels[0]
+        self.assertEqual([r["years"] for r in p.horizons(levels)], [1])
 
     def test_complete_months(self):
         res = p.read_series(dict(id="test", freq="M", start="2023-12", values=[98, 1, 2, 3, 5, None, 6, 1, 1]))
@@ -82,24 +86,72 @@ class Dashboard(unittest.TestCase):
             with self.assertRaises(ValueError):
                 p.read_series({**wave, "dates":wave["dates"]+[date], "values":[1,2]})
 
-    def test_late_industry(self):
+    def test_missing_survey_wave_preserves_calendar_and_official_growth(self):
         d = copy.deepcopy(self.data)
-        s = d["series"]["va_mfg"]
-        s["values"] = s["values"][:-1]
+        for k, value in (("ai_use_work", 41), ("ai_daily_work", 14)):
+            d["series"][k].update(freq="X", dates=["2022-07-01", "2022-10-01", "2023-04-01", "2023-07-01", "2023-10-01"],
+                                  values=[value-2, None, value-1, value, value])
+        updated = p.model(d, self.today)
+        self.assertEqual(updated["adoption"]["use"]["yoy"], [None, None])
+        self.assertEqual(updated["adoption"]["use"]["series"][0], [39, None, None, 40, 41, 41])
+        self.assertEqual(updated["adoption"]["saved"], self.result["adoption"]["saved"])
+        self.assertEqual(updated["annualGrowth"], self.result["annualGrowth"])
+        d["series"]["ai_daily_work"]["values"][-1] = 100
+        d["series"]["ai_use_work"]["values"][-1] = 50
+        with self.assertRaises(ValueError):
+            p.model(d, self.today)
+
+    def test_industry_activity_and_survey_have_independent_clocks(self):
+        s = {}
+        names = sorted(name for _, _, name in p.INDUSTRIES)
+        for j, (key, idx, _) in enumerate(p.INDUSTRIES):
+            s["va_"+key] = {q: 100+2*q for q in range(13)}
+            s["hrs_"+key] = {q: 100+q for q in range(13)}
+            s[f"ai_ind_{idx}"] = {q: 30+j+q for q in range(14)}
+        del s["va_mfg"][12]
+        r = p.industry(s)
+        self.assertEqual((r["end"], r["prior"]), (p.label(11), p.label(7)))
+        self.assertEqual((r["surveyEnd"], r["surveyPrior"]), (p.label(13), p.label(9)))
+        self.assertEqual([row[0] for row in r["rows"]], names)
+        self.assertEqual([row[0] for row in r["use"]], names)
+        for _, now, old, va, hr in r["rows"]:
+            self.assertAlmostEqual(now, 100*((122/111)/(114/107)-1))
+            self.assertAlmostEqual(old, 100*((114/107)/(106/103)-1))
+            self.assertAlmostEqual(va, 100*(122/114-1))
+            self.assertAlmostEqual(hr, 100*(111/107-1))
+        del s["ai_ind_9"][13]
+        lag = p.industry(s)
+        self.assertEqual(lag["rows"], r["rows"])
+        self.assertEqual(lag["surveyEnd"], p.label(12))
+        for j, (_, _, name) in enumerate(p.INDUSTRIES):
+            self.assertIn([name, 42+j, 38+j], lag["use"])
+
+    def test_late_industry_does_not_change_national_data(self):
+        d = copy.deepcopy(self.data)
+        d["series"]["va_mfg"]["values"].pop()
         r = p.model(d, self.today)
         self.assertEqual(len(r["sectors"]["rows"]), 6)
-        self.assertLessEqual(r["sectors"]["end"][3:], self.result["sectors"]["end"][3:])
-        self.assertEqual(r["trends"], self.result["trends"])
+        self.assertEqual(r["sectors"]["use"], self.result["sectors"]["use"])
+        self.assertEqual(r["annualGrowth"], self.result["annualGrowth"])
+        self.assertEqual(r["horizons"], self.result["horizons"])
 
-    def test_reconciles(self):
+    def test_reconciles_both_growth_accounting_periods(self):
         self.assertTrue(self.result["coherent"])
-        self.assertEqual(set(self.result["drivers"]), set(self.result["trends"]))
+        components = self.data["tfp"]["components"]
+        end = p.qnum(components[-1][0])
+        self.assertEqual(set(self.result["drivers"]), {str(y) for y in p.HORIZONS})
         for key, r in self.result["drivers"].items():
-            self.assertEqual(r["era"], self.result["trends"][key]["era"])
-            self.assertAlmostEqual(sum(row[1] for row in r["rows"]), r["total"], delta=.005)
-            self.assertAlmostEqual(sum(row[2] for row in r["rows"]), r["old"], delta=.005)
-            self.assertAlmostEqual(sum(row[3] for row in r["rows"]), r["total"] - r["old"], delta=.005)
-        bad = copy.deepcopy(self.data["tfp"]["components"])
+            n = 4*int(key)
+            self.assertEqual((r["start"], r["end"]), (p.label(end-n+1), p.label(end)))
+            self.assertEqual((r["priorStart"], r["priorEnd"]), (p.label(end-2*n+1), p.label(end-n)))
+            for j, col, window in ((1, "total", components[-n:]), (2, "prior", components[-2*n:-n])):
+                self.assertAlmostEqual(r[col], sum(obs[1] for obs in window)/n)
+                self.assertAlmostEqual(sum(row[j] for row in r["rows"]), r[col], delta=.005)
+                for field, row in enumerate(r["rows"], 2):
+                    self.assertAlmostEqual(row[j], sum(obs[field] for obs in window)/n)
+                    self.assertAlmostEqual(row[3], row[1]-row[2])
+            self.assertAlmostEqual(sum(row[3] for row in r["rows"]), r["total"]-r["prior"], delta=.005)
+        bad = copy.deepcopy(components)
         bad[-1][4] += 5
         with self.assertRaises(ValueError):
             p.drivers(bad)
@@ -107,36 +159,74 @@ class Dashboard(unittest.TestCase):
     def test_mixed_vintages(self):
         d = copy.deepcopy(self.data)
         output = d["series"]["output_nfb"]
-        # Revise an interior quarter without touching either default endpoint.
-        output["values"][p.qnum("2022Q2") - p.qnum(output["start"])] *= 1.01
-        self.assertFalse(p.model(d, self.today)["coherent"])
+        # Revise an interior quarter without touching either endpoint.
+        output["values"][len(output["values"])//2] *= 1.01
+        bad = p.model(d, self.today)
+        self.assertFalse(bad["coherent"])
+        self.assertIn("do not yet reconcile", build.render(bad, build.summarize(bad)))
         d = copy.deepcopy(self.data)
-        d["series"]["oph"]["values"].pop()
+        # Simulate the official index lagging the component releases.
+        limit = min(max(p.read_series(d["series"][k])) for k in ("oph", "output_nfb", "hours_nfb")) - 1
+        oph = d["series"]["oph"]
+        oph["values"] = oph["values"][:limit-p.qnum(oph["start"])+1]
         r = p.model(d, self.today)
         self.assertTrue(r["coherent"])
-        self.assertEqual(r["compare"]["inputs-year"]["end"], r["trends"]["year-base"]["end"])
-        self.assertEqual(r["compare"]["inputs-year"]["productivity"], r["trends"]["year-base"]["rate"])
+        self.assertEqual(r["compare"]["inputs"]["end"], r["annualGrowth"]["end"])
+        output, hours = r["compare"]["inputs"]["levels"]
+        self.assertAlmostEqual(100*((output[-1]/output[-5])/(hours[-1]/hours[-5])-1),
+                               r["annualGrowth"]["current"], delta=.05)
 
     def test_view_data(self):
-        for key in ("trends", "adoption", "compare"):
+        for key, series in (("adoption", "series"), ("compare", "levels")):
             for r in self.result[key].values():
-                for values in r["series"]:
+                for values in r[series]:
                     self.assertEqual(len(r["labels"]), len(values))
                 self.assertEqual(r["labels"][-1], r["end"])
-        for r in self.result["trends"].values():
-            self.assertAlmostEqual((1+r["rate"]/100)**(r["length"]/4), 1+r["series"][0][-1]/100)
         self.assertEqual(len(self.result["sources"]), 29)
         html = build.render(self.result, build.summarize(self.result))
         self.assertNotIn("@@", html)
         self.assertIn("Output per hour", html)
         self.assertNotIn("NaN", html)
 
+    def test_homepage_and_fallback_follow_the_official_series(self):
+        f = build.summarize(self.result)
+        a = self.result["annualGrowth"]
+        self.assertNotIn("verdict", f)
+        self.assertEqual(f["fourQuarterGrowth"], a["current"])
+        self.assertEqual(f["priorFourQuarterGrowth"], a["prior"])
+        self.assertEqual(f["adjustedTFPContribution4Q"], self.result["drivers"]["1"]["rows"][3][1])
+        expected = f'{a["current"]:.2f}%'
+        self.assertIn(expected, build.fallback(self.result))
+        value, _, period, chart = publication.preview_ai(f, self.data["series"]["oph"])
+        self.assertEqual(value, expected)
+        self.assertIn(a["end"], period)
+        self.assertEqual(chart.count("<polyline"), 1)
+        self.assertNotIn("stroke-dasharray", chart)
+
+    def test_new_log_keeps_original_readings_and_replaces_same_day(self):
+        f = build.summarize(self.result)
+        old = (self.today-dt.timedelta(days=1)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(build, "DATA", Path(tmp)):
+            archive = Path(tmp) / "productivity-history.csv"
+            original = b"snapshot,pace,baseline,gap\n2000-01-01,0,0,0\n"
+            archive.write_bytes(original)
+            build.history(f)
+            build.history({**f, "snapshot": old})
+            build.history({**f, "fourQuarterGrowth": 2.3456789})
+            self.assertEqual(archive.read_bytes(), original)
+            with (Path(tmp) / "productivity-readings.csv").open() as fp:
+                rows = list(csv.DictReader(fp))
+            self.assertEqual([r["snapshot"] for r in rows], [old, f["snapshot"]])
+            self.assertNotIn("pace", rows[0])
+            self.assertEqual(float(rows[0]["fourQuarterGrowth"]), round(f["fourQuarterGrowth"], 6))
+            self.assertEqual(float(rows[1]["fourQuarterGrowth"]), 2.345679)
+
     def test_outage(self):
         d = copy.deepcopy(self.data)
         d["intake"] = dict(checked=str(self.today), sources=dict(oph=dict(status="retained")))
         r = p.model(d, self.today + dt.timedelta(days=10))
         self.assertEqual(r["sources"]["oph"]["state"], "Prior data")
-        self.assertIn('delayed checks or older data', build.render(r, build.summarize(r)))
+        self.assertIn("delayed checks or older data", build.render(r, build.summarize(r)))
 
 
 if __name__ == "__main__":

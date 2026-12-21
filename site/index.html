@@ -21,6 +21,7 @@ body .th-nav a{font-size:15px}
 #productivity :is(h1,h2,h3){font-family:var(--serif);font-weight:600;line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
 #productivity a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--axis)}
 #productivity a:hover{color:var(--red);text-decoration-color:var(--red)}
+#productivity a.external:after{content:"";display:inline-block;width:.64em;height:.64em;margin:0 .08em .04em .33em;background:currentColor;clip-path:polygon(18% 0,100% 0,100% 82%,84% 82%,84% 27%,11% 100%,0 89%,73% 16%,18% 16%)}
 #productivity :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .topline,.heading,.actions,#options,.pair,.entry,#legend,#views,#views a,.kicker,.bar-cell,#related a>div{display:flex;align-items:center}
 .topline,.entry,.heading,#related a>div{justify-content:space-between}
@@ -28,22 +29,22 @@ body .th-nav a{font-size:15px}
 .kicker{gap:12px}.kicker:before{content:"";width:32px;height:3px;background:var(--red)}.kicker i{height:12px;width:1px;background:var(--axis);transform:rotate(20deg)}
 .topline a{font:500 13px var(--sans);text-decoration:none}.topline a span{margin-left:4px;color:var(--red);font-size:17px}
 #productivity h1{font-size:clamp(42px,5.1vw,68px);letter-spacing:-.045em;margin:12px 0 11px;line-height:1.06}
-h1 em{font-weight:600;color:var(--red)}
+
 #productivity .dek{font:400 clamp(19px,1.7vw,23px)/1.42 var(--serif);color:color-mix(in srgb,var(--ink) 86%,var(--paper));max-width:78ch}
 #productivity .warning{margin-top:14px;border-left:3px solid var(--red);padding-left:10px;font-size:14px}
 #views{gap:clamp(22px,3vw,44px);margin-top:clamp(22px,2.6vw,34px);border-bottom:1px solid var(--axis);scroll-margin-top:8px}
 #views a{padding:12px 0 14px;position:relative;color:var(--muted);text-decoration:none;gap:9px;line-height:1.3;font-size:15px;font-weight:500;white-space:nowrap}
 #views a[aria-current],#views a:hover{color:var(--red)}
 #views a[aria-current]:after{position:absolute;content:"";bottom:-1px;left:0;right:0;background:var(--red);height:3px}
-#views svg,.actions svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#views svg,.actions svg,#dates svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #explorer{margin-top:26px}
 .heading{flex-wrap:wrap;gap:10px 18px}
 #productivity h2{font-size:clamp(26px,2.35vw,33px)}
 .actions,#options{gap:9px;flex-wrap:wrap}
-#options label{position:relative;display:flex;align-items:center}
-.actions button,.actions select{cursor:pointer;appearance:none;color:var(--ink);background:var(--paper);border:1px solid var(--soft-ink);border-radius:5px;font:500 13px/1.25 var(--sans);height:36px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px}
-.actions select{padding-right:31px;min-width:130px}
-.actions label svg{position:absolute;right:9px;width:15px;height:15px;pointer-events:none}
+#options label,#dates label{position:relative;display:flex;align-items:center}
+.actions button,.actions select,#dates select{cursor:pointer;appearance:none;color:var(--ink);background:var(--paper);border:1px solid var(--soft-ink);border-radius:5px;font:500 13px/1.25 var(--sans);height:36px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px}
+.actions select,#dates select{padding-right:31px;min-width:130px}
+.actions label svg,#dates label svg{position:absolute;right:9px;width:15px;height:15px;pointer-events:none}
 .actions button:hover,.actions select:hover{background:var(--soft);border-color:var(--axis)}
 .actions button:first-child{border-radius:5px 0 0 5px}.actions button:last-child{margin-left:-1px;border-radius:0 5px 5px 0;padding-inline:10px}
 #productivity #units,.date{font:400 14px/1.55 var(--sans);margin:5px 0 0;color:var(--muted)}
@@ -52,9 +53,8 @@ h1 em{font-weight:600;color:var(--red)}
 #legend{gap:7px 21px;flex-wrap:wrap;font:500 13px/1.35 var(--sans);margin:0 0 10px}
 #legend:empty{display:none}
 #legend span{display:flex;align-items:center;gap:8px}
-#legend span:before{content:"";width:24px;border-top:3px solid var(--red)}
-#legend span+span:before{border-color:var(--blue)}
-#legend .dashes:before{border-top:2px dashed var(--blue)}
+#legend span:before{content:"";width:24px;border-top:3px solid var(--blue)}
+#legend span+span:before{border-color:var(--red)}
 .line{position:relative;cursor:crosshair;touch-action:pan-y;user-select:none}
 .line svg{width:100%;display:block;overflow:visible}
 .line text{font:400 12px var(--mono);fill:var(--muted)}
@@ -64,13 +64,12 @@ h1 em{font-weight:600;color:var(--red)}
 #reading{border-left:1px solid var(--rule);padding:3px 0 0 clamp(20px,2.6vw,36px);display:flex;flex-direction:column;justify-content:center}
 .eyebrow{color:var(--muted);font-size:11.5px}
 .metric{padding-bottom:14px}
-.metric strong,#related strong{display:block;font:500 clamp(48px,4.3vw,60px)/1 var(--serif);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums;color:var(--red);margin:5px 0}
-.metric p,.distribution p,.insight{font:400 13.5px/1.52 var(--sans);color:var(--muted)}
+.metric strong,#related strong{display:block;font:500 clamp(48px,4.3vw,60px)/1 var(--serif);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums;color:var(--ink);margin:5px 0}
+.metric p,.insight{font:400 13.5px/1.52 var(--sans);color:var(--muted)}
 .entry{border-top:1px solid var(--rule);gap:10px;padding:8px 0;font:400 14px/1.38 var(--sans)}
 .entry b{font-weight:600;white-space:nowrap}
 #reading .insight{margin-top:8px;padding-top:14px;border-top:1px solid var(--rule)}
-.hist{display:block;width:100%;max-width:250px;height:55px;margin:7px 0}
-.distribution b,.insight b{font-weight:600;color:var(--ink)}
+.insight b,#foot b{font-weight:600;color:var(--ink)}
 #foot{font:400 12.5px/1.6 var(--sans);color:var(--muted)}
 #related{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;margin-top:24px;border-block:1px solid var(--axis);padding-block:21px}
 #related a{min-width:0;text-decoration:none;font:500 14px/1.4 var(--sans);padding:0 clamp(14px,1.7vw,25px)}
@@ -78,8 +77,6 @@ h1 em{font-weight:600;color:var(--red)}
 #related a:first-child{padding-left:0}#related a:last-child{padding-right:0}
 #related a span{color:var(--muted);font-size:15px}
 #related strong{font-size:clamp(28px,2.65vw,38px);color:inherit;margin:9px 0}
-.spark{width:36%;max-width:94px;fill:none;stroke:var(--blue);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#related a:hover .spark{stroke:var(--red)}
 #related small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .bar-row{display:grid;grid-template-columns:1fr 1.08fr 1.35fr;gap:16px;align-items:center;padding:13px 0;border-bottom:1px solid var(--rule);font:400 14px/1.35 var(--sans)}
 .bar-row:first-child{font-size:12px;color:var(--muted);padding-top:0}
@@ -89,6 +86,7 @@ h1 em{font-weight:600;color:var(--red)}
 .track i,.track b{position:absolute;top:0;bottom:0}.track i{height:19px;top:-3px;border-left:1px solid var(--axis)}
 .drivers .bar-row{padding-block:18px}
 .scroll{max-width:100%;overflow:auto;max-height:410px;scrollbar-width:thin}.table-view{max-height:326px}
+#productivity .hint{margin:0 0 6px;font-size:12px;color:var(--muted)}
 table{border-collapse:separate;border-spacing:0;width:100%;font:400 13px/1.45 var(--mono);text-align:right}
 td,th{padding:9px 11px;border-bottom:1px solid var(--rule)}
 td{white-space:nowrap}th{text-align:inherit;font:500 13px/1.4 var(--sans)}
@@ -97,21 +95,18 @@ thead th{background:var(--soft);position:sticky;top:0;z-index:2}
 tbody th{position:sticky;left:0;background:var(--paper)}
 thead th:first-child{left:0;z-index:3}
 tbody tr:hover :is(th,td){background:var(--soft)}
-#research,#sources{margin-top:clamp(38px,5vw,63px);scroll-margin-top:22px}
+#sources{margin-top:clamp(38px,5vw,63px);scroll-margin-top:22px}
 .overline{margin-bottom:9px}
-#research>p,#sources p{margin:10px 0 22px;color:var(--muted);max-width:83ch;font-size:15px}
-.studies{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
-.studies article{border-top:2px solid var(--ink);padding-top:17px;display:flex;flex-direction:column;align-items:start}
-#productivity h3{font-size:23px}
-#research article p{font:400 17px/1.55 var(--serif);margin:10px 0 15px}
-.studies article>a{font-size:12.5px;line-height:1.5;margin-top:auto}
+#sources p{margin:10px 0 22px;color:var(--muted);max-width:83ch;font-size:15px}
 details{border-top:1px solid var(--rule)}
 details:last-of-type{border-bottom:1px solid var(--rule)}
 summary{cursor:pointer;list-style:none;display:flex;gap:20px;align-items:center;justify-content:space-between;font:500 16px/1.4 var(--sans);padding:16px 0}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"+";font:400 22px/1 var(--mono);color:var(--red)}
 details[open]>summary:after{content:"−"}
-#sources th small,.late{display:block;color:var(--muted);font:400 11px/1.5 var(--mono);overflow-wrap:anywhere}.late{color:var(--red)}
+#sources small,.late{display:block;color:var(--muted);font:400 11.5px/1.5 var(--mono);overflow-wrap:anywhere}.late{color:var(--red)}
+#sources td:last-child{white-space:normal}
+#sources table{position:relative}
 #sources th:first-child{max-width:35vw}
 #sources .back{display:inline-block;margin-top:26px;font-size:14px}
 @media(max-width:1080px){
@@ -131,9 +126,7 @@ details[open]>summary:after{content:"−"}
   #reading{border:0;border-top:1px solid var(--rule);padding:16px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;align-items:center}
   .metric{grid-row:1 / span 3;padding:0}.metric strong{font-size:41px}
   #reading .entry{grid-column:2;border-top:0;padding:5px 0}
-  .distribution,#reading .insight{grid-column:1/-1;margin-top:13px;border:0;padding:0}
-  .distribution{display:flex;align-items:center;gap:4%}.hist{width:33%;height:auto;margin:0;flex:none}
-  .studies{gap:18px}#related .spark{width:32%}
+  #reading .insight{grid-column:1/-1;margin-top:13px;border:0;padding:0}
 }
 @media(max-width:700px){
   body .th-in,#productivity{width:calc(100% - 36px)}
@@ -161,24 +154,29 @@ details[open]>summary:after{content:"−"}
   #related{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:20px 0}
   #related a{font-size:13px}#related a:nth-child(odd){padding-left:0;border:0}#related a:nth-child(even){padding-right:0}
   #related small{max-width:none;font-size:11.5px}
-  .studies{grid-template-columns:1fr;gap:24px}#research article p{margin:6px 0 11px}
   #reading{gap:0 12px}.metric strong{font-size:38px}
   #reading .entry{font-size:12.5px;line-height:1.32;gap:7px}
   .bar-row,.drivers .bar-row{padding-block:11px;grid-template-columns:1fr 1fr;gap:5px 16px}
   .bar-row>b,.bar-row:first-child span:first-child{grid-column:span 2}.bar-row:first-child span:first-child{display:none}
   .bar-row:first-child{padding-top:0}.track{height:10px}.track i{height:16px}
-  #sources th:first-child{max-width:32vw}
+  #sources th:first-child{min-width:113px;max-width:37vw}
   #sources table{font-size:12px}td,th{padding:8px 7px}
+  #sources :is(th,td){padding-inline:5px;font-size:12px}
+  #sources td{white-space:normal}
+  #sources td:nth-child(2){white-space:nowrap}
+  .scroll th:first-child{border-right:1px solid var(--rule)}
+  .table-view th:not(:first-child){min-width:9ch}
+  .table-view th:first-child{min-width:10ch;max-width:36vw}
 }
 @media(max-width:405px){
   .kicker:before{display:none}.kicker{font-size:10px}
-  .actions button,.actions select{font-size:11.5px;padding-inline:6px}
+  .actions button,.actions select{font-size:12px;padding-inline:6px}
   .actions select{padding-right:19px}#options{gap:4px}.actions button:last-child{padding:0 6px}
   .metric p{font-size:12px}.bar-cell span{font-size:11.5px}
 }
 @media print{
   .actions,#views,.th-h,.back,.topline a{display:none}
-  #productivity{width:100%}#explorer,article{break-inside:avoid}
+  #productivity{width:100%}#explorer{break-inside:avoid}
 }
 
 #views .narrow,.site-toggle{display:none}
@@ -204,24 +202,94 @@ details[open]>summary:after{content:"−"}
   .actions #options:has(label+label) label{flex:1}
   #options select{width:100%}
 }
+
+#releases ul{list-style:none;margin:12px 0 20px;padding:0}
+#releases li{display:grid;grid-template-columns:8.5em 1fr;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--rule);font:14px/1.5 var(--sans)}
+#releases time{font:13px var(--mono)}
+#releases li span span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+@media(max-width:560px){#releases li{grid-template-columns:1fr;gap:4px}}
+
+/* Keep the date sensitivity check on one screen, including narrow phones. */
+#trend-type{display:inline-flex;gap:0;margin-bottom:15px;border:1px solid var(--axis);border-radius:4px;overflow:hidden}
+#trend-type button{cursor:pointer;background:transparent;color:var(--ink);font:500 13px/1.3 var(--sans);border:0;padding:8px 13px}
+#trend-type [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#trend-type button[aria-pressed=false]:hover{background:var(--soft)}
+#productivity #trend-type button:focus-visible,#productivity .checks-grid a:focus-visible{outline-offset:-3px;outline-color:currentColor}
+
+#productivity .dek{font:400 clamp(16px,1.5vw,19px)/1.52 var(--sans);color:var(--muted);max-width:83ch}
+#productivity h1{font-weight:560}
+#productivity #foot{font-size:13px}
+#dates{display:flex;gap:9px;align-items:center;margin-top:12px;flex-wrap:wrap;font-size:14px}
+#dates select{min-width:105px}
+#productivity #cross-checks{margin-top:28px;padding-top:25px;border-top:1px solid var(--axis);display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(24px,5vw,70px)}
+#productivity :is(#cross-checks,.industry-note) h3{font:580 clamp(21px,1.8vw,25px)/1.17 var(--serif)}
+#productivity :is(#cross-checks,.industry-note) p{margin:10px 0 12px;font-size:14px;color:var(--muted);line-height:1.55}
+#productivity .checks-notes a{color:var(--blue);font-size:14px;font-weight:550}
+#productivity .checks-grid table{table-layout:fixed}
+#productivity .checks-grid :is(th,td){min-width:0;padding:0 10px;white-space:normal;text-align:right;font:500 14px/1.35 var(--sans);position:static}
+#productivity .checks-grid th{height:40px}
+#productivity .checks-grid th:first-child{width:20%;text-align:left}
+#productivity .checks-grid td a{display:block;padding:8px 0;text-decoration:none;font-size:16px;font-weight:590}
+#productivity .checks-grid td a:hover{color:var(--blue);text-decoration:underline}
+#productivity .checks-grid td span{display:block;font:400 12px/1.45 var(--sans);color:var(--muted);margin-top:2px}
+#productivity #reading .industry-note{grid-column:1/-1}
+#productivity .bars .bar-row{grid-template-columns:1.1fr 1.15fr 1.15fr}
+#productivity .bars .bar-cell span{min-width:8ch}
+#productivity .bars .bar-row:first-child{font-size:13px}
+#productivity #related a div{gap:9px}
+#trend-type{flex-wrap:wrap;max-width:100%}
+@media(max-width:910px){
+ #productivity #cross-checks{grid-template-columns:1fr;gap:20px}
+ #productivity #related{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:18px 0}
+ #productivity #related a:nth-child(odd){padding-left:0;border:0}
+ #productivity #related a:nth-child(even){padding-right:0}
+ #productivity #related small{max-width:none}
+ #productivity .metric{grid-row:1/span 2}
+}
+@media(max-width:700px){
+ #productivity .bars .bar-row{grid-template-columns:1fr 1fr}
+ #productivity .checks-grid :is(th,td){font-size:13px;padding:0 5px}
+ #productivity .checks-grid th:first-child{width:19%}
+ #productivity .checks-grid td span{font-size:11px}
+ #productivity #cross-checks p{font-size:13.5px}
+ #productivity #views{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border-top:1px solid var(--rule);margin-top:20px}
+ #productivity #views a{grid-column:span 2;white-space:normal;text-align:center;justify-content:center;font-size:13px;min-height:43px;padding:5px}
+ #productivity #views a[aria-current]{background:var(--soft)}
+ #productivity #views a:nth-child(n+4){grid-column:span 3;border-top:1px solid var(--rule)}
+ #productivity #views .narrow{display:inline}
+ #trend-type{display:grid;grid-template-columns:1fr 1fr}
+ #trend-type button{font-size:13px;padding:10px 6px}
+ #productivity #foot{font-size:12px}
+ #productivity #dates select{font-size:12px;min-width:0;padding:0 22px 0 7px}
+ #productivity #dates{font-size:12px;gap:6px}
+ #productivity #dates svg{right:5px;width:12px}
+}
+@media(max-width:365px){
+ #productivity #views a{font-size:12px}
+ #productivity .checks-grid :is(th,td){font-size:12px}
+ #productivity #reading .metric strong{font-size:33px}
+ #productivity .bar-cell span{font-size:11px}
+}
+
 </style>
 <main id="productivity">
   <div class="topline">
     <span class="kicker">U.S. economy <i></i> Quarterly data</span>
     <a href="#sources">Data &amp; sources <span aria-hidden="true">↓</span></a>
   </div>
-  <h1>Is <em>AI</em> lifting U.S. productivity?</h1>
-  <p class="dek">Output per hour grew 2.58% a year from Q4 2023 to Q3 2026, compared with 1.56% in 2004–19. These figures can’t tell us how much AI contributed.</p>
+  <h1>U.S. productivity and AI use</h1>
+  <p class="dek" id="headline">Four-quarter growth in output per hour was 2.39% in Q3 2026 and 2.66% in Q3 2025.</p>
   
+  <p id="collection-delay" class="warning" hidden>The last collection run was on 21 Dec 2026. <a href="#sources">Newer releases may be missing.</a></p>
   <div id="app" hidden>
-    <nav id="views" aria-label="Explore the evidence"></nav>
+    <nav id="views" aria-label="Explore the data"></nav>
     <section id="explorer" aria-labelledby="fig-title">
       <div class="heading">
         <h2 id="fig-title"></h2>
         <div class="actions">
           <div id="options"></div>
           <div class="pair">
-            <button id="display" type="button"></button>
+            <button id="display" type="button" aria-controls="plot"></button>
             <button id="export" type="button" title="Download displayed data as CSV" aria-label="Download displayed data as CSV">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
             </button>
@@ -229,229 +297,342 @@ details[open]>summary:after{content:"−"}
         </div>
       </div>
       <p id="units"></p>
+      <div id="dates" hidden></div>
       <div class="layout">
-        <div id="graphic"><div id="legend"></div><div id="plot"></div></div>
+        <div id="graphic"><div id="trend-type" role="group" aria-label="Measure of productivity growth" hidden>
+          <button type="button" value="annual">Year over year</button>
+          <button type="button" value="quarter">Quarterly</button>
+          <button type="button" value="three">3-year rate</button>
+          <button type="button" value="total">Cumulative</button>
+        </div><div id="legend"></div><div id="plot"></div></div>
         <aside id="reading" aria-live="polite"></aside>
       </div>
       <div id="foot"></div>
+      <div id="cross-checks" hidden></div>
       <div id="related"></div>
     </section>
   </div>
-  <div id="plain"><h2>Output per hour</h2><table><caption>Cumulative change since Q4 2023</caption><thead><tr><th>Quarter</th><th>Actual</th><th>2004–19 trend</th></tr></thead><tbody><tr><th>Q4 2023</th><td>0.00%</td><td>0.00%</td></tr><tr><th>Q1 2024</th><td>0.29%</td><td>0.39%</td></tr><tr><th>Q2 2024</th><td>1.18%</td><td>0.78%</td></tr><tr><th>Q3 2024</th><td>2.04%</td><td>1.17%</td></tr><tr><th>Q4 2024</th><td>2.58%</td><td>1.56%</td></tr><tr><th>Q1 2025</th><td>2.56%</td><td>1.95%</td></tr><tr><th>Q2 2025</th><td>3.62%</td><td>2.35%</td></tr><tr><th>Q3 2025</th><td>4.76%</td><td>2.74%</td></tr><tr><th>Q4 2025</th><td>5.07%</td><td>3.14%</td></tr><tr><th>Q1 2026</th><td>5.44%</td><td>3.54%</td></tr><tr><th>Q2 2026</th><td>5.98%</td><td>3.94%</td></tr><tr><th>Q3 2026</th><td>7.26%</td><td>4.34%</td></tr></tbody></table></div>
-  <section id="research">
-    <div class="overline">Field evidence</div>
-    <h2>What happens when workers get AI?</h2>
-    <p>Studies can isolate the effect of a tool on a particular job. Their results depend on the task, the workers and the software they used.</p>
-    <div class="studies">
-      <article><h3>Customer support</h3>
-        <p>At one software company, 5,172 support agents gained access to an AI assistant in stages. They resolved <strong>15% more issues per hour</strong> on average. Less experienced agents gained the most.</p>
-        <a href="https://academic.oup.com/qje/article/140/2/889/7990658">Quarterly Journal of Economics · 2025 ↗︎</a></article>
-      <article><h3>Professional writing</h3>
-        <p>In a randomized study of 453 professionals, the group given ChatGPT finished writing assignments in <strong>40% less time</strong>. Evaluators scored their work 18% higher.</p>
-        <a href="https://www.science.org/doi/10.1126/science.adh2586">Science · 2023 ↗︎</a></article>
-      <article><h3>Software development</h3>
-        <p>Across 246 tasks on familiar projects, 16 experienced developers took <strong>19% longer</strong> when allowed to use early 2025 AI tools. A <a href="https://metr.org/blog/2026-02-24-uplift-update/">follow-up</a> found it harder to measure gains from newer tools.</p>
-        <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR experiment · 2025 ↗︎</a></article>
-    </div>
-  </section>
+  <div id="plain"><h2>Output per hour</h2><table><caption>U.S. nonfarm businesses · BLS</caption><thead><tr><th>Quarter</th><th>Change from one year earlier</th></tr></thead><tbody><tr><th>Q3 2026</th><td>2.39%</td></tr><tr><th>Q2 2026</th><td>2.29%</td></tr><tr><th>Q1 2026</th><td>2.81%</td></tr><tr><th>Q4 2025</th><td>2.43%</td></tr><tr><th>Q3 2025</th><td>2.66%</td></tr><tr><th>Q2 2025</th><td>2.41%</td></tr><tr><th>Q1 2025</th><td>2.27%</td></tr><tr><th>Q4 2024</th><td>2.58%</td></tr><tr><th>Q3 2024</th><td>3.11%</td></tr><tr><th>Q2 2024</th><td>3.45%</td></tr><tr><th>Q1 2024</th><td>3.41%</td></tr><tr><th>Q4 2023</th><td>3.46%</td></tr><tr><th>Q3 2023</th><td>2.98%</td></tr><tr><th>Q2 2023</th><td>1.77%</td></tr><tr><th>Q1 2023</th><td>0.17%</td></tr><tr><th>Q4 2022</th><td>-1.41%</td></tr><tr><th>Q3 2022</th><td>-1.46%</td></tr><tr><th>Q2 2022</th><td>-2.09%</td></tr><tr><th>Q1 2022</th><td>-1.10%</td></tr><tr><th>Q4 2021</th><td>1.08%</td></tr><tr><th>Q3 2021</th><td>-0.25%</td></tr><tr><th>Q2 2021</th><td>1.96%</td></tr><tr><th>Q1 2021</th><td>6.65%</td></tr><tr><th>Q4 2020</th><td>5.23%</td></tr><tr><th>Q3 2020</th><td>7.07%</td></tr><tr><th>Q2 2020</th><td>6.60%</td></tr><tr><th>Q1 2020</th><td>2.29%</td></tr><tr><th>Q4 2019</th><td>3.56%</td></tr><tr><th>Q3 2019</th><td>2.42%</td></tr><tr><th>Q2 2019</th><td>1.58%</td></tr><tr><th>Q1 2019</th><td>0.97%</td></tr><tr><th>Q4 2018</th><td>0.45%</td></tr><tr><th>Q3 2018</th><td>1.37%</td></tr><tr><th>Q2 2018</th><td>1.90%</td></tr><tr><th>Q1 2018</th><td>1.94%</td></tr><tr><th>Q4 2017</th><td>1.77%</td></tr><tr><th>Q3 2017</th><td>1.71%</td></tr><tr><th>Q2 2017</th><td>1.24%</td></tr><tr><th>Q1 2017</th><td>1.25%</td></tr><tr><th>Q4 2016</th><td>1.52%</td></tr><tr><th>Q3 2016</th><td>0.21%</td></tr><tr><th>Q2 2016</th><td>0.15%</td></tr><tr><th>Q1 2016</th><td>0.58%</td></tr><tr><th>Q4 2015</th><td>0.73%</td></tr><tr><th>Q3 2015</th><td>1.01%</td></tr><tr><th>Q2 2015</th><td>1.59%</td></tr><tr><th>Q1 2015</th><td>1.75%</td></tr><tr><th>Q4 2014</th><td>0.32%</td></tr><tr><th>Q3 2014</th><td>1.64%</td></tr><tr><th>Q2 2014</th><td>1.49%</td></tr><tr><th>Q1 2014</th><td>0.59%</td></tr><tr><th>Q4 2013</th><td>1.93%</td></tr><tr><th>Q3 2013</th><td>0.57%</td></tr><tr><th>Q2 2013</th><td>-0.43%</td></tr><tr><th>Q1 2013</th><td>0.34%</td></tr><tr><th>Q4 2012</th><td>0.35%</td></tr><tr><th>Q3 2012</th><td>1.22%</td></tr><tr><th>Q2 2012</th><td>1.33%</td></tr><tr><th>Q1 2012</th><td>0.86%</td></tr><tr><th>Q4 2011</th><td>-0.38%</td></tr><tr><th>Q3 2011</th><td>-0.55%</td></tr><tr><th>Q2 2011</th><td>0.28%</td></tr><tr><th>Q1 2011</th><td>0.55%</td></tr><tr><th>Q4 2010</th><td>1.41%</td></tr><tr><th>Q3 2010</th><td>2.46%</td></tr><tr><th>Q2 2010</th><td>3.42%</td></tr><tr><th>Q1 2010</th><td>5.45%</td></tr><tr><th>Q4 2009</th><td>6.53%</td></tr><tr><th>Q3 2009</th><td>4.55%</td></tr><tr><th>Q2 2009</th><td>3.16%</td></tr><tr><th>Q1 2009</th><td>2.03%</td></tr><tr><th>Q4 2008</th><td>0.21%</td></tr><tr><th>Q3 2008</th><td>1.54%</td></tr><tr><th>Q2 2008</th><td>2.19%</td></tr><tr><th>Q1 2008</th><td>1.30%</td></tr><tr><th>Q4 2007</th><td>2.34%</td></tr><tr><th>Q3 2007</th><td>2.20%</td></tr><tr><th>Q2 2007</th><td>1.11%</td></tr><tr><th>Q1 2007</th><td>0.70%</td></tr><tr><th>Q4 2006</th><td>1.03%</td></tr><tr><th>Q3 2006</th><td>0.39%</td></tr></tbody></table></div>
   <section id="sources">
     <div class="overline">Methodology</div>
     <div class="heading"><h2>Data &amp; sources</h2><span class="date">Last collection run · 21 Dec 2026</span></div>
     <p>We check for releases and revisions daily. The dates on each chart show the periods measured. Different agencies publish on different schedules.</p>
+    <details id="releases"><summary>Scheduled U.S. releases</summary><p>Next scheduled dates in U.S. Eastern time. Figures appear here after the source updates.</p><ul><li><time datetime="2026-12-23">23 Dec 2026</time><span><a href="https://www.bea.gov/news/schedule">Industry value added</a><span>GDP, third estimate for Q3 2026, with GDP by industry (BEA)</span></span></li><li><time datetime="2027-01-08">8 Jan 2027</time><span><a href="https://www.bls.gov/schedule/news_release/empsit.htm">Industry hours</a><span>Employment Situation (BLS)</span></span></li><li><time datetime="2027-02-04">4 Feb 2027</time><span><a href="https://www.bls.gov/schedule/news_release/prod2.htm">Output per hour</a><span>Productivity and Costs, preliminary (BLS)</span></span></li></ul></details>
     <details id="registry"><summary>Source list, coverage and revisions</summary>
       <p>Each link opens the underlying series. If FRED is unavailable for a labor series, we check recent observations directly with the BLS and keep earlier history. The register marks these shorter checks. For monthly hours, coverage ends at the latest complete quarter. Revision counts refer to observations changed since the previous download. A dash means no change has been logged.</p>
       <div class="scroll" tabindex="0" role="region" aria-label="Source register">
-        <table><thead><tr><th>Series</th><th>Source</th><th>Through</th><th>Last success</th><th>Last change</th></tr></thead><tbody><tr><th scope="row">Output per hour<small>OPHNFB</small></th><td><a href="https://fred.stlouisfed.org/series/OPHNFB">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Real output<small>OUTNFB</small></th><td><a href="https://fred.stlouisfed.org/series/OUTNFB">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Hours worked<small>HOANBS</small></th><td><a href="https://fred.stlouisfed.org/series/HOANBS">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Real hourly compensation<small>COMPRNFB</small></th><td><a href="https://fred.stlouisfed.org/series/COMPRNFB">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Corporate output per hour<small>PRS88003093</small></th><td><a href="https://fred.stlouisfed.org/series/PRS88003093">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">AI use at work<small>RPSGENAIUSAGESHAREWORK</small></th><td><a href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREWORK">RPS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Use every workday<small>RPSGENAIUSAGESHAREEDLWWOR</small></th><td><a href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREEDLWWOR">RPS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Work hours saved<small>RPSGENAITSALL</small></th><td><a href="https://fred.stlouisfed.org/series/RPSGENAITSALL">RPS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Growth accounting<small>Fernald</small></th><td><a href="https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/">SF Fed ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Information processing equipment<small>Y034RX1Q020SBEA</small></th><td><a href="https://fred.stlouisfed.org/series/Y034RX1Q020SBEA">BEA ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Software<small>B985RX1Q020SBEA</small></th><td><a href="https://fred.stlouisfed.org/series/B985RX1Q020SBEA">BEA ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Information · AI use<small>RPSGENAIUSAGESHAREIND9</small></th><td><a href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND9">RPS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Information · value added<small>RVAI</small></th><td><a href="https://fred.stlouisfed.org/series/RVAI">BEA ↗︎</a></td><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Information · paid hours<small>CES5000000016</small></th><td><a href="https://fred.stlouisfed.org/series/CES5000000016">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Manufacturing · AI use<small>RPSGENAIUSAGESHAREIND4</small></th><td><a href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND4">RPS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Manufacturing · value added<small>RVAMA</small></th><td><a href="https://fred.stlouisfed.org/series/RVAMA">BEA ↗︎</a></td><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Manufacturing · paid hours<small>CES3000000016</small></th><td><a href="https://fred.stlouisfed.org/series/CES3000000016">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Wholesale trade · AI use<small>RPSGENAIUSAGESHAREIND5</small></th><td><a href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND5">RPS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Wholesale trade · value added<small>RVAW</small></th><td><a href="https://fred.stlouisfed.org/series/RVAW">BEA ↗︎</a></td><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Wholesale trade · paid hours<small>CES4142000016</small></th><td><a href="https://fred.stlouisfed.org/series/CES4142000016">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Construction · AI use<small>RPSGENAIUSAGESHAREIND3</small></th><td><a href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND3">RPS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Construction · value added<small>RVAC</small></th><td><a href="https://fred.stlouisfed.org/series/RVAC">BEA ↗︎</a></td><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Construction · paid hours<small>CES2000000016</small></th><td><a href="https://fred.stlouisfed.org/series/CES2000000016">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Retail trade · AI use<small>RPSGENAIUSAGESHAREIND6</small></th><td><a href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND6">RPS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Retail trade · value added<small>RVAR</small></th><td><a href="https://fred.stlouisfed.org/series/RVAR">BEA ↗︎</a></td><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Retail trade · paid hours<small>CES4200000016</small></th><td><a href="https://fred.stlouisfed.org/series/CES4200000016">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Transport &amp; warehousing · AI use<small>RPSGENAIUSAGESHAREIND7</small></th><td><a href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND7">RPS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Transport &amp; warehousing · value added<small>RVAT</small></th><td><a href="https://fred.stlouisfed.org/series/RVAT">BEA ↗︎</a></td><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr><th scope="row">Transport &amp; warehousing · paid hours<small>CES4300000016</small></th><td><a href="https://fred.stlouisfed.org/series/CES4300000016">BLS ↗︎</a></td><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr></tbody></table>
+        <table><thead><tr><th scope="col">Series &amp; source</th><th scope="col">Through</th><th scope="col">Last success</th><th scope="col">Last change</th></tr></thead><tbody><tr id="source-oph"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/OPHNFB">Output per hour</a><small>BLS · OPHNFB</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-output_nfb"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/OUTNFB">Real output</a><small>BLS · OUTNFB</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-hours_nfb"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/HOANBS">Hours worked</a><small>BLS · HOANBS</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-pay_nfb"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/COMPRNFB">Real hourly compensation</a><small>BLS · COMPRNFB</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ophnfc"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/PRS88003093">Output per hour · nonfinancial corporations</a><small>BLS · PRS88003093</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ai_use_work"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREWORK">AI use at work</a><small>RPS · RPSGENAIUSAGESHAREWORK</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ai_daily_work"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREEDLWWOR">Use every workday</a><small>RPS · RPSGENAIUSAGESHAREEDLWWOR</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ai_timesave"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RPSGENAITSALL">Estimated time saved (survey)</a><small>RPS · RPSGENAITSALL</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-tfp"><th scope="row"><a class="external" href="https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/">Growth accounting</a><small>SF Fed · Fernald</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ipe_real"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/Y034RX1Q020SBEA">Information processing equipment</a><small>BEA · Y034RX1Q020SBEA</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-software_real"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/B985RX1Q020SBEA">Software</a><small>BEA · B985RX1Q020SBEA</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ai_ind_9"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND9">Information · AI use</a><small>RPS · RPSGENAIUSAGESHAREIND9</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-va_info"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RVAI">Information · value added</a><small>BEA · RVAI</small></th><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-hrs_info"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/CES5000000016">Information · paid hours</a><small>BLS · CES5000000016</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ai_ind_4"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND4">Manufacturing · AI use</a><small>RPS · RPSGENAIUSAGESHAREIND4</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-va_mfg"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RVAMA">Manufacturing · value added</a><small>BEA · RVAMA</small></th><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-hrs_mfg"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/CES3000000016">Manufacturing · paid hours</a><small>BLS · CES3000000016</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ai_ind_5"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND5">Wholesale trade · AI use</a><small>RPS · RPSGENAIUSAGESHAREIND5</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-va_wholesale"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RVAW">Wholesale trade · value added</a><small>BEA · RVAW</small></th><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-hrs_wholesale"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/CES4142000016">Wholesale trade · paid hours</a><small>BLS · CES4142000016</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ai_ind_3"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND3">Construction · AI use</a><small>RPS · RPSGENAIUSAGESHAREIND3</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-va_construction"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RVAC">Construction · value added</a><small>BEA · RVAC</small></th><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-hrs_construction"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/CES2000000016">Construction · paid hours</a><small>BLS · CES2000000016</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ai_ind_6"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND6">Retail trade · AI use</a><small>RPS · RPSGENAIUSAGESHAREIND6</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-va_retail"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RVAR">Retail trade · value added</a><small>BEA · RVAR</small></th><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-hrs_retail"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/CES4200000016">Retail trade · paid hours</a><small>BLS · CES4200000016</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-ai_ind_7"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND7">Transportation &amp; warehousing · AI use</a><small>RPS · RPSGENAIUSAGESHAREIND7</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-va_transport"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/RVAT">Transportation &amp; warehousing · value added</a><small>BEA · RVAT</small></th><td>Q2 2026</td><td>21 Dec 2026</td><td>—</td></tr><tr id="source-hrs_transport"><th scope="row"><a class="external" href="https://fred.stlouisfed.org/series/CES4300000016">Transportation &amp; warehousing · paid hours</a><small>BLS · CES4300000016</small></th><td>Q3 2026</td><td>21 Dec 2026</td><td>—</td></tr></tbody></table>
       </div>
       <p>SF Fed quarterly TFP file, updated December 11, 2026 (data through 2026Q3).</p>
       <p>Release schedules from the <a href="https://www.bls.gov/schedule/news_release/prod2.htm">Bureau of Labor Statistics</a> and the <a href="https://www.bea.gov/news/schedule">Bureau of Economic Analysis</a>.</p>
     </details>
-    <details><summary>How we calculate growth and compare periods</summary>
-      <p>Our headline uses the BLS seasonally adjusted index of real output per hour for all workers in U.S. nonfarm businesses. We divide the end index by the start index, raise that ratio to four divided by the number of quarters, subtract one and multiply by 100. The chart shows total change from the start. The sidebar shows the equivalent yearly rate.</p>
-      <p>Q4 2023 is a reference point after the launch of widely used generative AI tools. Change the start date to see how much the result depends on it. The default benchmark runs from Q4 2003 through Q4 2019, before the pandemic. The dashed path compounds its annual rate from the same starting point as the actual series. A gap of one percentage point (pp) means a growth rate of 2% a year compared with 1%, for example.</p>
-      <p>We count every stretch of equal length wholly inside the comparison period. In the small histogram, the red marker shows the selected rate against the distribution of past growth rates. The stretches overlap and reflect revised data. Their frequency cannot tell us the probability that AI caused a change.</p>
+    <details><summary>Productivity measures and time periods</summary>
+      <p>The Bureau of Labor Statistics (BLS) divides real output by hours worked by all workers in the U.S. nonfarm business sector. The default chart shows the percentage change in the seasonally adjusted index from the same quarter one year earlier. The horizontal axis covers the latest 20 years. The full series starts in 1947.</p>
+      <p>Quarterly growth is expressed at an annual rate. The three-year rate is compounded over 12 quarters. For an annualized rate over any interval, divide the ending index by the starting index, raise the result to four divided by the number of intervening quarters, subtract one and multiply by 100. The cumulative view shows total percentage change from the first displayed quarter.</p>
+      <p>Adjacent four-quarter changes share three quarters of data. The comparison table uses consecutive periods of the same length within each row. Different rows overlap. All calculations use the latest available data, including revisions. Rounding of published index levels can cause small differences from agency releases.</p>
+      <p>The BLS series measures output per hour across businesses using many technologies. It does not identify the contribution of AI. Estimating that contribution would require evidence about how productivity would have evolved without AI adoption.</p>
     </details>
-    <details><summary>AI use, industry matching and growth accounting</summary>
-      <p>AI use comes from the U.S. Real-Time Population Survey of employed adults aged 18–64, via FRED. The figures are quarterly and unadjusted for seasonality. See Bick, Blandin and Deming, <a href="https://doi.org/10.1287/mnsc.2025.02523">The Rapid Adoption of Generative AI</a> (2026). Nonusers count as zero in estimates of time saved.</p>
-      <p>We match six industries across survey responses, BEA real value added and BLS payroll hours. We divide value added by the quarterly mean of the three monthly aggregate weekly hours indexes. This proxy misses some self-employed work. Industry acceleration equals annual growth since Q4 2023 minus the industry’s own Q4 2009 to Q4 2019 rate. The four-quarter use measure gives equal weight to each survey wave. Small samples can make individual readings volatile.</p>
+    <details><summary>AI survey and industry coverage</summary>
+      <p>The Real-Time Population Survey (RPS) covers employed U.S. adults aged 18–64 for these questions. The work-use question concerns respondents’ current jobs. The daily-use question concerns every workday in the previous week. Both shares use all employed respondents in the age group as the denominator. Quarter labels identify survey waves. Survey estimates are not seasonally adjusted.</p>
+      <p>The time estimate uses respondents’ reports of the additional time the same tasks would have taken without generative AI in the previous week. Nonusers count as zero. This question does not measure changes in output or total hours worked.</p>
+      <p>Six industries have matching categories in the survey, Bureau of Economic Analysis (BEA) and BLS payroll data used here. The activity measure divides quarterly real value added by the average of three monthly indexes of aggregate weekly payroll hours. Paid hours include paid leave and omit self-employed work. This ratio is an industry proxy. The national BLS series uses a different output measure and hours worked.</p>
+      <p>Industry survey estimates and activity data are shown separately. They use the most recent common quarter across all six industries within each view. The underlying surveys do not match individual workers to firms or output. Small industry samples can produce large fluctuations.</p>
+      <p>Survey credit · A. Bick, A. Blandin and D. Deming, <a href="https://pubsonline.informs.org/doi/10.1287/mnsc.2025.02523">The Rapid Adoption of Generative AI</a>, <em>Management Science</em> (2026). The <a href="https://www.genaiadoptiontracker.com/">survey series</a> are available through FRED.</p>
+    </details>
+    <details><summary>Growth accounting and related measures</summary>
       <p>John Fernald’s <a href="https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/">San Francisco Fed series</a> covers the business sector and blends output and income measures. We average annualized quarterly log changes. Capital and labor contributions use factor income shares. Utilization captures changes in labor effort and equipment use. Adjusted total factor productivity (TFP) is the remaining growth, which can reflect innovation, reorganization and measurement error.</p>
+      <p>Each period averages the annualized quarterly log growth rates and component contributions from the same release. The components sum to business-sector labor productivity growth, subject to rounding. The residual has no breakdown by technology.</p>
+      <p>Real hourly compensation includes employer benefits and is deflated with consumer prices. Nonfinancial corporate productivity is measured per employee hour. The investment series measure real private fixed investment in information processing equipment and software across all uses.</p>
     </details>
-    <details><summary>Downloads, update policy and method changes</summary>
-      <p>Use the download button above to save the displayed comparison as a CSV. The <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/data.json">full source data</a>, <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/productivity-history.csv">daily readings</a> and <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/tree/main/tools">calculation code</a> are public.</p>
+    <details><summary>Downloads and update policy</summary>
+      <p>The CSV includes the displayed observations, units, reference dates and a link to the selected view. The <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/data.json">full source data</a>, <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/productivity-readings.csv">daily readings</a> and <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/tree/main/tools">calculation code</a> are public.</p>
       <p>The collector checks dates, gaps, value ranges and revisions before replacing saved observations. If a source fails validation, the last successful data stay in place. The register flags failed checks, collection delays over four days and old observations.</p>
-      <p>On 21 December 2026 we retired the three-test verdict and the fixed “AI users” industry grouping. The dashboard now reports observed growth, historical comparisons and surveyed AI use separately. The <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/history.csv">previous scores</a> remain archived.</p>
     </details>
     <a class="back" href="#productivity">Back to top ↑</a>
   </section>
 </main>
-<script type="application/json" id="tracker-data">{"snapshot":"2026-12-21","checked":"2026-12-21","trends":{"2023-base":{"start":"Q4 2023","end":"Q3 2026","length":11,"rate":2.5815998658593213,"trend":1.5582196449445815,"era":"2004–19","gap":1.0233802209147398,"history":[1.352646216414165,1.7002321654100105,1.4488142610924142,1.3888218751397887,1.5467113709104208,1.4444344247742,1.2327516640226857,1.4113338066758627,1.497701273957427,1.048283457852978,1.5054395197371597,2.419211179501718,2.768324363379909,3.138809304344107,3.066135739381441,2.8630122059646714,2.8103621690827802,3.177331932227423,2.4643285837439595,2.3964850014122425,2.5276423758481736,2.28513952474153,1.6296509398490076,1.2381292372385837,0.6360143666347615,0.4593737347917409,0.5165080135418298,0.19059846608319161,0.33370062333851547,0.9560276195653827,0.6272797954896997,0.9317296709520522,1.0685903246214692,0.7591135315477411,0.7803610618471484,1.0684044392498502,1.3102791425809615,0.9038608263298912,1.1519460217149804,0.9146826893789196,0.6880898643124961,1.2423192688171079,1.0642658878992413,0.77092255543121,1.1933183394463365,1.2503295418432248,1.1891245704822064,1.090541862890972,1.4253704859195295,1.2022138199686867,1.4877711031483356,1.588695242256881,1.7525262288338075,2.0374539757210615],"faster":6,"labels":["Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.28938,1.181196,2.04232,2.578988,2.561449,3.615493,4.758982,5.073792,5.442093,5.9849,7.260801],[0.0,0.387299,0.776098,1.166403,1.55822,1.951554,2.346411,2.742798,3.14072,3.540183,3.941193,4.343756]]},"2023-recent":{"start":"Q4 2023","end":"Q3 2026","length":11,"rate":2.5815998658593213,"trend":1.1610935969439564,"era":"2010–19","gap":1.420506268915365,"history":[0.6360143666347615,0.4593737347917409,0.5165080135418298,0.19059846608319161,0.33370062333851547,0.9560276195653827,0.6272797954896997,0.9317296709520522,1.0685903246214692,0.7591135315477411,0.7803610618471484,1.0684044392498502,1.3102791425809615,0.9038608263298912,1.1519460217149804,0.9146826893789196,0.6880898643124961,1.2423192688171079,1.0642658878992413,0.77092255543121,1.1933183394463365,1.2503295418432248,1.1891245704822064,1.090541862890972,1.4253704859195295,1.2022138199686867,1.4877711031483356,1.588695242256881,1.7525262288338075,2.0374539757210615],"faster":0,"labels":["Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.28938,1.181196,2.04232,2.578988,2.561449,3.615493,4.758982,5.073792,5.442093,5.9849,7.260801],[0.0,0.289018,0.578871,0.869562,1.161094,1.453467,1.746686,2.040752,2.335669,2.631437,2.92806,3.225541]]},"2023-boom":{"start":"Q4 2023","end":"Q3 2026","length":11,"rate":2.5815998658593213,"trend":3.3043406090560126,"era":"1996–2003","gap":-0.7227407431966912,"history":[2.7110599365906536,2.766669691853407,2.920077735233656,2.9186823461755345,3.2202070460509167,3.8571854745088703,3.150230471985411,3.598958729438526,3.379890562238082,3.428273238880244,3.0275986054252684,3.1629493377851037,3.086205050331217,3.041634046729211,3.6834931389426977,3.4016876072888795,3.134987714521002,3.239884011394298,2.85785698563599,3.3846386303314007,3.8089725749584336,4.380920859554862],"faster":22,"labels":["Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.28938,1.181196,2.04232,2.578988,2.561449,3.615493,4.758982,5.073792,5.442093,5.9849,7.260801],[0.0,0.816042,1.638743,2.468158,3.304341,4.147347,4.997233,5.854055,6.717868,7.58873,8.466699,9.351833]]},"2022-base":{"start":"Q4 2022","end":"Q3 2026","length":15,"rate":2.816171395531041,"trend":1.5582196449445815,"era":"2004–19","gap":1.2579517505864595,"history":[1.5777765655475926,1.8711982749394758,1.410294034878126,1.6008215318754122,1.5460670185564982,1.1140170455671798,1.4435653052621669,1.8744887264570533,2.30193452055091,2.4827711819476006,2.5417564439516918,2.685646689762724,2.6854807571052404,2.6745343054526027,2.390062726419592,2.168537529186954,1.9046600416968877,2.2158562759004923,2.0352730228104092,2.110007909311328,2.175981522600165,1.7657402064013141,1.2832085540446998,0.7902874992315949,0.61920179617152,0.8485674317803102,0.5353065236623618,0.5357797919448717,0.6796449974635607,0.7872355031166913,0.9256623055565867,1.1075080570851312,1.0535652928672794,0.7522702215063738,0.7273589090270128,0.8234490758937615,1.0168913213257378,1.067156665971799,1.1779318270531265,1.0011933321469282,0.9609033694767639,1.3835429420987941,1.2965288220625988,1.0696602284039824,1.2403959343927022,1.0363826385122044,1.1300698346844043,1.2203973501729728,1.6898218918578634,1.826715775453389],"faster":0,"labels":["Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.338417,1.193079,2.395231,3.464013,3.763416,4.686125,5.577078,6.132337,6.114191,7.204747,8.387846,8.713561,9.094621,9.65623,10.976329],[0.0,0.387299,0.776098,1.166403,1.55822,1.951554,2.346411,2.742798,3.14072,3.540183,3.941193,4.343756,4.747879,5.153566,5.560825,5.969661]]},"2022-recent":{"start":"Q4 2022","end":"Q3 2026","length":15,"rate":2.816171395531041,"trend":1.1610935969439564,"era":"2010–19","gap":1.6550777985870846,"history":[0.61920179617152,0.8485674317803102,0.5353065236623618,0.5357797919448717,0.6796449974635607,0.7872355031166913,0.9256623055565867,1.1075080570851312,1.0535652928672794,0.7522702215063738,0.7273589090270128,0.8234490758937615,1.0168913213257378,1.067156665971799,1.1779318270531265,1.0011933321469282,0.9609033694767639,1.3835429420987941,1.2965288220625988,1.0696602284039824,1.2403959343927022,1.0363826385122044,1.1300698346844043,1.2203973501729728,1.6898218918578634,1.826715775453389],"faster":0,"labels":["Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.338417,1.193079,2.395231,3.464013,3.763416,4.686125,5.577078,6.132337,6.114191,7.204747,8.387846,8.713561,9.094621,9.65623,10.976329],[0.0,0.289018,0.578871,0.869562,1.161094,1.453467,1.746686,2.040752,2.335669,2.631437,2.92806,3.225541,3.523881,3.823084,4.123152,4.424086]]},"2022-boom":{"start":"Q4 2022","end":"Q3 2026","length":15,"rate":2.816171395531041,"trend":3.3043406090560126,"era":"1996–2003","gap":-0.48816921352497156,"history":[2.9135955338078845,3.149115170323201,2.770784729629579,3.2171597435745056,3.1629286561712164,3.512003184356339,2.9528974513725363,3.200882635904286,3.2218218763502553,3.3144073767587887,3.7480607065148726,3.4206008468312636,3.420090871311095,3.004872239359419,3.172421592190399,3.2834193239029243,3.476762386937103,3.8522513870741215],"faster":17,"labels":["Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.338417,1.193079,2.395231,3.464013,3.763416,4.686125,5.577078,6.132337,6.114191,7.204747,8.387846,8.713561,9.094621,9.65623,10.976329],[0.0,0.816042,1.638743,2.468158,3.304341,4.147347,4.997233,5.854055,6.717868,7.58873,8.466699,9.351833,10.24419,11.143828,12.050809,12.96519]]},"2019-base":{"start":"Q4 2019","end":"Q3 2026","length":27,"rate":2.272476314939206,"trend":1.5582196449445815,"era":"2004–19","gap":0.7142566699946244,"history":[2.1377144597138136,2.230504849242627,1.9615775682209173,1.9012339732136694,1.8059427088858013,1.7181631905868342,1.8074044098686095,1.782961344136968,1.7369716033043758,1.57715840474573,1.6672993931258822,1.6589897776629225,1.6686228033282628,1.7595067291716084,1.5887113138602322,1.5543028131173464,1.5644594740148794,1.6130756673835889,1.524479134834784,1.5614403891186215,1.684373730785332,1.421388535893366,1.144637617973058,0.9174850886636691,0.767393614785891,0.8524497047839088,0.8270199735529202,0.7387697998693423,0.812445991120146,1.0326923014883982,1.071848940530346,1.101274143465213,1.0732012877465438,0.9711111753817593,1.0187949306118262,1.154944911731067,1.3793474402066401,1.4458143102256615],"faster":0,"labels":["Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,-0.403414,4.442309,6.077847,5.229156,6.214856,6.49363,5.812394,6.36899,5.048381,4.269146,4.268194,4.867606,5.222496,6.11876,7.379428,8.500233,8.814211,9.781833,10.716155,11.298441,11.279412,12.423052,13.663739,14.005309,14.404917,14.993863,16.378219],[0.0,0.387299,0.776098,1.166403,1.55822,1.951554,2.346411,2.742798,3.14072,3.540183,3.941193,4.343756,4.747879,5.153566,5.560825,5.969661,6.380081,6.79209,7.205695,7.620901,8.037716,8.456145,8.876195,9.297871,9.721181,10.14613,10.572725,11.000972]]},"2019-recent":{"start":"Q4 2019","end":"Q3 2026","length":27,"rate":2.272476314939206,"trend":1.1610935969439564,"era":"2010–19","gap":1.1113827179952496,"history":[0.767393614785891,0.8524497047839088,0.8270199735529202,0.7387697998693423,0.812445991120146,1.0326923014883982,1.071848940530346,1.101274143465213,1.0732012877465438,0.9711111753817593,1.0187949306118262,1.154944911731067,1.3793474402066401,1.4458143102256615],"faster":0,"labels":["Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,-0.403414,4.442309,6.077847,5.229156,6.214856,6.49363,5.812394,6.36899,5.048381,4.269146,4.268194,4.867606,5.222496,6.11876,7.379428,8.500233,8.814211,9.781833,10.716155,11.298441,11.279412,12.423052,13.663739,14.005309,14.404917,14.993863,16.378219],[0.0,0.289018,0.578871,0.869562,1.161094,1.453467,1.746686,2.040752,2.335669,2.631437,2.92806,3.225541,3.523881,3.823084,4.123152,4.424086,4.725891,5.028567,5.332119,5.636548,5.941856,6.248047,6.555123,6.863087,7.17194,7.481687,7.792328,8.103867]]},"2019-boom":{"start":"Q4 2019","end":"Q3 2026","length":27,"rate":2.272476314939206,"trend":3.3043406090560126,"era":"1996–2003","gap":-1.0318642941168066,"history":[3.119292228988095,3.0047778762951816,3.0061963694723723,3.14956886474854,3.467218409784657,3.645697989018822],"faster":6,"labels":["Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,-0.403414,4.442309,6.077847,5.229156,6.214856,6.49363,5.812394,6.36899,5.048381,4.269146,4.268194,4.867606,5.222496,6.11876,7.379428,8.500233,8.814211,9.781833,10.716155,11.298441,11.279412,12.423052,13.663739,14.005309,14.404917,14.993863,16.378219],[0.0,0.816042,1.638743,2.468158,3.304341,4.147347,4.997233,5.854055,6.717868,7.58873,8.466699,9.351833,10.24419,11.143828,12.050809,12.96519,13.887033,14.816399,15.753349,16.697945,17.650249,18.610324,19.578234,20.554042,21.537814,22.529613,23.529506,24.537558]]},"year-base":{"start":"Q3 2025","end":"Q3 2026","length":4,"rate":2.388167146588094,"trend":1.5582196449445815,"era":"2004–19","gap":0.8299475016435123,"history":[1.6632548618219056,3.054078826764428,1.900142722368714,2.1237403835735025,1.6791916867426426,1.2950049807883834,1.2736056214317282,0.39139404656645116,1.0302473065044726,0.700103025194343,1.1134291273059649,2.1994668670808126,2.3428384748214848,1.3044388122863682,2.1861090504450953,1.5442950706652914,0.2109079301381822,2.0255692251193613,3.1591007055513876,4.546586099984151,6.533486535989352,5.446507913296816,3.4219236224888316,2.4580050220798455,1.40852590662508,0.5536413385532901,0.2828132475678924,-0.545091535235509,-0.38225414108652433,0.8646114022617724,1.3263218159264678,1.2151210341274643,0.3509513742071979,0.3365693069827591,-0.431088603356633,0.5729817086608469,1.9266422281211781,0.587020556201967,1.491172761664572,1.63715475233992,0.3245109083205078,1.7507842054253597,1.5924786961968973,1.0122579717881663,0.7334535153232125,0.5817466739043597,0.1528787060346204,0.21444832913244394,1.5175841369507115,1.2494272185733957,1.2394801917225529,1.7149579627394829,1.7729246204833293,1.9380078847855753,1.8957631803789399,1.3699722814924264,0.4503568211736919,0.9678469598161099,1.5783606751437862,2.4206239918165062,3.564038389531543],"faster":9,"labels":["Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.300509,0.652079,1.170227,2.388167],[0.0,0.387299,0.776098,1.166403,1.55822]]},"year-recent":{"start":"Q3 2025","end":"Q3 2026","length":4,"rate":2.388167146588094,"trend":1.1610935969439564,"era":"2010–19","gap":1.2270735496441374,"history":[1.40852590662508,0.5536413385532901,0.2828132475678924,-0.545091535235509,-0.38225414108652433,0.8646114022617724,1.3263218159264678,1.2151210341274643,0.3509513742071979,0.3365693069827591,-0.431088603356633,0.5729817086608469,1.9266422281211781,0.587020556201967,1.491172761664572,1.63715475233992,0.3245109083205078,1.7507842054253597,1.5924786961968973,1.0122579717881663,0.7334535153232125,0.5817466739043597,0.1528787060346204,0.21444832913244394,1.5175841369507115,1.2494272185733957,1.2394801917225529,1.7149579627394829,1.7729246204833293,1.9380078847855753,1.8957631803789399,1.3699722814924264,0.4503568211736919,0.9678469598161099,1.5783606751437862,2.4206239918165062,3.564038389531543],"faster":2,"labels":["Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.300509,0.652079,1.170227,2.388167],[0.0,0.289018,0.578871,0.869562,1.161094]]},"year-boom":{"start":"Q3 2025","end":"Q3 2026","length":4,"rate":2.388167146588094,"trend":3.3043406090560126,"era":"1996–2003","gap":-0.9161734624679188,"history":[2.0751019376047175,1.226714415857777,1.7344906975297114,2.1744521248566295,2.568628361744607,3.7426102068366163,2.7477484365204363,3.305271141448629,3.595688796304697,4.068263061068822,3.925828918387997,3.472630095148599,4.208194905869322,2.361344658589526,4.042443508892513,3.0055769203479743,2.5686559650986984,2.4121760130296765,2.114042693752838,2.788378084229959,3.0019222117704913,5.755415409925968,4.132465326917645,4.343863505381251,2.9038448812123363,1.7799268842852989,2.9588785772531434,4.422493962903973,5.555055370487083],"faster":22,"labels":["Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.300509,0.652079,1.170227,2.388167],[0.0,0.816042,1.638743,2.468158,3.304341]]}},"compare":{"pay-2023":{"start":"Q4 2023","end":"Q3 2026","labels":["Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.28938,1.181196,2.04232,2.578988,2.561449,3.615493,4.758982,5.073792,5.442093,5.9849,7.260801],[0.0,0.430222,0.83795,1.608413,1.795874,2.139864,2.487604,2.844717,3.706099,4.100704,3.33024,3.590811]],"rates":[2.5815998658593213,1.2911162087364767]},"pay-2022":{"start":"Q4 2022","end":"Q3 2026","labels":["Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.338417,1.193079,2.395231,3.464013,3.763416,4.686125,5.577078,6.132337,6.114191,7.204747,8.387846,8.713561,9.094621,9.65623,10.976329],[0.0,-0.000957,0.930518,1.613089,2.135787,2.575198,2.991633,3.778552,3.970017,4.321354,4.676521,5.041261,5.92104,6.324073,5.537154,5.803289]],"rates":[2.816171395531041,1.515676233381421]},"pay-2019":{"start":"Q4 2019","end":"Q3 2026","labels":["Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,-0.403414,4.442309,6.077847,5.229156,6.214856,6.49363,5.812394,6.36899,5.048381,4.269146,4.268194,4.867606,5.222496,6.11876,7.379428,8.500233,8.814211,9.781833,10.716155,11.298441,11.279412,12.423052,13.663739,14.005309,14.404917,14.993863,16.378219],[0.0,1.986761,8.930265,6.088025,8.035109,7.0306,6.704473,6.441249,5.512223,3.860298,1.481603,1.917084,1.087735,1.086767,2.028374,2.71837,3.246753,3.690944,4.111909,4.907388,5.100935,5.456094,5.815124,6.183831,7.07318,7.480597,6.685118,6.954149]],"rates":[2.272476314939206,1.000977181869176]},"pay-year":{"start":"Q3 2025","end":"Q3 2026","labels":["Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.300509,0.652079,1.170227,2.388167],[0.0,0.837556,1.221246,0.472094,0.725457]],"rates":[2.388167146588094,0.7254566001968499]},"investment-2023":{"start":"Q4 2023","end":"Q3 2026","labels":["Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,-1.418324,0.953567,6.351035,5.49426,18.42483,23.963316,28.456874,38.560106,50.385035,53.177845,67.115712],[0.0,2.675598,3.711291,4.272354,5.701553,10.863413,17.971299,18.891567,19.478356,26.895493,31.116804,37.884812]],"rates":[20.53056549806156,12.391443136503465]},"investment-2022":{"start":"Q4 2022","end":"Q3 2026","labels":["Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,-0.297545,-1.135829,-0.874783,2.263923,0.813489,3.239078,8.75874,7.882569,21.105877,26.76975,31.365038,41.697,53.789636,56.645673,70.899083],[0.0,0.166148,0.879857,2.195513,4.597181,7.39578,8.479086,9.065942,10.560845,15.960005,23.394653,24.357228,24.970992,32.729108,37.14448,44.223626]],"rates":[15.362305918031574,10.257898184365551]},"investment-2019":{"start":"Q4 2019","end":"Q3 2026","labels":["Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,-4.275301,-1.49751,5.205,7.976666,11.202578,12.267516,11.091373,17.956686,21.086708,20.201301,22.557829,18.774709,18.421301,17.425631,17.735688,21.463677,19.740928,22.621914,29.177878,28.137207,43.843153,50.570401,56.028442,68.300199,82.663192,86.055443,102.984888],[0.0,3.158301,2.803159,4.551977,8.794385,14.854587,18.995584,22.107286,26.028013,32.711253,37.183169,40.034775,44.189116,44.428683,45.457774,47.354807,50.817751,54.853027,56.415036,57.261218,59.416705,67.201706,77.921659,79.309587,80.194569,91.380928,97.747414,107.954772]],"rates":[11.058084549960107,11.456782608185575]},"investment-year":{"start":"Q3 2025","end":"Q3 2026","labels":["Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,7.865077,17.070445,19.244568,30.094799],[0.0,0.493549,6.732122,10.282677,15.975266]],"rates":[30.09479889587523,15.975266437618284]},"inputs-2023":{"start":"Q4 2023","end":"Q3 2026","labels":["Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.286772,1.251292,2.156624,2.769349,2.747674,4.049818,5.24609,5.497849,6.057221,6.688286,7.979593],[0.0,-0.001901,0.069398,0.112178,0.185379,0.182527,0.419241,0.465824,0.404031,0.583706,0.663561,0.670216]],"rates":[2.831044895039389,0.24319700490519322]},"inputs-2022":{"start":"Q4 2022","end":"Q3 2026","labels":["Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.817971,1.402483,2.708989,3.721509,4.018953,5.019368,5.958392,6.59392,6.571438,7.922042,9.162833,9.423962,10.00415,10.6587,11.998063],[0.0,0.477461,0.205852,0.305918,0.247784,0.245878,0.317354,0.36024,0.433622,0.430763,0.668064,0.714762,0.652816,0.832936,0.91299,0.919661]],"rates":[3.067751873252048,0.24442024630196682]},"inputs-2019":{"start":"Q4 2019","end":"Q3 2026","labels":["Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,-1.866144,-11.169136,-2.343078,-1.013023,0.942777,3.004871,3.874629,5.982938,5.40618,5.390467,6.087382,6.896137,7.770517,8.395338,9.791942,10.874287,11.192243,12.261648,13.265429,13.944783,13.920751,15.364494,16.690852,16.969988,17.590188,18.289876,19.721603],[0.0,-1.467874,-14.947833,-7.937788,-5.931726,-4.964153,-3.275758,-1.831199,-0.363325,0.340982,1.075405,1.74474,1.935145,2.421846,2.14498,2.246984,2.187725,2.185782,2.258641,2.302357,2.377159,2.374245,2.616138,2.663739,2.600595,2.7842,2.865803,2.872603]],"rates":[2.7025235060371635,0.42045435648779844]},"inputs-year":{"start":"Q3 2025","end":"Q3 2026","labels":["Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.23921,0.770699,1.370308,2.597248],[0.0,-0.061506,0.117335,0.196821,0.203444]],"rates":[2.597248295036003,0.20344436033306046]},"business-2023":{"start":"Q4 2023","end":"Q3 2026","labels":["Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.28938,1.181196,2.04232,2.578988,2.561449,3.615493,4.758982,5.073792,5.442093,5.9849,7.260801],[0.0,0.61295,0.556989,0.926857,1.890439,2.028593,2.754339,3.737157,4.821405,5.609234,6.585931,8.875093]],"rates":[2.5815998658593213,3.1403401844214076]},"business-2022":{"start":"Q4 2022","end":"Q3 2026","labels":["Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.338417,1.193079,2.395231,3.464013,3.763416,4.686125,5.577078,6.132337,6.114191,7.204747,8.387846,8.713561,9.094621,9.65623,10.976329],[0.0,0.322845,1.092636,1.764404,2.847148,3.477549,3.419995,3.800394,4.79141,4.933498,5.679907,6.690708,7.805826,8.616085,9.62059,11.974928]],"rates":[2.816171395531041,3.062073950422819]},"business-2019":{"start":"Q4 2019","end":"Q3 2026","labels":["Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,-0.403414,4.442309,6.077847,5.229156,6.214856,6.49363,5.812394,6.36899,5.048381,4.269146,4.268194,4.867606,5.222496,6.11876,7.379428,8.500233,8.814211,9.781833,10.716155,11.298441,11.279412,12.423052,13.663739,14.005309,14.404917,14.993863,16.378219],[0.0,-0.465121,2.156818,3.413123,5.130713,6.335232,7.28849,7.838963,7.473579,7.276982,6.865566,7.407407,6.641157,6.985442,7.806356,8.522738,9.677388,10.349656,10.288279,10.693941,11.750772,11.902296,12.698276,13.776205,14.96538,15.829449,16.900666,19.411359]],"rates":[2.272476314939206,2.663051485974446]},"business-year":{"start":"Q3 2025","end":"Q3 2026","labels":["Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[0.0,0.300509,0.652079,1.170227,2.388167],[0.0,1.045188,1.804634,2.746146,4.95284]],"rates":[2.388167146588094,4.952840128456915]}},"adoption":{"use":{"end":"Q3 2026","labels":["Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[33.2712831356,31.0084389874,32.7465800443,35.079463755,37.3594742712,40.6485130587,42.8405503677,45.1993181231,40.5455002479],[12.1022610673,9.0900764434,10.6987479958,11.1500328324,12.5631843521,12.1637565703,12.2390578497,13.693352825,11.4691834418]],"yoy":[3.1860259767000016,-1.0940009103000001]},"saved":{"end":"Q3 2026","labels":["Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[1.4125163076,1.6210682032,1.8159783911,1.7559176827,1.9890631343,2.0666054421,2.1725735823,2.084485382]],"yoy":[0.32856769929999996]}},"coherent":true,"sectors":{"end":"Q2 2026","first":"Q3 2025","rows":[["Information",72.48129147205,82.1926036484,3.8708080725221485,9.856066267906876,5.985258195384727,8.19940023309323,-1.508033275807934],["Wholesale trade",45.326396458800005,62.1165459402,2.7074253802922152,3.941307261296244,1.2338818810040288,3.875239360047395,-0.06356269994061169],["Manufacturing",43.77452270685,47.6586710999,1.7928535967428028,2.085126941092037,0.2922733443492343,1.7454691623035399,-0.3327201414800575],["Construction",43.239308290500006,43.5424833398,0.53986043995112,-0.04794307873039822,-0.5878035186815183,1.197046955743817,1.2455872073296785],["Retail trade",33.09246803575,39.4512265617,-2.0393447513550513,0.8953949883118201,2.9347397396668713,0.8953949883118201,0.0],["Transport & warehousing",26.5510302463,25.1041845591,-0.16260948652192397,-0.603186663730643,-0.44057717720871903,-0.7403015911633019,-0.13794700537208296]]},"drivers":{"2023":{"start":"Q4 2023","end":"Q3 2026","total":2.732909090909091,"old":1.54259375,"rows":[["Capital per hour",1.1547272727272728,0.720796875,0.4339303977272728],["Worker composition",0.246,0.2483125,-0.002312499999999995],["Utilization",0.9675454545454546,-0.017187500000000005,0.9847329545454546],["Adjusted TFP",0.3651818181818182,0.590578125,-0.22539630681818174]]},"2022":{"start":"Q4 2022","end":"Q3 2026","total":2.9880666666666666,"old":1.54259375,"rows":[["Capital per hour",1.1283999999999998,0.720796875,0.40760312499999984],["Worker composition",0.14393333333333333,0.2483125,-0.10437916666666666],["Utilization",0.43360000000000004,-0.017187500000000005,0.45078750000000006],["Adjusted TFP",1.2826666666666666,0.590578125,0.6920885416666667]]},"2019":{"start":"Q4 2019","end":"Q3 2026","total":2.391185185185185,"old":1.54259375,"rows":[["Capital per hour",0.9669259259259259,0.720796875,0.24612905092592585],["Worker composition",0.23340740740740742,0.2483125,-0.014905092592592567],["Utilization",0.2729629629629631,-0.017187500000000005,0.2901504629629631],["Adjusted TFP",0.918074074074074,0.590578125,0.3274959490740741]]},"year":{"start":"Q3 2025","end":"Q3 2026","total":2.7015000000000002,"old":1.54259375,"rows":[["Capital per hour",1.22225,0.720796875,0.501453125],["Worker composition",-0.04850000000000001,0.2483125,-0.2968125],["Utilization",1.476,-0.017187500000000005,1.4931875],["Adjusted TFP",0.05249999999999999,0.590578125,-0.538078125]]}},"sources":{"oph":{"name":"Output per hour","org":"BLS","id":"OPHNFB","url":"https://fred.stlouisfed.org/series/OPHNFB","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"output_nfb":{"name":"Real output","org":"BLS","id":"OUTNFB","url":"https://fred.stlouisfed.org/series/OUTNFB","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hours_nfb":{"name":"Hours worked","org":"BLS","id":"HOANBS","url":"https://fred.stlouisfed.org/series/HOANBS","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"pay_nfb":{"name":"Real hourly compensation","org":"BLS","id":"COMPRNFB","url":"https://fred.stlouisfed.org/series/COMPRNFB","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ophnfc":{"name":"Corporate output per hour","org":"BLS","id":"PRS88003093","url":"https://fred.stlouisfed.org/series/PRS88003093","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_use_work":{"name":"AI use at work","org":"RPS","id":"RPSGENAIUSAGESHAREWORK","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREWORK","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_daily_work":{"name":"Use every workday","org":"RPS","id":"RPSGENAIUSAGESHAREEDLWWOR","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREEDLWWOR","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_timesave":{"name":"Work hours saved","org":"RPS","id":"RPSGENAITSALL","url":"https://fred.stlouisfed.org/series/RPSGENAITSALL","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"tfp":{"name":"Growth accounting","org":"SF Fed","id":"Fernald","url":"https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ipe_real":{"name":"Information processing equipment","org":"BEA","id":"Y034RX1Q020SBEA","url":"https://fred.stlouisfed.org/series/Y034RX1Q020SBEA","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"software_real":{"name":"Software","org":"BEA","id":"B985RX1Q020SBEA","url":"https://fred.stlouisfed.org/series/B985RX1Q020SBEA","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_9":{"name":"Information · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND9","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND9","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_info":{"name":"Information · value added","org":"BEA","id":"RVAI","url":"https://fred.stlouisfed.org/series/RVAI","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_info":{"name":"Information · paid hours","org":"BLS","id":"CES5000000016","url":"https://fred.stlouisfed.org/series/CES5000000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_4":{"name":"Manufacturing · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND4","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND4","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_mfg":{"name":"Manufacturing · value added","org":"BEA","id":"RVAMA","url":"https://fred.stlouisfed.org/series/RVAMA","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_mfg":{"name":"Manufacturing · paid hours","org":"BLS","id":"CES3000000016","url":"https://fred.stlouisfed.org/series/CES3000000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_5":{"name":"Wholesale trade · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND5","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND5","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_wholesale":{"name":"Wholesale trade · value added","org":"BEA","id":"RVAW","url":"https://fred.stlouisfed.org/series/RVAW","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_wholesale":{"name":"Wholesale trade · paid hours","org":"BLS","id":"CES4142000016","url":"https://fred.stlouisfed.org/series/CES4142000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_3":{"name":"Construction · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND3","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND3","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_construction":{"name":"Construction · value added","org":"BEA","id":"RVAC","url":"https://fred.stlouisfed.org/series/RVAC","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_construction":{"name":"Construction · paid hours","org":"BLS","id":"CES2000000016","url":"https://fred.stlouisfed.org/series/CES2000000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_6":{"name":"Retail trade · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND6","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND6","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_retail":{"name":"Retail trade · value added","org":"BEA","id":"RVAR","url":"https://fred.stlouisfed.org/series/RVAR","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_retail":{"name":"Retail trade · paid hours","org":"BLS","id":"CES4200000016","url":"https://fred.stlouisfed.org/series/CES4200000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_7":{"name":"Transport & warehousing · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND7","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND7","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_transport":{"name":"Transport & warehousing · value added","org":"BEA","id":"RVAT","url":"https://fred.stlouisfed.org/series/RVAT","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_transport":{"name":"Transport & warehousing · paid hours","org":"BLS","id":"CES4300000016","url":"https://fred.stlouisfed.org/series/CES4300000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null}},"vintage":"SF Fed quarterly TFP file, updated December 11, 2026 (data through 2026Q3)"}</script>
+<script type="application/json" id="tracker-data">{"snapshot":"2026-12-21","checked":"2026-12-21","productivity":{"labels":["Q1 1947","Q2 1947","Q3 1947","Q4 1947","Q1 1948","Q2 1948","Q3 1948","Q4 1948","Q1 1949","Q2 1949","Q3 1949","Q4 1949","Q1 1950","Q2 1950","Q3 1950","Q4 1950","Q1 1951","Q2 1951","Q3 1951","Q4 1951","Q1 1952","Q2 1952","Q3 1952","Q4 1952","Q1 1953","Q2 1953","Q3 1953","Q4 1953","Q1 1954","Q2 1954","Q3 1954","Q4 1954","Q1 1955","Q2 1955","Q3 1955","Q4 1955","Q1 1956","Q2 1956","Q3 1956","Q4 1956","Q1 1957","Q2 1957","Q3 1957","Q4 1957","Q1 1958","Q2 1958","Q3 1958","Q4 1958","Q1 1959","Q2 1959","Q3 1959","Q4 1959","Q1 1960","Q2 1960","Q3 1960","Q4 1960","Q1 1961","Q2 1961","Q3 1961","Q4 1961","Q1 1962","Q2 1962","Q3 1962","Q4 1962","Q1 1963","Q2 1963","Q3 1963","Q4 1963","Q1 1964","Q2 1964","Q3 1964","Q4 1964","Q1 1965","Q2 1965","Q3 1965","Q4 1965","Q1 1966","Q2 1966","Q3 1966","Q4 1966","Q1 1967","Q2 1967","Q3 1967","Q4 1967","Q1 1968","Q2 1968","Q3 1968","Q4 1968","Q1 1969","Q2 1969","Q3 1969","Q4 1969","Q1 1970","Q2 1970","Q3 1970","Q4 1970","Q1 1971","Q2 1971","Q3 1971","Q4 1971","Q1 1972","Q2 1972","Q3 1972","Q4 1972","Q1 1973","Q2 1973","Q3 1973","Q4 1973","Q1 1974","Q2 1974","Q3 1974","Q4 1974","Q1 1975","Q2 1975","Q3 1975","Q4 1975","Q1 1976","Q2 1976","Q3 1976","Q4 1976","Q1 1977","Q2 1977","Q3 1977","Q4 1977","Q1 1978","Q2 1978","Q3 1978","Q4 1978","Q1 1979","Q2 1979","Q3 1979","Q4 1979","Q1 1980","Q2 1980","Q3 1980","Q4 1980","Q1 1981","Q2 1981","Q3 1981","Q4 1981","Q1 1982","Q2 1982","Q3 1982","Q4 1982","Q1 1983","Q2 1983","Q3 1983","Q4 1983","Q1 1984","Q2 1984","Q3 1984","Q4 1984","Q1 1985","Q2 1985","Q3 1985","Q4 1985","Q1 1986","Q2 1986","Q3 1986","Q4 1986","Q1 1987","Q2 1987","Q3 1987","Q4 1987","Q1 1988","Q2 1988","Q3 1988","Q4 1988","Q1 1989","Q2 1989","Q3 1989","Q4 1989","Q1 1990","Q2 1990","Q3 1990","Q4 1990","Q1 1991","Q2 1991","Q3 1991","Q4 1991","Q1 1992","Q2 1992","Q3 1992","Q4 1992","Q1 1993","Q2 1993","Q3 1993","Q4 1993","Q1 1994","Q2 1994","Q3 1994","Q4 1994","Q1 1995","Q2 1995","Q3 1995","Q4 1995","Q1 1996","Q2 1996","Q3 1996","Q4 1996","Q1 1997","Q2 1997","Q3 1997","Q4 1997","Q1 1998","Q2 1998","Q3 1998","Q4 1998","Q1 1999","Q2 1999","Q3 1999","Q4 1999","Q1 2000","Q2 2000","Q3 2000","Q4 2000","Q1 2001","Q2 2001","Q3 2001","Q4 2001","Q1 2002","Q2 2002","Q3 2002","Q4 2002","Q1 2003","Q2 2003","Q3 2003","Q4 2003","Q1 2004","Q2 2004","Q3 2004","Q4 2004","Q1 2005","Q2 2005","Q3 2005","Q4 2005","Q1 2006","Q2 2006","Q3 2006","Q4 2006","Q1 2007","Q2 2007","Q3 2007","Q4 2007","Q1 2008","Q2 2008","Q3 2008","Q4 2008","Q1 2009","Q2 2009","Q3 2009","Q4 2009","Q1 2010","Q2 2010","Q3 2010","Q4 2010","Q1 2011","Q2 2011","Q3 2011","Q4 2011","Q1 2012","Q2 2012","Q3 2012","Q4 2012","Q1 2013","Q2 2013","Q3 2013","Q4 2013","Q1 2014","Q2 2014","Q3 2014","Q4 2014","Q1 2015","Q2 2015","Q3 2015","Q4 2015","Q1 2016","Q2 2016","Q3 2016","Q4 2016","Q1 2017","Q2 2017","Q3 2017","Q4 2017","Q1 2018","Q2 2018","Q3 2018","Q4 2018","Q1 2019","Q2 2019","Q3 2019","Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"levels":[22.256,22.762,22.065,22.993,23.097,23.036,23.061,23.162,23.398,23.639,24.204,24.073,24.899,25.205,25.752,25.799,25.827,25.747,26.319,26.398,26.533,26.48,26.35,26.908,27.143,27.207,27.322,27.226,27.283,27.473,27.968,28.283,28.841,28.94,29.045,28.941,28.592,28.733,28.729,29.037,29.369,29.253,29.664,29.762,29.353,29.914,30.476,30.996,31.034,31.336,31.379,31.277,32.007,31.508,31.696,31.277,31.681,32.514,33.067,33.351,33.896,33.761,34.323,34.575,34.679,34.942,35.799,35.775,35.999,36.196,36.569,36.216,36.735,36.905,37.655,38.308,38.83,38.561,38.688,38.928,39.236,39.38,39.581,39.695,40.581,40.961,40.977,40.879,41.204,40.867,40.909,40.703,40.829,41.426,42.076,41.69,42.925,43.047,43.454,43.077,43.751,44.613,44.869,45.248,46.272,46.289,45.855,45.57,45.46,45.324,44.859,45.259,45.595,46.319,46.885,46.936,47.631,48.069,48.182,48.32,48.632,48.831,49.343,48.715,48.743,49.712,49.743,50.07,49.615,49.523,49.463,49.405,49.639,49.122,49.316,49.817,50.584,49.93,50.397,49.862,49.612,49.626,49.724,50.161,50.843,51.956,52.08,52.38,52.633,52.926,53.149,53.208,53.378,53.546,54.228,54.445,55.09,55.522,55.759,55.639,55.376,55.749,55.761,56.319,56.533,56.686,56.806,56.869,56.967,57.132,57.398,57.404,57.936,58.338,58.531,57.922,58.101,59.047,59.553,59.836,61.018,61.527,62.088,62.447,61.916,61.551,61.831,62.068,62.24,62.299,61.947,62.601,62.642,62.935,62.93,63.274,63.666,64.284,64.522,64.587,64.447,65.399,65.925,66.246,66.859,67.196,68.104,68.628,69.579,69.834,70.469,71.516,71.222,72.657,72.587,73.353,72.94,74.193,74.611,75.555,77.138,77.259,77.852,77.749,78.511,79.545,81.295,82.068,81.825,82.678,83.061,83.433,84.324,84.249,84.825,84.834,85.416,85.322,85.157,85.708,86.014,86.272,87.03,87.716,87.136,88.158,88.374,87.901,88.901,90.943,92.392,93.644,93.743,94.055,94.663,94.963,94.262,94.321,94.147,94.6,95.077,95.572,95.291,94.932,95.397,95.16,95.837,96.761,95.957,96.579,97.406,97.075,97.637,98.117,98.392,97.787,98.205,98.267,98.603,99.271,99.432,99.485,100.294,101.031,101.359,101.371,101.668,101.486,102.34,102.971,104.129,105.103,104.679,109.772,111.491,110.599,111.635,111.928,111.212,111.797,110.409,109.59,109.589,110.219,110.592,111.534,112.859,114.037,114.367,115.384,116.366,116.978,116.958,118.16,119.464,119.823,120.243,120.862,122.317]},"defaultYears":20,"horizons":[{"years":1,"end":"Q3 2026","start":"Q3 2025","priorStart":"Q3 2024","current":2.388167146588094,"prior":2.662289672241025},{"years":3,"end":"Q3 2026","start":"Q3 2023","priorStart":"Q3 2020","current":2.7188639798834244,"prior":0.4073401108470002},{"years":5,"end":"Q3 2026","start":"Q3 2021","priorStart":"Q3 2016","current":1.9217880317566998,"prior":2.4359275959163393},{"years":10,"end":"Q3 2026","start":"Q3 2016","priorStart":"Q3 2006","current":2.178534434916229,"prior":1.476849988736675},{"years":20,"end":"Q3 2026","start":"Q3 2006","priorStart":"Q3 1986","current":1.827087805362277,"prior":2.139862492491341}],"annualGrowth":{"rates":{"Q1 1948":3.778756290438534,"Q2 1948":1.2037606537211198,"Q3 1948":4.51393609789259,"Q4 1948":0.7350063062671275,"Q1 1949":1.3031995497250648,"Q2 1949":2.6176419517277116,"Q3 1949":4.956419929751532,"Q4 1949":3.933166393230292,"Q1 1950":6.4150782118129746,"Q2 1950":6.624645712593602,"Q3 1950":6.395637084779371,"Q4 1950":7.169858347526281,"Q1 1951":3.7270573115386174,"Q2 1951":2.1503669906764555,"Q3 1951":2.2017707362534944,"Q4 1951":2.321795418427075,"Q1 1952":2.7335733921864724,"Q2 1952":2.8469336233347686,"Q3 1952":0.11778563015312216,"Q4 1952":1.9319645427684051,"Q1 1953":2.2990238570836263,"Q2 1953":2.7454682779456174,"Q3 1953":3.6888045540796943,"Q4 1953":1.1818046677567917,"Q1 1954":0.5157867590170673,"Q2 1954":0.9776895651854245,"Q3 1954":2.364394993045904,"Q4 1954":3.8823183721442778,"Q1 1955":5.710515705750829,"Q2 1955":5.339788155643732,"Q3 1955":3.8508295194508158,"Q4 1955":2.3264858749071804,"Q1 1956":-0.8633542526264804,"Q2 1956":-0.7152729785763645,"Q3 1956":-1.0879669478395693,"Q4 1956":0.3317093396910886,"Q1 1957":2.7175433687744777,"Q2 1957":1.809765774544947,"Q3 1957":3.254551150405516,"Q4 1957":2.496814409202064,"Q1 1958":-0.054479212775371266,"Q2 1958":2.259597306259198,"Q3 1958":2.737324703344113,"Q4 1958":4.146226732074454,"Q1 1959":5.726842230777085,"Q2 1959":4.753627064250843,"Q3 1959":2.962987268670436,"Q4 1959":0.9065685894954267,"Q1 1960":3.135270993104333,"Q2 1960":0.5488894562164948,"Q3 1960":1.010229771503246,"Q4 1960":0.0,"Q1 1961":-1.0185271971756116,"Q2 1961":3.1928399136727403,"Q3 1961":4.325466935890954,"Q4 1961":6.631070754867796,"Q1 1962":6.9915722357248855,"Q2 1962":3.835270960201753,"Q3 1962":3.7983488069676774,"Q4 1962":3.6700548709184266,"Q1 1963":2.31000708048148,"Q2 1963":3.498119131542299,"Q3 1963":4.300323398304351,"Q4 1963":3.4707158351409806,"Q1 1964":3.8063381297038568,"Q2 1964":3.588804304275661,"Q3 1964":2.150898069778484,"Q4 1964":1.2327044025157274,"Q1 1965":2.044501236145435,"Q2 1965":1.958779975687941,"Q3 1965":2.9697284585304518,"Q4 1965":5.776452396730725,"Q1 1966":5.703008030488621,"Q2 1966":4.487196856794462,"Q3 1966":2.743327579338728,"Q4 1966":1.618460895896412,"Q1 1967":1.0455833118722557,"Q2 1967":2.1239075750110192,"Q3 1967":2.3082092638544216,"Q4 1967":1.9703041512536101,"Q1 1968":3.427974309307791,"Q2 1968":4.014728288471292,"Q3 1968":3.526944746216598,"Q4 1968":2.982743418566569,"Q1 1969":1.5352012025332096,"Q2 1969":-0.22948658480017592,"Q3 1969":-0.16594675061619713,"Q4 1969":-0.430538907507505,"Q1 1970":-0.9101058149694197,"Q2 1970":1.3678518119754512,"Q3 1970":2.8526730059400096,"Q4 1970":2.424882686779828,"Q1 1971":5.133606015332237,"Q2 1971":3.913001496644597,"Q3 1971":3.2750261431695016,"Q4 1971":3.3269369153274164,"Q1 1972":1.9242865463017012,"Q2 1972":3.637884173113104,"Q3 1972":3.256317024899902,"Q4 1972":5.039812428906365,"Q1 1973":5.762154007908382,"Q2 1973":3.756752516082762,"Q3 1973":2.19750830194565,"Q4 1973":0.7116336633663511,"Q1 1974":-1.7548409405255816,"Q2 1974":-2.0847285532199944,"Q3 1974":-2.1720641151455555,"Q4 1974":-0.6824665350010917,"Q1 1975":0.2969643642762865,"Q2 1975":2.195304915717955,"Q3 1975":4.516373525936812,"Q4 1975":3.7053403742902002,"Q1 1976":4.465401908103961,"Q2 1976":3.7781471966147784,"Q3 1976":2.7663431801215888,"Q4 1976":2.948696096812675,"Q1 1977":2.1015725053011636,"Q2 1977":1.5852212444610991,"Q3 1977":2.40961354862812,"Q4 1977":0.8174668874172175,"Q1 1978":0.22824477710150504,"Q2 1978":1.804181769777391,"Q3 1978":0.8106519668443335,"Q4 1978":2.7814841424612435,"Q1 1979":1.7889748271546768,"Q2 1979":-0.38018989378821866,"Q3 1979":-0.562893271415077,"Q4 1979":-1.328140603155581,"Q1 1980":0.04837246800362127,"Q2 1980":-0.8097247743472757,"Q3 1980":-0.29719184036551827,"Q4 1980":0.8339236919340021,"Q1 1981":1.9037450391828914,"Q2 1981":1.6448841659541635,"Q3 1981":2.191986373590704,"Q4 1981":0.09033061003271836,"Q1 1982":-1.9215562233117267,"Q2 1982":-0.6088523933506895,"Q3 1982":-1.335396948231049,"Q4 1982":0.5996550479322904,"Q1 1983":2.4812545351931004,"Q2 1983":4.6951194938137375,"Q3 1983":4.738154613466339,"Q4 1983":4.4237555072666135,"Q1 1984":3.5206419762799257,"Q2 1984":1.8669643544537706,"Q3 1984":2.0526113671275104,"Q4 1984":1.5807560137456989,"Q1 1985":1.4154617825318683,"Q2 1985":1.1714469258965243,"Q3 1985":2.0301416771717262,"Q4 1985":2.3248383701699016,"Q1 1986":3.2073138746300023,"Q2 1986":3.690284988607928,"Q3 1986":2.8232647340857175,"Q4 1986":2.1930388465423833,"Q1 1987":0.5191504810310388,"Q2 1987":0.40884694355391993,"Q3 1987":0.0035868649007397835,"Q4 1987":1.222164309207563,"Q1 1988":2.089352788211496,"Q2 1988":1.6807476367288965,"Q3 1988":1.8740696902853182,"Q4 1988":0.9765798398408965,"Q1 1989":0.7676932057382402,"Q2 1989":0.7867903891613404,"Q3 1989":1.0421434355526005,"Q4 1989":0.9407585855211176,"Q1 1990":1.7009847806624956,"Q2 1990":2.1109010712035303,"Q3 1990":1.973936374089691,"Q4 1990":0.9023761410354547,"Q1 1991":0.28479701739849705,"Q2 1991":1.215331344920978,"Q3 1991":1.7460832721122088,"Q4 1991":3.304443907323651,"Q1 1992":5.020567632226647,"Q2 1992":4.200044032719696,"Q3 1992":4.256712508186,"Q4 1992":4.363593823116529,"Q1 1993":1.471696876331574,"Q2 1993":0.03900726510313035,"Q3 1993":-0.413928617446202,"Q4 1993":-0.6069146636347722,"Q1 1994":0.5232896181923907,"Q2 1994":1.2152523923250502,"Q3 1994":0.18760815772023154,"Q4 1994":0.8587355803312491,"Q1 1995":0.6458868894601455,"Q2 1995":1.0208831602433577,"Q3 1995":1.5868403635365569,"Q4 1995":1.0750626986789413,"Q1 1996":1.6346859934229352,"Q2 1996":2.143481369667133,"Q3 1996":2.52979501032895,"Q4 1996":2.0751019376047175,"Q1 1997":1.226714415857777,"Q2 1997":1.7344906975297114,"Q3 1997":2.1744521248566295,"Q4 1997":2.568628361744607,"Q1 1998":3.7426102068366163,"Q2 1998":2.7477484365204363,"Q3 1998":3.305271141448629,"Q4 1998":3.595688796304697,"Q1 1999":4.068263061068822,"Q2 1999":3.925828918387997,"Q3 1999":3.472630095148599,"Q4 1999":4.208194905869322,"Q1 2000":2.361344658589526,"Q2 2000":4.042443508892513,"Q3 2000":3.0055769203479743,"Q4 2000":2.5686559650986984,"Q1 2001":2.4121760130296765,"Q2 2001":2.114042693752838,"Q3 2001":2.788378084229959,"Q4 2001":3.0019222117704913,"Q1 2002":5.755415409925968,"Q2 2002":4.132465326917645,"Q3 2002":4.343863505381251,"Q4 2002":2.9038448812123363,"Q1 2003":1.7799268842852989,"Q2 2003":2.9588785772531434,"Q3 2003":4.422493962903973,"Q4 2003":5.555055370487083,"Q1 2004":4.2210645642011935,"Q2 2004":3.93865107800615,"Q3 2004":2.172335321975538,"Q4 2004":1.6632548618219056,"Q1 2005":3.054078826764428,"Q2 2005":1.900142722368714,"Q3 2005":2.1237403835735025,"Q4 2005":1.6791916867426426,"Q1 2006":1.2950049807883834,"Q2 2006":1.2736056214317282,"Q3 2006":0.39139404656645116,"Q4 2006":1.0302473065044726,"Q1 2007":0.700103025194343,"Q2 2007":1.1134291273059649,"Q3 2007":2.1994668670808126,"Q4 2007":2.3428384748214848,"Q1 2008":1.3044388122863682,"Q2 2008":2.1861090504450953,"Q3 2008":1.5442950706652914,"Q4 2008":0.2109079301381822,"Q1 2009":2.0255692251193613,"Q2 2009":3.1591007055513876,"Q3 2009":4.546586099984151,"Q4 2009":6.533486535989352,"Q1 2010":5.446507913296816,"Q2 2010":3.4219236224888316,"Q3 2010":2.4580050220798455,"Q4 2010":1.40852590662508,"Q1 2011":0.5536413385532901,"Q2 2011":0.2828132475678924,"Q3 2011":-0.545091535235509,"Q4 2011":-0.38225414108652433,"Q1 2012":0.8646114022617724,"Q2 2012":1.3263218159264678,"Q3 2012":1.2151210341274643,"Q4 2012":0.3509513742071979,"Q1 2013":0.3365693069827591,"Q2 2013":-0.431088603356633,"Q3 2013":0.5729817086608469,"Q4 2013":1.9266422281211781,"Q1 2014":0.587020556201967,"Q2 2014":1.491172761664572,"Q3 2014":1.63715475233992,"Q4 2014":0.3245109083205078,"Q1 2015":1.7507842054253597,"Q2 2015":1.5924786961968973,"Q3 2015":1.0122579717881663,"Q4 2015":0.7334535153232125,"Q1 2016":0.5817466739043597,"Q2 2016":0.1528787060346204,"Q3 2016":0.21444832913244394,"Q4 2016":1.5175841369507115,"Q1 2017":1.2494272185733957,"Q2 2017":1.2394801917225529,"Q3 2017":1.7149579627394829,"Q4 2017":1.7729246204833293,"Q1 2018":1.9380078847855753,"Q2 2018":1.8957631803789399,"Q3 2018":1.3699722814924264,"Q4 2018":0.4503568211736919,"Q1 2019":0.9678469598161099,"Q2 2019":1.5783606751437862,"Q3 2019":2.4206239918165062,"Q4 2019":3.564038389531543,"Q1 2020":2.2855188587062703,"Q2 2020":6.60477221742044,"Q3 2020":7.070076539676751,"Q4 2020":5.229156161099113,"Q1 2021":6.645076854001286,"Q2 2021":1.9640709834930492,"Q3 2021":-0.2502444143473448,"Q4 2021":1.0831924339279597,"Q1 2022":-1.098221883817796,"Q2 2022":-2.088842827531978,"Q3 2022":-1.4593748876020607,"Q4 2022":-1.4114868914192669,"Q1 2023":0.16574735755237047,"Q2 2023":1.773884478510812,"Q3 2023":2.9838761189535434,"Q4 2023":3.4640125568187186,"Q1 2024":3.413447627314814,"Q2 2024":3.451862212419532,"Q3 2024":3.107417219716635,"Q4 2024":2.5789875215938673,"Q1 2025":2.2655136534140086,"Q2 2025":2.4058794980239773,"Q3 2025":2.662289672241025,"Q4 2025":2.432081246046258,"Q1 2026":2.8087005591750813,"Q2 2026":2.2867298578199025,"Q3 2026":2.388167146588094},"priorEnd":"Q3 2025","end":"Q3 2026","prior":2.662289672241025,"current":2.388167146588094,"difference":-0.27412252565293116},"compare":{"pay":{"end":"Q3 2026","labels":["Q4 2003","Q1 2004","Q2 2004","Q3 2004","Q4 2004","Q1 2005","Q2 2005","Q3 2005","Q4 2005","Q1 2006","Q2 2006","Q3 2006","Q4 2006","Q1 2007","Q2 2007","Q3 2007","Q4 2007","Q1 2008","Q2 2008","Q3 2008","Q4 2008","Q1 2009","Q2 2009","Q3 2009","Q4 2009","Q1 2010","Q2 2010","Q3 2010","Q4 2010","Q1 2011","Q2 2011","Q3 2011","Q4 2011","Q1 2012","Q2 2012","Q3 2012","Q4 2012","Q1 2013","Q2 2013","Q3 2013","Q4 2013","Q1 2014","Q2 2014","Q3 2014","Q4 2014","Q1 2015","Q2 2015","Q3 2015","Q4 2015","Q1 2016","Q2 2016","Q3 2016","Q4 2016","Q1 2017","Q2 2017","Q3 2017","Q4 2017","Q1 2018","Q2 2018","Q3 2018","Q4 2018","Q1 2019","Q2 2019","Q3 2019","Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"levels":[[82.068,81.825,82.678,83.061,83.433,84.324,84.249,84.825,84.834,85.416,85.322,85.157,85.708,86.014,86.272,87.03,87.716,87.136,88.158,88.374,87.901,88.901,90.943,92.392,93.644,93.743,94.055,94.663,94.963,94.262,94.321,94.147,94.6,95.077,95.572,95.291,94.932,95.397,95.16,95.837,96.761,95.957,96.579,97.406,97.075,97.637,98.117,98.392,97.787,98.205,98.267,98.603,99.271,99.432,99.485,100.294,101.031,101.359,101.371,101.668,101.486,102.34,102.971,104.129,105.103,104.679,109.772,111.491,110.599,111.635,111.928,111.212,111.797,110.409,109.59,109.589,110.219,110.592,111.534,112.859,114.037,114.367,115.384,116.366,116.978,116.958,118.16,119.464,119.823,120.243,120.862,122.317],[92.89,91.907,92.947,94.071,93.425,93.528,93.507,93.329,93.01,94.268,93.57,92.961,94.816,96.047,94.915,94.735,94.728,94.591,93.532,93.071,96.489,94.543,96.532,96.48,96.171,95.086,96.265,96.557,96.098,96.881,94.949,95.088,93.257,94.939,95.228,94.783,96.558,94.71,95.446,94.706,95.111,96.315,95.265,95.524,96.795,98.538,98.731,98.958,98.762,98.854,98.418,98.422,98.871,99.152,99.649,100.452,101.0,100.754,100.738,101.285,101.218,103.354,102.604,102.299,103.334,105.387,112.562,109.625,111.637,110.599,110.262,109.99,109.03,107.323,104.865,105.315,104.458,104.457,105.43,106.143,106.689,107.148,107.583,108.405,108.605,108.972,109.343,109.724,110.643,111.064,110.242,110.52]]},"investment":{"end":"Q3 2026","labels":["Q1 2007","Q2 2007","Q3 2007","Q4 2007","Q1 2008","Q2 2008","Q3 2008","Q4 2008","Q1 2009","Q2 2009","Q3 2009","Q4 2009","Q1 2010","Q2 2010","Q3 2010","Q4 2010","Q1 2011","Q2 2011","Q3 2011","Q4 2011","Q1 2012","Q2 2012","Q3 2012","Q4 2012","Q1 2013","Q2 2013","Q3 2013","Q4 2013","Q1 2014","Q2 2014","Q3 2014","Q4 2014","Q1 2015","Q2 2015","Q3 2015","Q4 2015","Q1 2016","Q2 2016","Q3 2016","Q4 2016","Q1 2017","Q2 2017","Q3 2017","Q4 2017","Q1 2018","Q2 2018","Q3 2018","Q4 2018","Q1 2019","Q2 2019","Q3 2019","Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"levels":[[195.494,198.677,205.35,218.496,219.438,221.857,217.889,203.23,196.983,197.098,206.56,218.392,228.799,236.423,244.578,246.942,242.342,249.926,255.014,256.114,270.788,275.886,270.808,278.678,290.573,290.799,294.656,299.531,301.891,313.714,313.587,322.338,325.639,332.137,342.043,346.894,350.391,351.824,357.56,364.666,369.807,383.982,388.432,401.627,413.132,414.631,419.827,419.643,426.982,435.386,428.829,424.438,406.292,418.082,446.53,458.294,471.986,476.506,471.514,500.653,513.938,510.18,520.182,504.125,502.625,498.399,499.715,515.538,508.226,520.454,548.28,543.863,610.525,639.078,662.244,714.33,775.292,789.69,861.545],[169.739,171.015,173.966,178.507,186.051,187.977,189.442,186.245,185.749,190.009,193.685,202.779,199.948,196.824,200.309,204.333,210.503,217.871,226.538,234.394,238.608,246.779,247.346,254.15,262.952,257.564,265.394,271.34,276.163,283.457,291.11,293.76,297.416,301.515,305.129,314.188,325.922,335.156,345.51,355.269,366.112,375.936,388.802,400.931,414.379,428.604,440.694,451.897,450.135,459.065,469.776,487.129,502.514,500.784,509.303,529.969,559.49,579.662,594.82,613.919,646.475,668.259,682.15,702.387,703.554,708.567,717.808,734.677,754.334,761.943,766.065,776.565,814.488,866.708,873.469,877.78,932.272,963.285,1013.008]]},"inputs":{"end":"Q3 2026","labels":["Q4 2003","Q1 2004","Q2 2004","Q3 2004","Q4 2004","Q1 2005","Q2 2005","Q3 2005","Q4 2005","Q1 2006","Q2 2006","Q3 2006","Q4 2006","Q1 2007","Q2 2007","Q3 2007","Q4 2007","Q1 2008","Q2 2008","Q3 2008","Q4 2008","Q1 2009","Q2 2009","Q3 2009","Q4 2009","Q1 2010","Q2 2010","Q3 2010","Q4 2010","Q1 2011","Q2 2011","Q3 2011","Q4 2011","Q1 2012","Q2 2012","Q3 2012","Q4 2012","Q1 2013","Q2 2013","Q3 2013","Q4 2013","Q1 2014","Q2 2014","Q3 2014","Q4 2014","Q1 2015","Q2 2015","Q3 2015","Q4 2015","Q1 2016","Q2 2016","Q3 2016","Q4 2016","Q1 2017","Q2 2017","Q3 2017","Q4 2017","Q1 2018","Q2 2018","Q3 2018","Q4 2018","Q1 2019","Q2 2019","Q3 2019","Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"levels":[[74.516,74.624,75.483,76.264,77.031,78.073,78.403,79.139,79.656,81.072,81.167,81.317,82.23,82.483,83.089,83.596,84.025,83.187,83.677,82.958,80.406,79.136,78.968,79.223,80.293,80.721,81.604,82.515,83.176,82.705,83.588,83.65,84.844,85.906,86.465,86.707,86.881,87.888,88.027,89.01,90.121,89.716,91.254,92.771,93.389,94.403,95.128,95.515,95.618,96.27,96.577,97.382,98.128,98.631,99.309,100.344,101.716,102.641,103.158,103.911,104.053,104.96,105.937,107.435,108.191,106.172,96.107,105.656,107.095,109.211,111.442,112.383,114.664,114.04,114.023,114.777,115.652,116.598,117.274,118.785,119.956,120.3,121.457,122.543,123.278,123.252,124.814,126.249,126.551,127.222,127.979,129.528],[90.798,91.2,91.297,91.817,92.327,92.587,93.061,93.297,93.896,94.914,95.13,95.491,95.942,95.895,96.31,96.054,95.792,95.468,94.917,93.872,91.473,89.016,86.833,85.747,85.743,86.109,86.762,87.167,87.587,87.739,88.621,88.85,89.687,90.354,90.471,90.992,91.52,92.128,92.504,92.876,93.138,93.496,94.487,95.241,96.203,96.688,96.953,97.076,97.782,98.03,98.281,98.761,98.848,99.194,99.823,100.05,100.678,101.265,101.762,102.206,102.529,102.56,102.88,103.175,102.938,101.427,87.551,94.767,96.832,97.828,99.566,101.053,102.564,103.289,104.045,104.734,104.93,105.431,105.146,105.251,105.19,105.188,105.263,105.308,105.385,105.382,105.631,105.68,105.615,105.804,105.888,105.895]]},"business":{"end":"Q3 2026","labels":["Q1 1984","Q2 1984","Q3 1984","Q4 1984","Q1 1985","Q2 1985","Q3 1985","Q4 1985","Q1 1986","Q2 1986","Q3 1986","Q4 1986","Q1 1987","Q2 1987","Q3 1987","Q4 1987","Q1 1988","Q2 1988","Q3 1988","Q4 1988","Q1 1989","Q2 1989","Q3 1989","Q4 1989","Q1 1990","Q2 1990","Q3 1990","Q4 1990","Q1 1991","Q2 1991","Q3 1991","Q4 1991","Q1 1992","Q2 1992","Q3 1992","Q4 1992","Q1 1993","Q2 1993","Q3 1993","Q4 1993","Q1 1994","Q2 1994","Q3 1994","Q4 1994","Q1 1995","Q2 1995","Q3 1995","Q4 1995","Q1 1996","Q2 1996","Q3 1996","Q4 1996","Q1 1997","Q2 1997","Q3 1997","Q4 1997","Q1 1998","Q2 1998","Q3 1998","Q4 1998","Q1 1999","Q2 1999","Q3 1999","Q4 1999","Q1 2000","Q2 2000","Q3 2000","Q4 2000","Q1 2001","Q2 2001","Q3 2001","Q4 2001","Q1 2002","Q2 2002","Q3 2002","Q4 2002","Q1 2003","Q2 2003","Q3 2003","Q4 2003","Q1 2004","Q2 2004","Q3 2004","Q4 2004","Q1 2005","Q2 2005","Q3 2005","Q4 2005","Q1 2006","Q2 2006","Q3 2006","Q4 2006","Q1 2007","Q2 2007","Q3 2007","Q4 2007","Q1 2008","Q2 2008","Q3 2008","Q4 2008","Q1 2009","Q2 2009","Q3 2009","Q4 2009","Q1 2010","Q2 2010","Q3 2010","Q4 2010","Q1 2011","Q2 2011","Q3 2011","Q4 2011","Q1 2012","Q2 2012","Q3 2012","Q4 2012","Q1 2013","Q2 2013","Q3 2013","Q4 2013","Q1 2014","Q2 2014","Q3 2014","Q4 2014","Q1 2015","Q2 2015","Q3 2015","Q4 2015","Q1 2016","Q2 2016","Q3 2016","Q4 2016","Q1 2017","Q2 2017","Q3 2017","Q4 2017","Q1 2018","Q2 2018","Q3 2018","Q4 2018","Q1 2019","Q2 2019","Q3 2019","Q4 2019","Q1 2020","Q2 2020","Q3 2020","Q4 2020","Q1 2021","Q2 2021","Q3 2021","Q4 2021","Q1 2022","Q2 2022","Q3 2022","Q4 2022","Q1 2023","Q2 2023","Q3 2023","Q4 2023","Q1 2024","Q2 2024","Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"levels":[[52.633,52.926,53.149,53.208,53.378,53.546,54.228,54.445,55.09,55.522,55.759,55.639,55.376,55.749,55.761,56.319,56.533,56.686,56.806,56.869,56.967,57.132,57.398,57.404,57.936,58.338,58.531,57.922,58.101,59.047,59.553,59.836,61.018,61.527,62.088,62.447,61.916,61.551,61.831,62.068,62.24,62.299,61.947,62.601,62.642,62.935,62.93,63.274,63.666,64.284,64.522,64.587,64.447,65.399,65.925,66.246,66.859,67.196,68.104,68.628,69.579,69.834,70.469,71.516,71.222,72.657,72.587,73.353,72.94,74.193,74.611,75.555,77.138,77.259,77.852,77.749,78.511,79.545,81.295,82.068,81.825,82.678,83.061,83.433,84.324,84.249,84.825,84.834,85.416,85.322,85.157,85.708,86.014,86.272,87.03,87.716,87.136,88.158,88.374,87.901,88.901,90.943,92.392,93.644,93.743,94.055,94.663,94.963,94.262,94.321,94.147,94.6,95.077,95.572,95.291,94.932,95.397,95.16,95.837,96.761,95.957,96.579,97.406,97.075,97.637,98.117,98.392,97.787,98.205,98.267,98.603,99.271,99.432,99.485,100.294,101.031,101.359,101.371,101.668,101.486,102.34,102.971,104.129,105.103,104.679,109.772,111.491,110.599,111.635,111.928,111.212,111.797,110.409,109.59,109.589,110.219,110.592,111.534,112.859,114.037,114.367,115.384,116.366,116.978,116.958,118.16,119.464,119.823,120.243,120.862,122.317],[52.831,53.039,53.347,53.621,53.758,53.997,55.106,55.261,55.688,55.97,56.306,56.841,56.613,57.197,57.72,57.936,58.726,58.934,58.881,59.278,58.461,58.088,58.29,58.491,58.217,59.013,59.106,59.537,59.674,60.319,60.527,60.96,62.071,62.312,62.753,63.201,62.32,63.132,63.022,63.856,63.999,64.379,64.224,64.632,64.543,64.939,65.439,65.856,66.454,66.802,67.38,67.799,67.976,68.826,69.675,70.301,70.368,71.137,72.083,71.956,73.202,73.534,73.615,74.303,75.781,75.67,76.27,76.213,75.64,76.192,76.191,76.764,77.991,79.073,79.716,80.673,80.963,82.133,83.283,83.971,84.673,85.707,86.716,86.281,87.373,87.954,87.151,88.834,89.319,88.749,89.73,89.956,90.211,90.051,88.95,89.883,89.579,89.938,92.062,90.927,88.439,90.778,92.519,94.942,95.34,95.195,96.211,94.808,95.133,95.643,95.387,94.989,96.485,96.906,95.266,96.466,97.094,97.33,96.262,96.418,96.808,97.115,98.111,98.615,99.217,98.791,99.449,98.61,99.147,97.749,98.463,98.985,99.725,100.189,99.895,100.399,101.287,101.025,102.079,102.97,103.264,102.826,103.597,104.274,103.789,106.523,107.833,109.624,110.88,111.874,112.448,112.067,111.862,111.433,111.998,111.199,111.558,112.414,113.161,114.365,115.066,115.002,115.425,116.527,116.685,117.515,118.639,119.879,120.78,121.897,124.515]]}},"adoption":{"use":{"end":"Q3 2026","labels":["Q3 2024","Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[33.2712831356,31.0084389874,32.7465800443,35.079463755,37.3594742712,40.6485130587,42.8405503677,45.1993181231,40.5455002479],[12.1022610673,9.0900764434,10.6987479958,11.1500328324,12.5631843521,12.1637565703,12.2390578497,13.693352825,11.4691834418]],"yoy":[3.1860259767000016,-1.0940009103000001]},"saved":{"end":"Q3 2026","labels":["Q4 2024","Q1 2025","Q2 2025","Q3 2025","Q4 2025","Q1 2026","Q2 2026","Q3 2026"],"series":[[1.4125163076,1.6210682032,1.8159783911,1.7559176827,1.9890631343,2.0666054421,2.1725735823,2.084485382]],"yoy":[0.32856769929999996]}},"coherent":true,"sectors":{"end":"Q2 2026","prior":"Q2 2025","rows":[["Construction",-1.049323314428452,-0.8814638689302434,0.34602076124568004,1.410141014101396],["Information",13.023776400826748,9.164036796441778,10.268045588856056,-2.4381868131868045],["Manufacturing",1.401084688684695,3.103206146545734,1.7712967539957214,0.3650967506389158],["Retail trade",-1.6417656606056985,-2.871360075940932,-0.7316894709885169,0.92526690391459],["Transportation & warehousing",-2.5619007266414084,0.015152112290794939,-4.021813224267213,-1.4982973893303164],["Wholesale trade",3.6193390357817323,7.695042586943113,3.586381230744906,-0.031806615776075464]],"use":[["Construction",43.6667475011,37.9361592583],["Information",77.0436931706,68.9688836895],["Manufacturing",32.1774851235,41.2298138271],["Retail trade",36.2120132889,27.0463243133],["Transportation & warehousing",26.1086285676,30.5355267155],["Wholesale trade",40.700004434,39.4578598872]],"surveyEnd":"Q3 2026","surveyPrior":"Q3 2025"},"drivers":{"1":{"start":"Q4 2025","end":"Q3 2026","priorStart":"Q4 2024","priorEnd":"Q3 2025","total":2.7015000000000002,"prior":3.161,"rows":[["Capital per hour",1.22225,1.16625,0.05600000000000005],["Labor composition",-0.04850000000000001,0.38675,-0.43524999999999997],["Utilization",1.476,0.6985,0.7775],["Adjusted TFP",0.05249999999999999,0.9097500000000001,-0.8572500000000001]]},"3":{"start":"Q4 2023","end":"Q3 2026","priorStart":"Q4 2020","priorEnd":"Q3 2023","total":2.955166666666667,"prior":0.7366666666666667,"rows":[["Capital per hour",1.1660833333333334,-0.27725,1.4433333333333334],["Labor composition",0.1765,-0.07916666666666668,0.25566666666666665],["Utilization",0.6455833333333333,0.0729166666666667,0.5726666666666665],["Adjusted TFP",0.9674999999999999,1.02,-0.0525000000000001]]},"5":{"start":"Q4 2021","end":"Q3 2026","priorStart":"Q4 2016","priorEnd":"Q3 2021","total":1.989,"prior":2.497,"rows":[["Capital per hour",0.8403499999999999,0.9029999999999999,-0.06264999999999998],["Labor composition",0.19865,0.26605,-0.06740000000000002],["Utilization",0.06950000000000002,-0.09604999999999986,0.16554999999999986],["Adjusted TFP",0.8807,1.42405,-0.54335]]},"10":{"start":"Q4 2016","end":"Q3 2026","priorStart":"Q4 2006","priorEnd":"Q3 2016","total":2.243,"prior":1.290175,"rows":[["Capital per hour",0.871675,0.7664,0.10527500000000001],["Labor composition",0.23235,0.292225,-0.05987500000000001],["Utilization",-0.01327499999999992,-0.038800000000000015,0.025525000000000096],["Adjusted TFP",1.152375,0.27027499999999993,0.8821]]},"20":{"start":"Q4 2006","end":"Q3 2026","priorStart":"Q4 1986","priorEnd":"Q3 2006","total":1.7665875,"prior":2.3050875,"rows":[["Capital per hour",0.8190375,0.8569625000000001,-0.0379250000000001],["Labor composition",0.2622875,0.3212125,-0.058925000000000005],["Utilization",-0.02603749999999997,0.0455,-0.07153749999999998],["Adjusted TFP",0.711325,1.081375,-0.37005]]}},"sources":{"oph":{"name":"Output per hour","org":"BLS","id":"OPHNFB","url":"https://fred.stlouisfed.org/series/OPHNFB","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"output_nfb":{"name":"Real output","org":"BLS","id":"OUTNFB","url":"https://fred.stlouisfed.org/series/OUTNFB","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hours_nfb":{"name":"Hours worked","org":"BLS","id":"HOANBS","url":"https://fred.stlouisfed.org/series/HOANBS","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"pay_nfb":{"name":"Real hourly compensation","org":"BLS","id":"COMPRNFB","url":"https://fred.stlouisfed.org/series/COMPRNFB","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ophnfc":{"name":"Output per hour · nonfinancial corporations","org":"BLS","id":"PRS88003093","url":"https://fred.stlouisfed.org/series/PRS88003093","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_use_work":{"name":"AI use at work","org":"RPS","id":"RPSGENAIUSAGESHAREWORK","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREWORK","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_daily_work":{"name":"Use every workday","org":"RPS","id":"RPSGENAIUSAGESHAREEDLWWOR","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREEDLWWOR","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_timesave":{"name":"Estimated time saved (survey)","org":"RPS","id":"RPSGENAITSALL","url":"https://fred.stlouisfed.org/series/RPSGENAITSALL","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"tfp":{"name":"Growth accounting","org":"SF Fed","id":"Fernald","url":"https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ipe_real":{"name":"Information processing equipment","org":"BEA","id":"Y034RX1Q020SBEA","url":"https://fred.stlouisfed.org/series/Y034RX1Q020SBEA","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"software_real":{"name":"Software","org":"BEA","id":"B985RX1Q020SBEA","url":"https://fred.stlouisfed.org/series/B985RX1Q020SBEA","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_9":{"name":"Information · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND9","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND9","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_info":{"name":"Information · value added","org":"BEA","id":"RVAI","url":"https://fred.stlouisfed.org/series/RVAI","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_info":{"name":"Information · paid hours","org":"BLS","id":"CES5000000016","url":"https://fred.stlouisfed.org/series/CES5000000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_4":{"name":"Manufacturing · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND4","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND4","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_mfg":{"name":"Manufacturing · value added","org":"BEA","id":"RVAMA","url":"https://fred.stlouisfed.org/series/RVAMA","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_mfg":{"name":"Manufacturing · paid hours","org":"BLS","id":"CES3000000016","url":"https://fred.stlouisfed.org/series/CES3000000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_5":{"name":"Wholesale trade · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND5","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND5","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_wholesale":{"name":"Wholesale trade · value added","org":"BEA","id":"RVAW","url":"https://fred.stlouisfed.org/series/RVAW","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_wholesale":{"name":"Wholesale trade · paid hours","org":"BLS","id":"CES4142000016","url":"https://fred.stlouisfed.org/series/CES4142000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_3":{"name":"Construction · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND3","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND3","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_construction":{"name":"Construction · value added","org":"BEA","id":"RVAC","url":"https://fred.stlouisfed.org/series/RVAC","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_construction":{"name":"Construction · paid hours","org":"BLS","id":"CES2000000016","url":"https://fred.stlouisfed.org/series/CES2000000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_6":{"name":"Retail trade · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND6","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND6","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_retail":{"name":"Retail trade · value added","org":"BEA","id":"RVAR","url":"https://fred.stlouisfed.org/series/RVAR","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_retail":{"name":"Retail trade · paid hours","org":"BLS","id":"CES4200000016","url":"https://fred.stlouisfed.org/series/CES4200000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"ai_ind_7":{"name":"Transportation & warehousing · AI use","org":"RPS","id":"RPSGENAIUSAGESHAREIND7","url":"https://fred.stlouisfed.org/series/RPSGENAIUSAGESHAREIND7","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"va_transport":{"name":"Transportation & warehousing · value added","org":"BEA","id":"RVAT","url":"https://fred.stlouisfed.org/series/RVAT","period":"Q2 2026","fetched":"2026-12-21","state":"","via":null,"event":null},"hrs_transport":{"name":"Transportation & warehousing · paid hours","org":"BLS","id":"CES4300000016","url":"https://fred.stlouisfed.org/series/CES4300000016","period":"Q3 2026","fetched":"2026-12-21","state":"","via":null,"event":null}},"vintage":"SF Fed quarterly TFP file, updated December 11, 2026 (data through 2026Q3)"}</script>
 <script>(() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const data = JSON.parse($('tracker-data').textContent);
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  const pages = {
-    productivity: ['Productivity', 'M3 3v18h18M6 15l5-6 4 3 6-8'],
-    adoption: ['AI use', 'M14 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 3a4 4 0 1 0 .01 0M16 4a4 4 0 0 1 0 7.7M17 14a5 5 0 0 1 5 5v2'],
-    industries: ['Industries','M3 21V4h11v17m0-12h7v12M1 21h22M7 8h3m-3 4h3m-3 4h3m7-3h1m-1 4h1'],
-    drivers: ['Growth drivers','M3 20h18M5 16v-6h3v6zm6 0V4h3v12zm6 0V8h3v8z'],
-    comparison: ['Pay & investment','M3 4v16h18M6 8h13l-3-3m3 3-3 3M6 15h10']
+  const tabs = {
+    productivity:['Productivity','Productivity'],
+    comparison:['Output, hours & pay','Related data'],
+    drivers:['Growth accounting','Accounting'],
+    industries:['Industries','Industries'],
+    adoption:['AI use survey','AI survey']
   };
-  const short = {productivity:'Output',adoption:'AI use',industries:'Industries',drivers:'Drivers',comparison:'Pay & IT'};
-  const ranges = {'2023':'Since Q4 2023','2022':'Since Q4 2022','2019':'Since Q4 2019',year:'Past year'};
-  const config = {
-    productivity:[['from','Start date',ranges],['against','Compare with',{base:'2004–19 trend',recent:'2010–19 trend',boom:'1996–2003 trend'}]],
-    adoption:[['measure','Survey question',{use:'Use at work',saved:'Time saved'}]],
-    industries:[['wave','Survey period',{four:'4-quarter average',one:'Single quarter'}]],
-    drivers:[['from','Start date',ranges]],
-    comparison:[['pair','Series',{pay:'Real pay',investment:'Investment',...(data.coherent?{inputs:'Output & hours'}:{}),business:'Corporate sector'}],['from','Start date',ranges]]
+  const views=Object.keys(tabs);
+  const ranges={'5y':'5 years','10y':'10 years','20y':'20 years',all:'Full history',custom:'Custom dates'};
+  const growth={annual:'Year over year',quarter:'Quarterly rate',three:'3-year rate',total:'Cumulative'};
+  const pairs={
+    ...(data.coherent?{inputs:'Output & hours'}:{}),
+    pay:'Compensation',business:'Sector coverage',investment:'IT investment'
+  };
+  const defaultSpan=data.defaultYears+'y';
+  const config={
+    productivity:[['from','Chart range',ranges,defaultSpan]],
+    comparison:[['pair','Series',pairs],['span','Chart range',{'5y':'5 years','10y':'10 years','20y':'20 years',all:'Full history'},'10y']],
+    drivers:[['length','Length of each period',Object.fromEntries(Object.keys(data.drivers).map(y=>[y,y==='1'?'1 year':y+' years']))]],
+    industries:[['sector','Industry measure',{activity:'Value added per hour',use:'Reported AI use'}]],
+    adoption:[['measure','Survey question',{use:'Use at work',saved:'Estimated time saved'}]]
   };
   const num = (v, digits=2) => (Math.abs(v)<0.5*10**(-digits)?0:v).toFixed(digits).replace('-','−');
   const pct = (v, d=2) => num(v,d)+'%';
   const sign = (v,d=2) => (v>=0.5*10**(-d)?'+':'')+num(v,d);
   const pp = (v,d=2) => sign(v,d)+' pp';
-  const src = (k,text) => `<a href="${data.sources[k].url}">${text} ↗︎</a>`;
+  const src = (k,text) => `<a class="external" href="${data.sources[k].url}">${text}</a>`;
   const metric = (name, v, context='') => `<div class="metric"><div class="eyebrow">${name}</div><strong>${v}</strong>${context?`<p>${context}</p>`:''}</div>`;
   const item = (name,v) => `<div class="entry"><span>${name}</span><b>${v}</b></div>`;
   const explanation = text => `<p class="insight">${text}</p>`;
   const seriesRows = r => r.labels.map((l,i)=>[l,...r.series.map(s=>s[i])]);
-  const views = Object.keys(pages);
-  let view, state, table, figure;
-  const urlFor = (name, options={}) => {
-    const params = new URLSearchParams({view:name,...options});
-    return '?' + params.toString() + '#views';
-  };
+  const last=a=>a[a.length-1];
+  const rate=(a,b,n=4)=>100*Math.expm1(Math.log(b/a)*4/n);
+  const qcode=l=>l.slice(3)+l.slice(0,2);
+  const getIndex=(labels,q)=>labels.findIndex(l=>qcode(l)===q);
+  const codeList=labels=>Object.fromEntries(labels.map(q=>[qcode(q),q]));
+  const select=(id,title,options,current)=>`<label><select id="${id}" aria-label="${title}" title="${title}">${Object.entries(options).map(([key,name])=>`<option value="${key}" ${current===key?'selected':''}>${name}</option>`).join('')}</select>${svg('m6 9 6 6 6-6')}</label>`;
+  const filters = Object.values(config).flat();
+  let view, state, table, figure, query;
+  function urlFor(name,options={}){
+    const params=new URLSearchParams({view:name,...state,...options,...(table?{display:'table'}:{})});
+    return '?'+params.toString()+'#views';
+  }
   function drawView(){
-    const params = new URLSearchParams(location.search);
-    view = views.includes(params.get('view')) ? params.get('view') : 'productivity';
-    state = {};
-    table = params.get('display')==='table';
-    $('views').innerHTML = views.map(k=>`<a href="${urlFor(k)}" data-tab="${k}" ${k===view?'aria-current="page"':''}>${svg(pages[k][1])}<span class="wide">${pages[k][0]}</span><span class="narrow">${short[k]}</span></a>`).join('');
-    $('options').innerHTML = config[view].map(([id,title,options])=>{
-      // Numeric-looking years sort ascending in JS; always lead with Q4 2023.
-      const keys = options===ranges ? ['2023','2022','2019','year'] : Object.keys(options);
-      state[id] = keys.includes(params.get(id))?params.get(id):keys[0];
-      return `<label><select id="${id}" aria-label="${title}" title="${title}">${keys.map(k=>`<option value="${k}" ${state[id]===k?'selected':''}>${options[k]}</option>`).join('')}</select>${svg('m6 9 6 6 6-6')}</label>`;
+    query=location.search;
+    const params=new URLSearchParams(query);
+    view=views.includes(params.get('view'))?params.get('view'):'productivity';
+    state={};
+    for(const [key,,choices] of filters){
+      if(Object.hasOwn(choices,params.get(key)))state[key]=params.get(key);
+    }
+    if(Object.hasOwn(growth,params.get('growth')))state.growth=params.get('growth');
+    // Old saved links can request a particular date. No date is an AI event marker.
+    const old=params.get('from');
+    if(/^(2019|2022|2023)$/.test(old)){
+      state.from='custom';state.start=old+'Q4';state.growth??='total';
+    }else if(old==='year'){
+      state.from='custom';state.start=qcode(data.productivity.labels.at(-5));state.growth??='total';
+    }
+    for(const k of ['start','end'])if(getIndex(data.productivity.labels,params.get(k))>=0)state[k]=params.get(k);
+    state.growth??='annual';
+    table=params.get('display')==='table';
+    $('views').innerHTML=views.map(k=>`<a href="${urlFor(k)}" data-tab="${k}" ${k===view?'aria-current="page"':''}><span class="wide">${tabs[k][0]}</span><span class="narrow">${tabs[k][1]}</span></a>`).join('');
+    $('options').innerHTML=config[view].map(([id,title,options,initial])=>{
+      state[id]??=initial||Object.keys(options)[0];
+      return select(id,title,options,state[id]);
     }).join('');
     update();
   }
   function remember(){
-    const params = new URLSearchParams({view,...state,...(table?{display:'table'}:{})});
-    history.replaceState(null,'','?'+params.toString());
+    const params=new URLSearchParams({view,...state,...(table?{display:'table'}:{})});
+    query='?'+params.toString();
+    history.replaceState(null,'',query);
   }
-  $('options').addEventListener('change',e=>{
-    state[e.target.id]=e.target.value;
-    remember(); update();
-  });
-  $('display').onclick=()=>{table=!table;remember();update()};
+  for(const area of ['options','dates']){
+    $(area).addEventListener('change',e=>{
+      const {id,value}=e.target;
+      state[id]=value;
+      if(id==='from'){
+        if(value==='custom'){
+          state.start=qcode(figure.r.labels[0]);
+          state.end=qcode(last(figure.r.labels));
+        }else{delete state.start;delete state.end;}
+      }
+      update();remember();
+      if(area==='dates')$(id).focus({preventScroll:true});
+    });
+  }
+  $('trend-type').onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    state.growth=button.value;
+    update();remember();
+  };
+  $('display').onclick=()=>{table=!table;update();remember()};
   $('app').addEventListener('click',e=>{
     const link=e.target.closest('a[data-tab]');
-    if(!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+    if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;
     e.preventDefault();
-    const move=link.closest('#related');
+    const move=link.closest('#related,#cross-checks');
     history.pushState(null,'',link.href.split('#')[0]);
     drawView();
     $('views').querySelector('[aria-current]').focus({preventScroll:true});
-    if(move || $('views').getBoundingClientRect().top < 0) $('views').scrollIntoView({block:'start'});
+    if(move||$('views').getBoundingClientRect().top<0)$('views').scrollIntoView({block:'start'});
   });
-  window.addEventListener('popstate',drawView);
-  const nav=document.querySelector('.th-nav');
-  if(nav){
-    const btn=document.createElement('button');
-    btn.type='button';
-    btn.className='site-toggle';
-    btn.setAttribute('aria-controls','site-links');
-    btn.setAttribute('aria-expanded','false');
-    btn.innerHTML='Menu '+svg('M3 6h18M3 12h18M3 18h18');
-    nav.id='site-links';
-    nav.before(btn);
-    btn.onclick=()=>btn.setAttribute('aria-expanded',String(btn.getAttribute('aria-expanded')!=='true'));
-    nav.addEventListener('keydown',e=>{
-      if(e.key==='Escape'){btn.setAttribute('aria-expanded','false');btn.focus()}
-    });
+  window.addEventListener('popstate',()=>{if(location.search!==query)drawView()});
+
+  // A stale build cannot regenerate its own server-side warning. Collection
+  // dates are calendar days in Tokyo, independent of the reader's time zone.
+  const checked=Date.parse(data.checked+'T00:00:00+09:00');
+  $('collection-delay').hidden=!(Date.now()-checked>=5*86400000);
+  const releases=$('releases');
+  if(releases){
+    // A reader may open a cached page after a listed U.S. release date.
+    const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts();
+    const {year,month,day}=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+    const eastern=`${year}-${month}-${day}`;
+    releases.querySelectorAll('time').forEach(t=>{if(t.dateTime<eastern)t.closest('li').remove()});
+    releases.hidden=!releases.querySelector('li')||!$('collection-delay').hidden;
   }
-  document.querySelectorAll('a[href="#sources"]').forEach(a=>a.onclick=()=>{$('registry').open=true});
+  function openSources(industry=false){
+    $('registry').open=true;
+    const area=$('registry').querySelector('.scroll');
+    area.scrollLeft=0;
+    const first=area.querySelector('[id^="source-ai_ind_"]');
+    area.scrollTop=industry && first? first.offsetTop-area.querySelector('thead').offsetHeight : 0;
+  }
+  document.querySelectorAll('a[href="#sources"]').forEach(a=>a.onclick=()=>openSources());
+  if(location.hash==='#sources')openSources();
 
   function pace(){
-    const r = data.trends[state.from+'-'+state.against];
-    const count=r.history.length;
-    const note = count? `<div class="distribution">${histogram(r.history,r.rate)}
-        <p>In ${r.era}, <b>${r.faster} of ${count}</b> periods of this length grew at least this fast.</p></div>`
-      : explanation('The selected stretch is longer than this benchmark period.');
-    return {
-      title:'Output per hour', units:`Cumulative change from ${r.start} to ${r.end} · U.S. nonfarm businesses`,
-      r, names:['Actual',r.era+' trend'], rows:seriesRows(r),
-      rail:metric('Annual growth',pct(r.rate),`${r.start} – ${r.end}`)
-        +item(r.era+' trend',pct(r.trend))+item('Gap in annual growth',pp(r.gap))+note,
-      foot:`${src('oph','Bureau of Labor Statistics')} via FRED &nbsp;·&nbsp; The dashed line projects the earlier pace. The shaded gap captures all changes, including those unrelated to AI.`
+    const {labels,levels}=data.productivity, mode=state.growth;
+    const lag={annual:4,three:12,quarter:1,total:0}[mode];
+    const custom=state.from==='custom';
+    let end=custom?getIndex(labels,state.end):-1;
+    if(end<lag+1)end=levels.length-1;
+    const span=state.from==='all'?levels.length:(custom?data.defaultYears:parseInt(state.from,10))*4;
+    let begin=custom?getIndex(labels,state.start):-1;
+    if(begin<0)begin=end-span;
+    begin=Math.max(lag,Math.min(begin,end-1));
+    if(custom){
+      state.start=qcode(labels[begin]);state.end=qcode(labels[end]);
+      $('dates').hidden=false;
+      $('dates').innerHTML=`<span>From</span>${select('start','First quarter shown',codeList(labels.slice(lag,end)),state.start)}<span>through</span>${select('end','Last quarter shown',codeList(labels.slice(begin+1)),state.end)}`;
     }
+    const values=labels.slice(begin,end+1).map((q,i)=>{
+      const k=begin+i;
+      if(mode==='annual')return data.annualGrowth.rates[q];
+      return lag?rate(levels[k-lag],levels[k],lag):100*(levels[k]/levels[begin]-1);
+    });
+    const r={labels:labels.slice(begin,end+1),series:[values]};
+    const current=last(values), b=labels[end], a=labels[begin], years=mode==='three';
+    const description={
+      annual:'Change from the same quarter one year earlier',
+      quarter:'Change from the previous quarter at an annual rate',
+      three:'Annualized change over the preceding 12 quarters',
+      total:'Total change from '+a
+    }[mode];
+    const names=[{annual:'Four-quarter growth',quarter:'Quarterly growth, annualized',three:'Three-year growth, annualized',total:'Cumulative change'}[mode]];
+    const prior=end>=lag*2&&lag?rate(levels[end-2*lag],levels[end-lag],lag):null;
+    const interval=lag?labels[end-lag]+' – '+b:a+' – '+b;
+    const format=v=>pct(v);
+    const comparison=prior===null?'':item('Period ending '+labels[end-lag],format(prior))+item('Difference',pp(current-prior));
+    const annual=rate(levels[begin],levels[end],end-begin);
+    const stat=lag?metric(mode==='annual'?'Four-quarter growth':'Annualized growth',format(current),interval)+comparison:
+      metric('Total change',format(current),interval)+item('Annualized rate',pct(annual))+item('Quarters',end-begin);
+    const head=lag?
+      `${mode==='annual'?'Four-quarter growth':years?'Annualized three-year growth':'Annualized quarterly growth'} in output per hour was ${format(current)} in ${b}${prior===null?'':` and ${format(prior)} in ${labels[end-lag]}`}.`:
+      `From ${a} to ${b}, output per hour changed by ${format(current)}, or ${pct(annual)} at an annual rate.`;
+    return {
+      headline:head,title:'Output per hour',units:`U.S. nonfarm businesses · ${description} · ${a} – ${b}`,
+      r,names,rows:seriesRows(r),
+      rail:stat+explanation('The BLS measures real output per hour worked. This series does not identify the contribution of AI.'),
+      foot:`${src('oph','Bureau of Labor Statistics')} via FRED · OPHNFB · Seasonally adjusted · Calculated from published index levels.`
+    };
   }
   function survey(){
-    const use=state.measure==='use', r=data.adoption[state.measure];
-    const y = r.yoy.map(v=>v===null?'Unavailable':pp(v,1));
+    const use=state.measure==='use',r=data.adoption[state.measure];
+    const y=r.yoy.map(v=>v===null?'Unavailable':pp(v,1));
     return {
-      title:use?'Generative AI at work':'How much time do workers save?',
-      units:`${use?'Share of employed U.S. adults aged 18–64':'Share of total work hours saved, including nonusers'} · Through ${r.end}`,
-      r, names:use?['Any use for work','Every workday last week']:['Self-reported hours saved'], rows:seriesRows(r),
-      rail:metric(use?'Use AI for work':'Hours saved',pct(r.series[0].at(-1),use?1:2),r.end)
-        +item('Year-over-year change',y[0])
-        +(use?item('Every workday',pct(r.series[1].at(-1),1))+item('Year-over-year change',y[1]):'')
-        +explanation(use?'Both shares use all employed adults aged 18–64 as the denominator. Daily users are a subset of all users.':'Workers estimate how much longer the same work would have taken without AI. Time saved can go to other tasks or to breaks.'),
-      foot:`Real-Time Population Survey via FRED · ${use?src('ai_use_work','Any use')+' &nbsp; '+src('ai_daily_work','Daily use'):src('ai_timesave','Hours saved')} · Self-reported, without seasonal adjustment.`
+      headline:use?'The Real-Time Population Survey asks employed adults about their use of generative AI at work.':'Survey respondents estimate how much longer the same tasks would have taken without generative AI.',
+      title:use?'Reported use of generative AI':'Estimated time saved',
+      precision:1,units:`${use?'Share of employed U.S. adults aged 18–64':'Share of total work hours, including nonusers'} · Survey waves from ${r.labels[0]} to ${r.end}`,
+      r,names:use?['Use in current job','Every workday last week']:['Self-reported time saved'],rows:seriesRows(r),
+      rail:metric(use?'Use in current job':'Reported time saved',pct(last(r.series[0]),1),r.end+' survey')
+        +item('Change over a year',y[0])
+        +(use?item('Every workday',pct(last(r.series[1]),1))+item('Daily use over a year',y[1]):'')
+        +explanation(use?'Both percentages use all employed adults aged 18–64 as the denominator. The daily question refers to the preceding week.':'The estimate includes zero hours for nonusers. The survey does not measure changes in actual output.'),
+      foot:`Real-Time Population Survey via FRED · ${use?src('ai_use_work','Current use')+' · '+src('ai_daily_work','Daily use'):src('ai_timesave','Estimated time saved')} · Self-reported, without seasonal adjustment.`
     };
   }
   function industries(){
-    const r=data.sectors, c=state.wave==='one'?2:1;
-    const rows=r.rows.map(row=>[row[0],row[c],...row.slice(3)]).sort((a,b)=>b[1]-a[1]);
-    const period=c===1?r.first+' – '+r.end:r.end;
+    const r=data.sectors,use=state.sector==='use';
+    const [end,prior]=use?[r.surveyEnd,r.surveyPrior]:[r.end,r.prior];
+    const rows=use?r.use:r.rows;
     return {
-      title:'AI use and growth by industry', units:`AI use in ${period} · Annual growth in output per hour since Q4 2023 through ${r.end} vs. 2010–19`,
-      names:['AI use','Change in annual growth','Growth since Q4 2023','2010–19 growth','Real value added growth','Paid hours growth'],
-      unitsByColumn:['%','pp','%','%','%','%'], rows, type:'sectors',
-      rail:metric('Highest reported use',pct(rows[0][1],1),rows[0][0])
-        +item('Growth vs. own trend',pp(rows[0][2]))
-        +explanation(`<b>${rows.filter(x=>x[2]>0).length} of ${rows.length}</b> industries grew faster than their own earlier pace. Information includes companies that supply AI. Demand, hiring and capital investment also vary across industries.`),
-      foot:`Bick, Blandin &amp; Deming · BEA · BLS via FRED &nbsp;·&nbsp; Output per hour is estimated from real value added and paid hours. <a href="#sources">See the matches ↓</a>`
+      headline:use?'Survey estimates show the share of employed adults who report using generative AI in their current job.':
+        'These estimates divide real value added by an index of paid payroll hours. Industry coverage and hours differ from the national BLS productivity measure.',
+      title:use?'AI use by industry':'Real value added per paid hour',
+      units:use?`Employed adults aged 18–64 · Survey waves in ${end} and ${prior}`:
+        `Industry estimates · Four-quarter changes ending in ${end} and ${prior}`,
+      names:use?[end,prior]:[end,prior,'Real value added, '+end,'Payroll hours, '+end],
+      rows,type:'sectors',precision:use?1:2,
+      rail:`<div class="industry-note"><h3>${use?'Survey coverage':'Industry coverage'}</h3><p>${use?
+        'The survey samples workers. It does not link their responses to business output. Estimates for individual industries may vary across waves.':
+        'These six categories are available in all three sources. Payroll hours include paid leave and exclude self-employed work.'}</p>
+        <p>${use?'Each bar shows reported use in one survey wave.':'Each bar compares the indicated quarter with the same quarter one year earlier.'}</p></div>`,
+      foot:`${use?'Real-Time Population Survey':'BEA real value added and BLS payroll hours'} via FRED · Most recent common quarter across six industries. <a href="#sources">Source series ↓</a>`
     };
   }
   function accounting(){
-    const r=data.drivers[state.from], tfp=r.rows.at(-1);
+    const r=data.drivers[state.length];
+    const current=r.start+' – '+r.end,prior=r.priorStart+' – '+r.priorEnd;
     return {
-      title:'Where productivity growth comes from',
-      units:`Contributions in percentage points per year · ${r.start} to ${r.end} · Business sector`,
-      type:'drivers', names:['Selected period','2004–19','Difference'], unitsByColumn:['pp','pp','pp'], rows:r.rows,
-      rail:metric('Output per hour',pct(r.total),'SF Fed annual rate')+item('2004–19 rate',pct(r.old))
-        +item('Adjusted TFP',pp(tfp[1]))
-        +explanation('Adjusted total factor productivity is what remains after accounting for capital per hour, worker composition and how intensively people and equipment are used. Many changes besides AI can move it.'),
-      foot:`${src('tfp','John Fernald, San Francisco Fed')} &nbsp;·&nbsp; This business-sector estimate uses different coverage and output measures from the BLS headline.`
+      headline:'The San Francisco Fed’s growth accounts separate business-sector labor productivity growth into four components.',
+      title:'Contributions to growth in output per hour',
+      units:`Business sector · Percentage points per year · ${current} compared with ${prior}`,
+      type:'drivers',names:[current,prior,'Difference'],unitsByColumn:['pp','pp','pp'],rows:r.rows,
+      rail:metric('Business productivity',pct(r.total),current)+item(prior,pct(r.prior))
+        +item('Difference',pp(r.total-r.prior))
+        +explanation('Adjusted total factor productivity (TFP) is the residual after accounting for capital, labor composition and utilization. It includes multiple influences and measurement error.'),
+      foot:`${src('tfp','John Fernald, San Francisco Fed')} · Mean annualized quarterly log changes. This business-sector series combines output and income data and differs from the BLS nonfarm measure.`
     };
   }
   function comparison(){
-    const k=state.pair, r=data.compare[k+'-'+state.from];
+    const k=state.pair, raw=data.compare[k];
     const [title,keys,names,note]={
-      pay:['Does pay keep up?',['oph','pay_nfb'],['Output per hour','Real hourly pay'],'Pay includes employer benefits and adjusts for consumer prices. Productivity uses output prices. Different prices can widen the gap even if workers’ share of income stays flat.'],
-      inputs:['Output and hours worked',['output_nfb','hours_nfb'],['Real output','Hours worked'],'Productivity divides output by hours worked. It can rise when production grows or when the same output takes fewer hours.'],
-      investment:['Business investment',['ipe_real','software_real'],['Information processing equipment','Software'],'These inflation-adjusted measures include general technology spending. They cannot isolate what businesses spent on AI.'],
-      business:['Does the sector matter?',['oph','ophnfc'],['Nonfarm business','Nonfinancial corporations'],'The narrower corporate measure excludes financial firms and unincorporated businesses. Both series track output per hour.']
+      pay:['Productivity and compensation',['oph','pay_nfb'],['Output per hour','Real hourly compensation'],'Hourly compensation includes benefits. Compensation uses consumer prices, while real output uses output prices.'],
+      inputs:['Real output and hours worked',['output_nfb','hours_nfb'],['Real output','Hours worked'],'Output per hour equals real output divided by hours worked. The productivity growth rate is calculated from the published index.'],
+      investment:['Real business investment',['ipe_real','software_real'],['Information processing equipment','Software'],'These broad investment categories include many technologies. The data do not separately identify AI spending.'],
+      business:['Output per hour by sector',['oph','ophnfc'],['Nonfarm business','Nonfinancial corporations'],'The nonfarm series covers all workers in that sector. The nonfinancial corporate series covers employees only.']
     }[k];
+    const begin=state.span==='all'?4:Math.max(4,raw.labels.length-1-parseInt(state.span,10)*4);
+    const r={labels:raw.labels.slice(begin),series:raw.levels.map(s=>s.slice(begin).map((x,i)=>100*(x/s[begin+i-4]-1)))};
+    const [first,second]=r.series.map(last);
+    const productivity=data.annualGrowth.rates[raw.end];
     return {
-      title,units:`Cumulative change from ${r.start} to ${r.end} · ${k==='investment'?'Real private fixed investment':'United States'}`,
+      headline:note,
+      title,units:`Four-quarter change · ${k==='investment'?'Real private fixed investment':k==='business'?'United States':'Nonfarm businesses'} · ${r.labels[0]} – ${raw.end}`,
       r,names,rows:seriesRows(r),
-      rail:metric('Annual growth',pct(r.rates[0]),names[0])+item(names[1],pct(r.rates[1]))
-        +item('Difference',pp(r.rates[0]-r.rates[1]))+explanation(note),
-      foot:`${k==='investment'?'Bureau of Economic Analysis':'Bureau of Labor Statistics'} via FRED · ${keys.map((key,i)=>src(key,names[i])).join(' &nbsp; ')}`
+      rail:metric(names[0],pct(first),'Year ending '+raw.end)+item(names[1],pct(second))
+        +(k==='inputs'?item('Output per hour',pct(productivity)):'')
+        +explanation('Each rate compares the same two quarters. Series are seasonally adjusted.'),
+      foot:`${k==='investment'?'Bureau of Economic Analysis':'Bureau of Labor Statistics'} via FRED · ${keys.map((key,i)=>src(key,names[i])).join(' · ')}`
     };
   }
+  function crossChecks(){
+    const time=(a,b)=>`<span>${a} – ${b}</span>`;
+    const value=(from,to,v)=>`<a data-tab="productivity" href="${urlFor('productivity',{growth:'total',from:'custom',start:qcode(from),end:qcode(to)})}">${pct(v)}${time(from,to)}</a>`;
+    return `<section class="checks-grid" aria-labelledby="check-dates"><h3 id="check-dates">Growth over equal periods</h3>
+      <p>Annualized growth in output per hour through ${data.annualGrowth.end}. Select a rate to inspect the period.</p>
+      <table><thead><tr><th scope="col">Length</th><th scope="col">Latest period</th><th scope="col">Preceding period</th></tr></thead>
+      <tbody>${data.horizons.map(r=>`<tr><th scope="row">${r.years} year${r.years===1?'':'s'}</th><td>${value(r.start,r.end,r.current)}</td><td>${value(r.priorStart,r.start,r.prior)}</td></tr>`).join('')}</tbody></table></section>
+      <section class="checks-notes"><h3>How to read the comparison</h3>
+      <p>Each row compares two consecutive periods of the same length. The periods in different rows overlap.</p>
+      <p>Changes in output, hours, industry mix and business conditions can all affect the growth rate. These comparisons do not measure what growth would have been without AI.</p>
+      <a data-tab="drivers" href="${urlFor('drivers')}">Growth accounting →</a></section>`;
+  }
+
   function update(){
+    $('dates').hidden=true;
     figure=({productivity:pace,adoption:survey,industries,drivers:accounting,comparison})[view]();
     const f=figure;
+    $('headline').textContent=f.headline;
+    $('views').querySelectorAll('a[data-tab]').forEach(a=>a.href=urlFor(a.dataset.tab));
     $('fig-title').textContent=f.title;
     $('units').textContent=f.units;
     $('reading').innerHTML=f.rail;
+    $('trend-type').hidden=view!=='productivity';
+    $('trend-type').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.value===(state.growth||'total')));
+    $('cross-checks').hidden=view!=='productivity';
+    $('cross-checks').innerHTML=view==='productivity'?crossChecks():'';
     $('foot').innerHTML=f.foot;
-    $('foot').querySelectorAll('a[href="#sources"]').forEach(a=>a.onclick=()=>{$('registry').open=true});
-    $('display').innerHTML=table?svg(pages.productivity[1])+'Chart':svg('M3 4h18v16H3zM3 9h18M3 14h18M10 9v11')+'Table';
-    $('related').innerHTML=links();
+    $('foot').querySelectorAll('a[href="#sources"]').forEach(a=>a.onclick=()=>openSources(true));
+    $('display').innerHTML=table?svg('M3 3v18h18M5 14l4-6 5 8 7-9')+'Chart':svg('M3 4h18v16H3zM3 9h18M3 14h18M10 9v11')+'Table';
+    $('related').hidden=view!=='productivity';$('related').innerHTML=view==='productivity'?links():'';
     renderChart();
   }
   function headers(){
@@ -459,11 +640,12 @@ details[open]>summary:after{content:"−"}
   }
   $('export').onclick=()=>{
     const csv=[['View',figure.title],['Measure',figure.units],['Last collection',data.checked],
-      ['Source','https://theimbalance.net/productivity/'+location.search],[],headers(),...figure.rows];
+      ['Selection','https://theimbalance.net/productivity/'+location.search],['Source',figure.foot.replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ')],[],headers(),...figure.rows];
     const rows=csv.map(row=>row.map(v=>typeof v==='number'?+v.toFixed(6):'"'+String(v??'').replaceAll('"','""')+'"').join(','));
     const url=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');
-    a.href=url; a.download='the-imbalance-'+view+'-'+data.snapshot+'.csv';
+    const choices=config[view].map(([key])=>state[key]).join('-')+(view==='productivity'?'-'+state.growth:'');
+    a.href=url; a.download='the-imbalance-'+view+'-'+choices+'-'+data.snapshot+'.csv';
     a.click(); setTimeout(()=>URL.revokeObjectURL(url),5000);
   };
   function renderChart(){
@@ -471,35 +653,25 @@ details[open]>summary:after{content:"−"}
     $('legend').innerHTML='';
     if(table){
       $('plot').innerHTML=`<div class="scroll table-view" role="region" aria-label="${f.title}" tabindex="0">
-        <table><thead><tr>${headers().map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${f.rows.map(row=>
-        `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(x=>`<td>${x===null?'—':num(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        <table aria-labelledby="fig-title" aria-describedby="units"><thead><tr>${headers().map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${(f.type?f.rows:[...f.rows].reverse()).map(row=>
+        `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(x=>`<td>${x===null?'—':num(x,f.precision)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      const area=$('plot').firstElementChild;
+      if(area.scrollWidth>area.clientWidth) area.insertAdjacentHTML('beforebegin','<p class="hint">Scroll sideways for more columns →</p>');
     } else if(f.type) bars(f);
     else line(f);
   }
 
 
-  function histogram(values,current){
-    const lo=Math.min(...values,current), hi=Math.max(...values,current);
-    const x=v=>6+(v-lo)/(hi-lo||1)*208;
-    const bins=Array(24).fill(0);
-    values.forEach(v=>bins[Math.min(23,Math.floor((x(v)-6)/208*24))]++);
-    const max=Math.max(...bins);
-    return `<svg class="hist" viewBox="0 0 220 55" role="img" aria-label="Distribution of annual growth in comparable periods. Red marks the selected period.">${bins.map((n,i)=>{
-      const h=n*39/max;
-      return `<rect x="${6+i*208/24}" y="${51-h}" width="6.9" height="${h}" fill="var(--soft-ink)"/>`;
-    }).join('')}<path d="M3 52H217" stroke="var(--rule)"/><path d="M${x(current)} 7V54" stroke="var(--red)" stroke-width="2"/>
-      <circle cx="${x(current)}" cy="6" r="3" fill="var(--red)"/></svg>`;
-  }
   function bars(f){
     const isIndustry=f.type==='sectors';
-    const names=isIndustry?['AI use','Growth vs. trend']:['Selected period','2004–19'];
-    const values=f.rows.flatMap(x=>isIndustry?[x[2]]:x.slice(1,3));
-    const min=Math.min(...values,0),max=Math.max(...values,0),zero=-min/(max-min||1)*100;
+    const names=f.names.slice(0,2);
+    const values=f.rows.flatMap(x=>x.slice(1,3));
+    const min=Math.min(...values,0),max=isIndustry&&state.sector==='use'?100:Math.max(...values,0),zero=-min/(max-min||1)*100;
     const cell=(v,i)=>{
-      const use=isIndustry&&!i;
-      const origin=use?0:zero;
-      const width=use?v:Math.abs(v)/(max-min||1)*100;
-      return `<div class="bar-cell"><div class="track"><i style="left:${origin}%;"></i><b style="left:${v<0?origin-width:origin}%;width:${width}%;background:var(--${i?'blue':'red'})"></b></div><span>${use?pct(v,1):pp(v)}</span></div>`;
+
+      const origin=zero;
+      const width=Math.abs(v)/(max-min||1)*100;
+      return `<div class="bar-cell"><div class="track"><i style="left:${origin}%;"></i><b style="left:${v<0?origin-width:origin}%;width:${width}%;background:var(--${i?'muted':'blue'})"></b></div><span>${isIndustry?pct(v,f.precision):pp(v,2)}</span></div>`;
     };
     $('plot').innerHTML=`<div class="bars ${isIndustry?'sectors':'drivers'}" role="table" aria-label="${f.title}">
       <div class="bar-row" role="row"><span role="columnheader">${isIndustry?'Industry':'Contribution'}</span>${names.map(n=>`<span role="columnheader">${n}</span>`).join('')}</div>
@@ -517,7 +689,7 @@ details[open]>summary:after{content:"−"}
     const inc=[1,1.5,2,2.5,3,4,5,7.5,10].find(k=>k*base>=target)*base;
     const lo=Math.floor(min/inc)*inc,hi=Math.ceil(max/inc)*inc||inc;
     const ticks=Math.round((hi-lo)/inc);
-    const left=inc<1||min<0?47:37, right=w-(compact?54:69), bottom=h-34;
+    const left=inc<1||min<0?47:37, right=w-(compact?61:72), bottom=h-34;
     const x=i=>left+i/(n-1||1)*(right-left),y=v=>bottom-(v-lo)/(hi-lo||1)*(bottom-18);
     const grid=Array.from({length:ticks+1},(_,i)=>{
       const v=lo+i*inc, str=+v.toFixed(3);
@@ -525,44 +697,39 @@ details[open]>summary:after{content:"−"}
         <text x="${left-9}" y="${y(v)+4}" text-anchor="end">${String(str).replace('-','−')}%</text>`;
     }).join('');
     // Space date labels at regular quarter intervals. Reserve the last tick for the endpoint.
-    const step=Math.max(1,Math.ceil((compact?67:86)*(n-1)/(right-left)));
+    const yearTicks=n>=37;
+    const step=yearTicks?4*Math.ceil((compact?45:60)*(n-1)/(right-left)/4):Math.max(1,Math.ceil((compact?67:86)*(n-1)/(right-left)));
     const ticksX=[0];
     for(let j=step;j<=n-1-step;j+=step)ticksX.push(j);
     if(n>1)ticksX.push(n-1);
     const count=ticksX.length;
     const dates=Array.from({length:count},(_,i)=>{
       const j=ticksX[i];
-      return `<text x="${x(j)}" y="${h-9}" text-anchor="middle">${labels[j]}</text>`;
+      return `<text x="${x(j)}" y="${h-9}" text-anchor="middle">${yearTicks?labels[j].slice(3):labels[j]}</text>`;
     }).join('');
     const pts=arr=>arr.map((v,i)=>v==null?'':`${!i||arr[i-1]==null?'M':'L'}${x(i)} ${y(v)}`).join('');
-    const colors=['var(--red)','var(--blue)'];
+    const colors=['var(--blue)','var(--red)'];
     const labelY=series.map(a=>y(a.at(-1)));
     if(labelY.length===2 && Math.abs(labelY[0]-labelY[1])<24){
       const first=labelY[0]<=labelY[1]?0:1;
       const center=(labelY[0]+labelY[1])/2;
       labelY[first]=center-12;labelY[1-first]=center+12;
     }
-    let fill='';
-    if(view==='productivity'){
-      const back=series[1].map((v,i)=>`L${x(i)} ${y(v)}`).reverse().join('');
-      fill=`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke="var(--red)" stroke-opacity=".26" stroke-width="1.25"/></pattern></defs>
-      <path d="${pts(series[0])}${back}Z" fill="url(#hatch)"/>`;
-    }
     const curves=series.map((a,i)=>{
-      const c=colors[i], dashed=view==='productivity'&&i;
-      return `<path d="${pts(a)}" fill="none" stroke="${c}" stroke-width="${i?2.2:3}" stroke-linecap="round" stroke-linejoin="round" ${dashed?'stroke-dasharray="6 6"':''}/>
-        ${a.map((v,j)=>v==null||j<n-1&&(dashed||n>18)?'':`<circle cx="${x(j)}" cy="${y(v)}" r="${j===n-1?4.8:3.2}" fill="${c}" stroke="var(--paper)" stroke-width="1.5"/>`).join('')}
-        <text class="end" x="${w-2}" y="${labelY[i]+5}" text-anchor="end" style="fill:${c}">${pct(a.at(-1),compact?1:2)}</text>`;
+      const c=colors[i];
+      return `<path d="${pts(a)}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        ${a.map((v,j)=>v==null||j<n-1&&n>18?'':`<circle cx="${x(j)}" cy="${y(v)}" r="${j===n-1?4.8:3.2}" fill="${c}" stroke="var(--paper)" stroke-width="1.5"/>`).join('')}
+        <text class="end" x="${w-2}" y="${labelY[i]+5}" text-anchor="end" style="fill:${c}">${pct(a.at(-1),f.precision)}</text>`;
     }).reverse().join('');
-    $('legend').innerHTML=f.names.map((name,i)=>`<span class="${i&&view==='productivity'?'dashes':''}">${name}</span>`).join('');
-    plot.innerHTML=`<div class="line" tabindex="0" role="slider" aria-label="Inspect quarterly values" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}">
-      <svg aria-hidden="true" viewBox="0 0 ${w} ${h}">${grid}${dates}${fill}${curves}<g class="cross"></g></svg>
+    $('legend').innerHTML=f.names.map((name,i)=>`<span>${name}</span>`).join('');
+    plot.innerHTML=`<div class="line" tabindex="0" role="slider" aria-label="Inspect quarterly values with arrow keys" aria-describedby="units" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}">
+      <svg aria-hidden="true" viewBox="0 0 ${w} ${h}">${grid}${dates}${curves}<g class="cross"></g></svg>
       <div class="tip" hidden></div></div>`;
     const box=plot.querySelector('.line'), tip=box.querySelector('.tip'), cross=box.querySelector('.cross');
     let pos=n-1;
     function inspect(j,show=true){
       pos=Math.min(n-1,Math.max(0,j));
-      const vals=series.map(s=>s[pos]==null?'No reading':pct(s[pos]));
+      const vals=series.map(s=>s[pos]==null?'No reading':pct(s[pos],f.precision));
       box.setAttribute('aria-valuenow',pos+1);
       box.setAttribute('aria-valuetext',labels[pos]+', '+f.names.map((nm,i)=>nm+' '+vals[i]).join(', '));
       tip.hidden=!show;
@@ -586,24 +753,15 @@ details[open]>summary:after{content:"−"}
       if(Object.hasOwn(keys,e.key)){e.preventDefault();inspect(keys[e.key],e.key!=='Escape')}
     };
   }
-  function spark(values){
-    const nums=values.filter(v=>v!==null), lo=Math.min(...nums), hi=Math.max(...nums);
-    const path=values.map((v,i)=>v===null?'':`${i&&values[i-1]!=null?'L':'M'}${2+80*i/(values.length-1||1)} ${27-24*(v-lo)/(hi-lo||1)}`).join('');
-    return `<svg class="spark" aria-hidden="true" viewBox="0 0 84 30"><path d="${path}"/></svg>`;
-  }
   function links(){
-    const r=data.adoption.use, p=data.compare['pay-2023'], b=data.compare['inputs-2023'];
-    const tiles=[
-      ['adoption',{},'AI use at work',pct(r.series[0].at(-1),1),'of employed adults 18–64',r.end,r.series[0]],
-      ...(data.coherent?[
-        ['comparison',{pair:'inputs'},'Real output',pct(b.rates[0]),'per year since Q4 2023',b.end,b.series[0]],
-        ['comparison',{pair:'inputs'},'Hours worked',pct(b.rates[1]),'per year since Q4 2023',b.end,b.series[1]]
-      ]:[]),
-      ['comparison',{pair:'pay'},'Real hourly pay',pct(p.rates[1]),'per year since Q4 2023',p.end,p.series[1]]
+    const cards=[
+      ...(data.coherent?[['inputs','Real output',0],['inputs','Hours worked',1]]:[]),
+      ['pay','Real hourly compensation',1],['business','Output per employee hour',1]
     ];
-    return tiles.map(([dest,opt,label,value,note,end,values])=>
-      `<a data-tab="${dest}" href="${urlFor(dest,opt)}"><div>${label}<span aria-hidden="true">→</span></div>
-        <div><strong>${value}</strong>${spark(values)}</div><small>${note} · ${end}</small></a>`).join('');
+    return cards.map(([key,title,index])=>{
+      const r=data.compare[key],v=r.levels[index],yoy=rate(v.at(-5),last(v));
+      return `<a data-tab="comparison" href="${urlFor('comparison',{pair:key})}"><div>${title}<span aria-hidden="true">→</span></div><strong>${pct(yoy)}</strong><small>Year to ${r.end} · ${key==='business'?'Nonfinancial corporations':'Nonfarm business'}</small></a>`;
+    }).join('');
   }
   try {
     $('app').hidden=false;

@@ -8,7 +8,7 @@ esc = lambda s: html.escape(str(s), quote=True)
 MAIL = 'tyler@theimbalance.net'
 DOJO = 'https://practicedojo.net/'
 DATA = [
-    ('/productivity/', 'AI Productivity', 'How fast is U.S. output per hour growing? Compare earlier periods, industries and real pay.'),
+    ('/productivity/', 'Productivity & AI', 'U.S. labor productivity, output, hours and compensation, with separate survey estimates of AI use.'),
     ('/g20/', 'The Big Economies', 'Compare growth, prices, jobs and markets across ten countries and the EU.'),
     ('/cycle-clock/', 'Market Cycle Clock', 'Follow U.S. growth and inflation pressure and see how stocks performed after similar readings.'),
     ('/china-surplus/', 'China Surplus Tracker', 'Compare trade in goods, manufacturing and the current account. See how gold, chips and energy change the picture.'),
@@ -145,22 +145,18 @@ def gallery(games,scenes,full=False):
     return f'''<section class="press-games"><div class="press-section"><h2>Hornsoft games</h2>{link('/games/','All games','next')}</div>{grid}</section>'''
 
 def preview_ai(facts,series):
-    from productivity import read_series, START, path
-    data=read_series(series)
-    points=path(data,START,max(data))
-    ref=facts['baseline']
-    trend=[100*((1+ref/100)**(n/4)-1) for n in range(len(points))]
-    low,high=min(*points,*trend),max(*points,*trend)
-    def xy(values):
-        return ' '.join(f'{4+i*136/(len(values)-1):.2f},{67-(v-low)*58/max(high-low,.001):.2f}' for i,v in enumerate(values))
-    coords=xy(points)
-    chart=f'''<svg viewBox="0 0 146 72" role="img" aria-label="Output per hour since Q4 2023. The dashed line shows the 2004–19 trend.">
-    <defs><linearGradient id="press-area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs>
-    <polygon points="4,69 {coords} 140,69" fill="url(#press-area)"/>
-    <polyline points="{xy(trend)}" fill="none" stroke="var(--im-faint)" stroke-dasharray="4 4" stroke-width="1.6"/>
-    <polyline points="{coords}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
-    <circle cx="140" cy="{coords.split(',')[-1]}" r="4" fill="currentColor"/></svg>'''
-    return f"{facts['pace']:.2f}%",'U.S. output per hour','Annual growth · Q4 2023 – '+facts['latest'],chart
+    from productivity import DEFAULT_YEARS, four_quarters, read_series
+    readings=four_quarters(read_series(series))
+    points=list(readings["rates"].values())[-(4*DEFAULT_YEARS+1):]
+    low,high=min(0,*points),max(0,*points)
+    def y(v):return 66-(v-low)*60/max(high-low,.001)
+    coords=' '.join(f'{4+i*136/(len(points)-1):.2f},{y(v):.2f}' for i,v in enumerate(points))
+    chart=f'''<svg viewBox="0 0 146 72" role="img" aria-label="Four-quarter changes in nonfarm business output per hour over {DEFAULT_YEARS} years">
+    <path d="M4 {y(0)}H140" stroke="var(--im-faint)" stroke-width="1"/>
+    <polyline points="{coords}" fill="none" stroke="var(--im-blue)" stroke-width="2.1" stroke-linejoin="round"/>
+    <circle cx="140" cy="{y(points[-1])}" r="3.8" fill="var(--im-blue)"/></svg>'''
+    return f"{readings['current']:.2f}%",'U.S. output per hour','Year to '+readings['end'],chart
+
 
 def preview_world(countries):
     series={c:v['items']['gdp']['data'] for c,v in countries.items() if c!='EU'}

@@ -17,26 +17,25 @@ def day(iso):
 
 
 def summarize(m):
-    p, t, a = m["trends"]["2023-base"], m["drivers"]["2023-base"], m["adoption"]["use"]
-    verdict = ("Growth has picked up" if p["gap"] > .005 else
-               "Growth has slowed" if p["gap"] < -.005 else "Growth is close to trend")
-    headline = (f'Output per hour grew {p["rate"]:.2f}% a year from Q4 2023 to {p["end"]}, '
-                f'compared with {p["trend"]:.2f}% in 2004–19. These figures can’t tell us how much AI contributed.')
-    return dict(snapshot=m["snapshot"], verdict=verdict, headline=headline,
-                latest=p["end"], pace=p["rate"], baseline=p["trend"], gap=p["gap"],
-                surveyQuarter=a["end"], use=a["series"][0][-1], daily=a["series"][1][-1],
-                driverQuarter=t["end"], adjustedTFP=t["rows"][-1][1], industryQuarter=m["sectors"]["end"],
-                readings=[
-                    ["Output per hour", f'{p["rate"]:.2f}%', f'Annual growth from Q4 2023 to {p["end"]}'],
-                    ["Generative AI at work", f'{a["series"][0][-1]:.1f}%', f'Employed adults aged 18–64 · {a["end"]}'],
-                    ["Adjusted productivity (TFP)", f'{t["rows"][-1][1]:.2f}%', f'Annual growth from Q4 2023 to {t["end"]}'],
+    years, tfp, survey=m['annualGrowth'],m['drivers']['1'],m['adoption']['use']
+    headline=(f'Four-quarter growth in output per hour was {years["current"]:.2f}% in {years["end"]} '
+              f'and {years["prior"]:.2f}% in {years["priorEnd"]}.')
+    return dict(snapshot=m['snapshot'], headline=headline,
+                latest=years['end'], fourQuarterGrowth=years['current'],
+                priorFourQuarterGrowth=years['prior'], priorEnd=years['priorEnd'],
+                surveyQuarter=survey['end'], use=survey['series'][0][-1], daily=survey['series'][1][-1],
+                driverQuarter=tfp['end'], adjustedTFPContribution4Q=tfp['rows'][-1][1],
+                industryQuarter=m['sectors']['end'],readings=[
+                    ['Output per hour',f'{years["current"]:.2f}%',f'Four-quarter change through {years["end"]}'],
+                    ['Reported generative AI use for work',f'{survey["series"][0][-1]:.1f}%',f'Employed adults aged 18–64 · {survey["end"]}'],
+                    ['Utilization-adjusted TFP contribution',f'{tfp["rows"][-1][1]:.2f} pp',f'Annual rate · {tfp["start"]} – {tfp["end"]}'],
                 ])
 
 
 def history(f):
-    # The discontinued probability scores have their own frozen history.csv.
-    file = DATA / "productivity-history.csv"
-    cols = [k for k in f if k not in ("headline", "verdict", "readings")]
+    # Keep the original fixed-period readings in productivity-history.csv unchanged.
+    file = DATA / "productivity-readings.csv"
+    cols = [k for k in f if k not in ("headline", "readings")]
     rows = {}
     if file.exists():
         with file.open() as fp:
@@ -69,11 +68,10 @@ def register(m):
 
 
 def fallback(m):
-    rows = m["trends"]["2023-base"]
-    html = "".join(f"<tr><th>{q}</th><td>{a:.2f}%</td><td>{b:.2f}%</td></tr>"
-                   for q, a, b in zip(rows["labels"], *rows["series"]))
-    return ("<h2>Output per hour</h2><table><caption>Cumulative change since Q4 2023</caption>"
-            "<thead><tr><th>Quarter</th><th>Actual</th><th>2004–19 trend</th></tr></thead>"
+    rows=list(m['annualGrowth']['rates'].items())[-(4*m['defaultYears']+1):]
+    html = "".join(f"<tr><th>{q}</th><td>{v:.2f}%</td></tr>" for q,v in reversed(rows))
+    return ("<h2>Output per hour</h2><table><caption>U.S. nonfarm businesses · BLS</caption>"
+            "<thead><tr><th>Quarter</th><th>Change from one year earlier</th></tr></thead>"
             f"<tbody>{html}</tbody></table>")
 
 
