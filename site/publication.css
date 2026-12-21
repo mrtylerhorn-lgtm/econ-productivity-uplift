@@ -338,3 +338,13 @@ body :is(.press-row,.press-lead,.press-game):hover :is(h1,h2){color:var(--im-red
 #im-links a:last-child{min-height:44px}
 .im-foot a:not(.im-logo):focus-visible{outline-offset:1px}
 @media(max-width:530px){#im-links a:last-child{display:none}}
+.pt3 .press-reading svg{color:var(--im-blue)}
+@media(min-width:1101px){
+ .press-shelf{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ .press .press-tool{padding:18px}
+ .press-reading strong{font-size:clamp(31px,2.8vw,40px)}
+ .press-reading svg{width:33%}
+ .pt2 .press-reading strong{font-size:clamp(23px,1.9vw,28px)}
+ .press-tool .press-stamp{font-size:11px}
+}
+@media(min-width:731px) and (max-width:1100px){.press-shelf{grid-template-columns:1fr 1fr}}

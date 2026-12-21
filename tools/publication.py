@@ -11,6 +11,7 @@ DATA = [
     ('/productivity/', 'AI Productivity', 'How fast is U.S. output per hour growing? Compare earlier periods, industries and real pay.'),
     ('/g20/', 'The Big Economies', 'Compare growth, prices, jobs and markets across ten countries and the EU.'),
     ('/cycle-clock/', 'Market Cycle Clock', 'Follow U.S. growth and inflation pressure and see how stocks performed after similar readings.'),
+    ('/china-surplus/', 'China Surplus Tracker', 'Compare trade in goods, manufacturing and the current account. See how gold, chips and energy change the picture.'),
     ('/g20/inflation/', 'Global Inflation', 'Compare inflation across countries, look inside the price index and check policy rates.'),
     ('/japan/', 'Japan in depth', 'Inspect Japanese wages, domestic demand, prices, trade and Bank of Japan data.'),
 ]
@@ -197,9 +198,9 @@ def preview_clock(d):
     caption=f'Stocks averaged {mean:+.1f}% over the next year' if mean is not None and stats.get('spells',0)>=10 else 'U.S. cycle zone'
     return d['zones'][z]['name'],caption,latest+' · U.S. cycle zone',chart
 
-def dashboards(facts,series,countries,clock,full=False):
+def dashboards(facts,series,countries,clock,surplus_reading,full=False):
     html=''
-    for i,(v,caption,period,chart) in enumerate((preview_ai(facts,series),preview_world(countries),preview_clock(clock))):
+    for i,(v,caption,period,chart) in enumerate((preview_ai(facts,series),preview_world(countries),preview_clock(clock),surplus_reading)):
         href,title,desc=DATA[i]
         html+=f'''<a class="press-tool pt{i}" href="{href}"><div class="press-tt"><h3>{title}</h3>{icon()}</div>
         <div class="press-reading"><div><strong>{esc(v)}</strong><span>{esc(caption)}</span></div>{chart}</div>
@@ -209,7 +210,7 @@ def dashboards(facts,series,countries,clock,full=False):
 
 def directory(countries):
     shortcuts=''.join(f'<a href="/g20/{c.lower()}/">{esc(row["name"])} {icon()}</a>' for c,row in countries.items())
-    extras=''.join(f'<a href="{u}"><h3>{n} {icon()}</h3><p>{d}</p></a>' for u,n,d in DATA[3:])
+    extras=''.join(f'<a href="{u}"><h3>{n} {icon()}</h3><p>{d}</p></a>' for u,n,d in DATA[4:])
     return f'''<section><div class="press-section"><h2>Country dashboards</h2>{link('/g20/?compare=gdp','Compare economies','next')}</div>
     <div class="press-country">{shortcuts}</div></section><section><div class="press-section"><h2>More data</h2></div><div class="press-extra">{extras}</div></section>'''
 

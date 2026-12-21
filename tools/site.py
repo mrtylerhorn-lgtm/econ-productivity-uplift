@@ -106,7 +106,7 @@ ICONS = ('<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" hr
 def page(title, desc, path, body, active, extra_head="", og_type="website"):
     cover = pub.COVERS.get(path)
     picture = (pub.PRINTS[cover]+".webp") if cover else {
-        "/":"tokyo-print.webp","/blog/":"tokyo-print.webp","/games/":"bannerfall-scene.webp"
+        "/":"tokyo-print.webp","/china-surplus/":"cargo.webp","/blog/":"tokyo-print.webp","/games/":"bannerfall-scene.webp"
     }.get(path,"tyler.jpg")
     card = "summary_large_image" if picture.endswith("webp") else "summary"
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -379,18 +379,29 @@ except Exception as e:
     except Exception as e2:
         raise RuntimeError("No publishable cycle clock. Keep the last deployment.") from e2
 
+# ---------- trade ----------
+import surplus
+trade = surplus.build()
+trade_css = asset("surplus.css",(Path(ROOT)/"site/surplus.css").read_bytes())
+trade_js = asset("surplus.js",(Path(ROOT)/"site/surplus.js").read_bytes())
+trade_dir = Path(OUT)/surplus.PATH.strip("/")
+trade_dir.mkdir(exist_ok=True)
+(trade_dir/"index.html").write_text(page(surplus.TITLE+" · The Imbalance",
+    surplus.DESC, surplus.PATH, surplus.render(trade), surplus.PATH,
+    f'<link rel="stylesheet" href="{trade_css}"><script defer src="{trade_js}"></script>'))
+
 # ---------- front page ----------
 facts = json.load(open(os.path.join(ROOT, "data", "facts.json")))
 oph = json.load(open(os.path.join(ROOT,"data","data.json")))["series"]["oph"]
 def tools(full=False):
-    return pub.dashboards(facts,oph,home_countries,cj,full)
+    return pub.dashboards(facts,oph,home_countries,cj,surplus.preview(trade),full)
 
 home_body = ('<main class="press im-width press-home">'+pub.headline(POSTS[0],minutes,True)+tools()
              +pub.library(POSTS,minutes)+pub.gallery(GAMES,GAME_SCENES)+pub.about(LETTER)+'</main>')
 (Path(OUT)/"index.html").write_text(page("The Imbalance · Tyler Horn",
     "Essays, interactive economic data and browser games by Tyler Horn, an economics teacher in Tokyo.", "/",home_body,"/"))
 (Path(OUT)/"data/index.html").write_text(page("Data tools · The Imbalance",
-    "Explore AI productivity, the market cycle and economic indicators for ten major economies.", "/data/",
+    "Explore AI productivity, the market cycle, China’s trade surplus and economic indicators for ten major economies.", "/data/",
     '<main class="press im-width press-data">'+tools(True)+pub.directory(home_countries)+'</main>',"/data/"))
 (Path(OUT)/"about/index.html").write_text(page("About Tyler Horn · The Imbalance",
     "Teaching, writing, research and contact information for Tokyo economics teacher Tyler Horn.",

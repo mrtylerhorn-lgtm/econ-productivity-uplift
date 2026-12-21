@@ -189,4 +189,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # The daily global data job also collects the independent China trade feeds.
+    try:
+        main()
+    finally:
+        import surplus_update
+        surplus_update.main()

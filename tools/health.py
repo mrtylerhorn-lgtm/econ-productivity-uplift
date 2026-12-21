@@ -91,6 +91,24 @@ try:
 except Exception as e:
     problems.append(f"Open Cycle Clock: could not read its build ({e}).")
 
+# China trade data have different release lags. Inspect observations, not file timestamps.
+try:
+    import surplus
+    trade = surplus.build()
+    latest_q = trade['account'][-1][0]
+    sources = [('Customs', trade['months'][-1][0], 2),
+               ('product breakdown', trade['latestProducts'], 3),
+               ('partner breakdown', trade['latestPartners'], 3),
+               ('integrated circuits', trade['chipEnd'], 3),
+               ('gold', trade['goldEnd'], 3),
+               ('volume indices', trade['volumes'][-1][0], 4),
+               ('balance of payments', f"{latest_q[:4]}-{int(latest_q[-1])*3:02}", 6)]
+    for name, k, limit in sources:
+        if (today.year-int(k[:4]))*12+today.month-int(k[5:])>limit:
+            problems.append(f"China surplus: latest {name} observation is {k}.")
+except Exception as exc:
+    problems.append(f"China surplus: could not validate the trade feeds ({exc}).")
+
 TITLE = "Site data check"
 body = (f"Checked {today} (Tokyo) after the deploy.\n\n" + "\n".join(f"- {p}" for p in problems) +
         "\n\nThe site keeps the last good numbers in the meantime. This issue closes itself once everything is fresh again.")
