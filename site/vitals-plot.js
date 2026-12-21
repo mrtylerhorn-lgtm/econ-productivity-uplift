@@ -42,7 +42,8 @@
     return label+' '+Math.floor(t/12);
   }
   function number(n,d,unit) {
-    const s = (Math.abs(n)<0.5*10**-d ? 0 : n).toFixed(d).replace('-','−');
+    const digits=(Math.abs(n)+1.e-10).toFixed(d);
+    const s=(+digits===0?'':n<0?'−':unit==='k'?'+':'')+digits;
     return s + (unit==='pp' ? ' pp' : unit==='index' ? '' : unit);
   }
   function prepare(config) {
@@ -59,7 +60,7 @@
         last = Math.max(last,t); first = Math.min(first,t);
       }
       lines.push({
-        values, quarterly, name:String(raw.name||'Series '+(i+1)), source:String(raw.source||''),
+        values, quarterly, stamp:raw.stamp, name:String(raw.name||'Series '+(i+1)), source:String(raw.source||''),
         unit: String(raw.unit||''), digits:Number.isInteger(raw.digits) ? clamp(raw.digits,0,6) : 1,
         color:raw.color || palette[i%palette.length]
       });
@@ -68,18 +69,21 @@
     const years = Number(config.years);
     if(years>0) first = Math.max(first,last-12*years);
     let low=Infinity, high=-Infinity;
-    const times = new Set();
+
     for(const line of lines) {
       line.points = [...line.values].filter(([t])=>t>=first).sort((a,b)=>a[0]-b[0]);
       for (const [t,v] of line.points) {
-        low=Math.min(low,v); high=Math.max(high,v); times.add(t);
+        low=Math.min(low,v); high=Math.max(high,v);
       }
     }
     const active=lines.filter(l=>l.points.length);
     const quarterly=active.every(l=>l.quarterly);
     const unit=active.every(l=>l.unit===active[0].unit)?active[0].unit:'';
     const digits=Math.max(...active.map(l=>l.digits));
-    return {...config, first,last,low,high,lines,quarterly,unit,digits,times:[...times].sort((a,b)=>a-b)};
+    // Preserve real calendar gaps during keyboard and pointer inspection.
+    const times=[];
+    for(let t=first;t<=last;t+=quarterly?3:1)times.push(t);
+    return {...config, first,last,low,high,lines,quarterly,unit,digits,times};
   }
   function ticks(m,n) {
     let lo=m.low, hi=m.high;
@@ -125,7 +129,7 @@
     ctx.lineWidth=1.25;ctx.strokeStyle=paper;ctx.stroke();
   }
   function plot(ctx, m, w,h,theme, selected=-1, forFile=false) {
-    const font=forFile?13:w<360?10.5:11.5;
+    const font=forFile?13:w<360?11.5:12;
     ctx.font=font+'px '+theme.mono;ctx.textBaseline='middle';
     const yt=ticks(m,h>270?6:5);
     const left=Math.ceil(Math.max(...yt.labels.map(s=>ctx.measureText(s).width)))+10;
@@ -196,7 +200,9 @@
     m.lines.forEach((l,i)=>{
       const v=l.values.get(t);
       const s=v==null?'—':number(v,l.digits,l.unit);
-      const name=l.name+(v!=null&&l.quarterly&&!m.quarterly?' · Q'+(1+Math.floor(t%12/3)):'');
+      const exact=l.stamp&&parsePeriod(l.stamp.slice(0,7))===t;
+      const name=l.name+(v!=null&&l.quarterly&&!m.quarterly?' · Q'+(1+Math.floor(t%12/3)):
+        v!=null&&exact?' · '+monthNames[t%12]+' '+Number(l.stamp.slice(-2)):'');
       const row=element('div',m.tip);
       element('i',row).style.backgroundColor=m.theme.colors[i];
       element('span',row,name);element('b',row,s);
@@ -314,7 +320,8 @@
       let x=left;y+=19;
       ctx.font='500 15px '+theme.sans;
       m.lines.forEach((l,i)=>{
-        const text=l.name+(l.points.length?'':' (no observations)');
+        const stamp=l.stamp&&l.points.length?' · '+monthNames[Number(l.stamp.slice(5,7))-1]+' '+Number(l.stamp.slice(-2))+', '+l.stamp.slice(0,4):'';
+        const text=l.name+(l.points.length?stamp:' (no observations)');
         const size=Math.min(area,ctx.measureText(text).width+53);
         if(x>left&&x+size>W-left+16){x=left;y+=27}
         if(draw){

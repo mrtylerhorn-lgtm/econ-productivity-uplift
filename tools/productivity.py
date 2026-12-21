@@ -108,6 +108,15 @@ def pace(s, a, b, comparison):
                 [round(100 * math.expm1(math.log1p(trend/100)*i/4), 6) for i in range(n+1)]])
 
 
+def four_quarters(levels):
+    """A rolling growth rate. Each observation uses its exact year-ago level."""
+    last = max(levels)
+    rates = {label(q): change(levels, q-4, q) for q in range(OLD[1], last+1)}
+    prior = rates[label(last-4)]
+    return dict(rates=rates, priorEnd=label(last-4), prior=prior, current=rates[label(last)],
+                difference=rates[label(last)]-prior)
+
+
 def industry(s):
     rows = []
     for k, i, name in INDUSTRIES:
@@ -139,8 +148,11 @@ def drivers(components):
     for key, a in windows(end):
         cur = means(a, end)
         for ref, base in benchmarks.items():
+            current, historical = cur[0]-cur[3], base[0]-base[3]
             results[key+"-"+ref] = dict(start=label(a), end=label(end), total=cur[0], old=base[0],
-                era=BENCHMARKS[ref][2], rows=[[f, c, b, c-b] for f, c, b in zip(fields, cur[1:], base[1:])])
+                era=BENCHMARKS[ref][2], excludingUtilization=dict(current=current,
+                    benchmark=historical, gap=current-historical),
+                rows=[[f, c, b, c-b] for f, c, b in zip(fields, cur[1:], base[1:])])
     return results
 
 
@@ -215,6 +227,6 @@ def model(d, today):
             series=[[v.get(i) for i in range(start, end+1)] for v in group],
             yoy=[v[end]-v[end-4] if end-4 in v else None for v in group])
     return dict(snapshot=d["asOf"], checked=d.get("intake", {}).get("checked", d["asOf"]),
-                trends=trends, compare=comparisons, adoption=adoption, coherent=consistent,
+                trends=trends, annualGrowth=four_quarters(p), compare=comparisons, adoption=adoption, coherent=consistent,
                 sectors=industry(s), drivers=drivers(d["tfp"]["components"]),
                 sources=sources(d, s, today), vintage=d["tfp"]["vintage"])

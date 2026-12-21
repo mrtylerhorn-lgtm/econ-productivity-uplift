@@ -19,6 +19,32 @@ class Dashboard(unittest.TestCase):
         cls.today = dt.date.fromisoformat(cls.data["asOf"])
         cls.result = p.model(cls.data, cls.today)
 
+    def test_annual_growth_uses_exact_four_quarter_endpoints(self):
+        s = p.read_series(self.data['series']['oph'])
+        a = self.result['annualGrowth']
+        for i in range(p.OLD[1], max(s)+1):
+            self.assertAlmostEqual(a['rates'][p.label(i)], 100*(s[i]/s[i-4]-1))
+        self.assertEqual(a['priorEnd'],p.label(max(s)-4))
+        self.assertAlmostEqual(a['current'],self.result['trends']['year-base']['rate'])
+        self.assertAlmostEqual(a['prior'],p.annual(s, max(s)-8, max(s)-4))
+        self.assertAlmostEqual(a['difference'],a['current']-a['prior'])
+
+    def test_year_ago_revision_moves_both_years(self):
+        d = copy.deepcopy(self.data)
+        d['series']['oph']['values'][-5] *= 1.01
+        new = p.model(d, self.today)['annualGrowth']
+        old = self.result['annualGrowth']
+        self.assertGreater(new['prior'], old['prior'])
+        self.assertLess(new['current'], old['current'])
+
+    def test_utilization_in_both_periods(self):
+        for driver in self.result['drivers'].values():
+            kept = [r for r in driver['rows'] if r[0] != 'Utilization']
+            adjusted = driver['excludingUtilization']
+            for j,col in enumerate(('current','benchmark','gap'),1):
+                self.assertAlmostEqual(adjusted[col], sum(x[j] for x in kept),delta=.005)
+            self.assertAlmostEqual(adjusted['current']-adjusted['benchmark'],adjusted['gap'])
+
     def test_growth(self):
         s = {i: 110 * (1.025 ** (i/4)) for i in range(24)}
         self.assertAlmostEqual(p.annual(s, 0, 11), 2.5)

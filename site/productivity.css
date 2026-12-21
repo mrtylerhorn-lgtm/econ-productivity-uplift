@@ -217,3 +217,43 @@ details[open]>summary:after{content:"−"}
 #releases time{font:13px var(--mono)}
 #releases li span span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
 @media(max-width:560px){#releases li{grid-template-columns:1fr;gap:4px}}
+
+/* Keep the date sensitivity check on one screen, including narrow phones. */
+#trend-type{display:inline-flex;gap:0;margin-bottom:15px;border:1px solid var(--axis);border-radius:4px;overflow:hidden}
+#trend-type button{cursor:pointer;background:transparent;color:var(--ink);font:500 13px/1.3 var(--sans);border:0;padding:8px 13px}
+#trend-type [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#trend-type button[aria-pressed=false]:hover{background:var(--soft)}
+#productivity #trend-type button:focus-visible,#productivity .checks-grid a:focus-visible{outline-offset:-3px;outline-color:currentColor}
+#cross-checks{margin-top:23px;padding-top:25px;border-top:1px solid var(--axis);display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:clamp(18px,4vw,60px)}
+#productivity #cross-checks h3{font:600 clamp(21px,1.8vw,25px)/1.17 var(--serif);text-wrap:balance}
+#productivity #cross-checks p{margin:8px 0 7px;font-size:14px;color:var(--muted);line-height:1.48}
+#cross-checks p b{font-weight:600;color:var(--ink)}
+#productivity .checks-notes h3:not(:first-child){margin-top:18px}
+#productivity .checks-notes a{color:var(--blue);font-size:13px;font-weight:500}
+#productivity .checks-notes a:hover{color:var(--red)}
+.checks-grid table{margin-top:12px;table-layout:fixed;border-spacing:2px;text-align:center}
+.checks-grid :is(th,td){min-width:0;padding:0;border:0;height:42px;font:400 14px var(--mono);background:transparent;position:static}
+.checks-grid th{font:500 13px var(--sans);height:30px;white-space:nowrap}
+.checks-grid th:first-child{text-align:left}
+.checks-grid th:nth-child(2){font-weight:600}
+.checks-grid td:nth-child(2){font-weight:500}
+#productivity .checks-grid a{display:grid;place-items:center;text-decoration:none;height:42px;line-height:1.25;color:var(--ink);background:var(--soft)}
+#productivity .checks-grid .above{background:color-mix(in srgb,var(--blue) 11%,var(--paper))}
+#productivity .checks-grid .below{background:color-mix(in srgb,var(--red) 11%,var(--paper))}
+#productivity .checks-grid a[aria-current]{box-shadow:inset 0 0 0 2px var(--ink);font-weight:600}
+#productivity .checks-grid a:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+@media(max-width:890px){
+  #cross-checks{grid-template-columns:minmax(0,1fr)}
+  #trend-type button{padding-block:10px}
+}
+@media(max-width:540px){
+  .checks-grid :is(th,td){font-size:clamp(11px,3.1vw,13px)}
+  .checks-grid th:first-child{width:21%}
+  .checks-grid th:last-child{letter-spacing:-.035em}
+  #productivity #cross-checks p{font-size:13px}
+  #productivity .checks-grid a,.checks-grid td{height:44px}
+}
+@media(max-width:355px){
+  .checks-grid th{font-size:10px}
+}
+

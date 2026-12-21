@@ -120,6 +120,11 @@ def validate_series(key, old, rows, today):
     require(not missing, f"lost historical observations beginning {missing[:1]}")
     new = {**old, "fetched": today.isoformat()}
     if freq == "X":
+        # A fraction accidentally substituted for a percentage still falls in
+        # 0..100. Check the overlapping vintage even when the API omits units.
+        ratios = [observed[p] / v for p,v in previous.items() if v and observed[p] > 0]
+        if len(ratios) >= 3:
+            require(.1 < stats.median(ratios) < 10, "survey scale changed")
         new.update(dates=list(observed), values=list(observed.values()))
     else:
         latest = next(reversed(observed))
@@ -282,12 +287,29 @@ def sf_vintage(workbook, old, today):
     }
 
 
-def table_rows(raw, fid):
+def metadata(fid):
+    """Frequency, unit family and seasonal treatment used by the AI tracker."""
+    if fid.startswith('RPSGENAI'):
+        return ('Quarterly', 'Percent', 'Not Seasonally Adjusted')
+    if fid.startswith('RVA') or fid in ('Y034RX1Q020SBEA', 'B985RX1Q020SBEA'):
+        return ('Quarterly', r'Billions of Chained [0-9]{4} Dollars', 'Seasonally Adjusted Annual Rate')
+    if fid.startswith('CES') and fid.endswith('16'):
+        return ('Monthly', r'Index [0-9]{4}=100', 'Seasonally Adjusted')
+    if fid in ('OPHNFB', 'PRS88003093', 'OUTNFB', 'HOANBS', 'COMPRNFB'):
+        return ('Quarterly', r'Index [0-9]{4}=100', 'Seasonally Adjusted')
+
+
+def table_rows(raw, fid, *, verify_metadata=False):
     """Read the published FRED Table Data document, including long series."""
     page = raw.decode("utf-8-sig")
     field = r'<th\b[^>]*>\s*%s\s*</th>\s*<td\b[^>]*>\s*([^<]*?)\s*</td>'
     ident = re.search(field % "Series ID", page)
     require(ident and ident[1] == fid, "wrong FRED table series")
+    expected = metadata(fid) if verify_metadata else None
+    if expected:
+        for title, pattern in zip(("Frequency","Units","Seasonal Adjustment"), expected):
+            hit = re.search(field % title, page)
+            require(hit and re.fullmatch(pattern,hit[1]), f"changed or missing {title} for {fid}")
     dates = re.search(field % "Date Range", page)
     table = re.search(r'<table\b[^>]*id="data-table-observations"[^>]*>(.*?)</table>', page, re.S)
     require(table and dates, "missing FRED observation table")

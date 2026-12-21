@@ -54,7 +54,7 @@ function inflationPage(){
       ${metricBlock('Higher annual inflation',latestRise?a.rising[latestRise]+' of 10':'—',latestRise?stamp(latestRise)+' vs '+stamp(shift(latestRise,-6)):'No shared period','economy-prices')}
     </div>
     <div class="tabs" id="tabs" role="group" aria-label="Inflation topic">${tabs.map((t,i)=>`<button value="${i}">${esc(t)}</button>`).join('')}</div>
-    <div class="level utility"><span>Select an economy for details or a figure to compare trends.<span class="swipe"> Swipe for more columns →</span></span>
+    <div class="level utility"><span>Select an economy for details or a figure to compare trends.</span>
     <div class="controls"><div class="switch" id="timing"><button value="latest">Latest</button><button value="same">Same period</button></div>
     ${button('saveTable','export','CSV')}</div></div>
     <div id="matrix" class="scroll" tabindex="0"></div>
@@ -79,7 +79,7 @@ function inflationPage(){
       <p>Headline figures measure the change in consumer prices over 12 months. The median averages the two middle rates. Each weighted series uses fixed shares of 2026 nominal GDP in U.S. dollars from the <a href="https://data.imf.org/Datasets/WEO">IMF’s October 2026 World Economic Outlook</a>. This summary covers the ten economies only.</p>
       <p>The headline and core comparison includes the ${a.coreCount} economies with both series. The weights are rescaled within that group. The count of increases compares each country’s annual inflation rate with its own rate six months earlier. We leave a gap whenever any required observation is missing.</p>
       <p>The three-month pace compounds price growth over three months to a yearly rate. Outside the U.S. and Japan we estimate seasonality by subtracting the median gap between that three-month pace and annual inflation for the same calendar window in the preceding six years. We use logarithmic changes and require at least five valid comparisons. These short-term rates can be volatile.</p>
-      <p>U.S., Canadian and Chinese core prices exclude food and energy. Policy minus CPI compares the policy rate with annual headline inflation for the same month.</p>
+      <p>U.S., Canadian and Chinese core prices exclude food and energy. Policy minus CPI compares the policy rate with annual headline inflation for the same month. The EU has no figure because the ECB’s policy rate covers a different group of economies.</p>
       <div class="ip-source ip-head"><span>Economy</span><span>Weight</span><span>Price data</span></div>
       ${codes.map(sourceRow).join('')}
     </details>${foot()}`;

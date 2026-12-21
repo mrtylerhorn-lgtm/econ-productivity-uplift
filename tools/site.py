@@ -1,6 +1,8 @@
 """Assemble theimbalance.net into a folder (default: dist/).
 
-  /                 front page: who Tyler is, the live tracker, essays, projects, contact
+  /                 front page, featured writing, data snapshots and games
+  /data/            tools directory and country links
+  /about/           profile and contact
   /blog/            essays index
   /china/           essay (site/imbalance/china/index.html), wrapped in the site header and footer
   /inconsideratio/  essay (site/imbalance/inconsideratio/body.html)
@@ -12,7 +14,9 @@
 
 Usage: python3 tools/site.py [outdir]
 """
-import json, os, re, sys, html, shutil
+import json, os, re, sys, html, shutil, hashlib
+from pathlib import Path
+import publication as pub
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else "dist")
@@ -23,10 +27,19 @@ esc = lambda s: html.escape(str(s), quote=True)
 SHOW_STOLEN_PEARS = True
 STOLEN_PEARS = "https://stolenpears.substack.com/"
 
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600'
-         '&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&text=%E4%B8%8D%E5%9D%87%E8%A1%A1&display=block">')
+LETTER = STOLEN_PEARS if SHOW_STOLEN_PEARS else ""
+def asset(name, content):
+    filename = name.replace(".", "-"+hashlib.sha256(content).hexdigest()[:12]+".")
+    path = Path(OUT)/"assets"/filename
+    path.parent.mkdir(exist_ok=True,parents=True)
+    path.write_bytes(content)
+    return "/assets/"+filename
+SHEET = asset("publication.css",(Path(ROOT)/"site/publication.css").read_bytes())
+FONTS = (f'<link rel="stylesheet" href="{SHEET}">'
+         '<noscript><style>@media(max-width:900px){#im-nav:not(.im-expanded){display:flex}}</style></noscript>'
+         '<link rel="preload" href="/assets/fonts/serif-normal.woff2" as="font" type="font/woff2" crossorigin>'
+         '<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>'
+         '<script defer src="@@im-script@@"></script>')
 
 POSTS = [  # newest first: (url, kicker, title, dek, date shown, short date)
     ("/japan-poor-country/", "Essay · Japan", "Japan Is a Very Nice Poor Country",
@@ -45,64 +58,12 @@ POSTS = [  # newest first: (url, kicker, title, dek, date shown, short date)
      "Even if we solve alignment, Augustine's pear theft points to another way it fails: a mind that knows the good and chooses against it.",
      "April 29, 2026", "2026-04"),
 ]
-BYLINE = "Argued by Tyler Horn · Written by Claude"
-
-# The seal: 不均衡, "imbalance", stamped like a hanko. The ornament: a scale tipped to one side.
-SEAL = '<span class="seal" aria-hidden="true"><span>不</span><span>均</span><span>衡</span></span>'
-ORN = ('<div class="orn" aria-hidden="true"><svg viewBox="0 0 64 26" width="64" height="26">'
-       '<path d="M32 11 L27 24 H37 Z" fill="currentColor" opacity=".8"/>'
-       '<line x1="7" y1="16" x2="57" y2="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
-       '<circle cx="8" cy="19.6" r="3.4" fill="var(--red,#c4361f)"/><circle cx="56" cy="8.6" r="1.9" fill="currentColor"/>'
-       '</svg></div>')
-
-# ---------- shared chrome: header and footer, scoped with th- classes so it can sit on any page ----------
-CHROME_CSS = """
-/* VOICE  a scholar's notebook kept by an economics teacher in Tokyo: dense, exact, a little odd
-   IDEA   a long-content personal site in the Gwern tradition, stamped with a hanko
-   PICTURE the vermilion seal 不均衡 ("imbalance") and a scale tipped to one side
-   COLOUR paper and ink, warm grey rules, one vermilion (shu-iro) for the seal and links in motion
-   TYPE   Source Serif 4 throughout, small caps for structure, old-style figures; Plex Mono for dates and data */
-.th-h,.th-f{--th-bg:#fbfaf6;--th-ink:#1b1a18;--th-mut:#6b665e;--th-line:#d9d4ca;--th-red:#c4361f;font-family:"Source Serif 4",Georgia,serif}
-@media (prefers-color-scheme:dark){.th-h,.th-f{--th-bg:#141311;--th-ink:#e9e5dd;--th-mut:#a29c90;--th-line:#36332d;--th-red:#e2613f}}
-.th-h,.th-f{margin:0;padding:0;max-width:none;width:auto;background:transparent;color:var(--th-ink)}
-.th-h::before,.th-h::after,.th-f::before,.th-f::after{content:none;display:none}
-.th-h{border-bottom:3px double var(--th-line)}
-.th-in{max-width:1040px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px));display:flex;align-items:center;flex-wrap:wrap;gap:10px 28px;min-height:64px}
-.th-h .th-in{padding-top:12px;padding-bottom:12px}
-.th-brand{display:flex;align-items:center;gap:12px;color:var(--th-ink);text-decoration:none;margin-right:auto}
-.th-brand b{font:600 21px/1 "Source Serif 4",Georgia,serif;font-variant-caps:all-small-caps;letter-spacing:.07em;white-space:nowrap}
-.th-brand em{font:italic 400 15px/1 "Source Serif 4",Georgia,serif;color:var(--th-mut);white-space:nowrap}
-.seal{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;width:22px;padding:4px 0;border-radius:3px;
-  background:var(--th-red,var(--red,#c4361f));color:#fbfaf6;font:700 11px/1 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;transform:rotate(-4deg);
-  box-shadow:inset 0 0 0 1.5px var(--th-red,var(--red,#c4361f)),inset 0 0 0 2.5px rgba(251,250,246,.75)}
-.th-nav{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
-.th-nav a{font:400 16px/1.5 "Source Serif 4",Georgia,serif;font-variant-caps:all-small-caps;letter-spacing:.07em;color:var(--th-ink);text-decoration:none;white-space:nowrap;border-bottom:1px solid transparent}
-.th-nav a:hover{color:var(--th-red);border-color:var(--th-red)}
-.th-nav a[aria-current]{color:var(--th-red)}
-.th-h a:focus-visible,.th-f a:focus-visible{outline:2px solid var(--th-red);outline-offset:3px}
-@media (max-width:640px){.th-brand em{display:none}.th-nav{width:100%;gap:2px 16px}.th-nav a{font-size:15px}}
-.th-f{border-top:3px double var(--th-line);color:var(--th-mut);font-size:15px;line-height:1.6;text-align:center}
-.th-f .th-in{display:block;padding-top:22px;padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
-.th-f .orn{color:var(--th-mut);margin:0 0 8px}
-.th-f p{margin:0}
-.th-f .cl{font-variant-caps:all-small-caps;letter-spacing:.06em}
-.th-f a{color:var(--th-ink)}
-.orn{display:flex;justify-content:center}
-"""
-
 def header(active):
-    items = [("/blog/", "Essays"), ("/productivity/", "AI productivity"), ("/g20/", "Big Economies"), ("/cycle-clock/", "Market Cycle Clock"),
-             ("/games/", "Hornsoft"), ("https://practicedojo.net/", "Practice Dojo ↗"), ("/#contact", "Contact")]
-    if active == "/japan/": active = "/g20/"   # Japan's deeper page lives under The Big Economies
-    nav = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{l}</a>' for h, l in items)
-    return (f'<style>{CHROME_CSS}</style><header class="th-h"><div class="th-in">'
-            f'<a class="th-brand" href="/" aria-label="Tyler Horn, home">{SEAL}<b>Tyler Horn</b><em>The Imbalance</em></a>'
-            f'<nav class="th-nav" aria-label="Site">{nav}</nav></div></header>')
+    return pub.nav(active,LETTER)
 
 def footer():
-    return (f'<footer class="th-f"><div class="th-in">{ORN}'
-            '<p class="cl">© 2026 Tyler Horn · The Imbalance · Written and built with Claude</p>'
-            f'<p><a href="mailto:{EMAIL}">{EMAIL}</a> · Tokyo</p></div></footer>')
+    return pub.footer(LETTER)
+
 
 def after_body(doc, snippet):
     m = re.search(r"<body[^>]*>", doc)
@@ -138,12 +99,17 @@ ICONS = ('<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" hr
          '<link rel="apple-touch-icon" href="/apple-touch-icon.png">')
 
 def page(title, desc, path, body, active, extra_head="", og_type="website"):
+    cover = pub.COVERS.get(path)
+    picture = (pub.PRINTS[cover]+".webp") if cover else {
+        "/":"tokyo-print.webp","/blog/":"tokyo-print.webp","/games/":"bannerfall-scene.webp"
+    }.get(path,"tyler.jpg")
+    card = "summary_large_image" if picture.endswith("webp") else "summary"
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
-<meta name="author" content="Tyler Horn, with Claude"><meta property="og:site_name" content="The Imbalance">
+<meta name="author" content="Tyler Horn"><meta property="og:site_name" content="The Imbalance">
 <meta property="og:type" content="{og_type}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/assets/tyler.jpg"><meta name="twitter:card" content="summary">
+<meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/assets/{picture}"><meta name="twitter:card" content="{card}">
 {"" if 'rel="canonical"' in extra_head else f'<link rel="canonical" href="{SITE}{path}">'}
 {ICONS}
 {FONTS}{extra_head}
@@ -153,16 +119,10 @@ def page(title, desc, path, body, active, extra_head="", og_type="website"):
 {footer()}
 </body></html>"""
 
-# ---------- essays and posts: one Gwern-style article layout ----------
+# ---------- essay body and charts ----------
 ART_CSS = """<style>
 .art{max-width:690px;margin:0 auto;padding:clamp(34px,6vw,72px) max(18px,env(safe-area-inset-left,0px)) 64px}
-.art header{text-align:center;margin-bottom:30px}
-.art h1{font-size:clamp(2.3rem,6.4vw,3.5rem);line-height:1.06;font-weight:600;margin:10px 0 16px;letter-spacing:-.01em}
-.meta{font:400 15px/1.7 var(--serif);color:var(--mut);margin:0}
-.meta .sc{font-size:16px}
-.meta b{color:var(--ink);font-weight:600}
-.abs{margin:26px 0 34px;padding:16px 20px;border:1px solid var(--line);border-left:3px solid var(--red);background:var(--soft);font:italic 400 18px/1.55 var(--serif)}
-.abs::before{content:"Abstract";display:block;font:600 14px/1 var(--serif);font-style:normal;font-variant-caps:all-small-caps;letter-spacing:.1em;color:var(--red);margin-bottom:8px}
+
 .body{font:19px/1.7 var(--serif);font-variant-numeric:oldstyle-nums;hyphens:auto;-webkit-hyphens:auto}
 .body p,.body ul,.body ol{margin:0 0 1.05em}
 .body ul,.body ol{padding-left:1.3em}.body li{margin-bottom:.4em}
@@ -183,23 +143,30 @@ ART_CSS = """<style>
 </style>"""
 
 def reading_time(html_text):
-    words = len(re.sub(r"<[^>]+>", " ", html_text).split())
+    text = re.sub(r"<(svg|script|style)\b[^>]*>.*?</\1>", "", html_text, flags=re.S)
+    words = len(re.sub(r"<[^>]+>", " ", text).split())
     return f"{max(1, round(words / 230))} min read"
 
+minutes = {}
+def article_head(path, body_html):
+    minutes[path] = reading_time(body_html)
+    _,_,title,dek,day,_ = next(p for p in POSTS if p[0]==path)
+    return (f'<header class="press im-width im-story"><div><span class="press-tag">{esc(pub.topic(path))}</span>'
+            f'<h1>{esc(title)}</h1><p>{esc(dek)}</p><div class="press-meta">{esc(day)} · {minutes[path]}</div>'
+            '<div class="press-meta">Argued by Tyler Horn · Written by Claude</div></div>'
+            f'{pub.cover(path,True)}</header>')
 def article(kicker, title, dek, date, body_html, coda):
-    return ART_CSS + f"""<main class="art"><article>
-<header><span class="k">{esc(kicker)}</span><h1>{esc(title)}</h1>
-<p class="meta"><span class="sc">{esc(date)} · {reading_time(body_html)}</span><br>Argued by <b>Tyler Horn</b> · Written by Claude</p></header>
-<p class="abs">{esc(dek)}</p>
-<div class="body">{body_html}</div>
-</article>{ORN}{coda}</main>"""
+    path=next(post[0] for post in POSTS if post[2]==title)
+    return (ART_CSS + article_head(path,body_html)
+            + f'<main class="art"><article><div class="body">{body_html}</div></article>{coda}</main>')
+
 
 def first_dropcap(body_html, skip_class="pre"):
     m = re.search(r'<p(?![^>]*class="' + skip_class + r'")>', body_html)
     return body_html[:m.start()] + '<p class="dc">' + body_html[m.end():] if m else body_html
 
 os.makedirs(OUT, exist_ok=True)
-for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", "inconsideratio", "cycle-clock", "japan-poor-country"):
+for d in ("china", "productivity", "pears", "blog", "japan", "china-spillover", "inconsideratio", "cycle-clock", "japan-poor-country","data","about"):
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "assets"), os.path.join(OUT, "assets"), dirs_exist_ok=True)
 shutil.copytree(os.path.join(ROOT, "site", "imbalance", "root"), OUT, dirs_exist_ok=True)   # favicon.ico, favicon.svg, apple-touch-icon.png
@@ -223,8 +190,14 @@ main>header .ghint+.lede::first-letter{float:left;font:600 4.1em/.8 "Source Seri
 </style>"""
 essay = open(os.path.join(ROOT, "site", "imbalance", "china", "index.html"), encoding="utf-8").read()
 essay = essay.replace('content="https://theimbalance.net/"', 'content="https://theimbalance.net/china/"')
-essay = essay.replace("<title>The Imbalance</title>", '<title>The Imbalance · Tyler Horn</title><link rel="canonical" href="https://theimbalance.net/china/">', 1)
+essay = essay.replace("<title>The Imbalance</title>", "<title>China’s surplus starts at home · The Imbalance</title>"
+    '<link rel="canonical" href="https://theimbalance.net/china/"><meta property="og:image" content="https://theimbalance.net/assets/factories.webp">',1)
+essay = essay.replace('property="og:title" content="The Imbalance"', 'property="og:title" content="China’s surplus starts at home"')
+essay = essay.replace('name="twitter:card" content="summary"', 'name="twitter:card" content="summary_large_image"')
+essay = re.sub(r'<link [^>]*fonts\.google[^>]*>', '',essay)
 essay = essay.replace("</head>", ICONS + FONTS + CHINA_INK + "</head>", 1)
+essay = re.sub(r'<span class="tab".*?<p class="ghint">','<p class="ghint">',essay,count=1,flags=re.S)
+essay = essay.replace("<main>",article_head("/china/",essay.split("<main>",1)[1].split("</main>",1)[0])+'<main>',1)
 essay = before_body_end(after_body(essay, header("/blog/")), footer())
 open(os.path.join(OUT, "china", "index.html"), "w", encoding="utf-8").write(essay)
 
@@ -236,9 +209,9 @@ tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            '<meta name="description" content="Explore U.S. output per hour, workplace AI use, industry trends and real pay with quarterly data and historical comparisons.">'
            '<meta property="og:site_name" content="The Imbalance"><meta property="og:title" content="Is AI lifting U.S. productivity?">'
            f'<meta property="og:url" content="{SITE}/productivity/"><meta property="og:image" content="{SITE}/assets/tyler.jpg"><link rel="canonical" href="{SITE}/productivity/">'
-           f'{ICONS}{FONTS}'
+           f'<meta name="author" content="Tyler Horn">{ICONS}{FONTS}'
            f'</head><body>{header("/productivity/")}{tpage}{footer()}</body></html>')
-open(os.path.join(OUT, "productivity", "index.html"), "w", encoding="utf-8").write(tracker.replace(" · Written and built with Claude", ""))
+open(os.path.join(OUT, "productivity", "index.html"), "w", encoding="utf-8").write(tracker)
 
 # ---------- essay: Pears ----------
 raw = open(os.path.join(ROOT, "site", "imbalance", "pears", "pears.txt"), encoding="utf-8").read().strip().split("\n")
@@ -291,32 +264,14 @@ open(os.path.join(OUT, "inconsideratio", "index.html"), "w", encoding="utf-8").w
          "/inconsideratio/", inc_body, "/blog/", "", "article"))
 
 # ---------- essay index ----------
-def post_rows():
-    return "".join(f'<li><span class="dt mono">{sd}</span><div><a class="t" href="{h}">{esc(t)}</a> <span class="kk">{esc(k)}</span>'
-                   f'<p>{esc(d)}</p><span class="by">{BYLINE}</span></div></li>'
-                   for h, k, t, d, _, sd in POSTS)
-
-LIST_CSS = """<style>
-.plist{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
-.plist li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 18px;padding:18px 0;border-bottom:1px solid var(--line)}
-.plist .dt{font-size:13px;color:var(--mut);padding-top:6px}
-.plist .t{font:600 clamp(1.3rem,3vw,1.6rem)/1.2 var(--serif);text-decoration:none}
-.plist .t:hover{text-decoration:underline}
-.plist .kk{font:400 15px/1 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.08em;color:var(--red);white-space:nowrap}
-.plist p{margin:6px 0 4px;color:var(--mut);max-width:64ch}
-.plist .by{font:italic 400 15px/1.4 var(--serif);color:var(--mut)}
-@media (max-width:560px){.plist li{grid-template-columns:1fr}.plist .dt{padding:0}}
-</style>"""
-
-blog_body = LIST_CSS + f"""<style>.bl{{max-width:860px;padding-top:clamp(34px,6vw,72px);padding-bottom:64px}}
-.bl h1{{font-size:clamp(2.4rem,6vw,3.4rem);line-height:1;font-variant-caps:all-small-caps;letter-spacing:.05em;margin:8px 0 12px}}
-.bl .lede{{font-style:italic;color:var(--mut);max-width:60ch;margin:0 0 30px}}.bl .note{{color:var(--mut);text-align:center;margin:0}}</style>
-<main class="wrap bl"><span class="k">The Imbalance · 不均衡</span><h1>Essays</h1>
-<p class="lede">Arguments I care about, written with Claude.</p>
-<ul class="plist">{post_rows()}</ul>{ORN}
-{f'<p class="note">More writing on <a href="{STOLEN_PEARS}">Stolen Pears</a>.</p>' if SHOW_STOLEN_PEARS else ""}</main>"""
-open(os.path.join(OUT, "blog", "index.html"), "w", encoding="utf-8").write(
-    page("Essays · Tyler Horn", "Essays by Tyler Horn, written with Claude, on things that interest him.", "/blog/", blog_body, "/blog/"))
+for post in POSTS:
+    path=post[0]
+    location=Path(OUT)/path.strip("/")/"index.html"
+    doc=location.read_text()
+    location.write_text(doc.replace('<footer class="im-foot">',pub.related(POSTS,path,minutes)+'<footer class="im-foot">',1))
+blog_body = pub.library(POSTS,minutes,True)
+(Path(OUT)/"blog/index.html").write_text(page("Essays · The Imbalance",
+    "Tyler Horn on Japan, trade, economics and artificial intelligence.", "/blog/",blog_body,"/blog/"))
 
 # ---------- Hornsoft ----------
 # One entry and one cover for every game, including each title in the strategy launcher.
@@ -344,58 +299,7 @@ GAME_SCENES = {
 }
 
 
-def arcade_tile(index, gid, title, genre, blurb):
-    if gid == "tokyo-beat-parade":
-        href = "/games/tokyo-beat-parade/"
-    elif gid in ("ironline", "saltfront", "bannerfall"):
-        href = f"/games/saltfront#{gid}"
-    else:
-        href = f"/games/{gid}.html"
-    src, focus = GAME_SCENES.get(gid, (f"/games/assets/{gid}-cover-v1.webp", 50))
-    load = "eager" if index < 4 else "lazy"
-    return (f'<li><a class="game" href="{href}" aria-labelledby="game-{gid}" aria-describedby="about-{gid}">'
-            f'<img src="{src}" alt="" width="480" height="640" loading="{load}" style="object-position:{focus}% center">'
-            f'<div class="game-info"><span class="k">{esc(genre)}</span>'
-            f'<h2 id="game-{gid}">{esc(title)}</h2>'
-            f'<p id="about-{gid}">{esc(blurb)}</p></div></a></li>')
-
-
-games_body = """<style>
-.gm{padding-block:clamp(28px,5vw,56px) clamp(42px,6vw,76px)}
-.gm-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 22px;margin:6px 0 24px;padding-bottom:18px;border-bottom:1px solid var(--ink)}
-.gm h1{font-size:clamp(2.5rem,6vw,3.6rem);line-height:1;font-variant-caps:all-small-caps;letter-spacing:.05em}
-.gm-head p{font-size:18px;font-style:italic;color:var(--mut);margin:0}
-.gl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 24px}
-.game{display:block;height:100%;text-decoration:none}
-.game img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:3px;background:var(--soft)}
-.game-info{padding-top:13px}
-.game .k{display:block;font-size:14px}
-.game h2{font-size:clamp(1.25rem,2.15vw,1.45rem);line-height:1.15;margin:4px 0 7px;letter-spacing:-.02em}
-.game p{margin:0;font-size:16px;line-height:1.4;color:var(--mut);text-wrap:pretty}
-.game:is(:hover,:focus-visible) h2{color:var(--red);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.game:focus-visible{outline-offset:6px}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
-  .game img{transition:transform .16s ease-out}
-  .game:hover img{transform:translateY(-3px)}
-}
-@media(max-width:930px){.gl{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 20px}}
-@media(max-width:700px){.gl{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}}
-@media(max-width:505px){
-  .gm-head{display:block;margin-bottom:0;padding-bottom:15px}
-  .gm-head p{margin-top:6px;font-size:17px}
-  .gl{grid-template-columns:1fr;gap:0}
-  .gl li+li{border-top:1px solid var(--line)}
-  .game{display:grid;grid-template-columns:min(32%,124px) 1fr;gap:clamp(12px,4vw,20px);align-items:center;padding-block:16px}
-  .game-info{padding-top:0}
-  .game h2{font-size:clamp(1.16rem,5.2vw,1.4rem);margin-block:3px 6px}
-  .game .k{font-size:13.5px}
-  .game p{font-size:clamp(15px,3.95vw,17px);line-height:1.35}
-}
-</style>
-<main class="wrap gm">
-<span class="k">The Imbalance · 不均衡</span>
-<div class="gm-head"><h1>Hornsoft</h1><p>""" + f"{len(GAMES)} free browser games" + """</p></div>
-<ul class="gl" role="list">""" + "".join(arcade_tile(i, *game) for i, game in enumerate(GAMES)) + "</ul></main>"
+games_body = pub.gallery(GAMES,GAME_SCENES,True)
 open(os.path.join(OUT, "games", "index.html"), "w", encoding="utf-8").write(
     page("Hornsoft · Tyler Horn", "Play free browser games including Tokyo Beat Parade, Bellfall, The Last Cistern, Ironline, Saltfront and Bannerfall.", "/games/", games_body, "/games/"))
 
@@ -408,14 +312,15 @@ def keep_live(path):
     import urllib.request
     html_live = urllib.request.urlopen(urllib.request.Request(SITE + path, headers={"User-Agent": "theimbalance-deploy"}), timeout=30).read().decode("utf-8")
     assert "<html" in html_live.lower()
+    # A retained page needs the current navigation bundle too. Old hashed URLs expire.
+    html_live = re.sub(r"/assets/publication-[a-f0-9]+[.]css", SHEET,html_live)
+    html_live = re.sub(r"/assets/publication-[a-f0-9]+[.]js", "@@im-script@@",html_live)
     open(os.path.join(OUT, path.strip("/"), "index.html"), "w", encoding="utf-8").write(html_live)
     print(f"::warning::{path} kept the live copy because its source failed")
 try:
     jp_body, jp_asof = japan.render(JP)
-    import g20 as _g20
-    _GJ = {"countries": {c: (n,) for c, n in [("USA", "United States"), ("CHN", "China"), ("DEU", "Germany"), ("JPN", "Japan"), ("IND", "India"),
-           ("GBR", "United Kingdom"), ("FRA", "France"), ("ITA", "Italy"), ("CAN", "Canada"), ("BRA", "Brazil"), ("EU", "European Union")]}}
-    jp_body = jp_body.replace("</header>", "</header>" + _g20.PICK_CSS + _g20.picker(_g20.DEEP, _GJ, "JPN"), 1)
+    jp_body = jp_body.replace('The Big Economies · <a href="/g20/" style="color:inherit">overview</a> · 日本経済',
+                              '<a href="/g20/">The Big Economies</a> / <a href="/g20/jpn/">Japan</a> / 日本経済',1)
     open(os.path.join(OUT, "japan", "index.html"), "w", encoding="utf-8").write(
         page("Japan in depth · The Big Economies · Tyler Horn", "Japan's economy on one page: growth, jobs, wages, prices, the Bank of Japan and markets, refreshed daily from official sources. Inspired by Jason's Econvitals.",
              "/japan/", jp_body, "/japan/"))
@@ -426,10 +331,11 @@ except Exception as e:
 import g20, vitals
 G20 = json.load(open(os.path.join(ROOT, "data", "g20.json")))
 # Stop on broken dashboard generation. Deploying only the overview would orphan the country links.
-for path, title, desc, body, assets in vitals.pages(G20, JP, OUT):
+economies = vitals.payload(G20,JP)
+home_countries = economies["countries"]
+for path, title, desc, body, assets in vitals.pages(G20, JP, OUT, data=economies):
     os.makedirs(os.path.join(OUT, path.strip("/")), exist_ok=True)
-    doc = page(title, desc, path, body, "/g20/", extra_head=assets)
-    doc = doc.replace("Tyler Horn, with Claude", "Tyler Horn").replace(" · Written and built with Claude", "")
+    doc = page(title, desc, path, body, path if path=='/g20/inflation/' else '/g20/', extra_head=assets)
     open(os.path.join(OUT, path.strip("/"), "index.html"), "w", encoding="utf-8").write(doc)
 for code, record in G20["countries"].items():
     if code in vitals.COUNTRIES:
@@ -448,11 +354,10 @@ open(os.path.join(OUT, "g20", "fertility", "index.html"), "w", encoding="utf-8")
 
 # ---------- market cycle clock (built weekly by its own repo; the deploy clones it into occ/) ----------
 OCC = os.environ.get("OCC_DIR", os.path.join(ROOT, "occ"))
-occ_cell = None
+cj = None
 try:
     frag = open(os.path.join(OCC, "output", "cycle_clock.html"), encoding="utf-8").read()
     cj = json.load(open(os.path.join(OCC, "output", "clock.json")))
-    occ_cell = cj["zones"][cj["current"]["z"]]["name"]
     if cj.get("model") == "prior-ranks-1":
         assert 'id="instrument"' in frag and cj["latest_month"] in frag, "missing cycle clock or date"
     else:  # Older built editions used global body and heading selectors.
@@ -461,114 +366,36 @@ try:
         assert ".occ{" in frag and ".occ header{" in frag, "cycle clock template changed shape"
     open(os.path.join(OUT, "cycle-clock", "index.html"), "w", encoding="utf-8").write(
         page("Market Cycle Clock · Tyler Horn", "Track U.S. growth and inflation pressure month by month since 1973. Compare stock returns, declines and shifts between nine economic zones.",
-             "/cycle-clock/", f'<main class="occ">{frag}</main>', "/cycle-clock/").replace("Tyler Horn, with Claude", "Tyler Horn").replace(" · Written and built with Claude", ""))
+             "/cycle-clock/", f'<main class="occ">{frag}</main>', "/cycle-clock/"))
 except Exception as e:
+    cj=None
     print("Cycle clock page failed:", repr(e))
     try: keep_live("/cycle-clock/")
     except Exception as e2:
-        print("::warning::cycle clock skipped:", e2); shutil.rmtree(os.path.join(OUT, "cycle-clock"), ignore_errors=True)
+        raise RuntimeError("No publishable cycle clock. Keep the last deployment.") from e2
 
 # ---------- front page ----------
 facts = json.load(open(os.path.join(ROOT, "data", "facts.json")))
-meter_html = "".join(
-    f'<div class="m"><div class="mt"><b>{esc(name)}</b><strong>{esc(rate)}</strong></div>'
-    f'<span class="ms mono">{esc(note)}</span></div>'
-    for name, rate, note in facts["readings"])
+oph = json.load(open(os.path.join(ROOT,"data","data.json")))["series"]["oph"]
+def tools(full=False):
+    return pub.dashboards(facts,oph,home_countries,cj,full)
 
-newest = "".join(f'<li><a href="{h}">{esc(t)}</a> <span class="mono dt">{sd}</span><span class="dk">{esc(d)}</span></li>' for h, k, t, d, _, sd in POSTS)
-
-home_body = f"""<style>
-.home{{max-width:1040px}}
-.hero{{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,6vw,80px);align-items:center;padding:clamp(36px,7vw,84px) 0 0}}
-.hero h1{{font-size:clamp(3rem,9vw,5.4rem);line-height:.95;font-weight:600;font-variant-caps:all-small-caps;letter-spacing:.04em;margin:10px 0 18px}}
-.hero .lede{{font:400 clamp(1.25rem,2.6vw,1.6rem)/1.45 var(--serif);margin:0 0 14px;max-width:34ch}}
-.hero .lede::first-letter{{float:left;font:600 3.2em/.82 var(--serif);color:var(--red);margin:.05em .08em 0 0}}
-.hero .facts{{color:var(--mut);margin:0 0 20px;font-size:17px}}
-.hero .cta{{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}}
-.hero .cta .em{{font:400 17px/1.3 var(--mono);color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}}.hero .cta .em:hover{{color:var(--red);border-color:var(--red)}}
-.hero .facts .sc{{font-size:18px}}
-.hero .facts a{{color:var(--ink)}}
-.ph{{position:relative;width:clamp(200px,32vw,400px);margin:0 10px 10px 0}}
-.ph img{{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;filter:grayscale(1) contrast(1.05);border:1px solid var(--line);padding:6px;background:var(--bg);transition:filter .3s}}
-.ph:hover img{{filter:none}}
-.ph .seal{{--th-red:var(--red);position:absolute;right:-12px;bottom:-14px;width:34px;padding:7px 0;font-size:17px;gap:2px;transform:rotate(-8deg);opacity:.93;
-  box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px rgba(251,250,246,.8)}}
-@media (max-width:640px){{.hero{{grid-template-columns:1fr}}.ph{{order:-1;width:min(240px,62vw)}}.ph .seal{{width:28px;font-size:14px;padding:5px 0}}}}
-.idx{{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,44px)}}
-@media (max-width:860px){{.idx{{grid-template-columns:1fr 1fr}}.idx .es{{grid-column:1/-1}}}}
-@media (max-width:560px){{.idx{{grid-template-columns:1fr}}}}
-.idx h2{{font:600 18px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.1em;padding-bottom:6px;margin-bottom:10px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:10px}}
-.idx h2 a{{font-weight:400;font-size:15px;color:var(--red);text-decoration:none}}
-.idx ul{{list-style:none;margin:0;padding:0}}
-.idx li{{padding:8px 0 10px;border-bottom:1px dotted var(--line)}}
-.idx li>a{{font-weight:600;text-decoration:none;font-size:18px;line-height:1.3}}
-.idx li>a:hover{{text-decoration:underline}}
-.idx .dt{{font-size:12px;color:var(--mut);margin-left:4px;white-space:nowrap}}
-.idx .dk{{display:block;color:var(--mut);font-size:16px;line-height:1.5;margin-top:3px}}
-.ledger{{border:1px solid var(--ink);outline:1px solid var(--line);outline-offset:4px;margin:clamp(40px,6vw,64px) 4px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
-.ledger>div{{padding:clamp(20px,3.4vw,34px)}}
-.ledger>div+div{{border-left:1px solid var(--line)}}
-@media (max-width:820px){{.ledger{{grid-template-columns:1fr}}.ledger>div+div{{border-left:0;border-top:1px solid var(--line)}}}}
-.ledger h2{{font-size:clamp(1.5rem,3.2vw,2rem);line-height:1.15;margin:8px 0 12px}}
-.ledger .v{{font:italic 600 clamp(2.2rem,6vw,3.2rem)/1.05 var(--serif);margin:0 0 12px;color:var(--red)}}
-.ledger .hl{{margin:0 0 20px;max-width:46ch}}
-.m{{padding:12px 0 14px;border-bottom:1px dotted var(--line)}}.m:first-child{{padding-top:0}}.m:last-child{{border-bottom:0;padding-bottom:0}}
-.mt{{display:flex;justify-content:space-between;gap:12px;align-items:baseline}}.mt b{{font-weight:600}}
-.ms{{display:block;font-size:12.5px;color:var(--mut);margin:2px 0 10px}}
-.mt strong{{color:var(--red);font:500 18px/1 var(--mono)}}
-.contact{{text-align:center;max-width:640px;margin:0 auto;padding-bottom:clamp(40px,6vw,72px)}}
-.contact h2{{font-size:clamp(1.8rem,4.4vw,2.6rem);line-height:1.1;margin:8px 0 10px}}
-.contact p{{margin:0 0 18px;color:var(--mut)}}
-.contact .mail{{font:italic 600 clamp(1.3rem,4vw,1.9rem)/1.3 var(--serif);color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:6px;overflow-wrap:anywhere}}
-</style>
-<main class="wrap home">
-<section class="hero">
-  <div>
-    <span class="k">Economics · Tokyo · 不均衡</span>
-    <h1>Tyler Horn</h1>
-    <p class="lede">Economics teacher in Tokyo, writing with Claude on things that interest me.</p>
-    <p class="facts"><span class="sc">Almost 20 years teaching economics · Built <a href="https://practicedojo.net/">Practice Dojo</a></span></p>
-    <div class="cta"><a class="btn p" href="mailto:{EMAIL}?subject=Working%20together">Work with me</a><a class="em" href="mailto:{EMAIL}">{EMAIL}</a></div>
-  </div>
-  <div class="ph"><img src="/assets/tyler.jpg" alt="Tyler Horn" width="640" height="640">{SEAL}</div>
-</section>
-{ORN}
-<section class="idx" aria-label="Index">
-  <div class="es"><h2>Essays <a href="/blog/">all →</a></h2><ul>{newest}</ul></div>
-  <div><h2>Running</h2><ul>
-    <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Compare output per hour, AI use, industry trends and real pay.</span></li>
-    <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">Compare ten economies, open country dashboards or explore <a href="/japan/">Japan in depth</a>.</span></li>
-    <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Compare headline and core inflation, recent price changes and interest rates across ten economies.</span></li>
-    <li><a href="/cycle-clock/">Market Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">U.S. growth, inflation pressure and what happened to stocks in similar months.{f" {esc(cj['latest_month'])} · {esc(occ_cell)}." if occ_cell else ""}</span></li>
-  </ul></div>
-  <div><h2>Built &amp; elsewhere</h2><ul>
-    <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
-    <li><a href="/games/">Hornsoft</a><span class="dk">{len(GAMES)} browser games, including Bellfall, The Last Cistern and Tokyo Beat Parade.</span></li>
-    {f'<li><a href="{STOLEN_PEARS}">Stolen Pears ↗</a><span class="dk">Things I’m thinking about.</span></li>' if SHOW_STOLEN_PEARS else ""}
-    <li><a href="#contact">Work with me</a><span class="dk">Teaching, writing, speaking or research.</span></li>
-  </ul></div>
-</section>
-
-<section class="ledger" aria-labelledby="live-h">
-  <div>
-    <span class="k">Quarterly tracker · {esc(facts["latest"])}</span>
-    <h2 id="live-h">Is AI lifting U.S. productivity?</h2>
-    <p class="v">{esc(facts["verdict"])}.</p>
-    <p class="hl">{esc(facts["headline"])}</p>
-    <a class="btn" href="/productivity/">Explore the data →</a>
-  </div>
-  <div aria-label="Productivity and AI data">{meter_html}</div>
-</section>
-{ORN}
-<section class="contact" id="contact" aria-labelledby="c-h">
-  <span class="k">Work with me</span>
-  <h2 id="c-h">Open to professional opportunities.</h2>
-  <a class="mail" href="mailto:{EMAIL}">{EMAIL}</a>
-</section>
-</main>"""
-open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
-    page("Tyler Horn · The Imbalance", "Tyler Horn, economics teacher in Tokyo, writing with Claude on things that interest him.", "/", home_body, "/"))
+home_body = ('<main class="press im-width press-home">'+pub.headline(POSTS[0],minutes,True)+tools()
+             +pub.library(POSTS,minutes)+pub.gallery(GAMES,GAME_SCENES)+pub.about(LETTER)+'</main>')
+(Path(OUT)/"index.html").write_text(page("The Imbalance · Tyler Horn",
+    "Essays, interactive economic data and browser games by Tyler Horn, an economics teacher in Tokyo.", "/",home_body,"/"))
+(Path(OUT)/"data/index.html").write_text(page("Data tools · The Imbalance",
+    "Explore AI productivity, the market cycle and economic indicators for ten major economies.", "/data/",
+    '<main class="press im-width press-data">'+tools(True)+pub.directory(home_countries)+'</main>',"/data/"))
+(Path(OUT)/"about/index.html").write_text(page("About Tyler Horn · The Imbalance",
+    "Teaching, writing, research and contact information for Tokyo economics teacher Tyler Horn.",
+    "/about/",pub.about(LETTER,True),"/about/"))
+search_rows=pub.search_catalog(POSTS,GAMES,{c:r["name"] for c,r in home_countries.items()},LETTER)
+assert all(isinstance(value,str) for row in search_rows for value in row)
+script=(Path(ROOT)/"site/publication.js").read_text().replace("/*catalog*/[]",json.dumps(search_rows,ensure_ascii=False))
+script_url=asset("publication.js",script.encode())
 print("assembled", OUT, sorted(os.listdir(OUT)))
+
 
 # ---------- 404: served by the Worker for any address that doesn't exist (wrangler.jsonc not_found_handling) ----------
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(page("Page not found · Tyler Horn", "This page doesn't exist.", "/404.html",
@@ -584,11 +411,21 @@ for _dir, _subs, _files in os.walk(OUT):
     _html = open(os.path.join(_dir, "index.html"), encoding="utf-8", errors="replace").read()
     if 'http-equiv="refresh"' in _html or 'name="robots" content="noindex' in _html: continue
     _rel = os.path.relpath(_dir, OUT).replace(os.sep, "/")
-    _urls.append("/" if _rel == "." else f"/{_rel}/")
-_today = __import__("datetime").date.today().isoformat()
+    url="/" if _rel == "." else f"/{_rel}/"
+    canonical=re.search(r'<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\']([^"\']+)',_html,re.I)
+    if canonical and canonical[1].rstrip("/")!=(SITE+url).rstrip("/"):
+        continue
+    _urls.append(url)
+for file in [Path(OUT)/"404.html", *Path(OUT).rglob("index.html")]:
+    content=file.read_text()
+    if "@@im-script@@" in content:
+        file.write_text(content.replace("@@im-script@@",script_url))
+for destination,_,_ in pub.DATA:
+    if not (Path(OUT)/destination.strip("/")/"index.html").is_file():
+        raise RuntimeError("Missing dashboard "+destination)
 open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"  <url><loc>https://theimbalance.net{u}</loc><lastmod>{_today}</lastmod></url>\n" for u in sorted(_urls))
+    + "".join(f"  <url><loc>https://theimbalance.net{u}</loc></url>\n" for u in sorted(_urls))
     + "</urlset>\n")
 open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write("User-agent: *\nAllow: /\n\nSitemap: https://theimbalance.net/sitemap.xml\n")
 print("sitemap:", len(_urls), "pages")

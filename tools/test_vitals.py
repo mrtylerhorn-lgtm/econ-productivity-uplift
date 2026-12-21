@@ -60,6 +60,9 @@ class Monitor(unittest.TestCase):
     def test_real_rate_requires_same_month_and_month_end(self):
         for code, row in self.items.items():
             with self.subTest(economy=code):
+                if code == 'EU':
+                    self.assertNotIn('realrate', row)
+                    continue
                 policy, cpi = row['policy'], row['cpi']['data']
                 expected = {p:round(x-cpi[p],4) for p,x in policy['data'].items()
                             if p in cpi and p < self.today.strftime('%Y-%m')
@@ -74,11 +77,51 @@ class Monitor(unittest.TestCase):
                          'cpi_yy':{'IND':{'2026-09':6,'2026-10':2,'2026-11':3}}}}
         row = v.country(raw, {}, {}, {}, self.jp, 'IND', date(2026,12,21))['items']
         self.assertEqual(row['realrate']['data'], {'2026-09':-.25})
+        raw['provenance']={'policy_m.IN':{'verified':'2026-11-05','status':'cached'},
+                           'policy_d.IN':{'verified':'2026-12-21','status':'ok'},
+                           'cpi_yy.IND':{'verified':'2026-12-21','status':'ok'}}
+        row = v.country(raw, {}, {}, {}, self.jp, 'IND', date(2026,12,21))['items']
+        self.assertEqual(row['realrate']['status'],'cached')
+        self.assertEqual(row['realrate']['verified'],'2026-11-05')
+        self.assertEqual(row['policy']['status'],'ok')
 
     def test_us_price_components(self):
         direct = v.read(v.ROOT/'data/vitals_extra.json')['series']['USA']
-        for key in ('food','energy'):
+        for key in ('food','energy','serv'):
             self.assertEqual(self.items['USA'][key]['data'], v.tidy(direct[key]['data'], self.today))
+
+    def test_canonical_baskets_cannot_flip_when_sources_arrive_at_different_times(self):
+        raw = {'countries':{'DEU':self.raw['countries']['DEU']},
+               'series':{'cpi_yy':{'DEU':{'2026-11':1}}, 'core':{'DEU':{'2026-11':2}},
+                         'eu_yy_all':{'DEU':{'2026-10':3}},'eu_yy_core':{'DEU':{'2026-10':4}}}}
+        items = v.country(raw, {}, {}, {}, self.jp, 'DEU', date(2026,12,21))['items']
+        self.assertEqual(items['cpi']['data'], {'2026-10':3})
+        self.assertEqual(items['core']['data'], {'2026-10':4})
+        self.assertEqual(items['core']['source'], 'Eurostat')
+
+    def test_oecd_cannot_fill_the_us_shutdown(self):
+        direct=v.read(v.ROOT/'data/vitals_extra.json')
+        raw={'countries':{'USA':self.raw['countries']['USA']}, 'series':{
+            'cpi_yy':{'USA':{'2025-10':10,'2026-10':10,'2026-12':20}},
+            'food':{'USA':{'2025-10':10,'2026-12':20}}}}
+        row=v.country(raw, {}, direct, {}, self.jp, 'USA', self.today)['items']
+        for k in ('cpi','food'):
+            self.assertNotIn('2025-10',row[k]['data'])
+            self.assertNotIn('2026-10',row[k]['data'])
+
+    def test_statcan_categories_and_uk_pace(self):
+        direct = v.read(v.ROOT/'data/vitals_extra.json')['series']
+        for c, keys in [('CAN', ['core3', 'food', 'energy', 'serv']), ('GBR', ['cpi3'])]:
+            for k in keys:
+                self.assertEqual(self.items[c][k]['data'], v.tidy(direct[c][k]['data'], self.today))
+                if k.endswith('3'):
+                    self.assertIn('estimate seasonality',self.items[c][k]['note'])
+
+    def test_brazil_uses_ibge_real_wages(self):
+        nat = v.read(v.ROOT/'data/national.json')['series']
+        for key, feed in [('earn','earn_yy'),('realw','realw_yy'),('food','food')]:
+            self.assertEqual(self.items['BRA'][key]['data'], v.tidy(nat[feed]['BRA'],self.today))
+        self.assertIn('three months', self.items['BRA']['realw']['note'])
 
     def test_core_price_baskets(self):
         canada = v.read(v.ROOT/'data/vitals_extra.json')['series']['CAN']['core']['data']
@@ -146,6 +189,9 @@ class Monitor(unittest.TestCase):
                     self.assertEqual(path,'/g20/'+(code.lower()+'/' if code else ''))
             self.assertEqual(set(views),{'/g20/','/g20/inflation/'} |
                              {'/g20/'+code.lower()+'/' for code in v.COUNTRIES})
+            self.assertEqual(views['/g20/']['index'], {
+                c:{k:s['label'] for k,s in items.items()} for c,items in self.items.items()})
+            self.assertTrue(all('index' not in model for path,model in views.items() if path!='/g20/'))
             inflation=views['/g20/inflation/']
             self.assertEqual(inflation['inflation'],world.inflation_summary(self.model))
             keys={k for fields in inflation['tabs'].values() for k in fields}

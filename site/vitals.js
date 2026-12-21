@@ -9,7 +9,7 @@ const short={USA:'US',GBR:'UK',EU:'EU'}, path=c=>'/g20/'+(c?c.toLowerCase()+'/':
 const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const get=(c,k)=>countries[c]?.items[k], period=s=>s?Object.keys(s.data).at(-1):null;
 const tick=p=>12*Number(p.slice(0,4))+(p[5]==='Q'?3*Number(p[6]):Number(p.slice(5,7)))-1;
-const stamp=(p,compact=false)=>!p?'—':p[5]==='Q'?p.slice(5)+' '+p.slice(0,4):months[+p.slice(5,7)-1]+' '+(p.length>7?(+p.slice(8))+(compact?'':', '+p.slice(0,4)):p.slice(0,4));
+const stamp=(p,compact=false)=>!p?'—':p[5]==='Q'?p.slice(5)+' '+p.slice(0,4):months[+p.slice(5,7)-1]+' '+(p.length>7?(+p.slice(8))+(compact?' ’'+p.slice(2,4):', '+p.slice(0,4)):p.slice(0,4));
 const when=(item,p,mini=false)=>stamp(p===period(item)&&item.stamp?item.stamp:p,mini);
 function shift(p,n){
   const q=p[5]==='Q',b=q?4:12,m=+p.slice(0,4)*b+Number(p.slice(q?6:5))-1+n;
@@ -64,7 +64,7 @@ function tell(text){
   messageTimer=setTimeout(()=>$('notice').textContent='',3300);
 }
 function pushQuery(obj,replace=false){
-  const u=new URL(location.href);u.search='';u.hash='';
+  const u=new URL(location.href);u.search='';if(!code)u.hash='';
   for(const [k,v] of Object.entries(obj))if(v!==''&&v!=null)u.searchParams.set(k,v);
   if(u.href!==location.href)history[replace?'replaceState':'pushState']({},'',u);
 }
@@ -108,7 +108,7 @@ function compareUrl(c,k,through=null){
 }
 const byCountry=()=>`<select id="goCountry" aria-label="Open a country dashboard"><option value="">Choose economy</option>${codes.map(c=>`<option value="${c}" ${code===c?'selected':''}>${esc(D.names[c])}</option>`).join('')}</select>`;
 const foot=()=>`<div class="end"><p>Inspired by Jason Furman’s <a href="https://econvitals.org/">Econvitals</a>. Compiled independently from public data. <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/tools/vitals.py">Calculations ↗︎</a></p><a href="#vitals">Back to top ↑</a></div>`;
-const empty=(c,k)=>c==='BRA'&&k==='y10'?'Brazil’s TJLP is a lending rate. See the Brazil dashboard.':c==='IND'&&k==='core'?'No matching core measure in the official releases used here.':c==='USA'&&k==='fx'?'The dollar is the base currency.':'No recent comparable series available.';
+const empty=(c,k)=>c==='EU'&&k==='realrate'?'EU inflation and the euro-area policy rate cover different economies.':c==='BRA'&&k==='y10'?'Brazil’s TJLP is a lending rate. See the Brazil dashboard.':c==='IND'&&k==='core'?'No matching core measure in the official releases used here.':c==='USA'&&k==='fx'?'The dollar is the base currency.':'No recent comparable series available.';
 const tags=s=>`${s.late?'<span class="old" title="Older observation">Older</span>':''}${s.status==='cached'?'<span class="old">Cached</span>':''}`;
 function common(pairs,key){
   const economies=pairs.filter(([c])=>c!=='EU').map(([,s])=>s);
@@ -138,21 +138,30 @@ function matrix(){
   const head=(k,n,desc)=>`<th scope="col" ${sort===k?'aria-sort="'+(descending?'descending':'ascending')+'"':''}><button data-sort="${k}" title="Sort by ${n} ${desc}"><span>${k==='unemp'?'<span class="long-label">Jobless rate</span><span class="short-label">Jobless</span>':n} <b>${sort===k?(descending?'↓':'↑'):'↕'}</b></span><small>${k==='policy'&&mode==='same'?'Month end':desc}</small></button></th>`;
   const td=(c,k)=>{
     const s=get(c,k), p=pickPeriod(c,k),v=val(s,p);
-    if(v==null)return `<td><span class="dash" title="${s?'No observation for the matching period':empty(c,k)}" aria-label="Unavailable">—</span></td>`;
-    const label=print(s,v),date=when(s,p,true);
-    return `<td><a class="mark" href="${compareUrl(c,k,mode==='same'?p:null)}" aria-label="Compare ${esc(D.names[c])}, ${esc(s.label)}, ${label}, ${when(s,p)}" title="${esc(s.label)} · ${esc(s.source)} · ${when(s,p)}">${miniature(s,p,k)}<span>${label}<small>${date}${s.status==='cached'?' †':s.late?' *':''}</small></span></a></td>`;
+    if(v==null)return `<td><span class="dash" title="${s?'No observation for the matching period':empty(c,k)}" aria-label="${esc(s?'No observation for the matching period':empty(c,k))}">—</span></td>`;
+    const label=print(s,v),date=when(s,p,true),area=areaName(c,k);
+    return `<td><a class="mark" href="${compareUrl(c,k,mode==='same'?p:null)}" aria-label="Compare ${esc(area)}, ${esc(s.label)}, ${label}, ${when(s,p)}" title="${esc(area)} · ${esc(s.label)} · ${esc(s.source)} · ${when(s,p)}">${miniature(s,p,k)}<span>${label}<small>${date}${s.status==='cached'?' †':s.late?' *':''}</small></span></a></td>`;
   };
   const contents=`<table class="atlas" aria-label="${topic}, ten economies and the EU"><thead><tr>${head('name','Economy','Open profile')}${keys.map(k=>head(k,...headings[k])).join('')}</tr></thead><tbody>${list.map(c=>
     `<tr class="${c==='EU'?'benchmark':''}"><th scope="row"><a href="${path(c)}">${flagName(c)}${icon('arrow')}</a></th>${keys.map(k=>td(c,k)).join('')}</tr>`).join('')}</tbody></table>`;
   $('matrix').innerHTML=contents;
+  const selected=document.querySelector('#tabs button[value="'+tabs.indexOf(topic)+'"]');
+  if(selected){
+    const bound=$('tabs').getBoundingClientRect(),item=selected.getBoundingClientRect();
+    if(item.left<bound.left||item.right>bound.right)$('tabs').scrollLeft+=item.left-bound.left-9;
+  }
   $$('#matrix [data-sort]').forEach(b=>b.onclick=()=>{
     descending=sort===b.dataset.sort?!descending:b.dataset.sort!=='name';sort=b.dataset.sort;
     saveOverview();matrix();document.querySelector('[data-sort="'+sort+'"]').focus({preventScroll:true});
   });
   $$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',tabs[b.value]===topic));
+  const euro=keys.filter(k=>euroKey(k)&&get('EU',k)).map(k=>({
+    policy:'policy rates',y10:'bond yields',stocks:'share prices',reer:'real exchange rates',fx:'the euro',house:'housing',credit:'private debt',debt:'public debt',dsr:'debt service'
+  })[k]||headings[k][0]);
   $('tableNote').textContent=[
     mode==='same'?'Each column uses the latest shared period among reporting countries. Mixed frequencies and missing periods stay blank.':'Each cell gives its own observation date.',
-    window.innerWidth>1030?'Lines cover two years on individual scales.':'',
+    'Select any figure to compare trends.'+(window.innerWidth>1030?' Lines show two years on individual scales.':''),
+    euro.length?'The EU row uses euro-area benchmarks for '+new Intl.ListFormat('en').format(euro)+'.':'',
     list.some(c=>keys.some(k=>get(c,k)?.late))?'* Older release.':'',list.some(c=>keys.some(k=>get(c,k)?.status==='cached'))?'† Prior download.':'',
     topic==='Key indicators'?'Core definitions vary. India lacks a matching core measure here. Brazil’s lending rate is excluded from bond yields.':'A dash marks unavailable data.',
     topic==='Activity'?'China reports nominal retail sales. Other economies report volume.':'',
@@ -183,22 +192,120 @@ function guide(){
 function population(){
  return `<details class="guide" id="population"><summary>Population reference · Fertility rates</summary><p>Births per woman, latest available estimates. The UK series covers England and Wales.</p>${D.fertility.map(([c,x,p,s,url])=>`<div class="pop"><a href="${path(c)}">${flagName(c)}</a><b>${num(x,2)}</b><span>${esc(p)}</span><a href="${esc(url)}">${esc(s)} ↗︎</a></div>`).join('')}</details>`;
 }
+
+// All search terms and labels stay on the page. Country-specific series can
+// link straight to their observation, metadata and historical chart.
+function finder(){
+ const hint=code?'Find an indicator':'Find an economy or indicator';
+ return `<div class="finder" role="search">${icon('search')}
+   <input id="findSeries" type="search" role="combobox" aria-label="${hint}" autocomplete="off" spellcheck="false" placeholder="${hint}" aria-autocomplete="list" aria-controls="matches" aria-expanded="false">
+   <div id="matches" role="listbox" aria-label="Indicators and economies" hidden></div>
+ </div>`;
+}
+function bindFinder(){
+ const field=$('findSeries'),list=$('matches');
+ if(!field)return;
+ const words=s=>s.toLowerCase().replace(/\./g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const aliases={USA:'us america',GBR:'uk britain',EU:'euro area',DEU:'germany',CHN:'chinese',JPN:'japanese',FRA:'french',CAN:'canadian',BRA:'brazilian',ITA:'italian'};
+ const keys={gdp:'gdp gross domestic product growth',ann:'annualized gdp pace',cpi:'cpi inflation consumer prices',cpi3:'cpi inflation 3 month',core:'core cpi inflation',core3:'core cpi inflation 3 month',
+  unemp:'jobless unemployment',jobs:'employment growth jobs',policy:'policy rate central bank interest rates',realrate:'real rate interest rates',y10:'bonds 10 year yield interest rates',
+  debt:'government public debt',credit:'private debt credit',ca:'current account',reer:'exchange currency',fx:'exchange currency dollar',dsr:'debt service',
+  retail:'retail sales',house:'housing property',stocks:'equities stock market',earn:'wages earnings pay',realw:'real wages earnings pay',productivity:'productivity',ip:'industrial production'};
+ const index=[];
+ const add=(label,where,url,more='',c='')=>index.push({label,where,url,c,terms:words(label+' '+where+' '+more).split(' ')});
+ if(!code){
+   for(const c of codes)add(D.names[c],'Dashboard',path(c),c+' '+(aliases[c]||''),c);
+   add('Global inflation','Dashboard','/g20/inflation/','world prices');
+   for(const k of Object.keys(headings)){
+     const cc=codes.filter(c=>get(c,k));
+     if(cc.length)add(keyLabel(k),'Compare',toCompare(k,cc.slice(0,3)).replaceAll('&amp;','&'),keys[k]||k);
+   }
+ }
+ for(const [c,row] of Object.entries(countries)){
+   const items=D.index?.[c]||Object.fromEntries(Object.entries(row.items).map(([k,s])=>[k,s.label]));
+   for(const [k,name] of Object.entries(items)){
+     const label=areaName(c,k);
+     add(name,code?D.sections[get(c,k)?.section]||label:label,(code?'':path(c))+'#series-'+k+'-'+c,[c,D.names[c],aliases[c],keys[k]||k].join(' '),c);
+   }
+ }
+ let pos=-1,results=[];
+ function highlight(n){
+   pos=n;
+   [...list.children].forEach((el,i)=>el.setAttribute('aria-selected',i===n));
+   if(n<0){field.removeAttribute('aria-activedescendant');return}
+   const el=list.children[n];
+   field.setAttribute('aria-activedescendant',el.id);
+   el.scrollIntoView({block:'nearest'});
+ }
+ function close(){
+   list.hidden=true;field.setAttribute('aria-expanded','false');highlight(-1);
+ }
+ function draw(){
+   const term=words(field.value),parts=term.split(' ').filter(Boolean);
+   if(!term){close();return}
+   results=index.filter(r=>parts.every(part=>r.terms.some(t=>t.startsWith(part))));
+   // A named series outranks a synonym, e.g. government debt before private credit.
+   const score=r=>parts.filter(p=>words(r.label).split(' ').includes(p)).length+(r.where==='Compare'||r.where==='Dashboard'?3:0)+(r.url.includes('#series-debt-')&&parts.includes('debt')?1:0);
+   results.sort((a,b)=>score(b)-score(a));
+   list.innerHTML=results.length?results.map(({label,where,c},i)=>`<a href="${esc(results[i].url)}" role="option" tabindex="-1" id="match-${i}">${code?'':flags[c]||icon('compare')}<span>${esc(label)}</span><small>${esc(where)}</small></a>`).join(''):'<span role="option" aria-disabled="true">No matches. Try another name.</span>';
+   list.scrollTop=0;list.hidden=false;field.setAttribute('aria-expanded','true');
+   pos=-1;field.removeAttribute('aria-activedescendant');
+ }
+ field.addEventListener('input',draw);
+ field.addEventListener('focus',draw);
+ field.addEventListener('click',()=>{if(list.hidden)draw()});
+ field.addEventListener('keydown',e=>{
+   if(e.isComposing)return;
+   if(e.key==='Escape'){e.preventDefault();close();return}
+   if(e.key==='Tab'){close();return}
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+     e.preventDefault();if(list.hidden)draw();
+     if(results.length&&!list.hidden)highlight((pos<0&&e.key==='ArrowUp')?results.length-1:(pos+(e.key==='ArrowDown'?1:-1)+results.length)%results.length);
+   }
+   if(e.key==='Enter'&&!list.hidden&&results.length){e.preventDefault();list.children[Math.max(pos,0)].click()}
+ });
+ list.addEventListener('click',e=>{
+   const target=e.target.closest('a');if(!target)return;
+   close();field.value='';field.blur();
+
+ });
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.finder'))close()});
+ document.addEventListener('focusin',e=>{if(!e.target.closest('.finder'))close()});
+}
+
+
 function overview(){
  scr.innerHTML=banner()+`<div class="level mast"><h1>The Big <em>Economies</em></h1><div class="controls">${byCountry()}<a class="box dark" href="${toCompare('gdp',['USA','CHN','DEU','JPN'])}">${icon('compare')}Compare</a></div></div>
  <div class="tabs" id="tabs" role="group" aria-label="Dashboard topic">${tabs.map((t,i)=>`<button value="${i}">${t}</button>`).join('')}</div>
- <div class="level utility"><span>Open an economy for its dashboard or select any figure to compare trends.<span class="swipe"> Swipe for more columns →</span></span>
+ <div class="level utility">${finder()}
  <div class="controls"><div class="switch" id="timing"><button value="latest">Latest</button><button value="same">Same period</button></div>
  ${button('saveTable','export','CSV')}</div></div>
  <div id="matrix" class="scroll" tabindex="0"></div>
  <p id="tableNote" class="note"></p>
  <div class="level section-title"><h2>Across the ten economies</h2><a href="/g20/inflation/">Global inflation →</a></div>
  <div class="questions">${crossQuestions()}</div>${guide()}${population()}${foot()}`;
- tableControls();
+ tableControls();bindFinder();
  if(location.hash==='#population'){$('population').open=true;$('population').scrollIntoView()}
 }
 function tableControls(){
+ const matrixBox=$('matrix');
+ matrixBox.addEventListener('focusin',e=>{
+   const cell=e.target.closest('th,td');
+   if(!cell||cell.cellIndex===0)return;
+   const offset=matrixBox.querySelector('th').getBoundingClientRect().right-cell.getBoundingClientRect().left;
+   if(offset>0)matrixBox.scrollLeft-=offset;
+ });
+ $('matrix').setAttribute('aria-label','Economic indicators by country. Scroll horizontally to see more columns.');
+ $('matrix').setAttribute('role','region');
+ const hint=document.createElement('span');hint.className='scroll-hint';hint.textContent='Swipe →';
+ $('saveTable').before(hint);
+ const positionHint=()=>{hint.hidden=matrixBox.scrollWidth-matrixBox.clientWidth-matrixBox.scrollLeft<4};
+ matrixBox.addEventListener('scroll',positionHint,{passive:true});
+ new ResizeObserver(positionHint).observe(matrixBox);
+
+ $('timing').setAttribute('role','group');$('timing').setAttribute('aria-label','Observation dates');
  const refresh=()=>{saveOverview();
-  $$('#timing button').forEach(b=>b.setAttribute('aria-pressed',b.value===mode));matrix()};
+  $$('#timing button').forEach(b=>b.setAttribute('aria-pressed',b.value===mode));matrix();positionHint()};
  $$('#tabs button').forEach(b=>b.onclick=()=>{topic=tabs[+b.value];sort='';$('matrix').scrollLeft=0;refresh()});
  $$('#timing button').forEach(b=>b.onclick=()=>{mode=b.value;refresh()});
  $$('#timing button').forEach(b=>b.setAttribute('aria-pressed',b.value===mode));matrix();
@@ -236,7 +343,7 @@ function bindPlotTools(){
 }
 function paint(id,title,subtitle,lines){
   const el=$(id);if(!el)return;
-  VitalsPlot.mount(el,{id,title,subtitle,years:range,lines:lines.map(([name,s,color])=>({name,color:palette()[color],unit:s.unit,digits:s.digits,source:s.source,data:s.data}))});
+  VitalsPlot.mount(el,{id,title,subtitle,years:range,lines:lines.map(([name,s,color])=>({name,color:palette()[color],unit:s.unit,digits:s.digits,source:s.source,data:s.data,stamp:s.stamp}))});
 }
 const euroKey=k=>['policy','r3m','y10','debt','credit','dsr','house','reer','stocks','fx'].includes(k);
 const areaName=(c,k)=>c==='EU'&&euroKey(k)?'Euro area':D.names[c];
@@ -280,7 +387,7 @@ function compare(){
  <div id="legend" class="legend"></div><div id="wideChart"></div>
  <div class="level tools">${plotTools('wideChart')}${button('exportChart','export','CSV')}</div>
  <div class="section-title level"><h2>Underlying figures</h2><span>Expand a row for definitions and sources.</span></div>
- <div id="comparisons"></div><p class="note">Previous means the previous month or quarter. Missing observations stay blank. Rate cutoffs, survey coverage and definitions vary by economy.</p>${guide()}${foot()}`;
+ <div id="comparisons"></div><p class="note">Previous means the previous month or quarter. Missing observations stay blank. Rate cutoffs, survey coverage and definitions vary by economy. * Older release. † Previous download.</p>${guide()}${foot()}`;
  function dates(){
    // Offer only exact intersections. A March observation is distinct from Q1.
    const items=(picked.length?picked:codes).map(c=>get(c,metric)).filter(Boolean);
@@ -302,12 +409,12 @@ function compare(){
       const s=get(c,metric);
       if(!through)return [c,s];
       const data=Object.fromEntries(Object.entries(s.data).filter(([p])=>p<=through&&observed(s,p)));
-      return [c,{...s,data,stamp:null}];
+      return [c,{...s,data,stamp:null,late:false}];
     });
     $('choices').innerHTML=codes.map(c=>{
       const ok=eligible(c),name=areaName(c,metric);
-      const title=ok?name:!get(c,metric)?empty(c,metric):`${name} has no matching observation for ${stamp(through)}.`;
-      return `<button data-choice="${c}" ${ok?'':'disabled'} aria-pressed="${picked.includes(c)}" title="${esc(title)}">${flags[c]}${short[c]&&!(c==='EU'&&euroKey(metric))?short[c]:esc(name)}</button>`;
+      const title=ok?name:!get(c,metric)?name+' · '+empty(c,metric):`${name} has no matching observation for ${stamp(through)}.`;
+      return `<button data-choice="${c}" ${ok?'':'disabled'} aria-pressed="${picked.includes(c)}" aria-label="${esc(title)}" title="${esc(title)}">${flags[c]}${short[c]&&!(c==='EU'&&euroKey(metric))?short[c]:esc(name)}</button>`;
     }).join('');
     $$('#choices button').forEach(b=>b.onclick=()=>{
       const c=b.dataset.choice;
@@ -316,11 +423,22 @@ function compare(){
       else picked.push(c);
       redraw(true);document.querySelector('[data-choice="'+c+'"]').focus({preventScroll:true});
     });
-    const def=({core:'Core definitions differ by country.',unemp:'National survey definitions differ.',policy:through?'Month-end policy rates.':'Monthly endpoints and latest dated observations.',earn:'Wage coverage and frequency vary.',retail:'China reports nominal sales. Other series measure volumes.',gdp:'Change from the same quarter a year ago.',ann:'Growth from the previous quarter, compounded for four quarters.',y10:'Monthly benchmark yields. National reporting conventions vary.',youth:'Ages 15–24, except India where the range is 15–29.',cpi:'Change in consumer prices over 12 months.',cpi3:'Annualized three-month change. Seasonal adjustment is official for the U.S. and Japan and estimated elsewhere.',core3:'Annualized three-month change. Seasonal adjustment is official for the U.S. and Japan and estimated elsewhere.'})[metric]||headings[metric][1]+'.';
+    const def=({realrate:'Policy rate less 12-month inflation in the same completed month, in percentage points.',fx:'Yearly change against the U.S. dollar. Positive values indicate appreciation.',reer:'Yearly change in the real trade-weighted exchange rate. Positive values indicate appreciation.',core:'Core definitions differ by country.',unemp:'National survey definitions differ.',policy:through?'Month-end policy rates.':'Monthly endpoints and latest dated observations.',earn:'Wage coverage and frequency vary.',retail:'China reports nominal sales. Other series measure volumes.',gdp:'Change from the same quarter a year ago.',ann:'Growth from the previous quarter, compounded for four quarters.',y10:'Monthly benchmark yields. National reporting conventions vary.',youth:'Ages 15–24, except India where the range is 15–29.',cpi:'Change in consumer prices over 12 months.',cpi3:'Annualized three-month change. Seasonal adjustment is official for the U.S. and Japan and estimated elsewhere.',core3:'Annualized three-month change. Seasonal adjustment is official for the U.S. and Japan and estimated elsewhere.'})[metric]||headings[metric][1]+'.';
     const note=through?`Showing economies with data for ${stamp(through)}.`:dateCount?'Choose up to five economies.':'No shared period. Change your selection to align dates.';
-    $('metricNote').textContent=pairs.length?def+' '+note:`No matching readings for ${stamp(through)} in this selection. Choose another date or economy.`;
-    $('legend').innerHTML=pairs.map(([c,s],i)=>`<span style="--swatch:${colors[i]}">${esc(areaName(c,metric))} <b>${print(s,val(s))}</b><small>${when(s,period(s),true)}</small></span>`).join('');
-    paint('wideChart',keyLabel(metric),def,pairs.map(([c,s],i)=>[areaName(c,metric),s,i]));
+    // Shared ECB rates and the euro exchange rate can be literally identical
+    // for several selected countries. Display one line, keep all underlying rows.
+    const plotted=[],eur=['DEU','FRA','ITA','EU'];
+    for(const [c,s] of pairs){
+      const same=['policy','fx'].includes(metric)&&eur.includes(c)&&plotted.find(g=>
+        eur.includes(g.codes[0])&&g.s.stamp===s.stamp&&JSON.stringify(g.s.data)===JSON.stringify(s.data));
+      if(same){same.codes.push(c);same.name=metric==='policy'?'ECB policy rate':'Euro against USD'}
+      else plotted.push({name:areaName(c,metric),codes:[c],s});
+    }
+    const shared=plotted.find(g=>g.codes.length>1);
+    const shareNote=shared?' '+new Intl.ListFormat('en').format(shared.codes.map(c=>areaName(c,metric)))+' share one line.':'';
+    $('metricNote').textContent=pairs.length?def+' '+note+shareNote:`No matching readings for ${stamp(through)} in this selection. Choose another date or economy.`;
+    $('legend').innerHTML=plotted.map(({name,s},i)=>`<span style="--swatch:${colors[i]}">${esc(name)} <b>${print(s,val(s))}</b><small>${when(s,period(s))}${s.late?' *':''}</small></span>`).join('');
+    paint('wideChart',keyLabel(metric),def+shareNote,plotted.map(({name,s},i)=>[name,s,i]));
     $('comparisons').innerHTML=dataHead('Economy',through?'Selected':'Latest')+pairs.map(([c,s])=>detailsRow(c,metric,s,true)).join('');
     $$('.tools button').forEach(b=>b.disabled=!pairs.length);
     $('exportChart').onclick=()=>{
@@ -332,6 +450,7 @@ function compare(){
  $('measure').onchange=e=>{
     metric=e.target.value;
     if(through&&!picked.some(eligible)){through='';tell('No matching period for this selection. Showing latest readings.')}
+    else if(picked.some(c=>!eligible(c)))tell('Economies missing this measure or date are excluded.');
     picked=picked.filter(eligible);if(!picked.length)picked=defaults();redraw(true);
  };
  $('through').onchange=e=>{
@@ -356,7 +475,7 @@ function question(k,label,distance){
     const v=a===b?'was unchanged at '+print(s,current):(current>prior?'rose':'fell')+' from '+print(s,prior)+' to '+print(s,current);
     text=`${esc(s.label)} ${v} between ${stamp(from)} and ${stamp(p)}.`;
  }else if(k==='unemp')text=`Unemployment stood at ${print(s,current)} in ${stamp(p)}. No comparable year-ago observation.`;
- return `<a href="#${s.section}"><div class="level"><h3>${label}</h3>${icon('arrow')}</div><p>${text}</p></a>`;
+ return `<a href="#series-${k}-${code}"><div class="level"><h3>${label}</h3>${icon('arrow')}</div><p>${text}</p></a>`;
 }
 const panels={
  growth:[['Real GDP growth','gdp ann','Four-quarter change and the latest quarterly pace, annualized.'],['Domestic demand','hh inv gov','Real change over four quarters.']],
@@ -402,17 +521,17 @@ function profile(){
     }
  }
  const charts=p=>`<article class="figure" id="chart-${p.id}"><h3>${esc(p.title)}</h3><p class="sub">${code==='EU'&&p.series.every(euroKey)?'Euro area. ':''}${esc(p.sub)}</p>
-   <div class="legend">${p.series.map((k,i)=>`<span style="--swatch:var(--color${i})">${esc(data[k].label)}</span>`).join('')}</div>
+   <div class="legend">${p.series.map((k,i)=>`<span style="--swatch:var(--color${i})">${esc(data[k].label)} <b>${print(data[k],val(data[k]))}</b><small>${when(data[k],period(data[k]))}</small></span>`).join('')}</div>
    <div id="${p.id}"></div>${plotTools(p.id)}</article>`;
  const section=([key,g])=>`<section class="chapter" id="${key}"><div class="level section-title"><h2>${g.name}</h2><a href="#vitals">Top ↑</a></div>
   <div class="figures ${g.plots.length===1?'single':''}">${g.plots.map(charts).join('')}</div>
   ${dataHead('Indicator · expand for details')}${g.rows.map(([k,s])=>detailsRow(code,k,s)).join('')}</section>`;
  scr.innerHTML=banner()+`<div class="level mast country-title"><h1>${flagName(code)}</h1><div class="controls">${byCountry()}${button('saveCountry','export','CSV')}</div></div>
- <div class="country-nav level"><a href="/g20/">${icon('back')} All economies</a><div class="controls">
+ <div class="country-nav level"><a href="/g20/">${icon('back')} All economies</a>${finder()}<div class="controls">
  ${code==='JPN'?'<a href="/japan/">Japan in depth →</a>':code==='USA'?'<a href="/productivity/">AI productivity →</a>':''}
  <a href="${compareUrl(code,'gdp')}">Compare economies →</a></div></div>
  ${code==='EU'?'<p class="scope">The EU dashboard uses euro-area data for rates, stocks, currencies, house prices and debt.</p>':''}
- <div class="ribbon" style="--cols:${gids.length}">${gids.map(k=>{const s=data[k],p=period(s);return `<a href="#${s.section}"><span>${k==='ann'?'GDP, annualized':k==='gdp'?'GDP, 4 quarters':k==='core'?'Core inflation':k==='y10'?'10-year yield':headings[k][0]}</span><strong>${print(s,val(s))}</strong><small>${when(s,p,true)}${s.late?' *':''}</small>${miniature(s,p,k)}</a>`}).join('')}</div>
+ <div class="ribbon" style="--cols:${gids.length}">${gids.map(k=>{const s=data[k],p=period(s);return `<a href="#series-${k}-${code}"><span>${k==='ann'?'GDP, annualized':k==='gdp'?'GDP, 4 quarters':k==='core'?'Core inflation':k==='y10'?'10-year yield':headings[k][0]}</span><strong>${print(s,val(s))}</strong><small>${when(s,p,true)}${s.late?' *':''}</small>${miniature(s,p,k)}</a>`}).join('')}</div>
  <h2 class="question-title">What’s changing in ${code==='USA'||code==='GBR'||code==='EU'?'the ':''}${esc(record.name)}?</h2>
  <div class="questions">${question('gdp','Is growth picking up?',1)}${question('cpi','Is inflation easing?',3)}${question('unemp','How has the job market changed?',12)}${question(code==='BRA'?'tjlp':'y10','How have long-term rates changed?',12)}</div>
  <div class="level charts-head"><h2>Charts &amp; data</h2>${ranges()}</div>
@@ -420,6 +539,7 @@ function profile(){
  <p class="note">Expand any row for a chart, definition and source. Previous refers to the prior month or quarter. A dash means unavailable. * Older observation. † Cached reading.</p>
  ${Object.entries(groups).map(section).join('')}${guide()}${foot()}`;
  $('goCountry').onchange=e=>location.href=path(e.target.value);
+ bindFinder();
  $('saveCountry').onclick=()=>exportData(Object.values(data).map(s=>[code,s]),code);
  $$('.data-item').forEach(row=>row.ontoggle=()=>drawDetail(row));
  const openDetail=()=>{
@@ -438,5 +558,13 @@ if(nav){
  toggle.setAttribute('aria-expanded','false');toggle.onclick=()=>toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true');nav.before(toggle);
 }
 if(D.inflation)inflationPage();else if(code)profile();else if(Object.hasOwn(headings,metric)&&paired(codes,metric).length)compare();else overview();
+// Repeated clicks on the same fragment should reopen a collapsed observation.
+if(code)scr.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#series-"]');
+  if(!link||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const row=$(link.hash.slice(1));
+  if(!row)return;
+  row.open=true;row.querySelector('summary').focus({preventScroll:true});
+});
 if(location.hash&&$(location.hash.substring(1)))requestAnimationFrame(()=>$(location.hash.substring(1))?.scrollIntoView());
 })();

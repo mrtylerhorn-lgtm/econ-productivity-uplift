@@ -60,6 +60,15 @@ def sgs(code, start="01/01/2015"):
         if f"{y}-{m_}" in out: raise ValueError("Duplicate month")
         out[f"{y}-{m_}"] = float(r["valor"])
     return out
+BRA_RATES = {
+    # PNAD Contínua. IBGE reports nominal and real annual changes for the
+    # *same rolling quarter*. A single month's CPI is an incompatible deflator.
+    "earn_yy": "/t/6390/n1/all/v/8826/p/last%20144",
+    "realw_yy": "/t/6390/n1/all/v/8837/p/last%20144",
+    "food": "/t/7060/n1/all/v/2265/p/last%2084/c315/7170",
+}
+
+
 def sidra(path):
     j = json.loads(get("https://apisidra.ibge.gov.br/values" + path))
     hdr, rows = j[0], j[1:]
@@ -68,9 +77,23 @@ def sidra(path):
     for r in rows:
         if r["D1C"] != "1" or r["D2C"] != path.split("/v/")[1].split("/")[0]:
             raise ValueError("Unexpected geography or measure")
+        if path in BRA_RATES.values():
+            if path == BRA_RATES["food"]:
+                if r.get("D4C") != "7170":
+                    raise ValueError("Wrong IPCA category")
+                # The new IPCA classification begins January 2020. Its first
+                # 11 months have no officially published 12-month change.
+                if r[pk] < "202012" and r["V"] == "...":
+                    continue
+            if r.get("MN") != "%" or not re.fullmatch(r"\d{6}", r[pk]):
+                raise ValueError("Unexpected SIDRA period or unit")
         month = f"{r[pk][:4]}-{r[pk][4:6]}"
         if month in out: raise ValueError("Duplicate month")
         out[month] = float(r["V"])
+    if path in BRA_RATES.values():
+        dates = sorted(out)
+        if len(dates) < 12 or any(_mdiff(a,b) != 1 for a,b in zip(dates,dates[1:])):
+            raise ValueError("Incomplete SIDRA history")
     return out
 def brazil():
     c = "BRA"
@@ -79,8 +102,8 @@ def brazil():
     ex0 = section("Brazil EX0", lambda: sgs(11427)) or {}
     put("core", c, compound12(ms))
     extra(c, "inflation", "Core, exclusion measure EX0 (BCB)", compound12(ex0), "yy", "BCB")
-    inc = section("Brazil wages", lambda: sidra("/t/6390/n1/all/v/5929/p/last%2060")) or {}                         # average usual earnings, nominal
-    put("earn_yy", c, yoy(inc))
+    for key, path in BRA_RATES.items():
+        section("Brazil "+key, lambda key=key, path=path: put(key, c, sidra(path)))
     section("Brazil industrial production", lambda: put("ip_ix", c, sidra("/t/8888/n1/all/v/12607/p/last%2060/c544/129314")))  # PIM-PF, seasonally adjusted
     section("Brazil retail", lambda: put("retail_ix", c, sidra("/t/8880/n1/all/v/7170/p/last%2060/c11046/56734")))
     ibc = section("Brazil IBC", lambda: sgs(24364))
@@ -376,7 +399,7 @@ def validate_monthly(obs, key, quarterly=False):
             raise ValueError("Invalid observation")
         if key.endswith("_ix") and not 0<v<10000: raise ValueError("Invalid index")
         if key=="unemp" and not 0<=v<=100: raise ValueError("Invalid rate")
-        if key in ("core","cpi_yy","food","serv","ip_yy","retail_yy","earn_yy") and abs(v)>100:
+        if key in ("core","cpi_yy","food","serv","ip_yy","retail_yy","earn_yy","realw_yy") and abs(v)>100:
             raise ValueError("Extreme change")
 
 
@@ -397,7 +420,7 @@ def origin(country, key, hist):
         field={"ip_yy":"ip","retail_yy":"retail","cpi_yy":"cpi"}.get(key,key)
         return NBS+hist.get("_latest",{}).get(field,"")
     if country=="IND": return "https://www.mospi.gov.in/"
-    table={"earn_yy":"6390","ip_ix":"8888","retail_ix":"8880"}.get(key)
+    table={"realw_yy":"6390","food":"7060","earn_yy":"6390","ip_ix":"8888","retail_ix":"8880"}.get(key)
     if table: return "https://sidra.ibge.gov.br/tabela/"+table
     series = {"unemp":"24369", "core":"4466"}.get(key)
     if series:
@@ -435,8 +458,8 @@ def publish(old, candidate, extra_rows, hist):
                                  latest=(previous or {}).get("asof") or max(prior_data,default=None),
                                  verified=(status or {}).get("verified"))
     required={"unemp":["BRA","CHN","IND"],"core":["BRA","CHN"],"ip_ix":["IND","BRA"],
-              "earn_yy":["BRA"],"retail_ix":["BRA"],"cpi_yy":["CHN","IND"],
-              "ip_yy":["CHN"],"retail_yy":["CHN"],"food":["CHN","IND"],"serv":["CHN"]}
+              "earn_yy":["BRA"],"realw_yy":["BRA"],"retail_ix":["BRA"],"cpi_yy":["CHN","IND"],
+              "ip_yy":["CHN"],"retail_yy":["CHN"],"food":["CHN","IND","BRA"],"serv":["CHN"]}
     for key in sorted(set(prior)|set(candidate)|set(required)):
         last=prior.get(key,{})
         current=candidate.get(key,{})

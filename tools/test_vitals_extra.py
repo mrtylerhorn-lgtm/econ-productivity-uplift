@@ -69,6 +69,29 @@ class VitalsExtraTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             read()
 
+    def test_category_series_are_distinct_and_checked(self):
+        vectors = {k:spec[0] for k,spec in v.CAN_VECTORS.items()}
+        self.assertEqual(vectors, {'core':41691233,'serv':41691230,'food':41690974,'energy':41691239})
+        def sample(code):
+            return json.dumps([{'status':'SUCCESS','object':{'vectorId':code,'productId':18100004,
+                'vectorDataPoint':[dict(refPer=p, value=x, frequencyCode=6, scalarFactorCode=0)
+                                   for p,x in monthly()]}}])
+        for code in vectors.values():
+            self.assertEqual(v.canada(sample(code), TODAY, code)['2026-11'],100)
+            with self.assertRaisesRegex(ValueError, "wrong Statistics Canada vector"):
+                v.canada(sample(code), TODAY, code+1)
+
+    def test_uk_index_and_cpi_are_not_interchangeable_with_cpih(self):
+        months = [dict(date=date.fromisoformat(p).strftime("%Y %b").upper(), value=x) for p,x in monthly()]
+        meta = dict(cdid='D7BT',datasetId='MM23',unit='Index, base year = 100',
+                    title='CPI INDEX 00: ALL ITEMS 2015=100',date=months[-1]['date'])
+        def read():
+            return v.uk_cpi(json.dumps(dict(description=meta, months=months)), TODAY)
+        self.assertEqual(read()['2026-11'],100)
+        meta['title']='CPIH INDEX 00: ALL ITEMS 2015=100'
+        with self.assertRaisesRegex(ValueError,'unexpected UK inflation'):
+            read()
+
     def test_ons_keeps_midpoint(self):
         meta = {"cdid": "MGSX", "datasetId": "LMS", "unit": "%", "monthLabelStyle": "three month average",
                 "date": "2026 SEP"}
@@ -91,7 +114,7 @@ class VitalsExtraTests(unittest.TestCase):
 
     def test_truncated_vintage_cannot_replace_newer_data(self):
         def truncated(url):
-            if not url.startswith(v.CAN_DATA):
+            if not url.startswith(v.CAN_DATA.format(vector=41691233)):
                 raise TimeoutError("offline")
             points = [{"refPer": p, "value": x, "frequencyCode": 6, "scalarFactorCode": 0}
                       for p, x in monthly("2026-10")]
@@ -114,7 +137,7 @@ class VitalsExtraTests(unittest.TestCase):
         self.assertEqual(cached["status"], "cached")
         self.assertEqual(cached["data"], old["data"])
         self.assertEqual(old["status"], "ok")
-        self.assertEqual(len(result["problems"]), len({s[1] for s in v.US}) + 3)
+        self.assertEqual(len(result["problems"]), len({s[1] for s in v.US}) + len(v.CAN_VECTORS) + 3)
 
 
 if __name__ == "__main__":

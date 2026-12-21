@@ -1,4 +1,5 @@
 """Offline contract checks for the national input collector."""
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,6 +13,21 @@ def table(rows):
 
 
 class NationalTests(unittest.TestCase):
+    def test_sidra_price_category_and_pay_concepts(self):
+        def rows(code, category='7170'):
+            return json.dumps([{'D3C':'Mês (Código)'}]+[
+                {'D1C':'1','D2C':code,'D3C':f'2025{m:02}','D4C':category,'V':'4.3','MN':'%'}
+                for m in range(1,13)])
+        for key, code in [('earn_yy','8826'),('realw_yy','8837'),('food','2265')]:
+            with patch.object(n,'get',return_value=rows(code)):
+                self.assertEqual(n.sidra(n.BRA_RATES[key])['2025-12'],4.3)
+        with patch.object(n,'get',return_value=rows('2265','7169')):
+            with self.assertRaisesRegex(ValueError,'Wrong IPCA category'):
+                n.sidra(n.BRA_RATES['food'])
+        with patch.object(n,'get',return_value=rows('8826')):
+            with self.assertRaisesRegex(ValueError,'measure'):
+                n.sidra(n.BRA_RATES['realw_yy'])
+
     def test_nbs_month_vs_annual(self):
         raw = """<title>National Economy in 2024</title>
         In 2024, the total value added of industrial enterprises above the designated size increased by 5.8 percent.

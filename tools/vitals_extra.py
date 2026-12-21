@@ -22,10 +22,17 @@ OUT = Path(__file__).resolve().parents[1] / "data" / "vitals_extra.json"
 ONS = "https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms"
 CANADA = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401"
 CAN_DATA = ("https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorByReferencePeriodRange"
-            "?vectorIds=41691233&startRefPeriod=2014-01-01&endReferencePeriod=")
+            "?vectorIds={vector}&startRefPeriod=2014-01-01&endReferencePeriod=")
+CAN_VECTORS = {
+    "core": (41691233, "Core CPI", "All items excluding food and energy."),
+    "food": (41690974, "Food prices", "Food purchased from stores and restaurants."),
+    "energy": (41691239, "Energy prices", "Energy products, including gasoline, electricity, fuel oil and natural gas."),
+    "serv": (41691230, "Services prices", "Consumer services component of the Canadian CPI."),
+}
+ONS_CPI = "https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23"
 RBI = "https://www.rbi.org.in/"
 FRED = "https://fred.stlouisfed.org/"
-SHUTDOWN_GAPS = ("CPIAUCNS", "CPILFENS", "CPIUFDNS", "CPIENGNS", "CPIAUCSL", "CPILFESL", "UNRATE")
+SHUTDOWN_GAPS = ("CPIAUCNS", "CPILFENS", "CPIUFDNS", "CPIENGNS", "CUUR0000SAS", "CPIAUCSL", "CPILFESL", "UNRATE")
 BLS, BEA, FED = "U.S. BLS via FRED", "U.S. BEA via FRED", "Federal Reserve via FRED"
 
 # key, series, operation, short name, definition, issuer.
@@ -38,6 +45,8 @@ US = (
      "Food at home and away from home. U.S. city average, change from a year earlier, unadjusted.", BLS),
     ("energy", "CPIENGNS", "annual", "Energy prices",
      "Energy commodities and services. U.S. city average, change from a year earlier, unadjusted.", BLS),
+    ("serv", "CUUR0000SAS", "annual", "Services prices",
+     "All services including energy services. U.S. city average, change from a year earlier, unadjusted.", BLS),
     ("cpi3", "CPIAUCSL", "pace", "CPI, 3-month pace",
      "Annualized change over three months in the seasonally adjusted CPI.", BLS),
     ("core3", "CPILFESL", "pace", "Core CPI, 3-month pace",
@@ -140,7 +149,7 @@ def fred(raw, sid, today):
     unit = {"PAYEMS": "Thousands of Persons", "CES0500000003": "Dollars per Hour",
             "GS2": "Percent", "GS10": "Percent", "UNRATE": "Percent"}.get(sid)
     require(header("Units") == unit if unit else header("Units").startswith("Index "), "unit changed")
-    adjusted = "Not Seasonally Adjusted" if sid in ("CPIAUCNS", "CPILFENS", "CPIUFDNS", "CPIENGNS", "GS2", "GS10") else "Seasonally Adjusted"
+    adjusted = "Not Seasonally Adjusted" if sid in ("CPIAUCNS", "CPILFENS", "CPIUFDNS", "CPIENGNS", "CUUR0000SAS", "GS2", "GS10") else "Seasonally Adjusted"
     require(header("Seasonal Adjustment") == adjusted, "seasonal adjustment changed")
     return validate(table_rows(raw, sid), sid, today)
 
@@ -155,14 +164,26 @@ def ons(raw, today):
     return validate(rows, "MGSX", today)
 
 
-def canada(raw, today):
+def uk_cpi(raw, today):
+    payload = json.loads(raw)
+    meta = payload["description"]
+    require(meta["cdid"] == "D7BT" and meta["datasetId"] == "MM23"
+            and meta["title"].startswith("CPI INDEX 00: ALL ITEMS ")
+            and meta["unit"] == "Index, base year = 100", "unexpected UK inflation index")
+    require(meta["date"] == payload["months"][-1]["date"], "partial ONS response")
+    rows = ((datetime.strptime(r["date"], "%Y %b").date().isoformat(), r["value"]) for r in payload["months"])
+    return validate(rows, "D7BT", today)
+
+
+def canada(raw, today, vector=41691233):
     item, = json.loads(raw)
     info = item["object"]
     require(item["status"] == "SUCCESS" and info["productId"] == 18100004
-            and info["vectorId"] == 41691233, "wrong Statistics Canada vector")
+            and info["vectorId"] == vector and info.get("responseStatusCode", 0) == 0, "wrong Statistics Canada vector")
     points = info["vectorDataPoint"]
-    require(all(r["frequencyCode"] == 6 and r["scalarFactorCode"] == 0 for r in points), "Canadian units changed")
-    return validate(((r["refPer"], r["value"]) for r in points), "41691233", today)
+    require(all(r["frequencyCode"] == 6 and r["scalarFactorCode"] == 0 and r.get("statusCode", 0) == 0
+                and type(r.get("value")) in (float, int) for r in points), "Canadian units changed")
+    return validate(((r["refPer"], r["value"]) for r in points), str(vector), today)
 
 
 def india(raw, today):
@@ -198,11 +219,17 @@ def calculate(values, transform, freq="M"):
 def collect(previous, today, reader=read):
     raw, failures = {}, {}
     urls = {row[1]: FRED+"data/"+row[1] for row in US}
-    urls.update(MGSX=ONS+"/data", CAN=CAN_DATA+today.isoformat(), RBI=RBI)
+    urls.update(MGSX=ONS+"/data", D7BT=ONS_CPI+"/data", RBI=RBI)
+    # Separate requests avoid silently moving a value to another series if
+    # Statistics Canada changes response order or drops an individual vector.
+    for vector, *_ in CAN_VECTORS.values():
+        urls[str(vector)] = CAN_DATA.format(vector=vector) + today.isoformat()
     def fetch(sid):
         try:
             body = reader(urls[sid])
-            parser = {"CAN": canada, "RBI": india, "MGSX": ons}.get(sid)
+            if sid.isdecimal():
+                return canada(body, today, int(sid))
+            parser = {"D7BT": uk_cpi, "RBI": india, "MGSX": ons}.get(sid)
             return parser(body, today) if parser else fred(body, sid, today)
         finally:
             if reader is read:
@@ -253,8 +280,21 @@ def collect(previous, today, reader=read):
     publish("GBR", "unemp", "Unemployment",
             "UK Labour Force Survey, ages 16 and over. Seasonally adjusted three-month estimates dated by the middle month.",
             "UK Office for National Statistics", ONS, "level", calculate(raw.get("MGSX", {}), "level"))
-    publish("CAN", "core", "Core CPI", "CPI excluding food and energy. Change from a year earlier, unadjusted.",
-            "Statistics Canada", CANADA, "annual", calculate(raw.get("CAN", {}), "annual"))
+    for key, (vector, label, note) in CAN_VECTORS.items():
+        values = calculate(raw.get(str(vector), {}), "annual")
+        publish("CAN", key, label, note+" Change from a year earlier, unadjusted.",
+                "Statistics Canada", CANADA, "annual", values)
+    from price_pace import _pace
+    for country, sid, key, label, provider, url in (
+        ("CAN", str(CAN_VECTORS["core"][0]), "core3", "CPI ex food and energy", "Statistics Canada", CANADA),
+        ("GBR", "D7BT", "cpi3", "CPI", "UK Office for National Statistics", ONS_CPI)):
+        index = raw.get(sid, {})
+        rates = _pace(index, calculate(index, "annual"), today)
+        publish(country, key, label+", 3-month pace",
+                "Annualized price change over three months. We estimate seasonality by removing "
+                "the median gap between that pace and annual inflation in the same calendar months "
+                "over the previous six years, in log terms. At least five matches are required.",
+                provider, url, "estimated_pace", rates)
     publish("IND", "policy", "Policy repo rate", "Reserve Bank of India policy repo rate, dated when observed on the bank’s website.",
             "Reserve Bank of India", RBI, "level", raw.get("RBI", {}), freq="D")
     return dict(checked=str(today), series=series, problems=problems)

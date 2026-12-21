@@ -92,7 +92,7 @@ class Feeds:
         # the anonymous graph CSV export can be unavailable from hosted runners.
         if fid != "DFII10":
             return intake.table_rows(self.get("https://fred.stlouisfed.org/data/" + fid,
-                                              timeout=24, attempts=2, fred=True), fid)
+                                              timeout=24, attempts=2, fred=True), fid, verify_metadata=True)
         params = {"id": fid}
         if fid == "DFII10":
             params["cosd"] = str(today - dt.timedelta(days=45))

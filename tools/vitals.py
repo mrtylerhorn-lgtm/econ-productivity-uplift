@@ -203,20 +203,33 @@ def country(G, N, X, W, jp, code, today):
         standard(k,"labor",label,"Share of the population aged 15–64, seasonally adjusted.",f"{raw}.{oa}","lf")
     standard("jobs","labor","Employment growth","Change in persons employed over four quarters.",f"emp_q.{oa}","kei",delta)
     standard("earn","labor","Hourly earnings","Manufacturing hourly earnings, change from a year earlier.",f"earn_yy.{oa}","kei")
-    national("earn","labor","Average usual earnings","Nominal earnings growth from a year earlier, PNAD survey.","earn_yy")
+    national("earn","labor","Average usual earnings","PNAD Contínua. Nominal monthly earnings in all jobs, three months ending on the indicated month versus the same period a year earlier.","earn_yy")
+    national("realw","labor","Real earnings growth","PNAD Contínua. IBGE’s inflation-adjusted monthly earnings in all jobs, three months ending on the indicated month versus the same period a year earlier.","realw_yy")
     standard("ulc","labor","Unit labor costs","Labor costs per unit of output, change over four quarters.",f"ulc_yy.{oa}","kei")
 
-    standard("cpi","prices","Consumer inflation","All-items consumer price index, change over 12 months.",f"cpi_yy.{ca}","cpi")
-    if code not in EURO:
+    if code not in EURO and not (code=="USA" and extra.get("cpi")):
+        standard("cpi","prices","Consumer inflation","All-items consumer price index, change over 12 months.",f"cpi_yy.{ca}","cpi")
         standard("cpi","prices","Consumer inflation","National CPI, change over 12 months.",f"bis_cpi_yy.{bis}","bis_cpi")
-    national("cpi","prices","Consumer inflation","National all-items CPI, change over 12 months. Prior annual rates include OECD history.","cpi_yy")
+        national("cpi","prices","Consumer inflation","National all-items CPI, change over 12 months. Prior annual rates include OECD history.","cpi_yy")
+    # Never let the apparent freshness of national CPI override harmonised
+    # euro-area/EU comparisons. Only Eurostat HICP is in scope for these rows.
     for k,title in PRICES.items():
+        if code in EURO:
+            continue
         note=CORE.get(code,"Core consumer prices.") if k=="core" else "Consumer price category."
+        if code=="BRA" and k=="food":
+            note="Brazilian IPCA food and beverages group."
+        if code=="IND" and k=="food":
+            note="Food and beverages, combined rural and urban CPI."
         if code=="GBR" and k in ("core","serv"):
             title="Core CPIH" if k=="core" else "Services prices (CPIH)"
             if k=="serv":
                 note="Services component of CPIH, the index including owner-occupier housing costs."
-        standard(k,"prices",title,note+" Change over 12 months.",f"{k}.{ca}","prices")
+        direct_basket = ((code in {"USA","CAN"} and k in extra)
+                         or (k=="core" and code in {"JPN","BRA","USA","CAN"})
+                         or (k=="food" and code in {"IND","BRA"} and code in nat.get("food",{})))
+        if not direct_basket:
+            standard(k,"prices",title,note+" Change over 12 months.",f"{k}.{ca}","prices")
         national(k,"prices",title,note+" Change over 12 months.",k)
     if code in EURO:
         for k,title in dict(cpi="Consumer inflation",**PRICES).items():
@@ -246,13 +259,13 @@ def country(G, N, X, W, jp, code, today):
                   if re.fullmatch(r"\d{4}(0[1-9]|1[0-2])00",t) and v not in ("",None)}
             ok=status.get("ok") and "estat" not in status.get("stale_sources",[])
             add(key,section,label,note,vals,"JPN",dict(verified=verified if ok else None,status="ok" if ok else "cached"))
-    for k in ("cpi","core","food","energy","cpi3","core3","pce","pce_core","pce3","pce_core3"):
+    for k in ("cpi","core","food","energy","serv","cpi3","core3","pce","pce_core","pce3","pce_core3"):
         direct(k,"prices",{"cpi":"Consumer inflation","core":"Core inflation"}.get(k))
     for k in ("unemp","payrolls","earn_yy","productivity"):
         direct(k,"growth" if k=="productivity" else "labor")
     if "earn_yy" in bundle:
         bundle["earn"]=bundle.pop("earn_yy")
-    if "earn" in bundle and "cpi" in bundle and "realw" not in bundle:
+    if code not in {"BRA","JPN"} and "earn" in bundle and "cpi" in bundle and "realw" not in bundle:
         pay,prices=bundle["earn"],bundle["cpi"]
         add("realw","labor","Real earnings growth","Earnings growth adjusted by the change in headline consumer prices over the same year. Quarterly series use the average of three monthly inflation rates.",
             deflate(pay["data"],prices["data"]),"kei",dict(verified=min(pay["verified"] or "",prices["verified"] or ""),
@@ -299,11 +312,19 @@ def country(G, N, X, W, jp, code, today):
                  f"fx_m.{cur}","fx",lambda s:delta(s,inv=True))
     standard("reer","markets","Real effective exchange rate", area+"Broad trade-weighted exchange rate adjusted for prices, change over 12 months. Positive means appreciation.",
              f"reer.{bis}","reer",delta)
-    if "policy" in bundle and "cpi" in bundle:
-        pol,price=bundle["policy"],bundle["cpi"]
-        spread={p:v-price["data"][p] for p,v in pol["data"].items() if p in price["data"] and p<today.isoformat()[:7] and p!=(stamp or "")[:7]}
+    # EU-27 consumer prices cannot be paired with a euro-area policy rate.
+    if code != "EU" and "policy" in bundle and "cpi" in bundle:
+        price=bundle["cpi"]
+        # A recent daily quote may come from a different source or vintage
+        # than the completed month-ends used in this historical comparison.
+        monthly_info=info("policy_m."+pa)
+        verified=min(monthly_info.get("verified") or "",price["verified"] or "") or None
+        cached="cached" in (monthly_info.get("status"),price["status"])
+        spread={p:v-price["data"][p] for p,v in pm.items() if p in price["data"] and p<today.isoformat()[:7]}
         add("realrate","markets","Policy rate less inflation","Policy rate minus headline inflation for the same month. This is a backward-looking comparison.",spread,"policy",
-            dict(status="derived"),unit="pp",digits=2,source=pol["source"]+" + CPI")
+            dict(status="cached" if cached else "derived",verified=verified,
+                 stale=monthly_info.get("stale",False) or price["late"]),
+            unit="pp",digits=2,source="BIS + "+price["source"]+" prices" if price["source"]!="BIS" else "BIS")
 
     for k,title,desc,path,feed in (
         ("house","Real house prices","Residential prices adjusted for inflation, change over four quarters.","house_real_yy","house"),
@@ -360,13 +381,14 @@ def payload(G, jp, root=ROOT, today=None):
                 flagged=sum(int(s["status"]=="cached") for c in countries.values() for s in c["items"].values()))
 
 
-def pages(G,jp,output,today=None):
+def pages(G,jp,output,today=None,*,data=None):
     """Render all linked routes from a single checked snapshot. No live requests at page load."""
     import hashlib
     import html
     from urllib.parse import quote
     import world
-    data=payload(G,jp,today=today)
+    if data is None:
+        data=payload(G,jp,today=today)
     root=ROOT/"site"
     folder=Path(output)/"g20"
     folder.mkdir(exist_ok=True,parents=True)
@@ -427,6 +449,8 @@ def pages(G,jp,output,today=None):
                   '<tbody>'+"".join(rows)+'</tbody></table></div>')
         count=sum(s["status"]=="cached" for row in subset.values() for s in row["items"].values())
         view=dict(data,countries=subset,flagged=count,code=code,names=names,fertility=[] if route else fertility)
+        if not route:
+            view["index"]={c:{k:s["label"] for k,s in v["items"].items()} for c,v in countries.items()}
         if infl:
             view.update(inflation=world.inflation_summary(data),tabs={k:v.split() for k,v in INFLATION_TABS.items()})
         model=json.dumps(view,

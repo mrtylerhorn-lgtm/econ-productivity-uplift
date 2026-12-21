@@ -42,6 +42,14 @@ def workbook_fixture(snapshot, today):
     return book
 
 
+def table_metadata(fid):
+    schema = intake.metadata(fid)
+    if not schema:
+        return ""
+    return "".join(f"<th>{name}</th><td>{value.replace('[0-9]{4}', '2017')}</td>"
+                   for name,value in zip(("Frequency","Units","Seasonal Adjustment"), schema))
+
+
 class Replay(fetch.Feeds):
     """Exercise real request routing, CSV validation and XLSX parsing without a network."""
 
@@ -72,7 +80,7 @@ class Replay(fetch.Feeds):
             fid = url.rsplit("/", 1)[-1]
             self.calls.append(fid)
             rows = self.samples[fid]
-            return (f'<th>Series ID</th><td>{fid}</td><th>Date Range</th><td>{rows[0][0]} to {rows[-1][0]}</td>'
+            return (table_metadata(fid)+f'<th>Series ID</th><td>{fid}</td><th>Date Range</th><td>{rows[0][0]} to {rows[-1][0]}</td>'
                     '<table id="data-table-observations">' +
                     "".join(f"<tr><th>{d}</th><td>{v}</td></tr>" for d, v in rows) + "</table>").encode()
         fid = parse_qs(urlsplit(url).query)["id"][0]
@@ -165,8 +173,22 @@ class CollectorTests(unittest.TestCase):
             intake.api_rows({"observations": [], "count": 10, "offset": 0}, "OPHNFB")
         feeds = fetch.Feeds()
         feeds.api_key = "mock"
-        with patch.object(feeds, "get", side_effect=[TimeoutError(), b'<th>Series ID</th><td>OPHNFB</td><th>Date Range</th><td>2000-01-01 to 2000-01-01</td><table id="data-table-observations"><th>2000-01-01</th><td>23</td></table>' ]):
+        with patch.object(feeds, "get", side_effect=[TimeoutError(), table_metadata('OPHNFB').encode()+b'<th>Series ID</th><td>OPHNFB</td><th>Date Range</th><td>2000-01-01 to 2000-01-01</td><table id="data-table-observations"><th>2000-01-01</th><td>23</td></table>' ]):
             self.assertEqual(feeds.fred("OPHNFB", self.today), [("2000-01-01", "23")])
+
+    def test_tracker_metadata_and_scale(self):
+        for key in fetch.PRIORITY:
+            fid = self.snapshot['series'][key]['id']
+            self.assertIsNotNone(intake.metadata(fid))
+        raw = Replay(self.snapshot, self.today).get("https://fred.stlouisfed.org/data/OPHNFB")
+        for bad in (raw.replace(b'Quarterly',b'Monthly'), raw.replace(b'Index 2017=100',b'Percent'),
+                    raw.replace(b'Seasonally Adjusted',b'Not Seasonally Adjusted')):
+            with self.assertRaisesRegex(ValueError, "changed or missing"):
+                intake.table_rows(bad, "OPHNFB", verify_metadata=True)
+        survey = self.snapshot['series']['ai_use_work']
+        scaled = [(d, str(v/100)) for d,v in intake.series_points(survey).items()]
+        with self.assertRaisesRegex(ValueError, "scale changed"):
+            intake.validate_series("ai_use_work", survey, scaled, self.today)
 
     def test_active_scope_and_table(self):
         active = fetch.refresh(self.snapshot, Replay(self.snapshot, self.today), self.today)
