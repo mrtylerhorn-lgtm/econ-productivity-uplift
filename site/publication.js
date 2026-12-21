@@ -86,17 +86,4 @@
       rows[(i+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length].focus();
     }
   };
-  document.querySelectorAll('.body figure').forEach(fig=>{
-    if(!fig.querySelector('svg,img'))return;
-    const b=document.createElement('button');
-    b.type='button';b.className='press-zoom';b.textContent='Enlarge chart';
-    b.onclick=()=>{
-      const d=document.createElement('dialog'),close=document.createElement('button'),wrap=document.createElement('div');
-      d.id='im-enlarged';d.setAttribute('aria-label','Enlarged chart');close.textContent='Close ×';
-      wrap.append(fig.querySelector('svg,img').cloneNode(true));d.append(close,wrap);
-      close.onclick=()=>d.close();d.onclose=()=>{d.remove();b.focus({preventScroll:true})};
-      document.body.append(d);d.showModal();
-    };
-    fig.append(b);
-  });
 })();

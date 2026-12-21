@@ -1,0 +1,31 @@
+{
+  "kind": "facsimile",
+  "topic": "China & world trade",
+  "title": "China’s exports outpaced world trade",
+  "measure": "Cumulative change in volume since 2019, percent",
+  "source": "Brad Setser, using IMF World Economic Outlook and Chinese national data.",
+  "note": "The 2026 figures are approximate.",
+  "alt": "Line chart of China's cumulative change in export and import volumes since 2019: exports up about 49%, world trade about 29%, Chinese domestic demand about 24%, imports about 8%.",
+  "asset": "assets/china-trade-volumes-setser.png",
+  "sha256": "ce5ea843d7da9cb92741a19475c46b085d6fa817a4faa7e34854095e56a1cd2d",
+  "credit": "Brad Setser",
+  "url": "https://x.com/Brad_Setser",
+  "endpoints": [
+    [
+      "Exports",
+      49
+    ],
+    [
+      "World trade",
+      29
+    ],
+    [
+      "Chinese domestic demand",
+      24
+    ],
+    [
+      "Imports",
+      8
+    ]
+  ]
+}

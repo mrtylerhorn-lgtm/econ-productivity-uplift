@@ -1,0 +1,69 @@
+{
+  "kind": "lines",
+  "topic": "China & world trade",
+  "title": "China’s exports pulled away from its imports",
+  "measure": "Cumulative change in volume since 2019, percent",
+  "source": "Brad Setser, using IMF World Economic Outlook and Chinese national data.",
+  "note": "These figures are approximate readings from Setser’s chart.",
+  "alt": "Line chart. From 2019 to 2026, China's export volumes rose about 49 percent, world trade about 29 percent, Chinese domestic demand about 24 percent, and import volumes about 8 percent.",
+  "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "series": {
+    "Exports": [
+      0,
+      -2.2,
+      14.6,
+      12.9,
+      16.2,
+      29.6,
+      38.8,
+      49.1
+    ],
+    "World trade": [
+      0,
+      1.8,
+      12.5,
+      15.3,
+      14.9,
+      18.4,
+      23.6,
+      29.0
+    ],
+    "Chinese domestic demand": [
+      0,
+      1.5,
+      8.5,
+      11.3,
+      17.3,
+      20.8,
+      24.2,
+      24.2
+    ],
+    "Imports": [
+      0,
+      0.7,
+      7.5,
+      0.1,
+      2.3,
+      3.7,
+      3.8,
+      7.7
+    ]
+  },
+  "approximate": true,
+  "low": -10,
+  "high": 60,
+  "step": 10,
+  "unit": "%",
+  "decimals": 1,
+  "credit": "Brad Setser",
+  "url": "https://x.com/Brad_Setser"
+}

@@ -17,6 +17,7 @@ Usage: python3 tools/site.py [outdir]
 import json, os, re, sys, html, shutil, hashlib
 from pathlib import Path
 import publication as pub
+import essay_charts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else "dist")
@@ -34,6 +35,10 @@ def asset(name, content):
     path.parent.mkdir(exist_ok=True,parents=True)
     path.write_bytes(content)
     return "/assets/"+filename
+CHART_SHEET = asset("essay-charts.css", (Path(ROOT)/"site/essay-charts.css").read_bytes())
+CHART_JS = asset("essay-charts.js", (Path(ROOT)/"site/essay-charts.js").read_bytes())
+CHART_ASSETS = (f'<link rel="stylesheet" href="{CHART_SHEET}">'
+                f'<script defer src="{CHART_JS}"></script>')
 SHEET = asset("publication.css",(Path(ROOT)/"site/publication.css").read_bytes())
 FONTS = (f'<link rel="stylesheet" href="{SHEET}">'
          '<noscript><style>@media(max-width:900px){#im-nav:not(.im-expanded){display:flex}}</style></noscript>'
@@ -419,6 +424,8 @@ for _dir, _subs, _files in os.walk(OUT):
 for file in [Path(OUT)/"404.html", *Path(OUT).rglob("index.html")]:
     content=file.read_text()
     if "@@im-script@@" in content:
+        if re.search(r"<!--\s*chart:",content):
+            content = essay_charts.expand(content).replace("</head>", CHART_ASSETS+"</head>",1)
         file.write_text(content.replace("@@im-script@@",script_url))
 for destination,_,_ in pub.DATA:
     if not (Path(OUT)/destination.strip("/")/"index.html").is_file():
