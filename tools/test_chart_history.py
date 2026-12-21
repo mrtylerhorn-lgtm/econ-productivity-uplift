@@ -38,6 +38,14 @@ class EssayChartHistory(unittest.TestCase):
                 encoded = json.dumps(pairs, separators=(",", ":")).encode()
                 self.assertEqual(sha256(encoded).hexdigest(), digest)
 
+    def test_us_benchmark_october_2026(self):
+        # IMF.RES/WEO 9.0.0, PPPPC annual, 1990–2026, in source precision.
+        d = chart("japan-us-benchmark")
+        self.assertEqual(d["columns"], ["Year", "United States", "Japan", "Poland"])
+        raw = json.dumps(d["rows"], separators=(",",":")).encode()
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "77982707322bdea2b6ad5370620a903a3b49b4f1cb344e13c99410311d3c835a")
+
     def test_income_values_estimate_and_gaps(self):
         self.assertEqual(chart("income")["rows"], [
             ["United States", 46625, "+119%"], ["Germany", 35537, "+67%"],

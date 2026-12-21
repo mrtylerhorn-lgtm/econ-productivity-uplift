@@ -2,11 +2,12 @@
 (() => {
   'use strict';
   function inspect(fig) {
-    const plot = fig.querySelector('.ec-trends');
+    const plot = fig.querySelector('.ec-trends,.ec-relative');
     if (!plot) return;
     const table = fig.querySelector('.ec-data table');
-    const rows = Array.from(table.rows, row => Array.from(row.cells, c => c.textContent));
+    const rows = Array.from(table.rows, row => Array.from(row.cells, c => c.dataset.reading || c.textContent));
     const names = rows.shift().slice(1);
+    if (plot.classList.contains('ec-relative')) rows.reverse();
     const hair = document.createElement('div'), tip = document.createElement('div');
     hair.className = 'ec-hair';
     tip.className = 'ec-tip';

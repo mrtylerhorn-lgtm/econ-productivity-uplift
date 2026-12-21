@@ -96,6 +96,59 @@ def income_paths(d):
     return plot, ""
 
 
+def relative_gdp(d):
+    """Show two countries against a common, contemporaneous PPP benchmark."""
+    rows = d["rows"]
+    check(d["columns"] == ["Year", "United States", "Japan", "Poland"],
+          "Unexpected PPPPC column order")
+    check(len(rows) == 37 and all(len(row) == 4 and row[0] == 1990+i
+          and all(number(v) and v > 0 for v in row[1:]) for i,row in enumerate(rows)),
+          "Expected complete 1990–2026 GDP per capita levels")
+    shares = [(100*jp/us, 100*pl/us) for _,us,jp,pl in rows]
+    check(all(0 < v < 100 for pair in shares for v in pair), "Out of range for a 100% reference")
+    axes = grid(range(0,101,20),0,100,lambda t:f"{t}%",base=100)
+    years = years_axis([1990,1995,2000,2005,2010,2015,2020,2026])
+    shapes, labels, mobile = "", "", ""
+    for i, name in enumerate(d["columns"][2:]):
+        points = " ".join(f"{j},{100-pair[i]:.6f}" for j,pair in enumerate(shares))
+        if i==0:
+            shapes += f'<polygon class="ec-shortfall" points="0,0 {points} 36,0"/>'
+        shapes += f'<polyline class="ec-line s{i}" points="{points}" vector-effect="non-scaling-stroke"/>'
+        start, end = shares[0][i], shares[-1][i]
+        labels += (f'<span class="ec-pin s{i}" style="left:0;top:{pct(100-start)}"></span>'
+                   f'<span class="ec-start s{i}">{name} <b>{start:.1f}%</b></span>'
+                   f'<span class="ec-pin s{i}" style="left:100%;top:{pct(100-end)}"></span>'
+                   f'<span class="ec-end s{i}" style="top:{pct(100-end)}">{name} <b>{end:.1f}%</b></span>')
+        mobile += (f'<tr class="s{i}"><th scope="row">{name}</th>'
+                   f'<td>{start:.1f}%</td><td>{end:.1f}%</td></tr>')
+    plot = f"""<div class="ec-plane ec-relative" role="img" aria-label="{esc(d['alt'])}">
+      {axes}<span class="ec-us">United States</span>
+      <svg class="ec-lines" viewBox="0 0 36 100" preserveAspectRatio="none" aria-hidden="true">{shapes}</svg>
+      {labels}{years}</div>
+      <table class="ec-mobile" aria-label="GDP per person relative to the United States">
+      <thead><tr><th>U.S. = 100%</th><th>1990</th><th>2026 est.</th></tr></thead>
+      <tbody>{mobile}</tbody></table>"""
+    # Show all three sources at the precision used in the essay. The level
+    # comparison uses unrounded, same-year amounts, never the display strings.
+    body = ""
+    for (year,us,jp,pl), (jp_share,pl_share) in zip(rows,shares):
+        cells = ""
+        for value,ratio in ((jp,jp_share),(pl,pl_share),(us,100)):
+            level = money(round(value/10)*10)
+            percent = f"{ratio:.1f}%" if ratio != 100 else "100%"
+            cells += (f'<td data-reading="{percent}"><b>{level}</b>'
+                      f'<span>{percent}</span></td>')
+        stamp = str(year) + (" est." if year==2026 else "")
+        body = f'<tr><th scope="row">{stamp}</th>{cells}</tr>' + body
+    data = f"""<details class="ec-data ec-ppp"><summary>View annual figures, 1990–2026</summary>
+      <div tabindex="0" role="region" aria-label="Annual GDP per person, most recent first">
+      <table><caption>Current international dollars, rounded to the nearest $10. Percentages use the unrounded figures.</caption>
+      <thead><tr><th scope="col">Year</th><th scope="col">Japan</th><th scope="col">Poland</th>
+      <th scope="col">U.S.</th></tr></thead><tbody>{body}</tbody></table></div></details>"""
+    return plot, data
+
+
+
 def ranking(d):
     rows, ref = d["rows"], d["baseline"]
     check(rows and all(len(r)==3 and number(r[1]) and r[1]>=0 for r in rows), "Invalid bar")
@@ -198,7 +251,7 @@ def facsimile(d):
             f'<a class="ec-original" href="/{src}">Original chart <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13L13 3M3 3h10v10"/></svg></a>')
 
 
-VIEWS = {"lines":lines, "ranking":ranking, "paired-bars":paired_bars,
+VIEWS = {"relative-gdp":relative_gdp, "lines":lines, "ranking":ranking, "paired-bars":paired_bars,
          "income-paths":income_paths, "facsimile":facsimile}
 
 

@@ -21,7 +21,7 @@ class EditorialFigures(unittest.TestCase):
 
     def test_essay_sequences(self):
         for path, keys in [
-            ("japan-poor/body.html", ["japan-poland", "income", "exports"]),
+            ("japan-poor/body.html", ["japan-us-benchmark", "income", "exports"]),
             ("china/index.html", ["china-trade"]),
             ("spillover/body.html", ["setser"]),
         ]:
@@ -31,6 +31,30 @@ class EditorialFigures(unittest.TestCase):
             for n, key in enumerate(keys, start=1):
                 self.assertIn(f'id="figure-{n}"', page)
                 self.assertIn(charts.esc(spec(key)["title"]), page)
+
+    def test_relative_gdp_chart_and_original_values(self):
+        d = spec("japan-us-benchmark")
+        original = spec("japan-poland")["series"]
+        rows, html = d["rows"], charts.render(d, 1)
+        self.assertEqual([r[0] for r in rows], list(range(1990,2027)))
+        self.assertIn("2026 est.", html)
+        self.assertIn("United States", html)
+        for i, name in enumerate(("Japan","Poland")):
+            coords = []
+            for j,(year,usa,*peers) in enumerate(rows):
+                value = peers[i]
+                coords.append(f"{68+15*j:.1f},{350-.0045*value:.1f}")
+                self.assertIn(f'data-reading="{100*value/usa:.1f}%"', html)
+                self.assertIn(f">${round(value/10)*10:,}</b>", html)
+            self.assertEqual(" ".join(coords),original[name]["points"])
+        gaps = [100*(1-row[2]/row[1]) for row in [rows[0], rows[-1]]]
+        self.assertGreater(gaps[1], gaps[0]*2)
+        for g in gaps:
+            self.assertIn(f"{g:.1f}%", d["note"])
+        for patch in ({"rows":rows[1:]}, {"rows":[[1990,0,1,1],*rows[1:]]},
+                      {"columns":["Year","Japan","United States","Poland"]}):
+            with self.assertRaises(ValueError):
+                charts.render({**d,**patch},1)
 
     def test_original_geometry_and_estimate(self):
         d = spec("japan-poland")
