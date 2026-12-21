@@ -9,9 +9,11 @@ Sources (all official, no keys):
   BIS   US dollar exchange rates (daily)            WS_XRU
 
 Fail-soft: if a source can't be read, last run's series for that source are kept and the problem is listed
-under "problems". Never fails the workflow.
+under "problems". A completely unusable run leaves the published file untouched.
 """
-import csv, io, json, os, time, urllib.request, urllib.error
+import json, os, time, urllib.request, urllib.error
+from pathlib import Path
+from vitals_ingest import Snapshot, atomic_write, collect, finite as num, read_rows
 from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,62 +45,42 @@ C = {
     "EU":  ("European Union", "EU", "EU27_2020", "EA20", "XM", "EUR", "XM"),
 }
 
-def get_csv(url, tries=4):
+
+def download(url, tries=3):
     for k in range(tries):
         try:
-            raw = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180).read().decode("utf-8", "replace")
-            return list(csv.DictReader(io.StringIO(raw)))
-        except (urllib.error.URLError, TimeoutError) as e:
-            if k == tries - 1: raise
-            time.sleep((10, 30, 60)[min(k, 2)])
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=65) as r:
+                body = r.read(60_000_001)
+            if not 0 < len(body) <= 60_000_000:
+                raise ValueError("empty or oversized response")
+            return body
+        except (urllib.error.URLError, TimeoutError) as error:
+            if k + 1 == tries or (isinstance(error, urllib.error.HTTPError)
+                                  and error.code < 500 and error.code != 429):
+                raise
+            time.sleep((5, 15)[k])
 
-def num(v):
-    try:
-        x = float(v)
-        return round(x, 4) if x == x and abs(x) != float("inf") else None   # drop NaN and infinities
-    except (TypeError, ValueError): return None
 
-def collect(rows, area_key, want, keep_areas):
-    """rows -> {area: {period: value}} for rows matching every (column, value) in want."""
-    out = {}
-    for r in rows:
-        if any(r.get(k) != v for k, v in want.items()): continue
-        a = r.get(area_key)
-        if a not in keep_areas: continue
-        v = num(r.get("OBS_VALUE"))
-        if v is None: continue
-        out.setdefault(a, {})[r["TIME_PERIOD"]] = v
-    return {a: dict(sorted(s.items())) for a, s in out.items()}
+def get_csv(url):
+    return read_rows(download(url), url)
 
-try: prev = json.load(open(OUT))
-except Exception: prev = {}
-S = prev.get("series", {})
-problems = []; gaps = []
+
 OECD = "https://sdmx.oecd.org/public/rest/data/"
 areas_o = {v[1] for v in C.values()}; areas_cpi = {v[2] for v in C.values()}; areas_10 = {v[3] for v in C.values()}
 areas_b = sorted({v[4] for v in C.values()} | {v[6] for v in C.values()})
 
-def source(name, fn):
-    try:
-        got = fn()
-        if not got: raise ValueError("no matching series")
-        S[name] = got
-    except Exception as e:
-        problems.append(f"{name}: not updated ({e})")
-    time.sleep(2)
-
 def gdp():
     rows = get_csv(OECD + "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_G20,/all?startPeriod=2015-Q1&format=csvfile")
-    base = {"FREQ": "Q", "TRANSACTION": "B1GQ", "ADJUSTMENT": "Y"}
+    base = {"FREQ": "Q", "TRANSACTION": "B1GQ", "ADJUSTMENT": "Y", "PRICE_BASE": "L", "UNIT_MEASURE": "PC", "TABLE_IDENTIFIER": "T0102"}
     out = {"qq": collect(rows, "REF_AREA", {**base, "TRANSFORMATION": "G1"}, areas_o),
            "yy": collect(rows, "REF_AREA", {**base, "TRANSFORMATION": "GY"}, areas_o)}
     comp = {"hh": {"TRANSACTION": "P3", "SECTOR": "S1M"}, "gov": {"TRANSACTION": "P3", "SECTOR": "S13"},
             "inv": {"TRANSACTION": "P51G"}, "exp": {"TRANSACTION": "P6"}, "imp": {"TRANSACTION": "P7"}}
     for k, w in comp.items():
         for t, tr in (("qq", "G1"), ("yy", "GY")):
-            out[f"{k}_{t}"] = collect(rows, "REF_AREA", {"FREQ": "Q", "ADJUSTMENT": "Y", "TRANSFORMATION": tr, **w}, areas_o)
+            out[f"{k}_{t}"] = collect(rows, "REF_AREA", {**base, "TRANSFORMATION": tr, **w}, areas_o)
     return out
-source("gdp", gdp)
+
 def cpi():
     rows = get_csv(OECD + "OECD.SDD.TPS,DSD_G20_PRICES@DF_G20_PRICES,/all?startPeriod=2015-01&format=csvfile")
     out = {}
@@ -108,41 +90,33 @@ def cpi():
             for a, s in got.items():
                 if a not in out: out[a] = {"freq": freq, "method": meth, "data": s}
     return out
-source("cpi_yy", cpi)
-UNE_ROWS = []
-def une(age="Y_GE15"):
-    if not UNE_ROWS: UNE_ROWS.extend(get_csv(OECD + "OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,/all?startPeriod=2015-01&format=csvfile"))
+
+def unemployment():
+    rows = get_csv(OECD + "OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,/all?startPeriod=2015-01&format=csvfile")
+    return {"unemp": une(rows, "Y_GE15"), "youth": une(rows, "Y15T24")}
+
+
+def une(rows, age):
     out = {}
     for freq in ("M", "Q"):
-        for a, s in collect(UNE_ROWS, "REF_AREA", {"FREQ": freq, "MEASURE": "UNE_LF_M", "ADJUSTMENT": "Y", "SEX": "_T", "AGE": age}, areas_o).items():
+        for a, s in collect(rows, "REF_AREA", {"FREQ": freq, "MEASURE": "UNE_LF_M", "ADJUSTMENT": "Y", "SEX": "_T", "AGE": age}, areas_o).items():
             if a not in out: out[a] = {"freq": freq, "data": s}
     return out
-source("unemp", une)
+
 def fin():
     rows = get_csv(OECD + "OECD.SDD.STES,DSD_STES@DF_FINMARK,/all?startPeriod=2015-01&format=csvfile")
     return {"y10": collect(rows, "REF_AREA", {"FREQ": "M", "MEASURE": "IRLT"}, areas_10),
             "r3m": collect(rows, "REF_AREA", {"FREQ": "M", "MEASURE": "IR3TIB"}, areas_10),
             "stocks": collect(rows, "REF_AREA", {"FREQ": "M", "MEASURE": "SHARE"}, areas_10)}
-try:
-    f = fin()
-    if f["y10"]: S["y10"] = f["y10"]
-    if f["stocks"]: S["stocks"] = f["stocks"]
-    if f["r3m"]: S["r3m"] = f["r3m"]
-except Exception as e:
-    problems.append(f"10-year yields and share prices: not updated ({e})")
-time.sleep(2)
 BIS = "https://stats.bis.org/api/v1/data/"
-source("policy_m", lambda: collect(get_csv(BIS + f"WS_CBPOL/M.{'+'.join(areas_b)}/all?startPeriod=2015-01&format=csv"), "REF_AREA", {"FREQ": "M"}, set(areas_b)))
-source("policy_d", lambda: collect(get_csv(BIS + f"WS_CBPOL/D.{'+'.join(areas_b)}/all?startPeriod={(today - timedelta(days=400)).isoformat()}&format=csv"), "REF_AREA", {"FREQ": "D"}, set(areas_b)))
 def fx():
     rows = get_csv(BIS + f"WS_XRU/D.{'+'.join(areas_b)}..A/all?startPeriod={date(today.year - 1, 1, 1).isoformat()}&format=csv")
-    out = {}
-    for r in rows:
-        if r.get("FREQ") != "D": continue
-        v = num(r.get("OBS_VALUE"))
-        if v is not None: out.setdefault(r["CURRENCY"], {})[r["TIME_PERIOD"]] = v
-    return {k: dict(sorted(s.items())) for k, s in out.items()}
-source("fx", fx)
+    areas = {v[4]: v[5] for v in C.values()}
+    if any(areas.get(r["REF_AREA"]) != r["CURRENCY"] for r in rows):
+        raise ValueError("mismatched currency")
+    series = collect(rows, "CURRENCY", {"FREQ": "D", "COLLECTION": "A", "UNIT_MULT": "0"}, set(areas.values()))
+    return series
+
 
 # ---------- deeper series (each optional) ----------
 areas_k = areas_o | areas_10 | {"EU27_2020"}
@@ -153,21 +127,43 @@ def best(rows, want, prefer):
         for a, s in collect(rows, "REF_AREA", {**want, **extra}, areas_k).items():
             out.setdefault(a, s)
     return out
+def industrial_growth(index):
+    """Year-over-year growth from one coherent vintage of seasonally adjusted levels.
+
+    The German growth series in the source stopped in 2023 and the historical
+    rates diverge from the revised index. Use the exact prior calendar month.
+    """
+    changes = {}
+    for area, series in index.items():
+        rates = {}
+        for month, value in series.items():
+            base = series.get(str(int(month[:4]) - 1) + month[4:])
+            if base and base > 0 and value > 0:
+                rates[month] = round((value / base - 1) * 100, 4)
+        if rates:
+            changes[area] = rates
+    return changes
+
+
 def kei():
     rows = get_csv(OECD + "OECD.SDD.STES,DSD_KEI@DF_KEI,/all?startPeriod=2018-01&format=csvfile")
     sa = [{"ADJUSTMENT": "Y"}, {"ADJUSTMENT": "N"}, {"ADJUSTMENT": "_Z"}]
-    return {"ip_yy": best(rows, {"FREQ": "M", "MEASURE": "PRVM", "TRANSFORMATION": "GY"}, sa),
+    ip = collect(rows, "REF_AREA", {"FREQ": "M", "MEASURE": "PRVM", "ACTIVITY": "BTE",
+                                   "UNIT_MEASURE": "IX", "TRANSFORMATION": "_Z",
+                                   "ADJUSTMENT": "Y"}, areas_k)
+    return {"ip_yy": industrial_growth(ip),
+            "mfg_yy": best(rows, {"FREQ": "M", "MEASURE": "PRVM", "ACTIVITY": "C", "UNIT_MEASURE": "GR", "TRANSFORMATION": "GY"}, sa),
             "retail_yy": best(rows, {"FREQ": "M", "MEASURE": "TOVM", "TRANSFORMATION": "GY"}, sa),
-            "earn_yy": best(rows, {"MEASURE": "H_EARN", "TRANSFORMATION": "GY"}, [{**x, "FREQ": f} for f in ("M", "Q") for x in sa]),
-            "ip_ix": best(rows, {"FREQ": "M", "MEASURE": "PRVM", "TRANSFORMATION": "_Z"}, sa),
+            "earn_yy": best(rows, {"MEASURE": "H_EARN", "ACTIVITY": "C", "TRANSFORMATION": "GY"}, [{**x, "FREQ": f} for f in ("M", "Q") for x in sa]),
+            "ip_ix": ip,
             "retail_ix": best(rows, {"FREQ": "M", "MEASURE": "TOVM", "TRANSFORMATION": "_Z"}, sa),
             "cars_yy": best(rows, {"FREQ": "M", "MEASURE": "TOCAPA", "TRANSFORMATION": "GY"}, sa),
             "permits_yy": best(rows, {"MEASURE": "NODW", "TRANSFORMATION": "GY"}, [{**x, "FREQ": f} for f in ("M", "Q") for x in sa]),
             "ulc_yy": best(rows, {"FREQ": "Q", "MEASURE": "ULC", "TRANSFORMATION": "GY"}, sa),
             "emp_q": best(rows, {"FREQ": "Q", "MEASURE": "EMP", "TRANSFORMATION": "_Z"}, sa),
             "call": best(rows, {"FREQ": "M", "MEASURE": "IRSTCI"}, [{}]),
-            "exports": best(rows, {"FREQ": "M", "MEASURE": "EX", "TRANSFORMATION": "_Z"}, sa),
-            "imports": best(rows, {"FREQ": "M", "MEASURE": "IM", "TRANSFORMATION": "_Z"}, sa)}
+            "exports": best(rows, {"FREQ": "M", "MEASURE": "EX", "UNIT_MEASURE": "USD", "UNIT_MULT": "9", "TRANSFORMATION": "_Z"}, sa),
+            "imports": best(rows, {"FREQ": "M", "MEASURE": "IM", "UNIT_MEASURE": "USD", "UNIT_MULT": "9", "TRANSFORMATION": "_Z"}, sa)}
 def cli():
     rows = get_csv(OECD + "OECD.SDD.STES,DSD_STES@DF_CLI,/all?startPeriod=2018-01&format=csvfile")
     w = {"FREQ": "M", "ADJUSTMENT": "AA", "TRANSFORMATION": "IX", "METHODOLOGY": "H"}
@@ -186,9 +182,6 @@ def prices_detail():
 def bop():
     rows = get_csv(OECD + "OECD.SDD.TPS,DSD_BOP@DF_BOP,/all?startPeriod=2017-Q1&format=csvfile")
     pref = [{"ADJUSTMENT": "Y"}, {"ADJUSTMENT": "N"}]
-    ca = {}; goods = {}
-    for a in list(areas_k) + ["EA"]:
-        pass
     keep = areas_k | {"EA"}
     def pick(want):
         out = {}
@@ -196,9 +189,9 @@ def bop():
             for a, s in collect(rows, "REF_AREA", {**want, **extra}, keep).items(): out.setdefault(a, s)
         return out
     out = {"ca_gdp": pick({"FREQ": "Q", "MEASURE": "CA", "ACCOUNTING_ENTRY": "B", "UNIT_MEASURE": "PT_B1GQ"}),
-           "goods_bal": pick({"FREQ": "Q", "MEASURE": "G", "ACCOUNTING_ENTRY": "B", "UNIT_MEASURE": "USD_EXC"})}
+           "goods_bal": pick({"FREQ": "Q", "MEASURE": "G", "ACCOUNTING_ENTRY": "B", "UNIT_MEASURE": "USD_EXC", "UNIT_MULT": "6"})}
     for k, m in (("bop_ca", "CA"), ("bop_g", "G"), ("bop_s", "S"), ("bop_in1", "IN1"), ("bop_in2", "IN2")):
-        out[k] = pick({"FREQ": "Q", "MEASURE": m, "ACCOUNTING_ENTRY": "B", "UNIT_MEASURE": "USD_EXC"})
+        out[k] = pick({"FREQ": "Q", "MEASURE": m, "ACCOUNTING_ENTRY": "B", "UNIT_MEASURE": "USD_EXC", "UNIT_MULT": "6"})
     return out
 def prices_ix():
     """consumer price indexes (not seasonally adjusted; the page adjusts them) for short-run rates"""
@@ -214,15 +207,16 @@ def prices_ix():
 def lfs():
     key = ".".join(["+".join(sorted(areas_k | {"EA20"})), "EMP_WAP+LF_WAP", "", "", "Y", "_T", "Y15T64", "", "Q"])
     rows = get_csv(OECD + f"OECD.SDD.TPS,DSD_LFS@DF_IALFS_INDIC,/{key}?startPeriod=2017-Q1&format=csvfile")
-    return {"emp_rate": collect(rows, "REF_AREA", {"MEASURE": "EMP_WAP"}, areas_k | {"EA20"}),
-            "part_rate": collect(rows, "REF_AREA", {"MEASURE": "LF_WAP"}, areas_k | {"EA20"})}
+    return {"emp_rate": collect(rows, "REF_AREA", {"FREQ":"Q", "MEASURE":"EMP_WAP", "AGE":"Y15T64", "SEX":"_T", "ADJUSTMENT":"Y"}, areas_k | {"EA20"}),
+            "part_rate": collect(rows, "REF_AREA", {"FREQ":"Q", "MEASURE":"LF_WAP", "AGE":"Y15T64", "SEX":"_T", "ADJUSTMENT":"Y"}, areas_k | {"EA20"})}
 def qna():
     rows = get_csv(OECD + "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA,/Q.Y..S1..B1GQ._Z._Z._Z..V+DR.N.?startPeriod=2016-Q1&format=csvfile")
+    rows = [r for r in rows if r.get("TABLE_IDENTIFIER") == "T0102" and r["FREQ"] == "Q" and r["ADJUSTMENT"] == "Y"]
     mult = {}
     for r in rows:
         if r.get("PRICE_BASE") == "V" and r.get("UNIT_MEASURE") == "XDC" and r.get("UNIT_MULT"): mult[r["REF_AREA"]] = int(r["UNIT_MULT"])
-    return {"gdp_nom": collect(rows, "REF_AREA", {"PRICE_BASE": "V", "UNIT_MEASURE": "XDC"}, areas_k | {"EA"}),
-            "gdp_defl": collect(rows, "REF_AREA", {"PRICE_BASE": "DR"}, areas_k | {"EA"}), "gdp_nom_mult": mult}
+    return {"gdp_nom": collect(rows, "REF_AREA", {"PRICE_BASE": "V", "UNIT_MEASURE": "XDC", "UNIT_MULT": "6"}, areas_k | {"EA"}),
+            "gdp_defl": collect(rows, "REF_AREA", {"PRICE_BASE": "DR", "UNIT_MEASURE": "IX"}, areas_k | {"EA"}), "gdp_nom_mult": mult}
 def bts():
     rows = get_csv(OECD + "OECD.SDD.STES,DSD_STES@DF_BTS,/all?startPeriod=2018-01&format=csvfile")
     keep = areas_k | {"EA20"}
@@ -240,7 +234,9 @@ def eurostat():
     ind = {"TOTAL": "all", "CP-HI00XEF": "core", "CP-HIF": "food", "CP-HIE": "energy", "CP-HIS": "serv"}
     url = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_cphi_m?format=JSON&lang=EN&sinceTimePeriod=2015-01"
            + "".join(f"&geo={g}" for g in geo) + "".join(f"&indic={i}" for i in ind) + "&unit=RT12&unit=HICP2025")
-    j = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180).read())
+    j = json.loads(download(url))
+    if j.get("source") != "ESTAT" or set(j["id"]) != {"freq", "unit", "indic", "geo", "time"}:
+        raise ValueError("unexpected Eurostat dimensions")
     ids, size = j["id"], j["size"]
     pos = {d: {k: i for k, i in j["dimension"][d]["category"]["index"].items()} for d in ids}
     rev = {d: {i: k for k, i in pos[d].items()} for d in ids}
@@ -249,52 +245,100 @@ def eurostat():
         flat = int(flat); coord = {}
         for d, n in zip(reversed(ids), reversed(size)):
             coord[d] = rev[d][flat % n]; flat //= n
+        if coord["freq"] != "M" or coord["unit"] not in ("RT12", "HICP2025"):
+            raise ValueError("unexpected HICP frequency or unit")
         key = ("eu_yy_" if coord["unit"] == "RT12" else "eu_ix_") + ind[coord["indic"]]
         x = num(v)
         if x is not None: out.setdefault(key, {}).setdefault(geo[coord["geo"]], {})[coord["time"]] = x
     return {k: {a: dict(sorted(s_.items())) for a, s_ in v.items()} for k, v in out.items()}
 def fx_m():
     rows = get_csv(BIS + f"WS_XRU/M.{'+'.join(areas_b)}..A/all?startPeriod=2017-01&format=csv")
-    out = {}
-    for r in rows:
-        if r.get("FREQ") != "M": continue
-        v = num(r.get("OBS_VALUE"))
-        if v is not None: out.setdefault(r["CURRENCY"], {})[r["TIME_PERIOD"]] = v
-    return {"fx_m": {k: dict(sorted(s_.items())) for k, s_ in out.items()}}
+    areas = {v[4]: v[5] for v in C.values()}
+    if any(areas.get(r["REF_AREA"]) != r["CURRENCY"] for r in rows):
+        raise ValueError("mismatched currency")
+    series = collect(rows, "CURRENCY", {"FREQ": "M", "COLLECTION": "A", "UNIT_MULT": "0"}, set(areas.values()))
+    return {"fx_m": series}
 bis2 = "+".join(sorted({v[4] for v in C.values()} | {"FR", "DE", "IT"}))
-def bis_eer(): return collect(get_csv(BIS + f"WS_EER/M.R.B.{bis2}/all?startPeriod=2017-01&format=csv"), "REF_AREA", {"FREQ": "M"}, set(bis2.split("+")))
-def bis_spp(): return collect(get_csv(BIS + f"WS_SPP/Q.{bis2}.R.771/all?startPeriod=2017-Q1&format=csv"), "REF_AREA", {"FREQ": "Q"}, set(bis2.split("+")))
-def bis_tc(): return collect(get_csv(BIS + f"WS_TC/Q.{bis2}.P.A.M.770.A/all?startPeriod=2015-Q1&format=csv"), "BORROWERS_CTY", {"FREQ": "Q"}, set(bis2.split("+")))
-def bis_dsr(): return collect(get_csv(BIS + f"WS_DSR/Q.{bis2}.P/all?startPeriod=2015-Q1&format=csv"), "BORROWERS_CTY", {"FREQ": "Q"}, set(bis2.split("+")))
-for name, fn in (("kei", kei), ("cli", cli), ("prices", prices_detail), ("bop", bop), ("prices_ix", prices_ix), ("lfs", lfs),
-                 ("qna", qna), ("bts", bts), ("eurostat", eurostat), ("fx_m", fx_m)):
-    try:
-        got = fn()
-        for k, v in got.items():
-            if v: S[k] = v
-            else: gaps.append(f"{name}/{k}: no matching series")
-    except Exception as e:
-        problems.append(f"{name}: not updated ({e})")
-    time.sleep(2)
-source("youth", lambda: une("Y15T24"))
+def bis_eer():
+    rows = get_csv(BIS + f"WS_EER/M.R.B.{bis2}/all?startPeriod=2017-01&format=csv")
+    return collect(rows, "REF_AREA", {"FREQ": "M", "EER_TYPE": "R", "EER_BASKET": "B",
+                                      "UNIT_MEASURE": "882"}, set(bis2.split("+")))
+
+
+def bis_spp():
+    rows = get_csv(BIS + f"WS_SPP/Q.{bis2}.R.771/all?startPeriod=2017-Q1&format=csv")
+    return collect(rows, "REF_AREA", {"FREQ": "Q", "VALUE": "R", "UNIT_MEASURE": "771"},
+                   set(bis2.split("+")))
+
+
+def bis_tc(borrower, valuation):
+    """All lenders, end-quarter % GDP, adjusted for breaks. G = general government."""
+    rows = get_csv(BIS + f"WS_TC/Q.{bis2}.{borrower}.A.{valuation}.770.A/all?startPeriod=2015-Q1&format=csv")
+    return collect(rows, "BORROWERS_CTY",
+                   {"FREQ": "Q", "TC_BORROWERS": borrower, "TC_LENDERS": "A",
+                    "VALUATION": valuation, "UNIT_TYPE": "770", "TC_ADJUST": "A",
+                    "UNIT_MULT": "0", "UNIT_MEASURE": "367", "COLLECTION": "E"},
+                   set(bis2.split("+")))
+
+
+def bis_dsr():
+    rows = get_csv(BIS + f"WS_DSR/Q.{bis2}.P/all?startPeriod=2015-Q1&format=csv")
+    return collect(rows, "BORROWERS_CTY", {"FREQ": "Q", "DSR_BORROWERS": "P",
+                                           "UNIT_MEASURE": "367"}, set(bis2.split("+")))
+
+
 def bis_cpi():
     rows = get_csv(BIS + f"WS_LONG_CPI/M.{bis2}.771+628/all?startPeriod=2015-01&format=csv")
     return {"bis_cpi_yy": collect(rows, "REF_AREA", {"FREQ": "M", "UNIT_MEASURE": "771"}, set(bis2.split("+"))),
             "bis_cpi_ix": collect(rows, "REF_AREA", {"FREQ": "M", "UNIT_MEASURE": "628"}, set(bis2.split("+")))}
-try:
-    for k, v in bis_cpi().items():
-        if v: S[k] = v
-        else: gaps.append(f"bis_cpi/{k}: no matching series")
-except Exception as e:
-    problems.append(f"BIS consumer prices: not updated ({e})")
-for name, fn in (("reer", bis_eer), ("house_real_yy", bis_spp), ("credit_gdp", bis_tc), ("dsr", bis_dsr)):
-    source(name, fn)
 
-# trim daily series to what the page uses
-for k in ("policy_d", "fx"):
-    for a, s in S.get(k, {}).items():
-        S[k][a] = {d: v for d, v in s.items() if d >= f"{today.year - 1}-01-01"}
 
-json.dump({"asOf": today.isoformat(), "countries": {k: list(v) for k, v in C.items()}, "series": S, "problems": problems, "gaps": gaps},
-          open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
-print("G20:", {k: len(v) for k, v in S.items()}, "problems:", problems or "none")
+def policy(freq):
+    start = "2015-01" if freq == "M" else (today - timedelta(days=400)).isoformat()
+    url = BIS + f"WS_CBPOL/{freq}.{'+'.join(areas_b)}/all?startPeriod={start}&format=csv"
+    return collect(get_csv(url), "REF_AREA", {"FREQ": freq, "UNIT_MEASURE": "368"}, set(areas_b))
+
+
+def main():
+    old = json.loads(Path(OUT).read_text()) if Path(OUT).exists() else {}
+    snapshot = Snapshot(old, today)
+    # Independent dataflows. Validate at area level, preserving history on partial errors.
+    for name, loader in (
+        ("gdp", lambda: {"gdp": gdp()}), ("cpi", lambda: {"cpi_yy": cpi()}),
+        ("unemployment", unemployment),
+        ("financial markets", fin),
+        ("policy_m", lambda: {"policy_m": policy("M")}),
+        ("policy_d", lambda: {"policy_d": policy("D")}),
+        ("fx", lambda: {"fx": fx()}), ("kei", kei), ("cli", cli),
+        ("prices", prices_detail), ("bop", bop), ("prices_ix", prices_ix),
+        ("lfs", lfs), ("qna", qna), ("bts", bts), ("eurostat", eurostat),
+        ("fx_m", fx_m), ("BIS prices", bis_cpi), ("reer", lambda: {"reer": bis_eer()}),
+        ("house prices", lambda: {"house_real_yy": bis_spp()}),
+        ("credit", lambda: {"credit_gdp": bis_tc("P", "M")}),
+        ("government debt", lambda: {"gov_debt": bis_tc("G", "N")}),
+        ("debt service", lambda: {"dsr": bis_dsr()}),
+    ):
+        try:
+            data = loader()
+            if not data:
+                raise ValueError("no matching series")
+            for key, mapping in data.items():
+                snapshot.accept(key, mapping)
+        except Exception as error:
+            snapshot.failures.append(f"{name}: {type(error).__name__} ({str(error)[:160]})")
+        time.sleep(2)
+    result = snapshot.finish(C)
+    atomic_write(OUT, result)
+    print("G20 series verified:", len(snapshot.verified), "problems:", result["problems"],
+          "gaps:", result["gaps"][:10])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    finally:
+        try:
+            import vitals_extra
+            vitals_extra.refresh()
+        except Exception as error:
+            print(f"::warning::Supplementary economic series failed ({type(error).__name__})")

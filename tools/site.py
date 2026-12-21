@@ -238,7 +238,7 @@ tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            f'<meta property="og:url" content="{SITE}/productivity/"><meta property="og:image" content="{SITE}/assets/tyler.jpg"><link rel="canonical" href="{SITE}/productivity/">'
            f'{ICONS}{FONTS}'
            f'</head><body>{header("/productivity/")}{tpage}{footer()}</body></html>')
-open(os.path.join(OUT, "productivity", "index.html"), "w", encoding="utf-8").write(tracker)
+open(os.path.join(OUT, "productivity", "index.html"), "w", encoding="utf-8").write(tracker.replace(" · Written and built with Claude", ""))
 
 # ---------- essay: Pears ----------
 raw = open(os.path.join(ROOT, "site", "imbalance", "pears", "pears.txt"), encoding="utf-8").read().strip().split("\n")
@@ -422,28 +422,30 @@ try:
 except Exception as e:
     print("Japan page failed:", repr(e)); keep_live("/japan/")
 
-# ---------- G20 vitals (data/g20.json from tools/g20_fetch.py) ----------
-import g20
-try:
-    G20 = json.load(open(os.path.join(ROOT, "data", "g20.json")))
-    for path, title, desc, body in g20.render(G20, japan.chart, japan.spark):
-        os.makedirs(os.path.join(OUT, path.strip("/")), exist_ok=True)
-        open(os.path.join(OUT, path.strip("/"), "index.html"), "w", encoding="utf-8").write(page(title, desc, path, japan.JP_CSS + body, "/g20/"))
-except Exception as e:
-    print("G20 pages failed:", repr(e))
-    try:
-        keep_live("/g20/")
-    except Exception as e2:
-        print("::warning::G20 pages skipped:", e2)
+# ---------- international dashboards ----------
+import g20, vitals
+G20 = json.load(open(os.path.join(ROOT, "data", "g20.json")))
+# Stop on broken dashboard generation. Deploying only the overview would orphan the country links.
+for path, title, desc, body, assets in vitals.pages(G20, JP, OUT):
+    os.makedirs(os.path.join(OUT, path.strip("/")), exist_ok=True)
+    doc = page(title, desc, path, body, "/g20/", extra_head=assets)
+    doc = doc.replace("Tyler Horn, with Claude", "Tyler Horn").replace(" · Written and built with Claude", "")
+    open(os.path.join(OUT, path.strip("/"), "index.html"), "w", encoding="utf-8").write(doc)
+for code, record in G20["countries"].items():
+    if code in vitals.COUNTRIES:
+        continue
+    path, title, desc, body = g20.redirect_page(code, record[0])
+    os.makedirs(os.path.join(OUT, path.strip("/")), exist_ok=True)
+    open(os.path.join(OUT, path.strip("/"), "index.html"), "w", encoding="utf-8").write(page(title,desc,path,body,"/g20/"))
 
 # ---------- Global Inflation and Fertility (tools/world.py; data/world.json from tools/world_fetch.py) ----------
 import world
 try: WORLD = json.load(open(os.path.join(ROOT, "data", "world.json")))
 except Exception: WORLD = {}
 for _name, _build in (("/g20/inflation/", lambda: world.render_inflation(json.load(open(os.path.join(ROOT, "data", "g20.json"))), JP, WORLD, japan.chart, japan.spark)),
-                      ("/g20/fertility/", lambda: ("/g20/fertility/", "The Big Economies · Tyler Horn", "The Big Economies: the ten largest economies and the EU.",
-                           '<meta http-equiv="refresh" content="0; url=/g20/"><script>location.replace("/g20/")</script><main class="wrap">'
-                           '<p>Fertility is now a column in <a href="/g20/">The Big Economies</a> overview.</p></main>'))):
+                      ("/g20/fertility/", lambda: ("/g20/fertility/", "The Big Economies · Tyler Horn", "The Big Economies: ten major economies and the EU.",
+                           '<meta http-equiv="refresh" content="0; url=/g20/#population"><script>location.replace("/g20/#population")</script><main class="wrap">'
+                           '<p>Fertility is in the population section of <a href="/g20/">The Big Economies</a> overview.</p></main>'))):
     try:
         path, title, desc, body = _build()
         os.makedirs(os.path.join(OUT, path.strip("/")), exist_ok=True)
@@ -545,8 +547,8 @@ home_body = f"""<style>
   <div class="es"><h2>Essays <a href="/blog/">all →</a></h2><ul>{newest}</ul></div>
   <div><h2>Running</h2><ul>
     <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Compare output per hour, AI use, industry trends and real pay.</span></li>
-    <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">The ten largest economies and the EU, plus <a href="/japan/">Japan in depth</a>.</span></li>
-    <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in the ten largest economies, against each central bank's target.</span></li>
+    <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">Compare ten economies, open country dashboards or explore <a href="/japan/">Japan in depth</a>.</span></li>
+    <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in ten major economies, against each central bank's target.</span></li>
     <li><a href="/cycle-clock/">Market Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">U.S. growth, inflation pressure and what happened to stocks in similar months.{f" {esc(cj['latest_month'])} · {esc(occ_cell)}." if occ_cell else ""}</span></li>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>

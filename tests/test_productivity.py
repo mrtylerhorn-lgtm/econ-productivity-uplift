@@ -36,6 +36,15 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(a["series"][1][0], 0)
         self.assertFalse(p.pace(s, 0, 84, (0, 64, "comparison"))["history"])
 
+    def test_compounded_level_gap(self):
+        # 21% total growth vs 10% implies a level 10% above trend, not 11%.
+        levels = {0: 100, 1: 110, 2: 121, 3: 121, 4: 146.41}
+        r = p.pace(levels, 3, 4, (0, 2, "test"))
+        self.assertAlmostEqual(r["levelGap"], 10)
+        for r in self.result["trends"].values():
+            actual, projected = [100 + path[-1] for path in r["series"]]
+            self.assertAlmostEqual(r["levelGap"], 100 * (actual / projected - 1), places=5)
+
     def test_complete_months(self):
         res = p.read_series(dict(id="test", freq="M", start="2023-12", values=[98, 1, 2, 3, 5, None, 6, 1, 1]))
         self.assertEqual(res, {2024*4: 2.0})
@@ -58,12 +67,29 @@ class Dashboard(unittest.TestCase):
 
     def test_reconciles(self):
         self.assertTrue(self.result["coherent"])
-        for r in self.result["drivers"].values():
+        self.assertEqual(set(self.result["drivers"]), set(self.result["trends"]))
+        for key, r in self.result["drivers"].items():
+            self.assertEqual(r["era"], self.result["trends"][key]["era"])
             self.assertAlmostEqual(sum(row[1] for row in r["rows"]), r["total"], delta=.005)
+            self.assertAlmostEqual(sum(row[2] for row in r["rows"]), r["old"], delta=.005)
+            self.assertAlmostEqual(sum(row[3] for row in r["rows"]), r["total"] - r["old"], delta=.005)
         bad = copy.deepcopy(self.data["tfp"]["components"])
         bad[-1][4] += 5
         with self.assertRaises(ValueError):
             p.drivers(bad)
+
+    def test_mixed_vintages(self):
+        d = copy.deepcopy(self.data)
+        output = d["series"]["output_nfb"]
+        # Revise an interior quarter without touching either default endpoint.
+        output["values"][p.qnum("2022Q2") - p.qnum(output["start"])] *= 1.01
+        self.assertFalse(p.model(d, self.today)["coherent"])
+        d = copy.deepcopy(self.data)
+        d["series"]["oph"]["values"].pop()
+        r = p.model(d, self.today)
+        self.assertTrue(r["coherent"])
+        self.assertEqual(r["compare"]["inputs-year"]["end"], r["trends"]["year-base"]["end"])
+        self.assertEqual(r["compare"]["inputs-year"]["productivity"], r["trends"]["year-base"]["rate"])
 
     def test_view_data(self):
         for key in ("trends", "adoption", "compare"):
@@ -84,7 +110,7 @@ class Dashboard(unittest.TestCase):
         d["intake"] = dict(checked=str(self.today), sources=dict(oph=dict(status="retained")))
         r = p.model(d, self.today + dt.timedelta(days=10))
         self.assertEqual(r["sources"]["oph"]["state"], "Prior data")
-        self.assertIn('class="warning"', build.render(r, build.summarize(r)))
+        self.assertIn('delayed checks or older data', build.render(r, build.summarize(r)))
 
 
 if __name__ == "__main__":

@@ -5,6 +5,11 @@ import math
 
 START = 2023 * 4 + 3
 OLD = (2003 * 4 + 3, 2019 * 4 + 3)
+BENCHMARKS = {
+    "base": (*OLD, "2004–19"),
+    "recent": (2009*4+3, OLD[1], "2010–19"),
+    "boom": (1995*4+3, OLD[0], "1996–2003"),
+}
 SF = "https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/"
 FRED = "https://fred.stlouisfed.org/series/"
 INDUSTRIES = [
@@ -92,9 +97,13 @@ def pace(s, a, b, comparison):
     u, v, era = comparison
     n = b - a
     rate, trend = annual(s, a, b), annual(s, u, v)
+    # A difference of growth rates is measured in points per year. The
+    # difference in levels is a percentage of the projected endpoint.
+    projected = (s[v] / s[u]) ** (n / (v - u))
+    level_gap = (s[b] / s[a] / projected - 1) * 100
     past = [annual(s, k, k+n) for k in range(u, v-n+1)]
     return dict(start=label(a), end=label(b), length=n, rate=rate, trend=trend, era=era,
-                gap=rate-trend, history=past, faster=sum(g >= rate for g in past),
+                gap=rate-trend, levelGap=level_gap, history=past, faster=sum(g >= rate for g in past),
                 labels=[label(i) for i in range(a, b+1)], series=[path(s, a, b),
                 [round(100 * math.expm1(math.log1p(trend/100)*i/4), 6) for i in range(n+1)]])
 
@@ -125,12 +134,13 @@ def drivers(components):
     def means(a, b):
         return [fmean(vals[q][i] for q in range(a+1, b+1)) for i in range(5)]
     end = max(vals)
-    base = means(*OLD)
+    benchmarks = {k: means(u, v) for k, (u, v, _) in BENCHMARKS.items()}
     results = {}
     for key, a in windows(end):
         cur = means(a, end)
-        results[key] = dict(start=label(a), end=label(end), total=cur[0], old=base[0],
-                            rows=[[f, c, b, c-b] for f, c, b in zip(fields, cur[1:], base[1:])])
+        for ref, base in benchmarks.items():
+            results[key+"-"+ref] = dict(start=label(a), end=label(end), total=cur[0], old=base[0],
+                era=BENCHMARKS[ref][2], rows=[[f, c, b, c-b] for f, c, b in zip(fields, cur[1:], base[1:])])
     return results
 
 
@@ -151,13 +161,13 @@ def sources(d, s, today):
                    k in ("ipe_real", "software_real") else "BLS")
             end, fetched = max(s[k]), provider.get("fetched")
         after = end + 1
-        days = (today - date(after//4, (after%4)*3+1, 1)).days
+        days = (today - date(after//4, (after%4)*3+1, 1)).days + 1
         late = days > (210 if org == "RPS" else 180 if k.startswith("va_") else 135)
         if info.get("status") == "retained":
             state = "Prior data"
         elif late:
             state = "Overdue"
-        elif fetched and (today-date.fromisoformat(fetched)).days > 4:
+        elif not fetched or (today-date.fromisoformat(fetched)).days > 4:
             state = "Check delayed"
         else:
             state = ""
@@ -172,23 +182,27 @@ def model(d, today):
     last = max(p)
     output, hours, pay = [s[k] for k in ("output_nfb", "hours_nfb", "pay_nfb")]
     endpoint = common(p, output, hours)
-    # A delayed release must not borrow an endpoint from a different quarter.
-    consistent = abs(change(p, START, endpoint) -
-                     (output[endpoint]/output[START]*hours[START]/hours[endpoint]-1)*100) < .05
+    # A partial refresh can mix different revisions. Reconcile every plotted
+    # quarter with the official index for every selectable window.
+    consistent = all(
+        abs(change(p, a, q) - (output[q]/output[a]*hours[a]/hours[q]-1)*100) < .05
+        for _, a in windows(endpoint) for q in range(a+1, endpoint+1)
+    )
     trends = {}
     for key, a in windows(last):
-        for ref, compare in [("base", (*OLD, "2004–19")), ("recent", (2009*4+3, OLD[1], "2010–19")),
-                             ("boom", (1995*4+3, OLD[0], "1996–2003"))]:
+        for ref, compare in BENCHMARKS.items():
             row = pace(p, a, last, compare)
             trends[key + "-" + ref] = row
     comparisons = {}
     for kind, x, y in [("pay", p, pay), ("investment", s["ipe_real"], s["software_real"]),
                         ("inputs", output, hours), ("business", p, s["ophnfc"])]:
-        end = common(x, y)
+        end = endpoint if kind == "inputs" else common(x, y)
         for key, a in windows(end):
             comparisons[kind+"-"+key] = dict(start=label(a), end=label(end),
                 labels=[label(i) for i in range(a, end+1)], series=[path(v, a, end) for v in (x, y)],
                 rates=[annual(v, a, end) for v in (x, y)])
+            if kind == "inputs":
+                comparisons[kind+"-"+key]["productivity"] = annual(p, a, end)
     adoption = {}
     for key, group in [("use", ["ai_use_work", "ai_daily_work"]), ("saved", ["ai_timesave"])]:
         group = [s[k] for k in group]

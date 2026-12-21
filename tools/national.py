@@ -1,29 +1,28 @@
-"""National statistics for The Big Economies' three big economies the OECD covers thinly:
+"""National indicators to supplement harmonized OECD feeds.
 Brazil (central bank SGS and IBGE SIDRA), India (MoSPI's public data service) and China (NBS press releases).
-Writes data/national.json. Fail-soft: anything that breaks is logged and the page falls back to the OECD."""
-import json, os, re, sys, time, html as H, urllib.request, urllib.parse
-from datetime import date
+Writes data/national.json atomically. A failed indicator retains its last validated observations."""
+import json, os, re, time, html as H, urllib.request
+from datetime import date, timedelta
+from pathlib import Path
+import tempfile, math, copy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "national.json")
 UA = {"User-Agent": "Mozilla/5.0 (theimbalance.net Big Economies; tyler@theimbalance.net)"}
-problems, notes = [], []
-DEBUG = "--debug" in sys.argv
-dbg = []
+problems = []
 
-def get(url, data=None, headers=None, timeout=90, tries=3):
+def get(url, data=None, headers=None, timeout=18, tries=2):
     for i in range(tries):
         try:
             req = urllib.request.Request(url, data=data, headers={**UA, **(headers or {})})
-            return urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "replace")
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                return response.read().decode("utf-8", "replace")
         except Exception as e:
             if i == tries - 1: raise
             time.sleep(3 * (i + 1))
 
-try: OLD = json.load(open(OUT))
-except Exception: OLD = {"series": {}, "extra": {}, "china_hist": {}}
-S, X = {}, {}          # S: series in the G20 file's shape; X: extra rows per country
-
+OLD, S, X = {}, {}, {}
+TODAY = date.today()
 def put(key, area, data, freq=None):
     if not data: return
     data = dict(sorted(data.items()))
@@ -48,9 +47,9 @@ def yoy(s):
         if a: out[k] = round((v / a - 1) * 100, 2)
     return out
 def section(name, fn):
-    try: fn()
+    try: return fn()
     except Exception as e:
-        problems.append(f"{name}: {type(e).__name__}: {str(e)[:160]}")
+        problems.append(f"{name}: {type(e).__name__}")
 
 # ======================= Brazil =======================
 def sgs(code, start="01/01/2015"):
@@ -58,8 +57,8 @@ def sgs(code, start="01/01/2015"):
     out = {}
     for r in j:
         d, m_, y = r["data"].split("/")
-        try: out[f"{y}-{m_}"] = float(r["valor"])
-        except Exception: pass
+        if f"{y}-{m_}" in out: raise ValueError("Duplicate month")
+        out[f"{y}-{m_}"] = float(r["valor"])
     return out
 def sidra(path):
     j = json.loads(get("https://apisidra.ibge.gov.br/values" + path))
@@ -67,22 +66,26 @@ def sidra(path):
     pk = next(k for k, v in hdr.items() if k.endswith("C") and ("Mês" in v or "Trimestre" in v))
     out = {}
     for r in rows:
-        try: out[f"{r[pk][:4]}-{r[pk][4:6]}"] = float(r["V"])
-        except Exception: pass
+        if r["D1C"] != "1" or r["D2C"] != path.split("/v/")[1].split("/")[0]:
+            raise ValueError("Unexpected geography or measure")
+        month = f"{r[pk][:4]}-{r[pk][4:6]}"
+        if month in out: raise ValueError("Duplicate month")
+        out[month] = float(r["V"])
     return out
 def brazil():
     c = "BRA"
-    put("unemp", c, sgs(24369), "M")                                       # PNAD Contínua, rolling three months
-    ms = sgs(4466); ex0 = sgs(11427)
+    section("Brazil unemployment", lambda: put("unemp", c, sgs(24369), "M"))                                       # PNAD Contínua, rolling three months
+    ms = section("Brazil core", lambda: sgs(4466)) or {}
+    ex0 = section("Brazil EX0", lambda: sgs(11427)) or {}
     put("core", c, compound12(ms))
     extra(c, "inflation", "Core, exclusion measure EX0 (BCB)", compound12(ex0), "yy", "BCB")
-    inc = sidra("/t/6390/n1/all/v/5929/p/last%2060")                         # average usual earnings, nominal
+    inc = section("Brazil wages", lambda: sidra("/t/6390/n1/all/v/5929/p/last%2060")) or {}                         # average usual earnings, nominal
     put("earn_yy", c, yoy(inc))
-    put("ip_ix", c, sidra("/t/8888/n1/all/v/12607/p/last%2060/c544/129314"))  # PIM-PF, seasonally adjusted
-    put("retail_ix", c, sidra("/t/8880/n1/all/v/7170/p/last%2060/c11046/56734"))
-    ibc = sgs(24364)
+    section("Brazil industrial production", lambda: put("ip_ix", c, sidra("/t/8888/n1/all/v/12607/p/last%2060/c544/129314")))  # PIM-PF, seasonally adjusted
+    section("Brazil retail", lambda: put("retail_ix", c, sidra("/t/8880/n1/all/v/7170/p/last%2060/c11046/56734")))
+    ibc = section("Brazil IBC", lambda: sgs(24364))
     extra(c, "activity", "IBC-Br, the central bank's monthly GDP proxy (index)", ibc, "ix", "BCB")
-    ca = sgs(23079)
+    ca = section("Brazil current account", lambda: sgs(23079))
     extra(c, "external", "Current account, past 12 months, % of GDP (BCB, monthly)", ca, "lvl", "BCB")
     # market inflation expectations (Focus survey): median for this year and next
     q = ("https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$top=40&$orderby=Data%20desc&$format=json"
@@ -105,9 +108,9 @@ class MoSPI:
         h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
         if s.sid: h["Mcp-Session-Id"] = s.sid
         req = urllib.request.Request(s.URL, data=json.dumps({"jsonrpc": "2.0", "id": s.n, "method": method, "params": params}).encode(), headers={**UA, **h})
-        r = urllib.request.urlopen(req, timeout=180)
-        s.sid = r.headers.get("Mcp-Session-Id") or s.sid
-        body = r.read().decode("utf-8", "replace")
+        with urllib.request.urlopen(req, timeout=25) as r:
+            s.sid = r.headers.get("Mcp-Session-Id") or s.sid
+            body = r.read().decode("utf-8", "replace")
         for line in body.splitlines():
             if line.startswith("data:"): return json.loads(line[5:])
         return json.loads(body)
@@ -115,7 +118,7 @@ class MoSPI:
         r = s.call("tools/call", {"name": "get_data", "arguments": {"dataset": dataset, "filters": {k: str(v) for k, v in filters.items()}}})
         txt = r["result"]["content"][0]["text"]
         j = json.loads(txt)
-        if DEBUG: dbg.append(f"MOSPI {dataset} {filters} -> {txt[:1500]}")
+        if "error" in j: raise ValueError("No valid MoSPI result")
         return j
 def _rows(j):
     d = j.get("data", j)
@@ -139,8 +142,12 @@ def india():
     # unemployment, monthly PLFS, current weekly status, ages 15+, all persons, rural + urban
     ur, yu = {}, {}
     for age, dest in ((1, ur), (2, yu)):
-        j = m.data("PLFS", indicator_code=3, frequency_code=3, year="all", age_code=age, gender_code=3, sector_code=3, limit=100)
+        j = section(f"India PLFS {age}", lambda: m.data("PLFS", indicator_code=3, frequency_code=3,
+                    year="all", age_code=age, gender_code=3, sector_code=3, limit=100)) or {}
         for r in _rows(j):
+            if r.get("state") != "All India" or r.get("gender") != "person" or r.get("sector") != "rural + urban": continue
+            if r.get("AgeGroup") != ("15 years and above" if age==1 else "15-29 years"): continue
+            if not str(r.get("indicator")).startswith("UR ("): continue
             p = _period(r); v = _num(r, "value", "Value", "ur", "UR")
             if p and v is not None: dest[p] = v
     put("unemp", c, ur, "M")
@@ -148,8 +155,9 @@ def india():
     # industrial production, new 2022-23 base
     ipi = {}
     for yr in (date.today().year - 2, date.today().year - 1, date.today().year):
-        j = m.data("IIP", base_year="2022-23", frequency="Monthly", year=yr, type="General", limit=50)
+        j = section(f"India IIP {yr}", lambda: m.data("IIP", base_year="2022-23", frequency="Monthly", year=yr, type="General", limit=50)) or {}
         for r in _rows(j):
+            if r.get("base_year") != "2022-23" or r.get("category") != "General": continue
             p = _period(r); v = _num(r, "index", "Index", "index_value", "value")
             if p and v is not None: ipi[p] = v
             g = _num(r, "growth_rate", "growth", "Growth Rate")
@@ -158,35 +166,48 @@ def india():
     S.pop("_ipg", None)
     # consumer prices, new 2024 base: food and the general index, all India, combined
     gen, food = {}, {}
-    for yr in (date.today().year - 1, date.today().year):
-        for mo in range(1, 13):
-            if yr == date.today().year and mo > date.today().month: break
-            for div, dest in ((0, gen), (1, food)):
-                j = m.data("CPI", base_year="2024", series="Current", year=yr, month_code=mo, state_code=1, sector_code=3, division_code=div, limit=100)
-                if "error" in j: continue
-                for r in _rows(j):
-                    if r.get("group") or r.get("class") or r.get("item"): continue
-                    p = _period(r); v = _num(r, "inflation", "inflation_rate", "Inflation (%)", "inflation_percent")
-                    if p and v is not None: dest[p] = v
-    put("food", c, food)
+    for yr in (TODAY.year-1, TODAY.year):
+        data = section(f"India CPI {yr}", lambda: m.data("CPI", base_year="2024", series="Current",
+                        year=yr, state_code=1, sector_code=3, division_code=0, limit=100)) or {}
+        for r in _rows(data):
+            p, v = _period(r), _num(r, "inflation")
+            if p and v is not None and r.get("division") == "CPI (General)" and r.get("sector")=="Combined" and r.get("state")=="All India":
+                gen[p] = v
     if gen: S.setdefault("cpi_yy", {})[c] = {"freq": "M", "method": "N", "data": dict(sorted(gen.items()))}
+    # Food includes item rows. Fetch only months already released, keeping the
+    # last three open for revisions and retrying missing observations.
+    old_food = OLD.get("series", {}).get("food", {}).get(c, {})
+    for p in sorted(set(gen).difference(old_food) | set(sorted(gen)[-3:]), reverse=True):
+        data = section(f"India food {p}", lambda: m.data("CPI", base_year="2024", series="Current",
+                        year=int(p[:4]), month_code=int(p[5:]), state_code=1, sector_code=3, division_code=1, limit=100)) or {}
+        for r in _rows(data):
+            if _period(r) != p or r.get("group") or r.get("item") or r.get("class"): continue
+            if r.get("sector")!="Combined" or r.get("state")!="All India" or r.get("division")!="Food and beverages": continue
+            v = _num(r, "inflation")
+            if v is not None: food[p] = v
+    put("food", c, food)
     # wholesale prices
     wpi = {}
     for yr in (date.today().year - 2, date.today().year - 1, date.today().year):
-        j = m.data("WPI", year=yr, major_group_code="1000000000", limit=50)
+        j = section(f"India WPI {yr}", lambda: m.data("WPI", year=yr, major_group_code="1000000000", limit=50)) or {}
         for r in _rows(j):
+            if r.get("major_group")!="Wholesale Price Index" or r.get("base_year")!="2022-23": continue
             p = _period(r); v = _num(r, "index_value", "index", "value", "Index")
             if p and v is not None: wpi[p] = v
     extra(c, "pipeline", "Wholesale prices, on a year earlier (WPI)", yoy(wpi), "yy", "MoSPI")
     # quarterly GDP and spending, real, on a year earlier
     for code_, lab in ((5, "Real GDP"), (10, "Household consumption"), (11, "Government consumption"), (9, "Fixed investment"), (14, "Exports"), (15, "Imports")):
-        j = m.data("NAS", base_year="2022-23", series="Current", frequency_code="Quarterly", indicator_code=code_, limit=60)
+        j = section(f"India NAS {code_}", lambda: m.data("NAS", base_year="2022-23", series="Current", frequency_code="Quarterly", indicator_code=code_, limit=60)) or {}
         real, nom = {}, {}
         for r in _rows(j):
+            expected = {5:"Gross Domestic Product",10:"Private Final Consumption Expenditure",
+                        11:"Government Final Consumption Expenditure",9:"Gross Fixed Capital Formation",
+                        14:"Export of Goods and Services",15:"Import of Goods and Services"}
+            if r.get("indicator") != expected[code_] or r.get("base_year") != "2022-23": continue
             yr = str(r.get("year") or ""); qt = r.get("quarter") or r.get("quarterly_code") or r.get("Quarter")
             v = _num(r, "constant_price"); n_ = _num(r, "current_price")
             qn = int((re.sub(r"\D", "", str(qt)) or "0")[:1]) if qt else 0
-            if yr and qn and v is not None:
+            if yr and qn in (1,2,3,4) and v is not None and r.get("frequency")=="Quarterly":
                 y0 = int(yr[:4]); cal = (y0, qn + 1) if qn <= 3 else (y0 + 1, 1)   # fiscal year starts in April
                 real[f"{cal[0]}-Q{cal[1]}"] = v
                 if n_ is not None: nom[f"{cal[0]}-Q{cal[1]}"] = n_
@@ -199,101 +220,142 @@ def india():
 # ======================= China =======================
 NBS = "https://www.stats.gov.cn/english/PressRelease/"
 MONTHS = "January February March April May June July August September October November December".split()
-def text(url):
-    t = get(url, timeout=60); t = re.sub(r"<(script|style).*?</\1>", " ", t, flags=re.S)
-    return re.sub(r"\s+", " ", H.unescape(re.sub(r"<.*?>", " ", t)))
-def chg(t, anchor, window=260):
-    """first signed change 'up/down/increased/decreased ... by X%' after an anchor phrase"""
-    i = t.find(anchor)
-    if i < 0: return None
-    seg = t[i:i + window]
-    if re.match(r"[^.]{0,120}?(remained unchanged|was flat|kept flat|stayed flat)", seg): return 0.0
-    m = re.search(r"(increased|increase|rose|grew|went up|up|decreased|decrease|fell|dropped|declined|went down|down)\s+(?:by\s+|of\s+)?(-?[\d.]+)\s*(?:%|percent)", seg)
-    if not m: return None
-    v = float(m.group(2)); return -v if m.group(1) in ("decreased", "decrease", "fell", "dropped", "declined", "went down", "down") else v
-def level(t, anchor, window=200):
-    i = t.find(anchor)
-    if i < 0: return None
-    m = re.search(r"(?:was|stood at|at|of)\s+([\d.]+)\s*(?:%|percent)", t[i:i + window])
-    return float(m.group(1)) if m else None
-def china():
-    c = "CHN"; hist = OLD.get("china_hist", {}) or {}
-    # list pages: newest first; walk back about two years
-    links = []
-    for pg in range(0, 30):
-        try: t = get(NBS + ("" if pg == 0 else f"index_{pg}.html"), timeout=60)
-        except Exception: break
-        found = re.findall(r'href="\./(\d{6}/t\d+_\d+\.html)"[^>]*>(?:\s*<[^>]+>)*\s*\d*\.?\s*([^<]{10,200})', t)
-        links += [(u, H.unescape(x).strip()) for u, x in found]
-        if found and found[-1][0][:4] < str(date.today().year - 2): break
-        if pg >= 2 and all(re.match(r"\d{6}", u) and u[:6] in hist.get("_seen_months", []) for u, _ in found): break
-        time.sleep(0.4)
-    seen = set(hist.get("_seen", []))
-    for u, title in links:
-        if u in seen: continue
+
+def clean(t):
+    t = re.sub(r"<(script|style).*?</\1>", " ", t, flags=re.S | re.I)
+    return re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
+
+
+def tables(raw):
+    for table in re.findall(r"<table\b.*?</table>", raw, re.I | re.S):
+        yield [[clean(c) for c in re.findall(r"<t[hd]\b.*?</t[hd]>", row, re.I | re.S)]
+               for row in re.findall(r"<tr\b.*?</tr>", table, re.I | re.S)]
+
+
+def change(t, pattern, year_on_year=False):
+    # Require the verb next to the exact measure. Picking the first percentage
+    # in the paragraph can pull an adjacent industry or quarterly aggregate.
+    m = re.search(pattern + r"(?: reached [\d,. ]+ (?:billion|trillion) yuan,?)?"
+                  r"\s+(?:was\s+)?(increased|rose|grew|went up|up|decreased|fell|went down|down|declined|dropped)"
+                  r"\s+(?:by\s+)?([\d.]+)\s*(?:percent|%)(?!\s+month on month)" + (r"\s+year on year" if year_on_year else ""), t, re.I)
+    if m:
+        return float(m[2]) * (-1 if m[1].lower() in ("decreased", "fell", "went down", "down", "declined", "dropped") else 1)
+
+
+def parse_nbs(raw, link):
+    title = clean(re.search(r"<title>.*?</title>", raw, re.I | re.S)[0])
+    t, values = clean(raw), {}
+    if title.startswith(("Consumer Price Index", "Industrial Producer Price", "Purchasing Managers")):
         mm = re.search(r"(" + "|".join(MONTHS) + r")\s+(20\d\d)", title)
-        try:
-            if title.startswith("Consumer Price Index in") and mm:
-                p = f"{mm.group(2)}-{MONTHS.index(mm.group(1)) + 1:02d}"; t = text(NBS + u)
-                for k, a in (("cpi", "(CPI) "), ("food", "the price index for food"), ("serv", "that for services")):
-                    v = chg(t, a)
-                    if v is not None: hist.setdefault(k, {})[p] = v
-                mc = re.search(r"(?:core CPI|excluding (?:the prices of )?food and energy)[^.]{0,160}?(increased|rose|went up|grew|up|decreased|fell|went down|down|declined)\s+(?:by\s+)?([\d.]+)\s*(?:%|percent)", t)
-                if mc: hist.setdefault("core", {})[p] = float(mc.group(2)) * (-1 if mc.group(1) in ("decreased", "fell", "went down", "down", "declined") else 1)
-                if DEBUG: dbg.append(f"CPI {p}: " + " | ".join(re.findall(r"[^.]*excluding food and energy[^.]*\.", t)[:2]))
-            elif title.startswith("Industrial Producer Price Index") and mm:
-                p = f"{mm.group(2)}-{MONTHS.index(mm.group(1)) + 1:02d}"; t = text(NBS + u)
-                v = chg(t, "producer prices for industrial products")
-                if v is None: v = chg(t, "PPI")
-                if v is not None: hist.setdefault("ppi", {})[p] = v
-                if DEBUG: dbg.append(f"PPI {p}: {t[700:1100]}")
-            elif title.startswith("Purchasing Managers") and mm:
-                p = f"{mm.group(2)}-{MONTHS.index(mm.group(1)) + 1:02d}"; t = text(NBS + u)
-                v = level(t, "purchasing managers’ index (PMI) of China’s manufacturing industry") or level(t, "manufacturing industry was")
-                if v is not None: hist.setdefault("pmi_m", {})[p] = v
-                v = level(t, "non-manufacturing business activity index") or level(t, "business activity index for non-manufacturing")
-                if v is not None: hist.setdefault("pmi_nm", {})[p] = v
-                if DEBUG: dbg.append(f"PMI {p}: " + " | ".join(re.findall(r"[^.]*non-manufacturing[^.]*\.", t)[:2]))
-            elif title.startswith("National Economy") or title.startswith("National Economy"):
-                mo = re.search(r"in (" + "|".join(MONTHS) + r")\b", title) or re.search(r"(" + "|".join(MONTHS) + r")", title)
-                yr = u[:4]; t = text(NBS + u)
-                if not mo:
-                    m2 = re.search(r"In (" + "|".join(MONTHS) + r"),", t); mo = m2
-                if not mo: continue
-                mon = MONTHS.index(mo.group(1)) + 1; y = int(yr) - (1 if mon == 12 and u[4:6] == "01" else 0)
-                p = f"{y}-{mon:02d}"
-                mname = MONTHS[mon - 1]
-                for k, a in (("ip", "value added of industrial enterprises above the designated size grew"), ("ip", "value added of industrial enterprises above the designated size"),
-                             ("isp", "Index of Services Production grew"), ("isp", "Index of Services Production"),
-                             ("retail", f"In {mname}, the total retail sales of consumer goods reached"), ("fai", "investment in fixed assets (excluding rural households) reached"),
-                             ("prop", "that in real estate development"), ("prop", "investment in real estate development")):
-                    if k in hist and p in hist[k]: continue
-                    v = chg(t, a, 400)
-                    if v is not None: hist.setdefault(k, {})[p] = v
-                mu = re.search(r"In " + mname + r",? the (?:national )?(?:urban surveyed|surveyed urban) unemployment rate (?:was|stood at|registered) ([\d.]+)", t)
-                if mu: hist.setdefault("unemp", {})[p] = float(mu.group(1))
-                if DEBUG: dbg.append(f"NE {p}: " + " | ".join(re.findall(r"[^.]*(?:unemployment rate|retail sales of consumer goods reached|fixed assets)[^.]*\.", t)[:4]))
-            elif title.startswith("Households’ Income") or title.startswith("Households' Income"):
-                qm = {"First Quarter": 1, "First Half": 2, "First Three Quarters": 3}
-                k_ = next((k for k in qm if k.lower() in title.lower()), None)
-                yr_ = re.search(r"(20\d\d)", title)
-                if title.lower().find("of 20") >= 0 and not k_: k_ = "Year"
-                if not yr_: continue
-                qn = qm.get(k_, 4); p = f"{yr_.group(1)}-Q{qn}"; t = text(NBS + u)
-                mn = re.search(r"per capita disposable income[^.]{0,200}?nominal (?:growth|increase) of ([\d.]+)", t) or re.search(r"per capita disposable income[^.]{0,200}?(?:up|increased|grew) by ([\d.]+)\s*(?:%|percent)", t)
-                mr = re.search(r"real (?:growth|increase) of ([\d.]+)\s*(?:%|percent)", t)
-                if mn: hist.setdefault("inc_nom", {})[p] = float(mn.group(1))
-                if mr: hist.setdefault("inc_real", {})[p] = float(mr.group(1))
-                if DEBUG: dbg.append(f"INC {p}: " + " | ".join(re.findall(r"[^.]*per capita disposable income[^.]*\.[^.]*\.", t)[:2]))
-            else:
+        if not mm: raise ValueError("Unrecognized NBS period")
+        p = f"{mm[2]}-{MONTHS.index(mm[1]) + 1:02d}"
+        for rows in tables(raw):
+            if not rows: continue
+            if title.startswith("Purchasing"):
+                if len(rows)<3 or len(rows[1])<2: continue
+                key = {"PMI":"pmi_m", "Business Activity Index":"pmi_nm"}.get(rows[1][1])
+                if not key: continue
+                year = None
+                for row in rows[2:]:
+                    if len(row)<2: continue
+                    m = re.fullmatch(r"(\d{4})\s*[-–]\s*(\w+)", row[0])
+                    if m: year = m[1]
+                    mon = m[2] if m else row[0]
+                    if not year or mon not in MONTHS: continue
+                    period = f"{year}-{MONTHS.index(mon)+1:02d}"
+                    if period<=p and row[1]: values.setdefault(key, {})[period] = float(row[1])
                 continue
-            seen.add(u); time.sleep(0.4)
-        except Exception as e:
-            problems.append(f"china {u}: {type(e).__name__}: {str(e)[:100]}")
+            if len(rows[0])<3 or not re.search(r"y/y|year.on.year|yoy", rows[0][2], re.I): continue
+            for r in rows[1:]:
+                if len(r)<3: continue
+                label = re.sub(r"^(?:of which\s*:\s*|i\.\s*)", "", r[0].lower())
+                key = {"consumer price index":"cpi", "food":"food", "services":"serv",
+                       "excluding food and energy":"core", "producer price indexes for industrial products":"ppi"}.get(label)
+                if (key=="ppi") != title.startswith("Industrial Producer"): continue
+                if key and re.fullmatch(r"[+-]?\d+(?:\.\d+)?", r[2]):
+                    values.setdefault(key, {})[p] = float(r[2])
+    elif title.startswith("National Economy"):
+        # Monthly releases are dated the month after the observations. Never
+        # substitute the first-half, annual, or Jan–Feb combined number.
+        month = date(int(link[:4]), int(link[4:6]), 1) - timedelta(days=1)
+        p = month.isoformat()[:7]
+        lead = rf"\bIn {MONTHS[month.month-1]},?\s+(?:the )?"
+        for key, subject in (("ip", r"(?:total )?value added of (?:the )?industrial enterprises above (?:the )?designated size"),
+                             ("retail", "total retail sales of consumer goods"), ("isp", "Index of Services Production")):
+            v = change(t, lead + subject, year_on_year=True)
+            if v is not None: values[key] = {p:v}
+        m = re.search(lead + r"(?:national )?(?:(?:urban surveyed|surveyed urban) unemployment rate|surveyed unemployment rate in urban areas) (?:was|stood at|registered) ([\d.]+)", t, re.I)
+        if m: values["unemp"] = {p:float(m[1])}
+        for key, subject in (("fai", r"investment in fixed assets \(excluding rural households\)"),
+                             ("prop", r"(?:that in |investment in )?real estate development")):
+            v = change(t, subject)
+            if v is not None: values[key] = {p:v}
+    elif title.startswith("Households"):
+        y = re.search(r"20\d\d", title)[0]
+        q = next((j for j,x in enumerate(("first quarter", "first half", "first three quarters"),1) if x in title.lower()),4)
+        p = y + "-Q" + str(q)
+        for kind,key in (("nominal","inc_nom"),("real","inc_real")):
+            m = re.search(kind+r" (?:growth|increase) of ([\d.]+)\s*(?:%|percent)", t, re.I)
+            if m: values[key] = {p:float(m[1])}
+    # Never mark an incomplete current table as parsed. Fetch it again on the next run.
+    if title.startswith("Consumer Price") and not {"cpi","food","core","serv"} <= values.keys():
+        raise ValueError("Incomplete NBS CPI table")
+    if title.startswith("National Economy") and not {"unemp","fai"} <= values.keys():
+        raise ValueError("Incomplete NBS activity report")
+    if not values: raise ValueError("No matching NBS observations")
+    return values
+
+
+def china():
+    hist = copy.deepcopy(OLD.get("china_hist") or {})
+    links = {}
+    # At least three pages, even after days without a macro release.
+    for page in range(3):
+        body = get(NBS + (f"index_{page}.html" if page else ""))
+        found = re.findall(r'title="([^"]+)"\s+href="\./(\d{6}/t\d+_\d+\.html)"', body)
+        if not found: raise ValueError("No NBS links")
+        links.update({u:title for title,u in found if title.startswith(("Consumer Price Index", "Industrial Producer Price",
+                                                                        "Purchasing Managers", "National Economy", "Households"))})
+    if not links: raise ValueError("No NBS releases")
+    if max(links) < max(hist.get("_seen",[]),default=""):
+        raise ValueError("NBS index is older than the latest ingested release")
+    seen = set(hist.get("_seen",[]))
+    if hist.get("_version") != 2:
+        # Migrate the old press-release cache once. Earlier parsing confused
+        # quarter-to-date with single-month readings. Reparse those releases.
+        links.update({u:"Archive" for u in seen if re.fullmatch(r"\d{6}/t\d+_\d+\.html", u)})
+        hist = {}
+        seen.clear()
+    latest = hist.setdefault("_latest", {})
+    for pending in hist.get("_pending", []):
+        if re.fullmatch(r"\d{6}/t\d+_\d+\.html", pending): links[pending] = "Retry"
+    pending = []
+    for u, title in sorted(links.items()):
+        if u in seen: continue
+        try:
+            values = parse_nbs(get(NBS+u), u)
+            for k,s in values.items():
+                if max(s) >= max(hist.get(k,{}), default=""): latest[k] = u
+                hist.setdefault(k,{}).update(s)
+            seen.add(u)
+        except Exception as exc:
+            pending.append(u)
+            problems.append(f"China {u}: {type(exc).__name__}")
+        time.sleep(.4)
+    if pending and not hist.get("_version"):
+        raise ValueError("Incomplete NBS cache migration")
+    if pending: hist["_pending"] = pending
+    else: hist.pop("_pending", None)
+    hist["_version"] = 2
     hist["_seen"] = sorted(seen)[-400:]
     S["china_hist"] = hist
-    put("core", c, hist.get("core")); put("food", c, hist.get("food")); put("serv", c, hist.get("serv"))
-    put("unemp", c, hist.get("unemp"), "M"); put("ip_yy", c, hist.get("ip")); put("retail_yy", c, hist.get("retail"))
+    c = "CHN"
+    for k,key in (("core","core"),("food","food"),("serv","serv"),("ip","ip_yy"),("retail","retail_yy")):
+        put(key,c,hist.get(k))
+    if hist.get("cpi"):
+        put("cpi_yy", c, hist["cpi"], "M")
+        S["cpi_yy"][c]["method"] = "N"
+    put("unemp", c, hist.get("unemp"), "M")
     extra(c, "activity", "Manufacturing PMI (NBS; 50 = no change)", hist.get("pmi_m"), "lvl", "NBS", "")
     extra(c, "activity", "Non-manufacturing PMI (NBS; 50 = no change)", hist.get("pmi_nm"), "lvl", "NBS", "")
     extra(c, "activity", "Services production, on a year earlier", hist.get("isp"), "yy", "NBS")
@@ -303,18 +365,124 @@ def china():
     extra(c, "wages", "Disposable income per person, nominal", hist.get("inc_nom"), "ytd", "NBS")
     extra(c, "wages", "Disposable income per person, after inflation", hist.get("inc_real"), "ytd", "NBS")
 
-section("brazil", brazil)
-section("india", india)
-section("china", china)
-hist = S.pop("china_hist", OLD.get("china_hist", {}))
-out = {"asOf": date.today().isoformat(), "series": S, "extra": X, "china_hist": hist, "problems": problems}
-# keep last good values for any country whose fetch failed outright
-for k, v in (OLD.get("series") or {}).items():
-    for a, s in v.items():
-        if a not in S.get(k, {}) and any(p.startswith(n) for p in problems for n in ({"BRA": "brazil", "IND": "india", "CHN": "china"}.get(a, "?"),)):
-            out["series"].setdefault(k, {})[a] = s
-for a, rows in (OLD.get("extra") or {}).items():
-    if a not in X: out["extra"][a] = rows
-json.dump(out, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
-if DEBUG: open(os.path.join(ROOT, "data", "national_debug.txt"), "w").write("\n".join(dbg + ["PROBLEMS"] + problems))
-print("national:", {k: list(v) for k, v in S.items()}, "extra:", {k: len(v) for k, v in X.items()}, "problems:", problems)
+
+def validate_monthly(obs, key, quarterly=False):
+    if not obs: raise ValueError("Empty history")
+    for period, v in obs.items():
+        if not re.fullmatch(r"\d{4}-Q[1-4]" if quarterly else r"\d{4}-(0[1-9]|1[0-2])",period):
+            raise ValueError("Invalid period")
+        last = f"{TODAY.year}-Q{(TODAY.month-1)//3+1}" if quarterly else TODAY.isoformat()[:7]
+        if period > last or type(v) not in (float,int) or not math.isfinite(v):
+            raise ValueError("Invalid observation")
+        if key.endswith("_ix") and not 0<v<10000: raise ValueError("Invalid index")
+        if key=="unemp" and not 0<=v<=100: raise ValueError("Invalid rate")
+        if key in ("core","cpi_yy","food","serv","ip_yy","retail_yy","earn_yy") and abs(v)>100:
+            raise ValueError("Extreme change")
+
+
+def merge_series(key, prior, candidate, quarterly=False, reparse=False):
+    """Retain history through short rolling windows. Never fall back to older releases."""
+    validate_monthly(candidate,key,quarterly)
+    if prior and max(candidate) < max(prior): raise ValueError("Observation date regressed")
+    overlap = set(candidate).intersection(prior)
+    if key.endswith("_ix") and any(not .65<v/prior[p]<1.5 for p,v in candidate.items() if p in overlap):
+        raise ValueError("Possible index rebase")
+    if prior and not reparse and any(month not in candidate for month in prior if month>=min(candidate)):
+        raise ValueError("Previously available observation missing inside refresh")
+    return dict(sorted((candidate if reparse else {**prior,**candidate}).items()))
+
+
+def origin(country, key, hist):
+    if country=="CHN":
+        field={"ip_yy":"ip","retail_yy":"retail","cpi_yy":"cpi"}.get(key,key)
+        return NBS+hist.get("_latest",{}).get(field,"")
+    if country=="IND": return "https://www.mospi.gov.in/"
+    table={"earn_yy":"6390","ip_ix":"8888","retail_ix":"8880"}.get(key)
+    if table: return "https://sidra.ibge.gov.br/tabela/"+table
+    series = {"unemp":"24369", "core":"4466"}.get(key)
+    if series:
+        return f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{series}/dados?formato=json&dataInicial=01/01/2015"
+    return "https://www.bcb.gov.br/"
+
+
+def publish(old, candidate, extra_rows, hist):
+    stamp=TODAY.isoformat()
+    prior=old.get("series",{})
+    accepted, provenance, extra_out = {}, {}, {}
+    reparsing=old.get("china_hist",{}).get("_version")!=2 and hist.get("_version")==2
+    def record(country,key,previous,fresh,status=None,focus=False):
+        # Keep source check, last successful verification and observation dates distinct.
+        fresh_data=(fresh or {}).get("data",fresh or {})
+        prior_data=(previous or {}).get("data",previous or {})
+        base={"checked":stamp,"url":origin(country,key,hist)}
+        try:
+            if not fresh_data: raise ValueError("Source did not return observations")
+            if country=="CHN" and hist.get("_pending") and prior_data==fresh_data:
+                raise ValueError("Incomplete release, keeping earlier observation")
+            if focus:
+                if fresh["asof"]<(previous or {}).get("asof","") or date.fromisoformat(fresh["asof"])>TODAY:
+                    raise ValueError("Invalid forecast publication date")
+                if any(not re.fullmatch(r"\d{4}",y) or not math.isfinite(v) for y,v in fresh_data.items()):
+                    raise ValueError("Invalid forecast")
+                return fresh, dict(base,status="ok",verified=stamp,latest=fresh["asof"])
+            data=merge_series(key,prior_data,fresh_data,quarterly="-Q" in max(fresh_data),
+                              reparse=reparsing and country=="CHN")
+            result={**fresh,"data":data} if "data" in fresh else data
+            return result,dict(base,status="ok",latest=max(data),verified=stamp)
+        except (ValueError,TypeError,ZeroDivisionError) as exc:
+            problems.append(f"{country} {key}: {exc}")
+            return previous,dict(base,status="cached" if previous else "missing",
+                                 latest=(previous or {}).get("asof") or max(prior_data,default=None),
+                                 verified=(status or {}).get("verified"))
+    required={"unemp":["BRA","CHN","IND"],"core":["BRA","CHN"],"ip_ix":["IND","BRA"],
+              "earn_yy":["BRA"],"retail_ix":["BRA"],"cpi_yy":["CHN","IND"],
+              "ip_yy":["CHN"],"retail_yy":["CHN"],"food":["CHN","IND"],"serv":["CHN"]}
+    for key in sorted(set(prior)|set(candidate)|set(required)):
+        last=prior.get(key,{})
+        current=candidate.get(key,{})
+        for country in sorted(set(last)|set(current)|set(required.get(key,[]))):
+            value,info=record(country,key,last.get(country),current.get(country),
+                              old.get("provenance",{}).get(country,{}).get(key))
+            if value: accepted.setdefault(key,{})[country]=value
+            provenance.setdefault(country,{})[key]=info
+    for country in sorted(set(extra_rows)|set(old.get("extra",{}))):
+        previous={x["label"]:x for x in old.get("extra",{}).get(country,[])}
+        fresh={x["label"]:x for x in extra_rows.get(country,[])}
+        for key,row in {**previous,**fresh}.items():
+            value,info=record(country,key,previous.get(key),fresh.get(key),previous.get(key,{}).get("provenance"),
+                              focus=row["kind"]=="focus")
+            if value: extra_out.setdefault(country,[]).append({**value,"provenance":info})
+    if not any(item["status"]=="ok" for x in provenance.values() for item in x.values()):
+        raise RuntimeError("No verified national series, preserving previous edition")
+    return {"asOf":stamp,"series":accepted,"extra":extra_out,"china_hist":hist,
+            "provenance":provenance,"problems":problems}
+
+
+def write_atomic(path, out):
+    body = json.dumps(out,ensure_ascii=False,separators=(",",":"),allow_nan=False)
+    path=Path(path)
+    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as f:
+        tmp=Path(f.name)
+        try:
+            f.write(body)
+            f.close()
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+def run():
+    global OLD
+    OLD=json.loads(Path(OUT).read_text()) if Path(OUT).exists() else {}
+    S.clear(); X.clear(); problems.clear()
+    # Different hosts are independent. Requests within each agency stay sequential.
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(lambda fn: section(fn.__name__,fn), (brazil, india, china)))
+    hist = S.pop("china_hist", OLD.get("china_hist", {}))
+    out=publish(OLD,S,X,hist)
+    write_atomic(OUT,out)
+    print("National economic indicators", {k:list(v) for k,v in out["series"].items()}, "problems",problems)
+
+if __name__=="__main__": run()
+

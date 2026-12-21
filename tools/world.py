@@ -1,4 +1,4 @@
-"""/g20/inflation/ (the ten largest economies' inflation, side by side) and /g20/fertility/ (their birth rates).
+"""/g20/inflation/ (ten major economies' inflation, side by side) and /g20/fertility/ (their birth rates).
 
 Inflation reuses the Big Economies data (data/g20.json, merged with Eurostat, BIS and national figures exactly as
 the country pages are), Japan's own e-Stat series from the Econvitals Japan data, and Statistics Canada's core
@@ -18,9 +18,9 @@ NAMES = {"USA": "United States", "CHN": "China", "DEU": "Germany", "JPN": "Japan
 GDP_W = {"USA": 32642, "CHN": 21546, "DEU": 5471, "JPN": 4342, "IND": 4060, "GBR": 4268, "FRA": 3554, "ITA": 2702, "CAN": 2490, "BRA": 2655}
 COL = {"USA": "#b8322a", "CHN": "#c98a1b", "DEU": "#3d6b8f", "JPN": "#7a4a8c", "IND": "#2f7d5b", "GBR": "#5a5a5a",
        "FRA": "#3f8fbf", "ITA": "#8f6b3d", "CAN": "#c4556e", "BRA": "#6b8f2f"}
-CORE_LAB = {"USA": "excluding food and energy", "DEU": "excluding energy, food, alcohol and tobacco (HICP)",
+CORE_LAB = {"CHN": "excluding food and energy", "USA": "excluding food and energy", "DEU": "excluding energy, food, alcohol and tobacco (HICP)",
             "FRA": "excluding energy, food, alcohol and tobacco (HICP)", "ITA": "excluding energy, food, alcohol and tobacco (HICP)",
-            "GBR": "excluding energy, food, alcohol and tobacco", "EU": "excluding energy, food, alcohol and tobacco (HICP)",
+            "GBR": "CPIH excluding energy, food, alcohol and tobacco", "EU": "excluding energy, food, alcohol and tobacco (HICP)",
             "JPN": "excluding fresh food and energy", "CAN": "the average of the Bank of Canada's CPI-trim and CPI-median",
             "BRA": "the central bank's trimmed mean"}
 
@@ -46,6 +46,11 @@ def _yy_from_ix(ix):
 
 def inflation_data(G, jp_dir, W, today):
     S = G["series"]; M = {}
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "vitals_extra.json")) as f:
+            direct = json.load(f).get("series", {})
+    except FileNotFoundError:
+        direct = {}
     for c in DEEP:
         ca = G["countries"][c][2]
         head = _ser(S, "cpi_yy", ca, today, 6) or {}
@@ -73,6 +78,13 @@ def inflation_data(G, jp_dir, W, today):
             t, m = cc.get("trim") or {}, cc.get("median") or {}
             both = {p: (t[p] + m[p]) / 2 for p in t if p in m}
             if both and _months_old(max(both), today) <= 6: core = both
+        country = direct.get(c,{})
+        if c == "USA":
+            for key, current in (("cpi", head), ("core", core)):
+                updated = country.get(key,{}).get("data",{})
+                if updated and max(updated) >= max(current or {},default=""):
+                    if key == "cpi": head = updated
+                    else: core = updated
         head = dict(sorted(head.items())) if head else None
         if head and _months_old(max(head), today) > 6: head = None
         r = {"code": c, "head": head, "core": core, "food": food, "energy": energy, "tgt": TARGET.get(c)}
@@ -83,10 +95,20 @@ def inflation_data(G, jp_dir, W, today):
         if core:
             p = max(core); r.update(c_=core[p], cp=p, c_6m=core.get(_mshift(p, -6)))
             r["c3"] = _ar(core_sa, max(core_sa), 3) if core_sa and max(core_sa) >= _mshift(p, -1) else None
+        if c == "USA":
+            for k,out_key,prop in (("cpi3","h3","hp"),("core3","c3","cp")):
+                pace = country.get(k,{}).get("data",{})
+                if pace and max(pace)==r.get(prop):
+                    r[out_key] = pace[max(pace)]
+                    if k=="cpi3": r["h3p"]=max(pace)
         if food: r["f"] = food[max(food)]; r["fp"] = max(food)
         if energy: r["e"] = energy[max(energy)]; r["ep"] = max(energy)
         m = g20.metrics(G, c, today)
         r["pol"] = m.get("pol"); r["pol_p"] = m.get("pol_p")
+        policy = country.get("policy",{}).get("data",{})
+        if policy and max(policy)>=(r["pol_p"] or ""):
+            r["pol_p"] = max(policy)
+            r["pol"] = policy[max(policy)]
         if r.get("pol") is not None and (r.get("c_") is not None or r.get("h") is not None):
             r["real"] = r["pol"] - (r["c_"] if r.get("c_") is not None else r["h"])
         M[c] = r
@@ -171,7 +193,7 @@ def render_inflation(G, jp_dir, W, chart, spark, today=None):
     a6 = avg.get(_mshift(pa, -6)) if pa else None
     bits = []
     if pa:
-        bits.append(f"Across the ten largest economies, weighted by the size of each economy, consumer prices were up <b>{avg[pa]:.1f}%</b> on a year earlier in {_plab(pa)}"
+        bits.append(f"Across ten major economies, weighted by the size of each economy, consumer prices were up <b>{avg[pa]:.1f}%</b> on a year earlier in {_plab(pa)}"
                     + (f", {'up' if round(avg[pa], 1) > round(a6, 1) else 'down' if round(avg[pa], 1) < round(a6, 1) else 'the same as'} {'from ' if round(avg[pa], 1) != round(a6, 1) else ''}{a6:.1f}% six months before." if a6 is not None else "."))
     bits.append(f"{len(above)} of the {tgt_n} with an inflation target are running more than half a point above it"
                 + (f" ({', '.join(NAMES[c] for c in above)})." if above else "."))
@@ -222,7 +244,7 @@ def render_inflation(G, jp_dir, W, chart, spark, today=None):
     avg_chart = chart([("Ten-economy average (GDP-weighted)", "var(--red)", [(_x(p), v) for p, v in avg.items()], False),
                        ("Median economy", "var(--g2)", [(_x(p), v) for p, v in med.items()], False)]
                       + ([("Core, average where published", "var(--ink)", [(_x(p), v) for p, v in cavg.items()], False)] if cavg else []),
-                      lambda t: f"{t:g}%", "Inflation across the ten largest economies, % change on a year earlier", zero=0, x0=x0)
+                      lambda t: f"{t:g}%", "Inflation across ten major economies, % change on a year earlier", zero=0, x0=x0)
     br_chart = chart([("Economies more than half a point above target", "var(--red)", [(_x(p), n) for p, (n, _) in br.items()], True)],
                      lambda t: f"{t:g}", "How many of the nine with a target are well above it", zero=0, x0=x0)
     mult = ""
@@ -244,7 +266,7 @@ rs.sort((x,y)=>{const a=val(x),c=val(y);if(i===0)return asc?c.localeCompare(a):a
 rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
     body = g20.PICK_CSS + INF_CSS + f"""<main class="wrap jp g20 wx">
 <header class="jh"><span class="k">Data · 世界のインフレ</span><h1>Global Inflation</h1>
-<p class="lede">Consumer prices in the ten largest economies, side by side: headline and core, the last three months against the last twelve, each against its central bank's target. Refreshed every day from official sources.</p>
+<p class="lede">Consumer prices in ten major economies, side by side: headline and core, the last three months against the last twelve, each against its central bank's target. Refreshed every day from official sources.</p>
 <p class="asof">Data fetched {esc(_plab(G['asOf']))} · <a href="#table">Table</a> · <a href="#trend">The trend</a> · <a href="#each">Each economy</a> · <a href="#sources">Sources</a></p></header>
 {g20.picker(DEEP, G, "inflation")}
 <p class="short"><b>The short version.</b> {short}</p>
@@ -257,14 +279,14 @@ rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
 <p class="lead">Headline and core inflation since 2019, against the target (shaded). Click through for each economy's full page.</p>
 <div class="mult">{mult}</div></section>
 <section class="js" id="sources"><h2>Sources and definitions <a class="pil" href="#sources">¶</a></h2><ul class="sources">
-<li>Headline: each country's consumer price index; the harmonised index (HICP) for Germany, France, Italy and the EU, from Eurostat. OECD and BIS for the rest, with national figures where newer: IBGE for Brazil, MoSPI for India (CPI base 2024), the National Bureau of Statistics for China, e-Stat for Japan.</li>
-<li>Core: {esc(core_notes)}. China and India publish no official core measure.</li>
+<li>Headline: each country's consumer price index; the harmonised index (HICP) for Germany, France, Italy and the EU, from Eurostat. Other sources include the OECD, BIS, U.S. Bureau of Labor Statistics via FRED, IBGE for Brazil, MoSPI for India (CPI base 2024), the National Bureau of Statistics for China, e-Stat for Japan.</li>
+<li>Core: {esc(core_notes)}. An equivalent series for India is unavailable here.</li>
 <li>Targets: the central bank's stated goal. The Federal Reserve targets the PCE price index, which usually runs a little below the CPI shown here. China has no formal inflation target.</li>
-<li>Policy rates: BIS. Weights: IMF World Economic Outlook, October 2026, GDP at market exchange rates.</li></ul></section>
+<li>BIS supplies policy rates, supplemented by the Reserve Bank of India. Weights use IMF World Economic Outlook, October 2026, GDP at market exchange rates.</li></ul></section>
 <div class="credit">Part of <a href="/g20/">The Big Economies</a>. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
     return ("/g20/inflation/", "Global Inflation · The Big Economies · Tyler Horn",
-            "Inflation in the ten largest economies, side by side: headline and core, recent momentum, and each central bank's target. Refreshed daily from official sources.", body)
+            "Inflation in ten major economies, side by side: headline and core, recent momentum, and each central bank's target. Refreshed daily from official sources.", body)
 
 
 # ======================= fertility =======================
@@ -447,7 +469,7 @@ rs.sort((x,y)=>{const a=val(x),c=val(y);if(i===0)return asc?c.localeCompare(a):a
 rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
     body = g20.PICK_CSS + INF_CSS + FERT_CSS + f"""<main class="wrap jp g20 wx fx">
 <header class="jh"><span class="k">Data · 出生率</span><h1>Fertility</h1>
-<p class="lede">How many children women are having in the ten largest economies: the latest official figures, the long decline since 1960, and the UN's projections. Refreshed every day from official sources.</p>
+<p class="lede">How many children women are having in ten major economies: the latest official figures, the long decline since 1960, and the UN's projections. Refreshed every day from official sources.</p>
 <p class="asof">Data fetched {esc(_plab(W.get('asOf', today.isoformat())[:7]))} · <a href="#table">Table</a> · <a href="#trend">The trend</a> · <a href="#each">Each economy</a> · <a href="#latest">Latest signals</a> · <a href="#sources">Sources</a></p></header>
 {g20.picker(DEEP, _G, "fertility")}
 <p class="short"><b>The short version.</b> {short}</p>
@@ -469,4 +491,4 @@ rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
 <div class="credit">Part of <a href="/g20/">The Big Economies</a>. Built by Tyler Horn with Claude.</div>
 </main>{sort_js}"""
     return ("/g20/fertility/", "Fertility · The Big Economies · Tyler Horn",
-            "How many children women are having in the ten largest economies: latest official figures, the decline since 1960, and the UN's projections.", body)
+            "How many children women are having in ten major economies: latest official figures, the decline since 1960, and the UN's projections.", body)

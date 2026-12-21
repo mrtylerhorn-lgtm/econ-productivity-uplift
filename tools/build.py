@@ -17,7 +17,7 @@ def day(iso):
 
 
 def summarize(m):
-    p, t, a = m["trends"]["2023-base"], m["drivers"]["2023"], m["adoption"]["use"]
+    p, t, a = m["trends"]["2023-base"], m["drivers"]["2023-base"], m["adoption"]["use"]
     verdict = ("Growth has picked up" if p["gap"] > .005 else
                "Growth has slowed" if p["gap"] < -.005 else "Growth is close to trend")
     headline = (f'Output per hour grew {p["rate"]:.2f}% a year from Q4 2023 to {p["end"]}, '
@@ -50,20 +50,21 @@ def history(f):
 
 def register(m):
     rows = []
-    for x in m["sources"].values():
+    for key, x in m["sources"].items():
         event = x["event"]
         if event:
             changes = [f'{event[k]} {name}' for k, name in [("added","new"),("revised","revised")] if event.get(k)]
             note = day(event["date"]) + " · " + ", ".join(changes)
         else:
             note = "—"
-        src = f'<a href="{escape(x["url"])}">{escape(x["org"])} ↗︎</a>'
+        src = (f'<a class="external" href="{escape(x["url"])}">{escape(x["name"])}</a>'
+               f'<small>{escape(x["org"])} · {escape(x["id"])}</small>')
         fetched = day(x["fetched"]) if x["fetched"] else "See vintage"
         flag = f'<b class="late">{x["state"]}</b>' if x["state"] else ""
         if x.get("via"):
             fetched += "<small>Recent BLS data</small>"
-        rows.append(f'<tr><th scope="row">{escape(x["name"])}<small>{escape(x["id"])}</small></th>'
-                    f'<td>{src}</td><td>{x["period"]}</td><td>{fetched}{flag}</td><td>{note}</td></tr>')
+        rows.append(f'<tr id="source-{key}"><th scope="row">{src}</th>'
+                    f'<td>{x["period"]}</td><td>{fetched}{flag}</td><td>{note}</td></tr>')
     return "".join(rows)
 
 

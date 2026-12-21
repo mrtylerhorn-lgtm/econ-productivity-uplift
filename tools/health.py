@@ -46,6 +46,16 @@ try:
 except Exception as e:
     problems.append(f"Big Economies national data: could not read it ({e}).")
 
+try:
+    x = json.load(open(os.path.join(ROOT, "data", "vitals_extra.json")))
+    if age(x["checked"]) > 2: problems.append("Big Economies direct feeds last checked " + x["checked"])
+    for code, rows in x["series"].items():
+        for name, item in rows.items():
+            if item.get("status") == "cached" and (not item.get("verified") or age(item["verified"]) > 2):
+                problems.append(f"Big Economies direct source behind for {code} {name}")
+except Exception as e:
+    problems.append(f"Could not check direct economic releases ({e}).")
+
 # 2. Japan data
 try:
     st = json.load(open(os.path.join(JP, "status.json")))

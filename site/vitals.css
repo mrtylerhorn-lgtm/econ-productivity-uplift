@@ -1,0 +1,275 @@
+/* Global data desk */
+html:root{
+ --paper:#fbfaf6;--bg:var(--paper);--ink:#202421;--mut:#60645f;--line:#d6d6cc;--axis:#a6aba5;--soft:#f0f0e9;--sans:Inter,Arial,sans-serif;
+ --color0:#165c78;--color1:#b43822;--color2:#7052a0;--color3:#976218;--color4:#187657;
+ --blue:var(--color0);--red:var(--color1);--wash:#e7eef0;--hover:#f5f4ee
+}
+@media(prefers-color-scheme:dark){
+ html:root{--paper:#171917;--ink:#f1efe7;--mut:#b3b6b0;--line:#404640;--axis:#787f78;--soft:#232723;--wash:#223439;--hover:#202320;
+ --color0:#87c9de;--color1:#ff947c;--color2:#c1adf6;--color3:#e4bc62;--color4:#75d2a3}
+}
+body .th-in,#vitals{width:min(100% - 68px,1180px);margin:auto;max-width:none;padding-inline:0}
+body .th-h .th-in{min-height:68px;gap:8px 24px}
+body .th-nav{column-gap:clamp(12px,1.55vw,23px)}
+body .th-nav a{font-size:15px}
+.swipe{display:none}
+#vitals{font:14px/1.5 var(--sans);font-variant-numeric:lining-nums tabular-nums;padding-block:clamp(22px,3.1vw,43px) 48px}
+#vitals :is(p,h1,h2,h3){margin:0}
+#vitals h1{font:600 clamp(46px,5.25vw,72px)/1.04 var(--serif);letter-spacing:-.055em}
+#vitals em{color:var(--red);font-weight:500}
+#vitals h2{font:600 clamp(27px,2.5vw,36px)/1.12 var(--serif);letter-spacing:-.036em}
+#vitals h3,.guide summary{font:600 22px/1.2 var(--serif);letter-spacing:-.02em}
+#vitals a{text-underline-offset:3px}
+#vitals :is(a,button,select,summary,.scroll):focus-visible,.econ-menu:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#vitals :is(.atlas,.tabs) :focus-visible{outline-offset:-2px}
+#vitals :is(button,select),.econ-menu{appearance:none;font:550 14px/1.3 var(--sans);margin:0;color:inherit;border:0;background:none;border-radius:0;cursor:pointer;padding:0}
+#vitals :is(button,a,.level,select,.controls) svg:not(.tiny){flex-shrink:0}
+#vitals button:not(:disabled):hover,.econ-menu:hover{color:var(--red)}
+#vitals .level,.controls,.rubric,.plot-tools,.legend,.country-title h1,.country-nav a,.pop a:first-child,.atlas tbody th a,.choose button,.data-item summary>span:first-child{display:flex;align-items:center;gap:10px}
+#vitals .level{justify-content:space-between}
+.controls{flex-shrink:0}
+.kicker{font:12px/1.4 var(--mono);color:var(--mut)}
+.rubric{letter-spacing:.09em;font-weight:600;text-transform:uppercase;color:var(--red)}
+.rubric a{text-decoration:none}
+.rubric i{height:1px;width:27px;background:currentColor}
+#vitals :is(.caution,.expired,.old){color:var(--red)}
+#vitals .caution{margin-top:10px;font-size:13px}
+#vitals .mast{margin:12px 0 28px;gap:16px}
+#vitals :is(.box,select),.econ-menu{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 15px;border-radius:5px;border:1px solid var(--axis);text-decoration:none;font:550 14px/1.25 var(--sans);background:var(--paper);color:var(--ink)}
+#vitals select{background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23858984' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:38px;max-width:100%;text-overflow:ellipsis}
+#vitals :is(.box,select):hover{border-color:var(--ink)}
+#vitals .box.dark{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#vitals .box.dark:hover{background:var(--blue);border-color:var(--blue)}
+#vitals .tabs{display:flex;gap:clamp(16px,2.45vw,40px);border-bottom:1px solid var(--axis);overflow-x:auto;scrollbar-width:thin}
+#vitals .tabs :is(a,button){flex:none;display:flex;align-items:center;min-height:46px;border-bottom:3px solid transparent;padding:0 1px;font:550 15px/1.3 var(--sans);text-decoration:none}
+#vitals .tabs button[aria-pressed=true]{color:var(--red);border-color:currentColor}
+#vitals .utility{margin:15px 0;color:var(--mut);font-size:13px}
+#vitals .utility .box{min-height:36px;padding:0 12px;font-size:13px;border-color:var(--line)}
+#vitals .switch{display:flex;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:2px;flex:none}
+#vitals .switch button{font-size:13px;padding:0 13px;min-height:30px;border:1px solid transparent;border-radius:3px;color:var(--mut)}
+#vitals .switch button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #20201815;border-color:var(--line)}
+#vitals .scroll{overflow:auto;max-width:100%;scrollbar-color:var(--axis) transparent;scrollbar-width:thin}
+#vitals table{width:100%;border-spacing:0;text-align:right;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+#vitals :is(td,th){padding:9px;font-size:14px;white-space:nowrap}
+#vitals :is(td,th) small{display:block;color:var(--mut);font:12px/1.3 var(--sans)}
+#vitals .atlas :is(td,th){padding:0;border-bottom:1px solid var(--line)}
+#vitals .atlas th:first-child{position:sticky;left:0;z-index:2;background:var(--paper);text-align:left}
+#vitals .atlas tbody th a{font:600 15px/1.25 var(--sans);text-decoration:none;height:56px;padding:0 8px;gap:9px}
+#vitals .atlas tbody th a svg:last-child{margin-left:auto;opacity:0}
+#vitals .atlas tbody th a:is(:hover,:focus-visible) svg:last-child{opacity:1}
+.flag{display:inline-block;width:24px;height:16px;vertical-align:middle;box-shadow:0 0 0 .75px #85847844;border-radius:1px;flex:none}
+#vitals .atlas thead th{border-bottom-color:var(--axis)}
+#vitals .atlas th button{display:block;width:100%;text-align:right;min-height:58px;padding:6px 10px;font-size:14px;font-weight:600}
+#vitals .atlas th:first-child button{text-align:left;padding-left:8px}
+#vitals .atlas th button b{font:14px var(--mono);color:var(--mut)}
+#vitals .atlas th[aria-sort] button :is(b,span){color:var(--red)}
+#vitals .atlas th small{margin-top:2px}
+#vitals .atlas tbody tr:hover :is(td,th){background:var(--hover)}
+#vitals .atlas tr.benchmark :is(td,th){border-top:2px solid var(--axis);background:var(--soft);border-bottom:0}
+#vitals .atlas .mark{display:flex;justify-content:flex-end;align-items:center;gap:6px;text-decoration:none;padding:0 10px;min-height:56px;font:550 16px/1.3 var(--mono)}
+#vitals .mark span{min-width:59px}
+#vitals .mark small{font:11.5px/1.45 var(--sans);margin-top:2px}
+#vitals .atlas .mark:hover{background:var(--wash);color:var(--blue)}
+#vitals .dash{color:var(--mut);padding:0 14px}
+.tiny{display:block;width:clamp(32px,3.6vw,49px);height:24px}
+.c0{color:var(--color0)}.c1{color:var(--color1)}.c2{color:var(--color2)}.c4{color:var(--color4)}
+#vitals .note,#vitals .sub,.section-title span,.subtitle{font:13px/1.55 var(--sans);color:var(--mut)}
+#vitals .note{margin-top:11px}
+#vitals .section-title,#vitals .charts-head,#vitals .question-title{margin:44px 0 15px}
+#vitals .section-title a,.country-nav a,.end a,.pop a,.inline-note a{font:550 13px/1.5 var(--sans);color:var(--blue);text-decoration:none}
+#vitals :is(.section-title,.end,.pop,.country-nav,.inline-note) a:hover{text-decoration:underline;color:var(--red)}
+#vitals .questions{display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid var(--ink);margin-bottom:34px}
+#vitals .questions>a{padding:19px 20px 20px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+#vitals .questions>a:nth-child(even){padding:19px 0 20px 22px;border-left:1px solid var(--line)}
+#vitals .questions p{margin-top:6px;font-size:15px;color:var(--ink)}
+#vitals .questions small{display:block;margin-top:9px;color:var(--mut);font:12px var(--mono)}
+#vitals .questions svg{color:var(--red);width:20px}
+#vitals .guide{border-block:1px solid var(--line);margin-top:36px;padding:15px 0}
+#vitals .guide+.guide{margin-top:0;border-top:none}
+.guide summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:20px;gap:10px}
+#vitals summary::-webkit-details-marker{display:none}
+#vitals summary::after{content:'+';font:19px/1 var(--mono);color:var(--mut)}
+#vitals details[open]>summary::after{content:'−';color:var(--red)}
+#vitals .guide p{max-width:83ch;margin:13px 0}
+#vitals .pop{display:grid;grid-template-columns:2fr 1fr 1fr 3fr;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+#vitals .end{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--mut);margin-top:20px}
+#vitals .end>a{flex:none}
+#notice:not(:empty){position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);font:14px var(--sans);padding:13px 18px;max-width:90vw;z-index:10;border-radius:4px;width:max-content;box-shadow:0 4px 16px #0002}
+
+/* Country dashboards and the comparison chart */
+#vitals .country-title .flag{width:clamp(38px,4.6vw,60px);height:auto;margin-right:7px}
+#vitals .country-nav{padding-block:10px;border-top:1px solid var(--line)}
+#vitals .country-nav .controls{gap:22px}
+#vitals .ribbon{border-block:1.5px solid var(--ink);display:grid;grid-template-columns:repeat(var(--cols),1fr)}
+#vitals .ribbon a{padding:16px 12px;display:flex;flex-direction:column;border-left:1px solid var(--line);text-decoration:none;font:550 13px/1.25 var(--sans)}
+#vitals .ribbon a:first-child{border-left:none}
+#vitals .ribbon a:hover{background:var(--hover)}
+#vitals .ribbon strong{font:600 clamp(22px,2.2vw,30px)/1.32 var(--mono);margin-top:7px;letter-spacing:-.04em}
+#vitals .ribbon small{font:12px var(--sans);color:var(--mut)}
+#vitals .ribbon .tiny{height:32px;width:86px;margin-top:11px}
+#vitals .chapter,#vitals .figure{scroll-margin-top:20px}
+#vitals .figures{display:grid;grid-template-columns:1fr 1fr;gap:0 42px;margin:0 0 18px}
+#vitals .figures.single{grid-template-columns:1fr}
+#vitals .figure{display:flex;flex-direction:column;border-top:1px solid var(--ink);padding:18px 0 5px}
+#vitals .sub{margin:4px 0 10px}
+#vitals .legend{flex-wrap:wrap;gap:8px 18px;padding:7px 0 14px}
+#vitals .figure .legend{margin-bottom:auto}
+#vitals .legend span{font:550 13px/1.45 var(--sans);display:inline-block}
+#vitals .legend span::before{content:'';display:inline-block;width:17px;height:3px;background:var(--swatch);margin-right:7px;vertical-align:middle}
+#vitals .legend b{font:600 15px var(--mono);margin:0 6px}
+#vitals .legend small{font:12px var(--sans);color:var(--mut)}
+#vitals .plot-tools{gap:18px;flex-wrap:wrap}
+#vitals .plot-tools button,#vitals #reset{color:var(--blue);display:flex;align-items:center;gap:5px;min-height:38px;font-size:13px}
+#vitals .plot-tools button:hover,#vitals #reset:hover{text-decoration:underline}
+#vitals .data-head,#vitals .data-item summary{display:grid;grid-template-columns:1fr repeat(3,15%) 18px;gap:12px;align-items:center;text-align:right}
+#vitals .data-head{background:var(--soft);color:var(--mut);font:550 13px var(--sans);padding:10px;border-block:1px solid var(--line)}
+#vitals .data-item{border-bottom:1px solid var(--line)}
+#vitals .data-item summary{font:15px/1.4 var(--mono);padding:12px 10px;cursor:pointer;list-style:none}
+#vitals .data-item summary b{font-weight:600}
+#vitals .data-item summary>span:first-child,#vitals .data-head>span:first-child{flex-wrap:wrap;text-align:left;font:550 14px/1.45 var(--sans);gap:4px 12px}
+#vitals .data-item small{font:12px var(--sans);color:var(--mut)}
+#vitals .data-item summary:hover,#vitals .data-item[open]{background:var(--hover)}
+#vitals .inline-note{padding:0 32px 16px 10px;font-size:14px}
+#vitals .inline-note p+p{color:var(--mut);font-size:13px;margin-top:6px}
+#vitals .inline-note .level{flex-wrap:wrap;margin-top:11px;color:var(--mut);font-size:13px}
+#vitals .compare-title{border-top:1.5px solid var(--ink);padding-top:18px;flex-wrap:wrap}
+#vitals .compare-title label{display:flex;align-items:center;gap:14px;font-weight:550}
+#vitals .choose{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 3px}
+#vitals .choose button{flex:1 0 auto;justify-content:center;gap:7px;padding:10px 8px;border:1px solid var(--line);border-radius:4px;font-size:13px}
+#vitals .choose .flag{width:19px;height:auto}
+#vitals .choose button[aria-pressed=true]{color:var(--blue);border-color:var(--blue);background:var(--wash)}
+#vitals .choose button:disabled{opacity:.45;cursor:default}
+#vitals .subtitle{margin-bottom:12px}
+#vitals #reset{flex:none}
+#vitals #legend{border-top:1px solid var(--line);padding-top:16px;gap:12px 26px}
+#vitals .tools{border-bottom:1px solid var(--line);padding:8px 0 12px}
+@media(min-width:701px){.econ-menu{display:none}}
+#vitals .scope{font-size:14px;color:var(--mut);margin:0 0 12px}
+@media(max-width:1150px){
+ #vitals .atlas .mark{gap:4px;padding-inline:6px}
+ #vitals .atlas th button{padding-inline:6px;font-size:13px}
+ #vitals .atlas tbody th a{gap:6px;font-size:14px}
+ #vitals .atlas tbody th a svg:last-child{display:none}
+ #vitals .ribbon a{padding-inline:9px}
+ #vitals .ribbon a span{min-height:2.5em}
+}
+@media(max-width:1030px){
+ body .th-in,#vitals{width:calc(100% - 40px)}
+ body .th-nav{width:100%;justify-content:space-between;gap:1px 12px}
+ #vitals .atlas .tiny{display:none}
+ #vitals .atlas .mark{padding-inline:9px}
+ #vitals .tabs{gap:21px}
+ #vitals .figures{column-gap:24px}
+ #vitals .utility>span{max-width:410px}
+}
+@media(max-width:850px){
+ .swipe{display:inline;color:var(--blue);white-space:nowrap}
+ #vitals .mast{align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+ #vitals .ribbon{grid-template-columns:repeat(4,1fr)}
+ #vitals .ribbon a:nth-child(5){border-left:0}
+ #vitals .ribbon a:nth-child(n+5){border-top:1px solid var(--line)}
+ #vitals .ribbon a span{min-height:0}
+ #vitals .ribbon .tiny{height:24px;margin-top:7px;width:64px}
+ #vitals .figures{grid-template-columns:1fr;row-gap:20px}
+ #vitals .section-title,.country-nav{flex-wrap:wrap}
+ #vitals .atlas th:first-child{box-shadow:1px 0 var(--line),4px 0 5px -4px #3332}
+ #vitals .atlas tbody th a{white-space:normal;width:140px}
+ #vitals .atlas .mark{font-size:15px}
+ #vitals .atlas .mark,#vitals .atlas th button{padding-inline:12px}
+ #vitals .atlas th button{min-width:96px}
+ #vitals .data-item summary small{width:100%}
+}
+@media(max-width:700px){
+ body .th-h .th-in{padding-block:8px;min-height:56px;gap:6px}
+ body .th-nav{gap:3px 15px;justify-content:start}
+ body .th-nav a{font-size:14px;line-height:2}
+ .econ-menu{display:flex;font-size:13px;min-height:36px;border:none;padding:0;gap:7px}
+ .econ-menu[aria-expanded=false]+.th-nav{display:none}
+ body .th-in,#vitals{width:calc(100% - 32px)}
+ #vitals .kicker{font-size:11px;align-items:flex-start;flex-wrap:wrap;gap:5px}
+ .rubric{gap:6px;letter-spacing:.055em}
+ .rubric i{width:15px}
+ #vitals h1{font-size:clamp(34px,10.5vw,54px)}
+ #vitals .mast{gap:15px;margin:13px 0 12px}
+ #vitals .mast .controls{width:100%;gap:9px}
+ #vitals .mast .controls select{flex:1}
+ #vitals .mast .box{padding-inline:12px}
+ #vitals select{font-size:16px;padding-left:10px}
+ #vitals .tabs{gap:18px;margin-right:-16px;padding-right:16px;scrollbar-width:none}
+ #vitals .tabs :is(button,a){font-size:14px;min-height:45px}
+ #vitals .utility{flex-wrap:wrap;gap:10px;margin:12px 0}
+ #vitals .utility>span{max-width:none}
+ #vitals .utility .controls{width:100%;justify-content:space-between}
+ #vitals #matrix{margin-right:-16px;max-width:none}
+ #vitals .atlas tbody th a{width:107px;font-size:13px;line-height:1.25;padding:0 4px 0 1px;gap:5px}
+ #vitals .atlas tbody th .flag{width:18px;height:auto}
+ #vitals .atlas th:first-child button{padding-left:0}
+ #vitals .atlas th button,#vitals .atlas .mark{padding-inline:9px}
+ #vitals .atlas th button{min-width:86px}
+ #vitals .atlas th button b{font-size:11px}
+ #vitals .atlas .mark,#vitals .atlas tbody th a{min-height:52px;height:52px}
+ #vitals .atlas small,#vitals .atlas .mark small{font-size:11px}
+ #vitals .section-title,#vitals .charts-head,#vitals .question-title{margin:32px 0 12px}
+ #vitals .charts-head{flex-wrap:wrap}
+ #vitals .questions{grid-template-columns:1fr;margin-bottom:26px}
+ #vitals .questions>a:nth-child(n){padding:15px 0;border-left:none}
+ #vitals .questions h3{font-size:20px}
+ #vitals .questions p{font-size:14px}
+ #vitals .end{flex-direction:column}
+ #vitals .pop{grid-template-columns:1fr 55px 62px}
+ #vitals .pop a:last-child{grid-column:1/-1}
+ #vitals .country-nav{gap:6px}
+ #vitals .country-nav .controls{flex-wrap:wrap;gap:4px 12px;justify-content:space-between}
+ #vitals .ribbon{display:flex;overflow-x:auto;scrollbar-width:thin}
+ #vitals .ribbon a:nth-child(n){flex:none;padding:10px 12px;border:0;border-right:1px solid var(--line)}
+ #vitals .ribbon a:first-child{padding-left:0}
+ #vitals .ribbon strong{font-size:22px}
+ #vitals .data-head,#vitals .data-item summary{grid-template-columns:1fr repeat(3,18.5%) 12px;gap:4px;padding:10px 1px;font-size:13px}
+ #vitals .data-head,#vitals .data-head>span:first-child{font-size:12px}
+ #vitals .data-item summary>span:first-child{font-size:13px;line-height:1.3}
+ #vitals .data-item .flag{display:none}
+ #vitals .data-item small{font-size:11px}
+ #vitals .inline-note{padding:0 5px 15px}
+ #vitals .compare-title label{display:block;width:100%}
+ #vitals #measure{width:100%;margin-top:4px}
+ #vitals .choose{gap:6px}
+ #vitals .choose button{padding:9px 7px;gap:5px}
+ #vitals #legend{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+ #vitals #legend small{display:block;margin-left:24px}
+ #vitals .plot-tools{gap:13px}
+ #vitals .plot-tools button{font-size:12px}
+ #vitals .tools{flex-wrap:wrap;gap:2px}
+ #vitals .tools .box{min-height:36px}
+ #vitals .subtitle{align-items:start}
+ #vitals .subtitle #reset{min-height:22px}
+}
+@media(max-width:380px){
+ #vitals .data-head,#vitals .data-item summary{grid-template-columns:1fr repeat(3,19%) 11px;gap:2px;font-size:11.5px}
+ #vitals .data-head>span:first-child,#vitals .data-item summary>span:first-child{font-size:12px;overflow-wrap:anywhere}
+ #vitals .mast .box{padding-inline:9px;font-size:13px}
+ #vitals .mast select{padding-right:25px;background-position:right 7px center}
+ #vitals .switch button{padding-inline:10px}
+ #vitals #legend{grid-template-columns:1fr}
+ #vitals #legend small{display:inline;margin:0}
+}
+@media print{
+ .th-h,.th-f,#vitals .plot-tools,#vitals .controls,#vitals .switch,#vitals .tabs,#vitals .tools,#vitals .choose{display:none}
+ #vitals{width:100%;padding:0}
+ #vitals .scroll{overflow:visible}
+ #vitals .atlas :is(td,th){font-size:10px}
+ #vitals .atlas .tiny{display:none}
+ #vitals .figure,#vitals .data-item{break-inside:avoid}
+}
+
+#vitals .short-label{display:none}
+#vitals .detail-chart{padding-top:18px}
+#vitals .data-item{scroll-margin-top:16px}
+@media(max-width:700px){
+ #vitals .short-label{display:inline}
+ #vitals .long-label{display:none}
+ #vitals .atlas th button{min-width:82px;padding-inline:6px}
+ #vitals .atlas .mark{padding-inline:7px}
+ #vitals .data-item .inline-note{padding-inline:1px}
+ #vitals .data-item summary{padding-block:12px}
+}
+

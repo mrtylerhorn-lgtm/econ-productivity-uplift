@@ -28,3 +28,26 @@ The GitHub workflow named Weekly data update is scheduled every day at 06:17 Tok
 The default rate is annualized growth in BLS OPHNFB from Q4 2023 to the latest observation. The main chart shows the cumulative change and a constant-growth path using the Q4 2003 to Q4 2019 rate, with alternative dates and benchmarks. Historical counts use overlapping equal-length periods without a significance test. The SF Fed panel averages quarterly annualized log growth from John Fernald’s separate business-sector estimates. Survey use and time saved are self-reports from Bick, Blandin and Deming, [The Rapid Adoption of Generative AI](https://doi.org/10.1287/mnsc.2025.02523), via FRED. See the on-page methods and linked series for detail.
 
 The field studies are manually curated, dated research, separate from the automated quarterly readings.
+
+## The Big Economies
+
+[Overview](https://theimbalance.net/g20/) · [Japan](https://theimbalance.net/g20/jpn/) · [Compare inflation](https://theimbalance.net/g20/?compare=cpi&countries=USA,JPN,DEU)
+
+The monitor covers ten fixed countries plus an overlapping EU benchmark. The roster lives in tools/vitals.py. The URLs under /g20/ are stable. The original Japan deep dive and Global Inflation pages are available separately. The country dashboards take inspiration from Jason Furman’s [Econvitals](https://econvitals.org/).
+
+### Refresh and test
+
+The daily job runs tools/g20_fetch.py for OECD, Eurostat and BIS data, including the tools/vitals_extra.py national release supplements. It also runs tools/national.py for Brazil, China and India, and tools/world_fetch.py for demographic data and additional price series. The site build reads the Japan repository checkout in jp/data. Rebuild the UI from the checked-in data without network calls by running the site assembly with these checkouts in place. From the repository root, test with
+
+    python -m unittest discover -s tools
+    python -m unittest discover -s tests
+
+The intake in tools/vitals_ingest.py checks dimensions, frequencies, periods, finite values, history length and coverage before replacing a series. A failed download keeps its prior history and verification date. Check data/g20.json, data/national.json and data/vitals_extra.json for per-series status. The deploy runs tools/health.py. The site uses the checked snapshot, never makes upstream data requests in the reader's browser and keeps the primary table readable without JavaScript.
+
+### Reading the results
+
+* Quarterly GDP growth over one year compares the same quarter a year earlier. The annualized pace compounds the latest quarterly change four times. Annual changes require the exact previous-year month or quarter. The charts leave missing periods open.
+* Latest uses the newest accepted reading for each series. Same period takes the latest available intersection within one year for each column across reporting countries, excluding the EU. Daily policy quotes are excluded from month-end comparisons. Mixed frequencies remain blank.
+* Core inflation definitions vary, as do employment survey populations and long-term yield conventions. Brazil’s TJLP is a separate domestic financing rate. The EU uses euro-area benchmarks for rates, exchange rates, stocks, house prices and debt. Expand a row on any profile for definitions and sources. An older observation and a failed source check have separate labels.
+* The overview CSV reflects the table. Country and comparison CSVs include full series. Shareable chart links retain the country selection, time range and chart anchor. Published history starts in 2015 where available.
+

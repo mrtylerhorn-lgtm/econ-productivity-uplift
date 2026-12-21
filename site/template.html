@@ -5,8 +5,9 @@
     <a href="#sources">Data &amp; sources <span aria-hidden="true">↓</span></a>
   </div>
   <h1>Is <em>AI</em> lifting U.S. productivity?</h1>
-  <p class="dek">@@headline@@</p>
+  <p class="dek" id="headline">@@headline@@</p>
   @@warning@@
+  <p id="collection-delay" class="warning" hidden>The last collection run was on @@checked@@. <a href="#sources">Newer releases may be missing.</a></p>
   <div id="app" hidden>
     <nav id="views" aria-label="Explore the evidence"></nav>
     <section id="explorer" aria-labelledby="fig-title">
@@ -15,7 +16,7 @@
         <div class="actions">
           <div id="options"></div>
           <div class="pair">
-            <button id="display" type="button"></button>
+            <button id="display" type="button" aria-controls="plot"></button>
             <button id="export" type="button" title="Download displayed data as CSV" aria-label="Download displayed data as CSV">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
             </button>
@@ -55,14 +56,15 @@
     <details id="registry"><summary>Source list, coverage and revisions</summary>
       <p>Each link opens the underlying series. If FRED is unavailable for a labor series, we check recent observations directly with the BLS and keep earlier history. The register marks these shorter checks. For monthly hours, coverage ends at the latest complete quarter. Revision counts refer to observations changed since the previous download. A dash means no change has been logged.</p>
       <div class="scroll" tabindex="0" role="region" aria-label="Source register">
-        <table><thead><tr><th>Series</th><th>Source</th><th>Through</th><th>Last success</th><th>Last change</th></tr></thead><tbody>@@sources@@</tbody></table>
+        <table><thead><tr><th scope="col">Series &amp; source</th><th scope="col">Through</th><th scope="col">Last success</th><th scope="col">Last change</th></tr></thead><tbody>@@sources@@</tbody></table>
       </div>
       <p>@@vintage@@.</p>
       <p>Release schedules from the <a href="https://www.bls.gov/schedule/news_release/prod2.htm">Bureau of Labor Statistics</a> and the <a href="https://www.bea.gov/news/schedule">Bureau of Economic Analysis</a>.</p>
     </details>
     <details><summary>How we calculate growth and compare periods</summary>
       <p>Our headline uses the BLS seasonally adjusted index of real output per hour for all workers in U.S. nonfarm businesses. We divide the end index by the start index, raise that ratio to four divided by the number of quarters, subtract one and multiply by 100. The chart shows total change from the start. The sidebar shows the equivalent yearly rate.</p>
-      <p>Q4 2023 is a reference point after the launch of widely used generative AI tools. Change the start date to see how much the result depends on it. The default benchmark runs from Q4 2003 through Q4 2019, before the pandemic. The dashed path compounds its annual rate from the same starting point as the actual series. A gap of one percentage point (pp) means a growth rate of 2% a year compared with 1%, for example.</p>
+      <p>Q4 2023 is a reference point after the launch of widely used generative AI tools. Change the start date to see how much the result depends on it. Each benchmark starts in the fourth quarter before its first year and ends in the fourth quarter of its last year. For 2004–19, that’s Q4 2003 to Q4 2019.</p>
+      <p>The dashed path compounds the benchmark’s annual rate from the same starting point as the actual series. We compare the latest level with that projected level as a percentage. The annual growth gap is in percentage points (pp). For example, 2% a year compared with 1% is a gap of one point.</p>
       <p>We count every stretch of equal length wholly inside the comparison period. In the small histogram, the red marker shows the selected rate against the distribution of past growth rates. The stretches overlap and reflect revised data. Their frequency cannot tell us the probability that AI caused a change.</p>
     </details>
     <details><summary>AI use, industry matching and growth accounting</summary>
