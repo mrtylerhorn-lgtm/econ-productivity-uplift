@@ -438,23 +438,13 @@ for code, record in G20["countries"].items():
     os.makedirs(os.path.join(OUT, path.strip("/")), exist_ok=True)
     open(os.path.join(OUT, path.strip("/"), "index.html"), "w", encoding="utf-8").write(page(title,desc,path,body,"/g20/"))
 
-# ---------- Global Inflation and Fertility (tools/world.py; data/world.json from tools/world_fetch.py) ----------
-import world
-try: WORLD = json.load(open(os.path.join(ROOT, "data", "world.json")))
-except Exception: WORLD = {}
-for _name, _build in (("/g20/inflation/", lambda: world.render_inflation(json.load(open(os.path.join(ROOT, "data", "g20.json"))), JP, WORLD, japan.chart, japan.spark)),
-                      ("/g20/fertility/", lambda: ("/g20/fertility/", "The Big Economies · Tyler Horn", "The Big Economies: ten major economies and the EU.",
-                           '<meta http-equiv="refresh" content="0; url=/g20/#population"><script>location.replace("/g20/#population")</script><main class="wrap">'
-                           '<p>Fertility is in the population section of <a href="/g20/">The Big Economies</a> overview.</p></main>'))):
-    try:
-        path, title, desc, body = _build()
-        os.makedirs(os.path.join(OUT, path.strip("/")), exist_ok=True)
-        open(os.path.join(OUT, path.strip("/"), "index.html"), "w", encoding="utf-8").write(page(title, desc, path, japan.JP_CSS + body, "/g20/"))
-    except Exception as e:
-        import traceback; traceback.print_exc()
-        print(f"{_name} failed:", repr(e))
-        try: keep_live(_name)
-        except Exception as e2: print(f"::warning::{_name} skipped:", e2)
+# The inflation page is generated from the same country items as the overview.
+os.makedirs(os.path.join(OUT, "g20", "fertility"),exist_ok=True)
+open(os.path.join(OUT, "g20", "fertility", "index.html"), "w", encoding="utf-8").write(
+    page("Fertility · The Big Economies · Tyler Horn", "Fertility in ten economies and the EU.",
+         "/g20/fertility/", '<meta http-equiv="refresh" content="0; url=/g20/#population">'
+         '<script>location.replace("/g20/#population")</script><main class="wrap">'
+         '<p><a href="/g20/#population">See the population reference in The Big Economies.</a></p></main>', "/g20/"))
 
 # ---------- market cycle clock (built weekly by its own repo; the deploy clones it into occ/) ----------
 OCC = os.environ.get("OCC_DIR", os.path.join(ROOT, "occ"))
@@ -548,7 +538,7 @@ home_body = f"""<style>
   <div><h2>Running</h2><ul>
     <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Compare output per hour, AI use, industry trends and real pay.</span></li>
     <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">Compare ten economies, open country dashboards or explore <a href="/japan/">Japan in depth</a>.</span></li>
-    <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in ten major economies, against each central bank's target.</span></li>
+    <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Compare headline and core inflation, recent price changes and interest rates across ten economies.</span></li>
     <li><a href="/cycle-clock/">Market Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">U.S. growth, inflation pressure and what happened to stocks in similar months.{f" {esc(cj['latest_month'])} · {esc(occ_cell)}." if occ_cell else ""}</span></li>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>

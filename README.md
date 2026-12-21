@@ -49,5 +49,12 @@ The intake in tools/vitals_ingest.py checks dimensions, frequencies, periods, fi
 * Quarterly GDP growth over one year compares the same quarter a year earlier. The annualized pace compounds the latest quarterly change four times. Annual changes require the exact previous-year month or quarter. The charts leave missing periods open.
 * Latest uses the newest accepted reading for each series. Same period takes the latest available intersection within one year for each column across reporting countries, excluding the EU. Daily policy quotes are excluded from month-end comparisons. Mixed frequencies remain blank.
 * Core inflation definitions vary, as do employment survey populations and long-term yield conventions. Brazil’s TJLP is a separate domestic financing rate. The EU uses euro-area benchmarks for rates, exchange rates, stocks, house prices and debt. Expand a row on any profile for definitions and sources. An older observation and a failed source check have separate labels.
-* The overview CSV reflects the table. Country and comparison CSVs include full series. Shareable chart links retain the country selection, time range and chart anchor. Published history starts in 2015 where available.
+* The overview CSV reflects the table. Country and comparison CSVs include the full history through the selected cutoff. Shareable chart links retain the country selection, time range, cutoff and chart anchor. Published history starts in 2015 where available.
 
+### Global inflation
+
+The inflation overview and individual dashboards share the same release series. Annual inflation compares exact calendar months. U.S. food and energy use unadjusted BLS indexes via FRED. Statistics Canada's CPI-trim and CPI-median use vectors 108785715 and 108785714 in table 18-10-0256-01. The collector checks both identifiers and preserves verified history during outages.
+
+The ten-country median and weighted headline rate require a complete month. The headline versus core chart uses the same nine reporting economies with weights renormalized. The EU is a separate benchmark. The policy spread uses a month-end policy rate and annual headline inflation from that same month. A dated quote never fills in for a monthly release.
+
+Three-month annualized changes use official seasonally adjusted data for the United States and Japan. Elsewhere the estimate in tools/price_pace.py removes the typical seasonal gap for the same three calendar months, with at least five valid matches in the previous six years. Where compatible history is missing, the cell stays empty.

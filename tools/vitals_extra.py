@@ -25,7 +25,7 @@ CAN_DATA = ("https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorByReferen
             "?vectorIds=41691233&startRefPeriod=2014-01-01&endReferencePeriod=")
 RBI = "https://www.rbi.org.in/"
 FRED = "https://fred.stlouisfed.org/"
-SHUTDOWN_GAPS = ("CPIAUCNS", "CPILFENS", "CPIAUCSL", "CPILFESL", "UNRATE")
+SHUTDOWN_GAPS = ("CPIAUCNS", "CPILFENS", "CPIUFDNS", "CPIENGNS", "CPIAUCSL", "CPILFESL", "UNRATE")
 BLS, BEA, FED = "U.S. BLS via FRED", "U.S. BEA via FRED", "Federal Reserve via FRED"
 
 # key, series, operation, short name, definition, issuer.
@@ -34,6 +34,10 @@ US = (
      "All urban consumers, U.S. city average. Change from a year earlier, unadjusted.", BLS),
     ("core", "CPILFENS", "annual", "Core CPI",
      "U.S. CPI excluding food and energy. Change from a year earlier, unadjusted.", BLS),
+    ("food", "CPIUFDNS", "annual", "Food prices",
+     "Food at home and away from home. U.S. city average, change from a year earlier, unadjusted.", BLS),
+    ("energy", "CPIENGNS", "annual", "Energy prices",
+     "Energy commodities and services. U.S. city average, change from a year earlier, unadjusted.", BLS),
     ("cpi3", "CPIAUCSL", "pace", "CPI, 3-month pace",
      "Annualized change over three months in the seasonally adjusted CPI.", BLS),
     ("core3", "CPILFESL", "pace", "Core CPI, 3-month pace",
@@ -136,7 +140,7 @@ def fred(raw, sid, today):
     unit = {"PAYEMS": "Thousands of Persons", "CES0500000003": "Dollars per Hour",
             "GS2": "Percent", "GS10": "Percent", "UNRATE": "Percent"}.get(sid)
     require(header("Units") == unit if unit else header("Units").startswith("Index "), "unit changed")
-    adjusted = "Not Seasonally Adjusted" if sid in ("CPIAUCNS", "CPILFENS", "GS2", "GS10") else "Seasonally Adjusted"
+    adjusted = "Not Seasonally Adjusted" if sid in ("CPIAUCNS", "CPILFENS", "CPIUFDNS", "CPIENGNS", "GS2", "GS10") else "Seasonally Adjusted"
     require(header("Seasonal Adjustment") == adjusted, "seasonal adjustment changed")
     return validate(table_rows(raw, sid), sid, today)
 

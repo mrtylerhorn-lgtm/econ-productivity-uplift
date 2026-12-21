@@ -4,9 +4,10 @@ import math
 import tempfile
 import unittest
 from datetime import date
-from pathlib import Path
+from statistics import median
 
 import vitals as v
+import world
 
 
 class Monitor(unittest.TestCase):
@@ -21,7 +22,9 @@ class Monitor(unittest.TestCase):
 
     def test_every_observation(self):
         self.assertEqual(list(self.items), v.TEN + ['EU'])
-        self.assertEqual(set(k for fields in self.model['tabs'].values() for k in fields), set(v.COLUMNS))
+        overview = {k for fields in self.model['tabs'].values() for k in fields}
+        inflation = {k for fields in v.INFLATION_TABS.values() for k in fields.split()}
+        self.assertEqual(overview | inflation, set(v.COLUMNS))
         for c, row in self.items.items():
             for k, s in row.items():
                 with self.subTest(economy=c, key=k):
@@ -54,6 +57,65 @@ class Monitor(unittest.TestCase):
         self.assertEqual(result['stamp'],'2026-12-15')
         self.assertEqual(result['data'],{'2026-09':6,'2026-12':5.75})
 
+    def test_real_rate_requires_same_month_and_month_end(self):
+        for code, row in self.items.items():
+            with self.subTest(economy=code):
+                policy, cpi = row['policy'], row['cpi']['data']
+                expected = {p:round(x-cpi[p],4) for p,x in policy['data'].items()
+                            if p in cpi and p < self.today.strftime('%Y-%m')
+                            and p != policy.get('stamp','')[:7]}
+                self.assertEqual(row['realrate']['data'], expected)
+                self.assertEqual(row['realrate']['unit'], 'pp')
+
+        # Even a daily quote from a closed month isn't a month-end observation.
+        raw = {'countries':{'IND':self.raw['countries']['IND']},
+               'series':{'policy_m':{'IN':{'2026-08':6,'2026-09':5.75}},
+                         'policy_d':{'IN':{'2026-11-12':5.5}},
+                         'cpi_yy':{'IND':{'2026-09':6,'2026-10':2,'2026-11':3}}}}
+        row = v.country(raw, {}, {}, {}, self.jp, 'IND', date(2026,12,21))['items']
+        self.assertEqual(row['realrate']['data'], {'2026-09':-.25})
+
+    def test_us_price_components(self):
+        direct = v.read(v.ROOT/'data/vitals_extra.json')['series']['USA']
+        for key in ('food','energy'):
+            self.assertEqual(self.items['USA'][key]['data'], v.tidy(direct[key]['data'], self.today))
+
+    def test_core_price_baskets(self):
+        canada = v.read(v.ROOT/'data/vitals_extra.json')['series']['CAN']['core']['data']
+        japan = {p[:4]+'-'+p[4:6]:float(x) for p,x in v.read(self.jp/'estat/cpi_core_yy')
+                 if p.endswith('00') and '01' <= p[4:6] <= '12' and x not in ('',None)}
+        germany = self.raw['series']['eu_yy_core']['DEU']
+        for code, source in [('CAN',canada), ('JPN',japan), ('DEU',germany)]:
+            with self.subTest(economy=code):
+                self.assertEqual(self.items[code]['core']['data'], v.tidy(source, self.today))
+
+    def test_inflation_summary_uses_complete_months(self):
+        summary = world.inflation_summary(self.model)
+        self.assertEqual(set(summary['weights']), set(v.TEN))
+        for key, aggregate in [('cpi','weighted'),('core','core')]:
+            series = {c:self.items[c][key]['data'] for c in v.TEN if key in self.items[c]}
+            months = set.intersection(*(set(s) for s in series.values()))
+            self.assertTrue(months)
+            self.assertEqual(set(summary[aggregate]), months)
+            weights = {c:summary['weights'][c] for c in series}
+            for p in months:
+                expected = sum(weights[c]*s[p] for c,s in series.items())/sum(weights.values())
+                self.assertAlmostEqual(summary[aggregate][p], expected, delta=.000051)
+            if key == 'core':
+                self.assertEqual(summary['coreCount'],len(series))
+            else:
+                self.assertEqual(summary['median'], {p:round(median(s[p] for s in series.values()),4)
+                                                     for p in months})
+                self.assertEqual(summary['above'], {p:sum(s[p] > 2 for s in series.values()) for p in months})
+                self.assertEqual(summary['rising'], {p:sum(s[p]>s[v.shift(p,-6)] for s in series.values())
+                                                     for p in months if v.shift(p,-6) in months})
+
+        # Missing October 2025 U.S. CPI affects two annual rates and later comparisons.
+        for p in ('2025-10','2026-10'):
+            for key in ('weighted','median','above','core','rising'):
+                self.assertNotIn(p,summary[key])
+            self.assertNotIn(v.shift(p,6),summary['rising'])
+
     def test_calendar_gaps_and_conversion(self):
         self.assertEqual(v.shift('2026-Q1',-1),'2025-Q4')
         self.assertEqual(v.shift('2026-01',-1),'2025-12')
@@ -67,15 +129,34 @@ class Monitor(unittest.TestCase):
 
     def test_routes_and_fallback(self):
         with tempfile.TemporaryDirectory() as d:
-            urls=[]
+            views={}
             for path,title,desc,body,assets in v.pages(self.raw,self.jp,d,self.today):
-                urls.append(path)
+                self.assertNotIn(path,views)
                 self.assertIn('<table>',body)
                 self.assertIn('vitals-plot.js?v=',assets)
                 model=json.loads(body.split('id="vdata">')[1].split('</script>')[0])
-                self.assertEqual(len(model['countries']),1 if model['code'] else 11)
-                self.assertEqual(path,'/g20/'+(model['code'].lower()+'/' if model['code'] else ''))
-            self.assertEqual(len(set(urls)),12)
+                views[path]=model
+                code=model['code']
+                inflation=path=='/g20/inflation/'
+                self.assertEqual('inflation' in model,inflation)
+                self.assertEqual(set(model['countries']),{code} if code else set(v.COUNTRIES))
+                tabs=v.INFLATION_TABS if inflation else v.TABS
+                self.assertEqual(model['tabs'],{name:keys.split() for name,keys in tabs.items()})
+                if not inflation:
+                    self.assertEqual(path,'/g20/'+(code.lower()+'/' if code else ''))
+            self.assertEqual(set(views),{'/g20/','/g20/inflation/'} |
+                             {'/g20/'+code.lower()+'/' for code in v.COUNTRIES})
+            inflation=views['/g20/inflation/']
+            self.assertEqual(inflation['inflation'],world.inflation_summary(self.model))
+            keys={k for fields in inflation['tabs'].values() for k in fields}
+            for code in v.COUNTRIES:
+                with self.subTest(economy=code):
+                    profile=views['/g20/'+code.lower()+'/']['countries'][code]['items']
+                    overview=views['/g20/']['countries'][code]['items']
+                    prices=inflation['countries'][code]['items']
+                    self.assertEqual(profile,self.items[code])
+                    self.assertEqual(overview,{k:s for k,s in profile.items() if k in v.COLUMNS})
+                    self.assertEqual(prices,{k:s for k,s in profile.items() if k in keys})
 
 
 if __name__=='__main__':

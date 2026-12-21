@@ -36,7 +36,7 @@ body .th-nav a{font-size:15px}
 #vitals .caution{margin-top:10px;font-size:13px}
 #vitals .mast{margin:12px 0 28px;gap:16px}
 #vitals :is(.box,select),.econ-menu{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 15px;border-radius:5px;border:1px solid var(--axis);text-decoration:none;font:550 14px/1.25 var(--sans);background:var(--paper);color:var(--ink)}
-#vitals select{background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23858984' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:38px;max-width:100%;text-overflow:ellipsis}
+#vitals :is(.controls,.compare-title) select{background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23858984' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:38px;max-width:100%;text-overflow:ellipsis}
 #vitals :is(.box,select):hover{border-color:var(--ink)}
 #vitals .box.dark{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 #vitals .box.dark:hover{background:var(--blue);border-color:var(--blue)}
@@ -132,8 +132,11 @@ body .th-nav a{font-size:15px}
 #vitals .inline-note{padding:0 32px 16px 10px;font-size:14px}
 #vitals .inline-note p+p{color:var(--mut);font-size:13px;margin-top:6px}
 #vitals .inline-note .level{flex-wrap:wrap;margin-top:11px;color:var(--mut);font-size:13px}
-#vitals .compare-title{border-top:1.5px solid var(--ink);padding-top:18px;flex-wrap:wrap}
-#vitals .compare-title label{display:flex;align-items:center;gap:14px;font-weight:550}
+#vitals .compare-title{border-top:1.5px solid var(--ink);padding-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:clamp(12px,2vw,30px);align-items:center}
+#vitals .compare-title label{display:flex;align-items:center;gap:12px;font-weight:550;min-width:0}
+#vitals .compare-title select{min-width:0;width:100%}
+#vitals #through{width:145px;font-variant-numeric:tabular-nums}
+#vitals #through:disabled,#vitals .tools button:disabled{opacity:.55;cursor:default}
 #vitals .choose{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 3px}
 #vitals .choose button{flex:1 0 auto;justify-content:center;gap:7px;padding:10px 8px;border:1px solid var(--line);border-radius:4px;font-size:13px}
 #vitals .choose .flag{width:19px;height:auto}
@@ -163,6 +166,8 @@ body .th-nav a{font-size:15px}
  #vitals .utility>span{max-width:410px}
 }
 @media(max-width:850px){
+ #vitals .compare-title{grid-template-columns:minmax(0,1fr) auto;padding-top:12px}
+ #vitals .compare-title label:first-child{grid-column:1/-1}
  .swipe{display:inline;color:var(--blue);white-space:nowrap}
  #vitals .mast{align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
  #vitals .ribbon{grid-template-columns:repeat(4,1fr)}
@@ -194,7 +199,7 @@ body .th-nav a{font-size:15px}
  #vitals .mast .controls{width:100%;gap:9px}
  #vitals .mast .controls select{flex:1}
  #vitals .mast .box{padding-inline:12px}
- #vitals select{font-size:16px;padding-left:10px}
+ #vitals :is(.controls,.compare-title) select{font-size:16px;padding-left:10px}
  #vitals .tabs{gap:18px;margin-right:-16px;padding-right:16px;scrollbar-width:none}
  #vitals .tabs :is(button,a){font-size:14px;min-height:45px}
  #vitals .utility{flex-wrap:wrap;gap:10px;margin:12px 0}
@@ -230,8 +235,11 @@ body .th-nav a{font-size:15px}
  #vitals .data-item .flag{display:none}
  #vitals .data-item small{font-size:11px}
  #vitals .inline-note{padding:0 5px 15px}
- #vitals .compare-title label{display:block;width:100%}
- #vitals #measure{width:100%;margin-top:4px}
+ #vitals .compare-title{align-items:end;gap:9px 12px}
+ #vitals .compare-title label{display:block;font-size:13px}
+ #vitals .compare-title select{display:block;margin-top:4px}
+ #vitals #through{width:min(100%,165px);padding-inline:9px 27px;background-position:right 8px center}
+ #vitals .compare-title .switch button{min-height:36px;padding-inline:clamp(7px,2.3vw,13px)}
  #vitals .choose{gap:6px}
  #vitals .choose button{padding:9px 7px;gap:5px}
  #vitals #legend{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -244,6 +252,8 @@ body .th-nav a{font-size:15px}
  #vitals .subtitle #reset{min-height:22px}
 }
 @media(max-width:380px){
+ #vitals .compare-title{column-gap:8px}
+ #vitals .compare-title .switch button{padding-inline:6px}
  #vitals .data-head,#vitals .data-item summary{grid-template-columns:1fr repeat(3,19%) 11px;gap:2px;font-size:11.5px}
  #vitals .data-head>span:first-child,#vitals .data-item summary>span:first-child{font-size:12px;overflow-wrap:anywhere}
  #vitals .mast .box{padding-inline:9px;font-size:13px}

@@ -56,6 +56,19 @@ try:
 except Exception as e:
     problems.append(f"Could not check direct economic releases ({e}).")
 
+try:
+    world = json.load(open(os.path.join(ROOT, "data", "world.json")))
+    if age(world["asOf"]) > 2:
+        problems.append("Big Economies additional price data last checked " + world["asOf"])
+    for label, vector in (("trim", 108785715), ("median", 108785714)):
+        info = world.get("can_core_meta", {}).get(label, {})
+        series = world.get("can_core", {}).get(label, {})
+        if (info.get("vectorId") != vector or info.get("productId") != 18100256 or not series
+                or not info.get("verified") or age(info["verified"]) > 2 or age(max(series) + "-01") > 90):
+            problems.append("Canada CPI-" + label + " needs a current, verified Statistics Canada series.")
+except Exception as e:
+    problems.append(f"Could not verify additional inflation data ({e}).")
+
 # 2. Japan data
 try:
     st = json.load(open(os.path.join(JP, "status.json")))

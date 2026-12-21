@@ -4,7 +4,7 @@ Fail-soft: each source is fetched on its own; a failure keeps the previous copy 
 and is recorded under "problems", so one broken source never blanks a page.
 
 Sources
-  Canada core CPI   Statistics Canada WDS: CPI-trim (v108785713) and CPI-median (v108785714), 12-month % change
+  Canada core CPI   Statistics Canada WDS: CPI-trim (v108785715) and CPI-median (v108785714), 12-month % change
   Fertility, annual World Bank WDI SP.DYN.TFRT.IN (UN Population Division and national offices), 1960 on
   UN projections    UN World Population Prospects 2024 via Our World in Data: fertility, births, mean age at birth
   Europe            Eurostat demo_find (total fertility) and demo_gind (live births)
@@ -12,7 +12,7 @@ Sources
                     age-specific birth rates, summed into a total fertility rate, plus the general fertility rate
   France            INSEE monthly live births (BDM series 000436391)
 """
-import csv, io, json, os, re, urllib.request
+import csv, io, json, math, os, re, urllib.request
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,15 +28,74 @@ def get(url, data=None, headers=None, timeout=90):
     return urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h), timeout=timeout).read().decode("utf-8", "replace")
 
 
-def statcan_core():
-    body = json.dumps([{"vectorId": v, "latestN": 180} for v in (108785713, 108785714)]).encode()
-    j = json.loads(get("https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods", body, {"Content-Type": "application/json"}))
-    out = {}
-    for item, name in zip(j, ("trim", "median")):
-        pts = item["object"]["vectorDataPoint"]
-        out[name] = {p["refPer"][:7]: float(p["value"]) for p in pts if p.get("value") is not None}
-    assert len(out["trim"]) > 24 and len(out["median"]) > 24
-    return out
+# https://www.bankofcanada.ca/stats/cpi lists the vector IDs. V108785713 is
+# CPI-common, not CPI-trim. Keep a fixed start and fetch all revisions.
+CAN_VECTORS = {"trim": 108785715, "median": 108785714}
+CAN_PRODUCT = 18100256
+CAN_TABLE = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025601"
+CAN_QUERY = ("https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorByReferencePeriodRange"
+             "?vectorIds=" + ",".join(map(str, CAN_VECTORS.values())) +
+             "&startRefPeriod=2011-12-01&endReferencePeriod=")
+
+
+def parse_core(rows, vector, today):
+    # WDS does not preserve request order.
+    matches = [r for r in rows if (r.get("object") or {}).get("vectorId") == vector]
+    if len(matches) != 1 or matches[0].get("status") != "SUCCESS":
+        raise ValueError("missing, duplicate or failed vector")
+    obj = matches[0]["object"]
+    if obj["productId"] != CAN_PRODUCT or obj["responseStatusCode"] != 0:
+        raise ValueError("unexpected Statistics Canada table or status")
+    values = {}
+    for i, point in enumerate(obj["vectorDataPoint"]):
+        year, month = divmod(2011 * 12 + 11 + i, 12)
+        p = f"{year:04d}-{month + 1:02d}"
+        if point["refPer"] != p + "-01" or p >= today.isoformat()[:7]:
+            raise ValueError("missing, duplicate or incomplete month")
+        if point["frequencyCode"] != 6 or point["scalarFactorCode"] != 0 or point["statusCode"] != 0:
+            raise ValueError("unexpected frequency, scale or observation status")
+        x = point["value"]
+        if type(x) not in (float, int) or not math.isfinite(x) or not -100 < x < 100:
+            raise ValueError("invalid annual inflation rate")
+        values[p] = x
+    if len(values) < 180:
+        raise ValueError("truncated Canada core inflation history")
+    return values
+
+
+def refresh_can_core(world, today, reader=get):
+    """Update each measure independently. A cache must identify the vector it came from."""
+    try:
+        rows = json.loads(reader(CAN_QUERY + today.isoformat(), timeout=30))
+        failure = None
+    except Exception as err:
+        rows, failure = [], type(err).__name__
+    data, meta = {}, {}
+    for name, vector in CAN_VECTORS.items():
+        before = world.get("can_core", {}).get(name, {})
+        prior = world.get("can_core_meta", {}).get(name, {})
+        identity = dict(vectorId=vector, productId=CAN_PRODUCT, url=CAN_TABLE)
+        if (not before or prior.get("vectorId") != vector or prior.get("productId") != CAN_PRODUCT
+                or not prior.get("verified") or prior.get("latest") != max(before)):
+            before = {}
+        try:
+            if failure:
+                raise ValueError(failure)
+            series = parse_core(rows, vector, today)
+            if not before.keys() <= series.keys():
+                raise ValueError("lost previously published months")
+            data[name] = series
+            meta[name] = dict(identity, status="ok", latest=max(series), verified=today.isoformat())
+        except (ValueError, TypeError, KeyError, AttributeError) as err:
+            if before:
+                data[name] = before
+                meta[name] = dict(identity, status="cached", latest=max(before), verified=prior["verified"])
+            else:
+                meta[name] = dict(identity, status="missing", latest=None, verified=None)
+            message = f"can_core.{name}: {str(err)[:120]} ({meta[name]['status']})"
+            world.setdefault("problems", []).append(message)
+            print("::warning::world fetch", message)
+    world["can_core"], world["can_core_meta"] = data, meta
 
 
 def worldbank():
@@ -109,8 +168,8 @@ def main():
     try: W = json.load(open(OUT))
     except Exception: W = {}
     W["problems"] = []
+    refresh_can_core(W, date.today())
     jobs = {
-        "can_core": statcan_core,
         "wb": worldbank,
         "un_tfr": lambda: owid("fertility-rate-with-projections"),
         "un_births": lambda: owid("births-and-deaths-projected-to-2100"),

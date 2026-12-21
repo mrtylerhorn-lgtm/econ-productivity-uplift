@@ -1,15 +1,9 @@
-"""/g20/inflation/ (ten major economies' inflation, side by side) and /g20/fertility/ (their birth rates).
-
-Inflation reuses the Big Economies data (data/g20.json, merged with Eurostat, BIS and national figures exactly as
-the country pages are), Japan's own e-Stat series from the Econvitals Japan data, and Statistics Canada's core
-measures from data/world.json. Fertility reads data/world.json (tools/world_fetch.py) plus the latest official
-national figures listed in LATEST below.
-"""
-import json, os
+"""Cross-country summaries computed from the same items as each profile."""
 from datetime import date
+from statistics import median
 from html import escape as esc
 import g20
-from g20 import DEEP, FLAGS, TARGET, _ser, _sa, _ar, _mshift, _plab, _months_old, _sg
+from g20 import DEEP, FLAGS, _plab
 
 TEN = [c for c in DEEP if c != "EU"]
 NAMES = {"USA": "United States", "CHN": "China", "DEU": "Germany", "JPN": "Japan", "IND": "India", "GBR": "United Kingdom",
@@ -18,147 +12,29 @@ NAMES = {"USA": "United States", "CHN": "China", "DEU": "Germany", "JPN": "Japan
 GDP_W = {"USA": 32642, "CHN": 21546, "DEU": 5471, "JPN": 4342, "IND": 4060, "GBR": 4268, "FRA": 3554, "ITA": 2702, "CAN": 2490, "BRA": 2655}
 COL = {"USA": "#b8322a", "CHN": "#c98a1b", "DEU": "#3d6b8f", "JPN": "#7a4a8c", "IND": "#2f7d5b", "GBR": "#5a5a5a",
        "FRA": "#3f8fbf", "ITA": "#8f6b3d", "CAN": "#c4556e", "BRA": "#6b8f2f"}
-CORE_LAB = {"CHN": "excluding food and energy", "USA": "excluding food and energy", "DEU": "excluding energy, food, alcohol and tobacco (HICP)",
-            "FRA": "excluding energy, food, alcohol and tobacco (HICP)", "ITA": "excluding energy, food, alcohol and tobacco (HICP)",
-            "GBR": "CPIH excluding energy, food, alcohol and tobacco", "EU": "excluding energy, food, alcohol and tobacco (HICP)",
-            "JPN": "excluding fresh food and energy", "CAN": "the average of the Bank of Canada's CPI-trim and CPI-median",
-            "BRA": "the central bank's trimmed mean"}
 
-
-def _x(p):
-    return int(p[:4]) + (int(p[5:7]) - 1) / 12
-
-
-def _estat(d, k):
-    s = {}
-    try:
-        for t, v in json.load(open(os.path.join(d, "estat", k))):
-            if v in ("", None) or "Q" in t or t[4:6] in ("CY", "FY"): continue
-            s[f"{t[:4]}-{t[4:6]}"] = float(v)
-    except Exception:
-        return None
-    return s or None
-
-
-def _yy_from_ix(ix):
-    return {p: (v / ix[_mshift(p, -12)] - 1) * 100 for p, v in ix.items() if ix.get(_mshift(p, -12))}
-
-
-def inflation_data(G, jp_dir, W, today):
-    S = G["series"]; M = {}
-    try:
-        with open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "vitals_extra.json")) as f:
-            direct = json.load(f).get("series", {})
-    except FileNotFoundError:
-        direct = {}
-    for c in DEEP:
-        ca = G["countries"][c][2]
-        head = _ser(S, "cpi_yy", ca, today, 6) or {}
-        ix = _ser(S, "cpi_ix", ca, today, 6)
-        if ix:   # the index sometimes runs a month ahead of the published rate
-            for p, v in _yy_from_ix(ix).items():
-                if p not in head and p > max(head, default=""): head[p] = v
-        sa = _sa(ix) if ix else None
-        core = _ser(S, "core", ca, today, 6); core_ix = _ser(S, "core_ix", ca, today, 6)
-        core_sa = _sa(core_ix) if core_ix else None
-        if core_ix and core:
-            core = dict(core)
-            for p, v in _yy_from_ix(core_ix).items():
-                if p > max(core): core[p] = v
-        food = _ser(S, "food", ca, today, 6); energy = _ser(S, "energy", ca, today, 6)
-        if c == "JPN" and jp_dir:
-            jh = _estat(jp_dir, "cpi_yy"); jsa = _estat(jp_dir, "cpi_sa")
-            jc = _estat(jp_dir, "cpi_cc_yy"); jcsa = _estat(jp_dir, "cpi_cc_sa")
-            if jh and max(jh) >= max(head, default=""): head = {**head, **jh}
-            if jsa: sa = jsa
-            if jc: core = jc
-            if jcsa: core_sa = jcsa
-        if c == "CAN":
-            cc = (W or {}).get("can_core") or {}
-            t, m = cc.get("trim") or {}, cc.get("median") or {}
-            both = {p: (t[p] + m[p]) / 2 for p in t if p in m}
-            if both and _months_old(max(both), today) <= 6: core = both
-        country = direct.get(c,{})
-        if c == "USA":
-            for key, current in (("cpi", head), ("core", core)):
-                updated = country.get(key,{}).get("data",{})
-                if updated and max(updated) >= max(current or {},default=""):
-                    if key == "cpi": head = updated
-                    else: core = updated
-        head = dict(sorted(head.items())) if head else None
-        if head and _months_old(max(head), today) > 6: head = None
-        r = {"code": c, "head": head, "core": core, "food": food, "energy": energy, "tgt": TARGET.get(c)}
-        if head:
-            p = max(head); r.update(h=head[p], hp=p, h_yago=head.get(_mshift(p, -12)), h_6m=head.get(_mshift(p, -6)))
-            r["h3"] = _ar(sa, max(sa), 3) if sa and max(sa) >= _mshift(p, -1) else None
-            r["h3p"] = max(sa) if sa else None
-        if core:
-            p = max(core); r.update(c_=core[p], cp=p, c_6m=core.get(_mshift(p, -6)))
-            r["c3"] = _ar(core_sa, max(core_sa), 3) if core_sa and max(core_sa) >= _mshift(p, -1) else None
-        if c == "USA":
-            for k,out_key,prop in (("cpi3","h3","hp"),("core3","c3","cp")):
-                pace = country.get(k,{}).get("data",{})
-                if pace and max(pace)==r.get(prop):
-                    r[out_key] = pace[max(pace)]
-                    if k=="cpi3": r["h3p"]=max(pace)
-        if food: r["f"] = food[max(food)]; r["fp"] = max(food)
-        if energy: r["e"] = energy[max(energy)]; r["ep"] = max(energy)
-        m = g20.metrics(G, c, today)
-        r["pol"] = m.get("pol"); r["pol_p"] = m.get("pol_p")
-        policy = country.get("policy",{}).get("data",{})
-        if policy and max(policy)>=(r["pol_p"] or ""):
-            r["pol_p"] = max(policy)
-            r["pol"] = policy[max(policy)]
-        if r.get("pol") is not None and (r.get("c_") is not None or r.get("h") is not None):
-            r["real"] = r["pol"] - (r["c_"] if r.get("c_") is not None else r["h"])
-        M[c] = r
-    return M
-
-
-def _above(r):
-    """more than half a point above a point target, or above the top of a formal band"""
-    t = r["tgt"]
-    if not t or r.get("h") is None: return None
-    lo, hi = t[1], t[2]
-    return r["h"] > (hi if hi - lo > 0.5 else t[0] + 0.5)
-
-
-def _at(s, p):
-    """the reading for month p, or the latest of the two months before it (a country that has not yet reported, or skipped a month)"""
-    if not s: return None
-    for k in (0, -1, -2):
-        v = s.get(_mshift(p, k))
-        if v is not None: return v
-    return None
-
-
-def _avg(M, key="head", need=None):
-    """GDP-weighted average across the ten, month by month. Every economy with the series must count, so the
-    average never moves just because a big economy is missing; one that has not reported counts at its last reading."""
-    have = [c for c in TEN if M[c].get(key)]
-    ps = sorted({p for c in have for p in M[c][key]})
-    out, med = {}, {}
-    for p in ps:
-        vals = [(v, GDP_W[c]) for c in have for v in [_at(M[c][key], p)] if v is not None]
-        if len(vals) < len(have): continue
-        if sum(1 for c in have if p in M[c][key]) < (len(have) + 1) // 2 + 1: continue   # most must have actually reported the month
-        out[p] = sum(v * w for v, w in vals) / sum(w for _, w in vals)
-        vs = sorted(v for v, _ in vals); n = len(vs); med[p] = vs[n // 2] if n % 2 else (vs[n // 2 - 1] + vs[n // 2]) / 2
-    return out, med
-
-
-def _breadth(M):
-    ps = sorted({p for c in TEN for p in (M[c].get("head") or {})})
-    out = {}
-    for p in ps:
-        n = tot = 0
-        for c in TEN:
-            r = M[c]; t = r["tgt"]; h = _at(r.get("head"), p)
-            if not t or h is None: continue
-            tot += 1; lo, hi = t[1], t[2]
-            n += h > (hi if hi - lo > 0.5 else t[0] + 0.5)
-        if tot == sum(1 for c in TEN if M[c]['tgt'] and M[c].get('head')): out[p] = (n, tot)
-    return out
+def inflation_summary(data):
+    """Require every reporting country for each period. Never carry forward values."""
+    from vitals import shift
+    rows = data["countries"]
+    headline = {c:rows[c]["items"]["cpi"]["data"] for c in TEN}
+    core = {c:rows[c]["items"]["core"]["data"] for c in TEN if "core" in rows[c]["items"]}
+    def shared(series):
+        return sorted(set.intersection(*(set(x) for x in series.values()))) if series else []
+    middle, weighted, underlying, rising, above = {}, {}, {}, {}, {}
+    denom = sum(GDP_W[c] for c in TEN)
+    for p in shared(headline):
+        values = [headline[c][p] for c in TEN]
+        middle[p] = round(median(values),4)
+        weighted[p] = round(sum(headline[c][p]*GDP_W[c] for c in TEN)/denom,4)
+        above[p] = sum(v>2 for v in values)
+        prev = shift(p,-6)
+        if all(prev in t for t in headline.values()):
+            rising[p] = sum(t[p]>t[prev] for t in headline.values())
+    for p in shared(core):
+        underlying[p] = round(sum(t[p]*GDP_W[c] for c,t in core.items())/sum(GDP_W[c] for c in core),4)
+    return dict(median=middle,weighted=weighted,core=underlying,coreCount=len(core),
+                rising=rising,above=above,weights=GDP_W)
 
 
 INF_CSS = """<style>
@@ -174,119 +50,6 @@ INF_CSS = """<style>
 .wx .sources{font-size:14px;color:var(--mut);line-height:1.55;max-width:75ch}
 .wx .sources li{margin:0 0 6px}
 </style>"""
-
-
-def render_inflation(G, jp_dir, W, chart, spark, today=None):
-    today = today or date.today()
-    g20._merge_eurostat(G); g20._merge_bis_cpi(G, today); g20._merge_national(G, today)
-    M = inflation_data(G, jp_dir, W, today)
-    avg, med = _avg(M); br = _breadth(M)
-    cavg, _ = _avg(M, "core")
-    pct = lambda v, d=1: "–" if v is None else ("−" if v < 0 else "") + f"{abs(v):.{d}f}%"
-
-    # ---------- the short version: plain facts, generated from the numbers ----------
-    pa = max(avg) if avg else None
-    have = [c for c in TEN if M[c].get("h") is not None]
-    above = [c for c in have if _above(M[c])]
-    tgt_n = sum(1 for c in have if M[c]["tgt"])
-    hi_c = max(have, key=lambda c: M[c]["h"]); lo_c = min(have, key=lambda c: M[c]["h"])
-    a6 = avg.get(_mshift(pa, -6)) if pa else None
-    bits = []
-    if pa:
-        bits.append(f"Across ten major economies, weighted by the size of each economy, consumer prices were up <b>{avg[pa]:.1f}%</b> on a year earlier in {_plab(pa)}"
-                    + (f", {'up' if round(avg[pa], 1) > round(a6, 1) else 'down' if round(avg[pa], 1) < round(a6, 1) else 'the same as'} {'from ' if round(avg[pa], 1) != round(a6, 1) else ''}{a6:.1f}% six months before." if a6 is not None else "."))
-    bits.append(f"{len(above)} of the {tgt_n} with an inflation target are running more than half a point above it"
-                + (f" ({', '.join(NAMES[c] for c in above)})." if above else "."))
-    bits.append(f"The highest rate is {NAMES[hi_c]}'s ({pct(M[hi_c]['h'])}); the lowest is {NAMES[lo_c]}'s ({pct(M[lo_c]['h'])}).")
-    en = [c for c in TEN if M[c].get("e") is not None and M[c].get("c_") is not None]
-    if en:
-        gap = sorted(en, key=lambda c: M[c]["e"] - M[c]["c_"], reverse=True)
-        if M[gap[0]]["e"] - M[gap[0]]["c_"] > 5:
-            bits.append(f"Energy is the main gap between headline and core: energy prices are up {pct(M[gap[0]]['e'])} in {NAMES[gap[0]]} against core inflation of {pct(M[gap[0]]['c_'])}.")
-    short = " ".join(bits)
-
-    big = ""
-    if pa:
-        big += f'<div><span>Ten-economy average</span><b>{avg[pa]:.1f}%</b><small>{esc(_plab(pa))}, weighted by GDP</small></div>'
-        big += f'<div><span>Median economy</span><b>{med[pa]:.1f}%</b><small>half above, half below</small></div>'
-    big += f'<div><span>Above target</span><b>{len(above)} of {tgt_n}</b><small>by more than half a point</small></div>'
-    ca = max(cavg) if cavg else None
-    if ca: big += f'<div><span>Core, average</span><b>{cavg[ca]:.1f}%</b><small>{esc(_plab(ca))}, where published</small></div>'
-
-    # ---------- table ----------
-    cols = [("Economy", None), ("Headline, 12-mo", "h"), ("Last 3 months, annualised", "h3"), ("Core, 12-mo", "c_"),
-            ("Core, 3-mo ann.", "c3"), ("Food", "f"), ("Energy", "e"), ("Target", "tg"), ("Policy rate", "pol"), ("Real policy rate", "real"), ("Last 2 years", None)]
-    head = "".join(f'<th scope="col">{esc(t)}</th>' for t, _ in cols)
-    rows = ""
-    for c in DEEP:
-        r = M[c]; link = "/japan/" if c == "JPN" else f"/g20/{c.lower()}/"
-        tds = f'<td><a href="{link}">{FLAGS.get(c, "")} {esc(NAMES[c])}</a></td>'
-        for _, k in cols[1:-1]:
-            if k == "tg":
-                t = r["tgt"]; tds += f'<td data-v="{t[0] if t else ""}">{(f"{t[0]:g}%" + (f" ({t[1]:g}–{t[2]:g})" if t[2] - t[1] > 0.5 else "")) if t else "none"}</td>'; continue
-            v = r.get(k)
-            if v is None: tds += '<td data-v="">–</td>'; continue
-            hot = k in ("h", "c_") and r["tgt"] and v > (r["tgt"][2] if r["tgt"][2] - r["tgt"][1] > 0.5 else r["tgt"][0] + 0.5)
-            txt = _sg(v) + "%" if k == "real" else (f"{v:.2f}%" if k == "pol" else pct(v))
-            tds += f'<td data-v="{v:.4f}"{" class=hot" if hot else ""}>{txt}</td>'
-        hs = r.get("head") or {}
-        tds += f'<td>{spark([v for _, v in sorted(hs.items())][-24:], r["tgt"][0] if r["tgt"] else None)}</td>'
-        rows += f'<tr{" class=agg" if c == "EU" else ""}>{tds}</tr>'
-    periods = sorted({M[c]["hp"] for c in DEEP if M[c].get("hp")})
-    table = (f'<div class="tw"><table class="gt"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
-             f'<p class="gnote">Click a column to sort. Latest months: {esc(_plab(periods[0]))} to {esc(_plab(periods[-1]))}. '
-             'Red marks a 12-month rate more than half a point above the target, or above the top of a formal band. '
-             'Annualised 3-month rates use seasonally adjusted indexes (adjusted here where the source does not) and are noisy; they show the direction of travel. '
-             'Real policy rate: the policy rate less core inflation where published, headline otherwise. – means not published.</p>')
-
-    # ---------- charts ----------
-    x0 = 2015
-    avg_chart = chart([("Ten-economy average (GDP-weighted)", "var(--red)", [(_x(p), v) for p, v in avg.items()], False),
-                       ("Median economy", "var(--g2)", [(_x(p), v) for p, v in med.items()], False)]
-                      + ([("Core, average where published", "var(--ink)", [(_x(p), v) for p, v in cavg.items()], False)] if cavg else []),
-                      lambda t: f"{t:g}%", "Inflation across ten major economies, % change on a year earlier", zero=0, x0=x0)
-    br_chart = chart([("Economies more than half a point above target", "var(--red)", [(_x(p), n) for p, (n, _) in br.items()], True)],
-                     lambda t: f"{t:g}", "How many of the nine with a target are well above it", zero=0, x0=x0)
-    mult = ""
-    for c in DEEP:
-        r = M[c]; ser = []
-        if r.get("head"): ser.append(("Headline", "var(--red)", [(_x(p), v) for p, v in r["head"].items() if p >= "2019"], False))
-        if r.get("core"): ser.append(("Core", "var(--ink)", [(_x(p), v) for p, v in r["core"].items() if p >= "2019"], False))
-        if not ser: continue
-        t = r["tgt"]; link = "/japan/" if c == "JPN" else f"/g20/{c.lower()}/"
-        fig = chart(ser, lambda v: f"{v:g}%", f"{NAMES[c]}", zero=0, band=(t[1], t[2]) if t else None, x0=2019)
-        mult += fig.replace(f"<figcaption>{esc(NAMES[c])}</figcaption>", f'<figcaption><a href="{link}">{FLAGS.get(c, "")} {esc(NAMES[c])} →</a></figcaption>', 1)
-
-    core_notes = "; ".join(f"{NAMES[c]}: {CORE_LAB[c]}" for c in DEEP if c in CORE_LAB and M[c].get("core"))
-    sort_js = """<script>{const t=document.querySelector('.gt');t.querySelectorAll('th').forEach((th,i)=>{if(i===t.rows[0].cells.length-1)return;th.addEventListener('click',()=>{
-const b=t.tBodies[0],rs=[...b.rows].filter(r=>!r.classList.contains('agg')),agg=[...b.rows].filter(r=>r.classList.contains('agg'));
-const asc=th.getAttribute('aria-sort')==='descending';t.querySelectorAll('th').forEach(h=>h.removeAttribute('aria-sort'));th.setAttribute('aria-sort',asc?'ascending':'descending');
-const val=r=>{if(i===0)return r.cells[0].textContent;const v=r.cells[i].dataset.v;return v===''||v===undefined?null:+v};
-rs.sort((x,y)=>{const a=val(x),c=val(y);if(i===0)return asc?c.localeCompare(a):a.localeCompare(c);if(a===null)return 1;if(c===null)return -1;return asc?a-c:c-a});
-rs.concat(agg).forEach(r=>b.appendChild(r));})});}</script>"""
-    body = g20.PICK_CSS + INF_CSS + f"""<main class="wrap jp g20 wx">
-<header class="jh"><span class="k">Data · 世界のインフレ</span><h1>Global Inflation</h1>
-<p class="lede">Consumer prices in ten major economies, side by side: headline and core, the last three months against the last twelve, each against its central bank's target. Refreshed every day from official sources.</p>
-<p class="asof">Data fetched {esc(_plab(G['asOf']))} · <a href="#table">Table</a> · <a href="#trend">The trend</a> · <a href="#each">Each economy</a> · <a href="#sources">Sources</a></p></header>
-{g20.picker(DEEP, G, "inflation")}
-<p class="short"><b>The short version.</b> {short}</p>
-<div class="big">{big}</div>
-<section class="js" id="table"><h2>Where each economy stands <a class="pil" href="#table">¶</a></h2>{table}</section>
-<section class="js" id="trend"><h2>The trend <a class="pil" href="#trend">¶</a></h2>
-<div class="two">{avg_chart}{br_chart}</div>
-<p class="tn">The average weights each economy by its 2026 GDP in dollars (IMF), so the United States and China count for most of it; the median gives each economy one vote. An economy that has not yet reported the latest month counts at its most recent reading.</p></section>
-<section class="js" id="each"><h2>Each economy <a class="pil" href="#each">¶</a></h2>
-<p class="lead">Headline and core inflation since 2019, against the target (shaded). Click through for each economy's full page.</p>
-<div class="mult">{mult}</div></section>
-<section class="js" id="sources"><h2>Sources and definitions <a class="pil" href="#sources">¶</a></h2><ul class="sources">
-<li>Headline: each country's consumer price index; the harmonised index (HICP) for Germany, France, Italy and the EU, from Eurostat. Other sources include the OECD, BIS, U.S. Bureau of Labor Statistics via FRED, IBGE for Brazil, MoSPI for India (CPI base 2024), the National Bureau of Statistics for China, e-Stat for Japan.</li>
-<li>Core: {esc(core_notes)}. An equivalent series for India is unavailable here.</li>
-<li>Targets: the central bank's stated goal. The Federal Reserve targets the PCE price index, which usually runs a little below the CPI shown here. China has no formal inflation target.</li>
-<li>BIS supplies policy rates, supplemented by the Reserve Bank of India. Weights use IMF World Economic Outlook, October 2026, GDP at market exchange rates.</li></ul></section>
-<div class="credit">Part of <a href="/g20/">The Big Economies</a>. Built by Tyler Horn with Claude.</div>
-</main>{sort_js}"""
-    return ("/g20/inflation/", "Global Inflation · The Big Economies · Tyler Horn",
-            "Inflation in ten major economies, side by side: headline and core, recent momentum, and each central bank's target. Refreshed daily from official sources.", body)
 
 
 # ======================= fertility =======================

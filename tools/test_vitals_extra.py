@@ -39,6 +39,16 @@ class VitalsExtraTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing observation"):
             v.validate(rows, "PCEPI", TODAY)
 
+    def test_food_and_energy_leave_missing_months_open(self):
+        keys = {key:sid for key,sid,*_ in v.US}
+        self.assertEqual((keys["food"], keys["energy"]), ("CPIUFDNS", "CPIENGNS"))
+        for sid in (keys["food"], keys["energy"]):
+            rows = [(p, "." if p == "2025-10-01" else x) for p,x in monthly()]
+            out = v.calculate(v.validate(rows, sid, TODAY), "annual")
+            self.assertNotIn("2025-10", out)
+            self.assertNotIn("2026-10", out)
+            self.assertIn("2026-11", out)
+
     def test_reject_bad_tables(self):
         rows = list(monthly())
         for bad in (rows[:14], rows + [rows[-1]], rows[:5] + rows[6:], rows[:-1]+[("2026-11-01", "NaN")],
@@ -104,7 +114,7 @@ class VitalsExtraTests(unittest.TestCase):
         self.assertEqual(cached["status"], "cached")
         self.assertEqual(cached["data"], old["data"])
         self.assertEqual(old["status"], "ok")
-        self.assertEqual(len(result["problems"]), 15)
+        self.assertEqual(len(result["problems"]), len({s[1] for s in v.US}) + 3)
 
 
 if __name__ == "__main__":

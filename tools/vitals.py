@@ -1,6 +1,7 @@
 """Comparable, dated observations for the ten-country monitor. Standard library only."""
 import json
 import math
+import price_pace
 import re
 from datetime import date
 from pathlib import Path
@@ -55,12 +56,16 @@ COLUMNS = {
     "food":("Food","12 months"),"energy":("Energy","12 months"),"serv":("Services","12 months"),"house":("Real housing","4 quarters"),
     "stocks":("Shares","12 months"),"fx":("FX vs USD","12 months"),"reer":("Real FX","12 months"),
     "ca":("Current acct.","% of GDP"), "debt":("Public debt","% of GDP"),"credit":("Private debt","% of GDP"),
+    "cpi3":("CPI pace","3-mo ann."),"core3":("Core pace","3-mo ann."),"realrate":("Policy − CPI","Same month"),
     "dsr":("Debt service","% of income"), "exports":("Goods out","12 months"),"imports":("Goods in","12 months"),
 }
 TABS = {"Key indicators":"gdp cpi unemp policy core y10 ann","Growth":"gdp hh gov inv exp imp deflator",
         "Activity":"ip mfg retail cli bconf cconf","Jobs & pay":"unemp youth jobs emp part earn realw",
         "Prices":"cpi core food energy serv deflator house","Markets":"policy y10 stocks fx reer house",
         "Debt & trade":"debt credit dsr ca exports imports"}
+INFLATION_TABS = {"Inflation":"cpi core cpi3 core3 food energy",
+                  "By category":"cpi food energy serv core",
+                  "Policy rates":"cpi policy realrate"}
 SECTIONS = {"growth":"Growth & demand", "labor":"Jobs & pay", "prices":"Prices", "markets":"Rates & markets",
             "activity":"Activity & surveys", "external":"Debt & trade"}
 
@@ -222,7 +227,8 @@ def country(G, N, X, W, jp, code, today):
     if code=="CAN":
         cc=W.get("can_core",{})
         for k in ("trim","median"):
-            add(k,"prices","CPI-"+k,"Bank of Canada core measure, change over 12 months.",cc.get(k),"CAN")
+            if W.get("can_core_meta",{}).get(k,{}).get("status") in ("ok","cached"):
+                add(k,"prices","CPI-"+k,"Bank of Canada core measure, change over 12 months.",cc.get(k),"CAN",W["can_core_meta"][k])
     if code=="JPN":
         status=read(jp.parent/"status.json")
         verified=status.get("run_date_jst")
@@ -240,7 +246,7 @@ def country(G, N, X, W, jp, code, today):
                   if re.fullmatch(r"\d{4}(0[1-9]|1[0-2])00",t) and v not in ("",None)}
             ok=status.get("ok") and "estat" not in status.get("stale_sources",[])
             add(key,section,label,note,vals,"JPN",dict(verified=verified if ok else None,status="ok" if ok else "cached"))
-    for k in ("cpi","core","cpi3","core3","pce","pce_core","pce3","pce_core3"):
+    for k in ("cpi","core","food","energy","cpi3","core3","pce","pce_core","pce3","pce_core3"):
         direct(k,"prices",{"cpi":"Consumer inflation","core":"Core inflation"}.get(k))
     for k in ("unemp","payrolls","earn_yy","productivity"):
         direct(k,"growth" if k=="productivity" else "labor")
@@ -336,6 +342,7 @@ def country(G, N, X, W, jp, code, today):
         unit="index" if item["kind"]=="ix" or not item["unit"] else item["unit"]
         key="youth" if section=="labor" and "Youth" in n else "local"+str(i)
         add(key,section,title,n,item["data"],code,item.get("provenance"),unit=unit,source=item["src"])
+    price_pace.augment(G,jp,code,today,bundle)
     return {"name":name,"items":bundle}
 
 
@@ -366,6 +373,10 @@ def pages(G,jp,output,today=None):
     assets=[]
     for filename in ["vitals.css","vitals-plot.js","vitals.js"]:
         content=(root/filename).read_bytes()
+        if filename=="vitals.js":
+            content=content.replace(b"/*inflation*/",(root/"inflation.js").read_bytes())
+        elif filename=="vitals.css":
+            content+=b"\n"+(root/"inflation.css").read_bytes()
         (folder/filename).write_bytes(content)
         url="/g20/"+quote(filename)+"?v="+hashlib.sha256(content).hexdigest()[:10]
         assets.append(f'<link rel="stylesheet" href="{url}">' if filename.endswith("css") else f'<script defer src="{url}"></script>')
@@ -382,18 +393,26 @@ def pages(G,jp,output,today=None):
             v,src,link=wb[p],"World Bank","https://data.worldbank.org/indicator/SP.DYN.TFRT.IN"
         if v is not None:
             fertility.append([code,v,str(p),src,link])
-    for code in [""]+COUNTRIES:
+    for route in [""]+COUNTRIES+["inflation"]:
+        infl = route=="inflation"
+        code = "" if infl else route
         name=names[code] if code else "The Big Economies"
-        path="/g20/"+(code.lower()+"/" if code else "")
+        if infl:
+            name = "Global Inflation"
+        path="/g20/"+(route.lower()+"/" if route else "")
         rows=[]
         if code:
             subset={code:countries[code]}
         else:
             subset={c:{"name":v["name"],"items":{k:s for k,s in v["items"].items() if k in COLUMNS}}
                     for c,v in countries.items()}
+        if infl:
+            columns = set(" ".join(INFLATION_TABS.values()).split())
+            subset={c:{"name":v["name"],"items":{k:s for k,s in v["items"].items() if k in columns}}
+                    for c,v in subset.items()}
         for c,row in subset.items():
             cells=[]
-            for k in TABS["Key indicators"].split():
+            for k in (INFLATION_TABS["Inflation"] if infl else TABS["Key indicators"]).split():
                 item=row["items"].get(k)
                 if not item:
                     cells.append("<td>—</td>")
@@ -401,15 +420,22 @@ def pages(G,jp,output,today=None):
                     p=max(item["data"])
                     cells.append(f'<td>{item["data"][p]:.{item["digits"]}f}% <small>{item.get("stamp",p)}</small></td>')
             rows.append(f'<tr><th><a href="/g20/{c.lower()}/">{html.escape(names[c])}</a></th>{"".join(cells)}</tr>')
+        keys = (INFLATION_TABS["Inflation"] if infl else TABS["Key indicators"]).split()
+        column_html = "".join(f"<th>{html.escape(COLUMNS[k][0])} · {html.escape(COLUMNS[k][1])}</th>" for k in keys)
         fallback=(f'<h1>{html.escape(name)}</h1><p>Enable JavaScript for interactive charts and source details.</p>'
-                  '<div class="scroll"><table><thead><tr><th>Economy</th><th>GDP, 4 quarters</th><th>Inflation</th><th>Unemployment</th><th>Policy</th><th>Core</th><th>10-year</th><th>GDP, quarter annualized</th></tr></thead>'
+                  f'<div class="scroll"><table><thead><tr><th>Economy</th>{column_html}</tr></thead>'
                   '<tbody>'+"".join(rows)+'</tbody></table></div>')
         count=sum(s["status"]=="cached" for row in subset.values() for s in row["items"].values())
-        model=json.dumps(dict(data,countries=subset,flagged=count,code=code,names=names,fertility=[] if code else fertility),
+        view=dict(data,countries=subset,flagged=count,code=code,names=names,fertility=[] if route else fertility)
+        if infl:
+            view.update(inflation=world.inflation_summary(data),tabs={k:v.split() for k,v in INFLATION_TABS.items()})
+        model=json.dumps(view,
                          ensure_ascii=False,allow_nan=False,separators=(",",":")).replace("<","\\u003c")
         body=(f'<main id="vitals"><div id="screen">{fallback}</div><div id="notice" role="status"></div>'
               f'<script type="application/json" id="vdata">{model}</script></main>')
         title=name+(" · The Big Economies" if code else "")+" · Tyler Horn"
         desc=(f"Track {name} with dated charts and tables for GDP, prices, employment, interest rates and trade." if code
               else "Compare ten economies and the European Union with dated indicators, country dashboards and downloadable historical charts.")
+        if infl:
+            desc="Compare headline and core inflation, recent price changes, policy rates and inflation trends across ten major economies and the European Union."
         yield path,title,desc,body,"".join(assets)
