@@ -91,7 +91,7 @@ CHROME_CSS = """
 """
 
 def header(active):
-    items = [("/blog/", "Essays"), ("/productivity/", "AI productivity"), ("/g20/", "Big Economies"), ("/cycle-clock/", "Open Cycle Clock"),
+    items = [("/blog/", "Essays"), ("/productivity/", "AI productivity"), ("/g20/", "Big Economies"), ("/cycle-clock/", "Market Cycle Clock"),
              ("/games/", "Hornsoft"), ("https://practicedojo.net/", "Practice Dojo ↗"), ("/#contact", "Contact")]
     if active == "/japan/": active = "/g20/"   # Japan's deeper page lives under The Big Economies
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{l}</a>' for h, l in items)
@@ -461,13 +461,15 @@ try:
     frag = open(os.path.join(OCC, "output", "cycle_clock.html"), encoding="utf-8").read()
     cj = json.load(open(os.path.join(OCC, "output", "clock.json")))
     occ_cell = cj["zones"][cj["current"]["z"]]["name"]
-    frag = re.sub(r"<title>.*?</title>", "", frag, flags=re.S)
-    # keep its page-wide rules off the site header and footer
-    frag = frag.replace("\nbody{", "\n.occ{").replace("\nheader{", "\n.occ header{").replace("\nheader p{", "\n.occ header p{").replace("\nfooter{", "\n.occ footer{")
-    assert ".occ{" in frag and ".occ header{" in frag, "cycle clock template changed shape"
+    if cj.get("model") == "prior-ranks-1":
+        assert 'id="instrument"' in frag and cj["latest_month"] in frag, "missing cycle clock or date"
+    else:  # Older built editions used global body and heading selectors.
+        frag = re.sub(r"<title>.*?</title>", "", frag, flags=re.S)
+        frag = frag.replace("\nbody{", "\n.occ{").replace("\nheader{", "\n.occ header{").replace("\nheader p{", "\n.occ header p{").replace("\nfooter{", "\n.occ footer{")
+        assert ".occ{" in frag and ".occ header{" in frag, "cycle clock template changed shape"
     open(os.path.join(OUT, "cycle-clock", "index.html"), "w", encoding="utf-8").write(
-        page("Open Cycle Clock · Tyler Horn", "Where is the U.S. economy in its cycle, and what has that meant for stocks? An open-source rebuild of RenMac's Market Cycle Clock, updated weekly.",
-             "/cycle-clock/", f'<main class="occ">{frag}</main>', "/cycle-clock/"))
+        page("Market Cycle Clock · Tyler Horn", "Track U.S. growth and inflation pressure month by month since 1973. Compare stock returns, declines and shifts between nine economic zones.",
+             "/cycle-clock/", f'<main class="occ">{frag}</main>', "/cycle-clock/").replace("Tyler Horn, with Claude", "Tyler Horn").replace(" · Written and built with Claude", ""))
 except Exception as e:
     print("Cycle clock page failed:", repr(e))
     try: keep_live("/cycle-clock/")
@@ -545,7 +547,7 @@ home_body = f"""<style>
     <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Compare output per hour, AI use, industry trends and real pay.</span></li>
     <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">The ten largest economies and the EU, plus <a href="/japan/">Japan in depth</a>.</span></li>
     <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in the ten largest economies, against each central bank's target.</span></li>
-    <li><a href="/cycle-clock/">Open Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">Where the U.S. sits in its cycle and what that has meant for stocks.{f" Now: {esc(occ_cell)}." if occ_cell else ""}</span></li>
+    <li><a href="/cycle-clock/">Market Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">U.S. growth, inflation pressure and what happened to stocks in similar months.{f" {esc(cj['latest_month'])} · {esc(occ_cell)}." if occ_cell else ""}</span></li>
   </ul></div>
   <div><h2>Built &amp; elsewhere</h2><ul>
     <li><a href="https://practicedojo.net/">Practice Dojo ↗</a><span class="dk">AP exam practice I built and run.</span></li>
@@ -580,7 +582,7 @@ print("assembled", OUT, sorted(os.listdir(OUT)))
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(page("Page not found · Tyler Horn", "This page doesn't exist.", "/404.html",
     '<main class="wrap" style="padding-top:clamp(48px,10vw,120px);padding-bottom:clamp(48px,10vw,120px)"><span class="k">404</span><h1>Page not found</h1>'
     '<p>That address doesn\'t exist, or has moved.</p><p><a href="/">Home</a> · <a href="/blog/">Essays</a> · <a href="/productivity/">AI productivity</a> · '
-    '<a href="/g20/">The Big Economies</a> · <a href="/cycle-clock/">Open Cycle Clock</a></p></main>', "").replace('<link rel="canonical" href="https://theimbalance.net/404.html">\n', ""))
+    '<a href="/g20/">The Big Economies</a> · <a href="/cycle-clock/">Market Cycle Clock</a></p></main>', "").replace('<link rel="canonical" href="https://theimbalance.net/404.html">\n', ""))
 
 # ---------- sitemap.xml and robots.txt, for search engines: every real page, redirects left out ----------
 _urls = []
