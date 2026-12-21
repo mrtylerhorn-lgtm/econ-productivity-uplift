@@ -1,8 +1,141 @@
-# Fetch log, 2026-12-18 (Tokyo)
+# Fetch log, 2026-12-21 (Tokyo)
 
 ## Changes
-- **10-year TIPS (daily)**: 2.81% on 2026-12-16 (was 2.78% on 2026-12-14)
-- **SF Fed TFP**: file parsed from sheet 'quarterly', data through 2026Q3; underlying efficiency since end-2023 +0.4%/yr; period averages 1984–95 0.8, 1996–2003 2.0, 2004–19 0.6, Since end-2023 0.4
+- None.
+
+## Older observations
+- None.
 
 ## Problems
-- None.
+- oph (OPHNFB): HTTP 403. Retaining prior data.
+- ophnfc (PRS88003093): HTTP 403. Retaining prior data.
+- output_nfb (OUTNFB): HTTP 403. Retaining prior data.
+- hours_nfb (HOANBS): HTTP 403. Retaining prior data.
+- pay_nfb (COMPRNFB): HTTP 403. Retaining prior data.
+- ai_use_work (RPSGENAIUSAGESHAREWORK): HTTP 403. Retaining prior data.
+- ai_daily_work (RPSGENAIUSAGESHAREEDLWWOR): HTTP 403. Retaining prior data.
+- ai_timesave (RPSGENAITSALL): HTTP 403. Retaining prior data.
+- ipe_real (Y034RX1Q020SBEA): HTTP 403. Retaining prior data.
+- software_real (B985RX1Q020SBEA): HTTP 403. Retaining prior data.
+- va_construction (RVAC): HTTP 403. Retaining prior data.
+- hrs_construction (CES2000000016): HTTP 403. Retaining prior data.
+- ai_ind_3 (RPSGENAIUSAGESHAREIND3): HTTP 403. Retaining prior data.
+- va_mfg (RVAMA): HTTP 403. Retaining prior data.
+- hrs_mfg (CES3000000016): HTTP 403. Retaining prior data.
+- ai_ind_4 (RPSGENAIUSAGESHAREIND4): HTTP 403. Retaining prior data.
+- va_wholesale (RVAW): HTTP 403. Retaining prior data.
+- hrs_wholesale (CES4142000016): HTTP 403. Retaining prior data.
+- ai_ind_5 (RPSGENAIUSAGESHAREIND5): HTTP 403. Retaining prior data.
+- va_retail (RVAR): HTTP 403. Retaining prior data.
+- hrs_retail (CES4200000016): HTTP 403. Retaining prior data.
+- ai_ind_6 (RPSGENAIUSAGESHAREIND6): HTTP 403. Retaining prior data.
+- va_transport (RVAT): HTTP 403. Retaining prior data.
+- hrs_transport (CES4300000016): HTTP 403. Retaining prior data.
+- ai_ind_7 (RPSGENAIUSAGESHAREIND7): HTTP 403. Retaining prior data.
+- va_info (RVAI): HTTP 403. Retaining prior data.
+- hrs_info (CES5000000016): HTTP 403. Retaining prior data.
+- ai_ind_9 (RPSGENAIUSAGESHAREIND9): HTTP 403. Retaining prior data.
+- gdpc1 (GDPC1): HTTP 403. Retaining prior data.
+- gdi_real (A261RX1Q020SBEA): HTTP 403. Retaining prior data.
+- tfp_bls_annual (MFPNFBS): HTTP 403. Retaining prior data.
+- awhman (AWHMAN): HTTP 403. Retaining prior data.
+- fii10 (FII10): HTTP 403. Retaining prior data.
+- ipe_nom (Y034RC1Q027SBEA): HTTP 403. Retaining prior data.
+- imports_computers (B852RX1Q020SBEA): HTTP 403. Retaining prior data.
+- contrib_ipe (Y034RY2Q224SBEA): network failure or timeout. Retaining prior data.
+- contrib_software (B985RY2Q224SBEA): network failure or timeout. Retaining prior data.
+- va_pbs (RVAPBS): network failure or timeout. Retaining prior data.
+- hrs_pbs (CES6000000016): network failure or timeout. Retaining prior data.
+- va_health (RVAESHS): network failure or timeout. Retaining prior data.
+- hrs_health (CES6500000016): network failure or timeout. Retaining prior data.
+- va_leisure (RVAAERAF): network failure or timeout. Retaining prior data.
+- hrs_leisure (CES7000000016): network failure or timeout. Retaining prior data.
+- ai_use_mgmt (RPSGENAIUSAGESHAREOCC1): network failure or timeout. Retaining prior data.
+- ai_use_comp (RPSGENAIUSAGESHAREOCC3): network failure or timeout. Retaining prior data.
+- ai_use_office (RPSGENAIUSAGESHAREOCC17): network failure or timeout. Retaining prior data.
+- ai_use_transport (RPSGENAIUSAGESHAREOCC22): network failure or timeout. Retaining prior data.
+- software_nom (B985RC1Q027SBEA): network failure or timeout. Retaining prior data.
+- comp_employees (COE): network failure or timeout. Retaining prior data.
+- unemp_grads_2024 (CGBD2024): network failure or timeout. Retaining prior data.
+- unemp_grads_25plus (CGBD25O): network failure or timeout. Retaining prior data.
+- unemp_2024 (LNS14000036): network failure or timeout. Retaining prior data.
+- emp_private (USPRIV): network failure or timeout. Retaining prior data.
+- emp_compsys (CES6054150001): network failure or timeout. Retaining prior data.
+- emp_consulting (CES6054160001): network failure or timeout. Retaining prior data.
+- emp_info (USINFO): network failure or timeout. Retaining prior data.
+- occ_office (LNU02032207): network failure or timeout. Retaining prior data.
+- occ_mgmt (LNU02032202): network failure or timeout. Retaining prior data.
+- jolts_open_pbs (JTS540099JOR): network failure or timeout. Retaining prior data.
+- jolts_open_all (JTSJOR): network failure or timeout. Retaining prior data.
+- jolts_hire_pbs (JTS540099HIR): network failure or timeout. Retaining prior data.
+- jolts_hire_all (JTSHIR): network failure or timeout. Retaining prior data.
+- pay_mgmt (LEU0254524700Q): network failure or timeout. Retaining prior data.
+- pay_office (LEU0254552200Q): network failure or timeout. Retaining prior data.
+- pay_sales (LEU0254550300Q): network failure or timeout. Retaining prior data.
+- pay_all (LEU0252881500Q): network failure or timeout. Retaining prior data.
+- ahe_private (CES0500000003): network failure or timeout. Retaining prior data.
+- ahe_info (CES5000000003): network failure or timeout. Retaining prior data.
+- ahe_pbs (CES6000000003): network failure or timeout. Retaining prior data.
+- ahe_retail (CES4200000003): network failure or timeout. Retaining prior data.
+- ahe_leisure (CES7000000003): network failure or timeout. Retaining prior data.
+- labor_share (PRS85006173): network failure or timeout. Retaining prior data.
+- biz_apps_hp (BAHBATOTALSAUS): network failure or timeout. Retaining prior data.
+- usrec (USREC): network failure or timeout. Retaining prior data.
+- unrate (UNRATE): network failure or timeout. Retaining prior data.
+- gdp_growth (A191RL1Q225SBEA): network failure or timeout. Retaining prior data.
+- gdp_nom (GDP): network failure or timeout. Retaining prior data.
+- imports_computers_nom (B852RC1Q027SBEA): network failure or timeout. Retaining prior data.
+- va_finance (RVAFI): network failure or timeout. Retaining prior data.
+- va_pst (RVAPST): network failure or timeout. Retaining prior data.
+- ai_ind_1 (RPSGENAIUSAGESHAREIND1): network failure or timeout. Retaining prior data.
+- ai_ind_2 (RPSGENAIUSAGESHAREIND2): network failure or timeout. Retaining prior data.
+- ai_ind_8 (RPSGENAIUSAGESHAREIND8): network failure or timeout. Retaining prior data.
+- ai_ind_10 (RPSGENAIUSAGESHAREIND10): network failure or timeout. Retaining prior data.
+- ai_ind_11 (RPSGENAIUSAGESHAREIND11): network failure or timeout. Retaining prior data.
+- ai_ind_12 (RPSGENAIUSAGESHAREIND12): network failure or timeout. Retaining prior data.
+- ai_ind_13 (RPSGENAIUSAGESHAREIND13): network failure or timeout. Retaining prior data.
+- ai_ind_14 (RPSGENAIUSAGESHAREIND14): network failure or timeout. Retaining prior data.
+- ai_ind_15 (RPSGENAIUSAGESHAREIND15): network failure or timeout. Retaining prior data.
+- ai_ind_16 (RPSGENAIUSAGESHAREIND16): network failure or timeout. Retaining prior data.
+- ai_ind_17 (RPSGENAIUSAGESHAREIND17): network failure or timeout. Retaining prior data.
+- ai_ind_18 (RPSGENAIUSAGESHAREIND18): network failure or timeout. Retaining prior data.
+- ai_ind_19 (RPSGENAIUSAGESHAREIND19): network failure or timeout. Retaining prior data.
+- ai_ind_20 (RPSGENAIUSAGESHAREIND20): network failure or timeout. Retaining prior data.
+- emp_educ (CES6561000001): network failure or timeout. Retaining prior data.
+- emp_health (CES6562000001): network failure or timeout. Retaining prior data.
+- emp_arts (CES7071000001): network failure or timeout. Retaining prior data.
+- emp_accom (CES7072000001): network failure or timeout. Retaining prior data.
+- emp_finance (CES5552000001): network failure or timeout. Retaining prior data.
+- awh_finance (AWHAEFA): network failure or timeout. Retaining prior data.
+- emp_pst (CES6054000001): network failure or timeout. Retaining prior data.
+- awh_pst (AWHAEPBS): network failure or timeout. Retaining prior data.
+- ai_occ_1 (RPSGENAIUSAGESHAREOCC1): network failure or timeout. Retaining prior data.
+- ai_occ_2 (RPSGENAIUSAGESHAREOCC2): network failure or timeout. Retaining prior data.
+- ai_occ_3 (RPSGENAIUSAGESHAREOCC3): network failure or timeout. Retaining prior data.
+- ai_occ_4 (RPSGENAIUSAGESHAREOCC4): network failure or timeout. Retaining prior data.
+- ai_occ_5 (RPSGENAIUSAGESHAREOCC5): network failure or timeout. Retaining prior data.
+- ai_occ_6 (RPSGENAIUSAGESHAREOCC6): network failure or timeout. Retaining prior data.
+- ai_occ_7 (RPSGENAIUSAGESHAREOCC7): network failure or timeout. Retaining prior data.
+- ai_occ_8 (RPSGENAIUSAGESHAREOCC8): network failure or timeout. Retaining prior data.
+- ai_occ_9 (RPSGENAIUSAGESHAREOCC9): network failure or timeout. Retaining prior data.
+- ai_occ_10 (RPSGENAIUSAGESHAREOCC10): network failure or timeout. Retaining prior data.
+- ai_occ_11 (RPSGENAIUSAGESHAREOCC11): network failure or timeout. Retaining prior data.
+- ai_occ_12 (RPSGENAIUSAGESHAREOCC12): network failure or timeout. Retaining prior data.
+- ai_occ_13 (RPSGENAIUSAGESHAREOCC13): network failure or timeout. Retaining prior data.
+- ai_occ_14 (RPSGENAIUSAGESHAREOCC14): network failure or timeout. Retaining prior data.
+- ai_occ_15 (RPSGENAIUSAGESHAREOCC15): network failure or timeout. Retaining prior data.
+- ai_occ_16 (RPSGENAIUSAGESHAREOCC16): network failure or timeout. Retaining prior data.
+- ai_occ_17 (RPSGENAIUSAGESHAREOCC17): network failure or timeout. Retaining prior data.
+- ai_occ_18 (RPSGENAIUSAGESHAREOCC18): network failure or timeout. Retaining prior data.
+- ai_occ_19 (RPSGENAIUSAGESHAREOCC19): network failure or timeout. Retaining prior data.
+- ai_occ_20 (RPSGENAIUSAGESHAREOCC20): network failure or timeout. Retaining prior data.
+- ai_occ_21 (RPSGENAIUSAGESHAREOCC21): network failure or timeout. Retaining prior data.
+- ai_occ_22 (RPSGENAIUSAGESHAREOCC22): network failure or timeout. Retaining prior data.
+- occ_prof (LNU02032203): network failure or timeout. Retaining prior data.
+- occ_service (LNU02032204): network failure or timeout. Retaining prior data.
+- occ_sales (LNU02032206): network failure or timeout. Retaining prior data.
+- occ_constr (LNU02032210): network failure or timeout. Retaining prior data.
+- occ_install (LNU02032211): network failure or timeout. Retaining prior data.
+- occ_prod (LNU02032213): network failure or timeout. Retaining prior data.
+- occ_transport (LNU02032214): network failure or timeout. Retaining prior data.
+- tipsLatestDaily (DFII10): network failure or timeout. Retaining prior data.
