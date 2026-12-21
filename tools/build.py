@@ -77,6 +77,36 @@ def fallback(m):
             f"<tbody>{html}</tbody></table>")
 
 
+def scheduled_releases(path, today):
+    """Only the next relevant releases, with dates in US Eastern time."""
+    try:
+        cal = json.loads(path.read_text())
+        if not 0 <= (today-date.fromisoformat(cal["asOf"])).days <= 4:
+            return ""
+        failures = {note[:3] for note in cal["notes"] if "not read" in note}
+        rows = sorted(cal["rows"])
+        dates = []
+        for match, agency, label, url in (
+                ("Productivity and Costs", "BLS", "Output per hour", "https://www.bls.gov/schedule/news_release/prod2.htm"),
+                ("Employment Situation", "BLS", "Industry hours", "https://www.bls.gov/schedule/news_release/empsit.htm"),
+                ("GDP by industry", "BEA", "Industry value added", "https://www.bea.gov/news/schedule")):
+            if agency in failures:
+                continue
+            entry = next(((d, title) for d, title, _ in rows
+                          if date.fromisoformat(d)>=today and match in title and f"({agency})" in title), None)
+            if entry:
+                d, title = entry
+                dates.append((d, f'<li><time datetime="{d}">{day(d)}</time><span><a href="{url}">{label}</a>'
+                                 f'<span>{escape(title)}</span></span></li>'))
+        if dates:
+            return ('<details id="releases"><summary>Scheduled U.S. releases</summary>'
+                    '<p>Next scheduled dates in U.S. Eastern time. Figures appear here after the source updates.</p>'
+                    '<ul>'+''.join(row for _,row in sorted(dates))+'</ul></details>')
+    except (OSError, TypeError, KeyError, ValueError):
+        pass
+    return ""
+
+
 def render(m, f):
     warnings = [x for x in m["sources"].values() if x["state"]]
     warning = ""
@@ -89,6 +119,7 @@ def render(m, f):
         warning += '<p class="warning">The output and hours releases do not yet reconcile with the published index. The inputs view is paused.</p>'
     parts = {"css": (SITE/"productivity.css").read_text(), "script": (SITE/"productivity.js").read_text(),
              "fallback": fallback(m), "warning": warning, "checked": day(m["checked"]),
+             "calendar": scheduled_releases(DATA/"calendar.json",datetime.now(ZoneInfo("America/New_York")).date()),
              "headline": escape(f["headline"]), "sources": register(m), "vintage": escape(m["vintage"]),
              "json": json.dumps(m, separators=(",",":"), allow_nan=False, ensure_ascii=False).replace("<","\\u003c")}
     page = (SITE/"template.html").read_text()

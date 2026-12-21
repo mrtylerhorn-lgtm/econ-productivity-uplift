@@ -2,48 +2,168 @@
  "asOf": "2026-12-21",
  "rows": [
   [
+   "2026-12-23",
+   "GDP, third estimate for Q3 2026, with GDP by industry (BEA)",
+   "Industry value added"
+  ],
+  [
+   "2027-01-05",
+   "Job openings, JOLTS (BLS)",
+   "Labor demand"
+  ],
+  [
+   "2027-01-08",
+   "Employment Situation (BLS)",
+   "Hours worked by industry"
+  ],
+  [
+   "2027-01-20",
+   "Usual Weekly Earnings (BLS)",
+   "Weekly earnings"
+  ],
+  [
    "2027-01-28",
    "GDP, advance estimate for Q4 2026 (BEA)",
-   "Tech investment, payroll; GDI with the second estimate"
+   "Investment"
+  ],
+  [
+   "2027-02-02",
+   "Job openings, JOLTS (BLS)",
+   "Labor demand"
+  ],
+  [
+   "2027-02-04",
+   "Productivity and Costs, preliminary (BLS)",
+   "Output per hour and compensation"
+  ],
+  [
+   "2027-02-05",
+   "Employment Situation (BLS)",
+   "Hours worked by industry"
   ],
   [
    "2027-02-25",
    "GDP, second estimate for Q4 2026 (BEA)",
-   "Tech investment, payroll; GDI with the second estimate"
+   "Investment"
+  ],
+  [
+   "2027-03-04",
+   "Productivity and Costs, revised (BLS)",
+   "Output per hour and compensation"
+  ],
+  [
+   "2027-03-05",
+   "Employment Situation (BLS)",
+   "Hours worked by industry"
+  ],
+  [
+   "2027-03-09",
+   "Job openings, JOLTS (BLS)",
+   "Labor demand"
+  ],
+  [
+   "2027-03-30",
+   "Job openings, JOLTS (BLS)",
+   "Labor demand"
+  ],
+  [
+   "2027-03-31",
+   "GDP, third estimate for Q4 2026, with GDP by industry (BEA)",
+   "Industry value added"
+  ],
+  [
+   "2027-04-02",
+   "Employment Situation (BLS)",
+   "Hours worked by industry"
+  ],
+  [
+   "2027-04-06",
+   "Employment Situation (BLS)",
+   "Hours worked by industry"
+  ],
+  [
+   "2027-04-20",
+   "Usual Weekly Earnings (BLS)",
+   "Weekly earnings"
   ],
   [
    "2027-04-29",
    "GDP, advance estimate for Q1 2027 (BEA)",
-   "Tech investment, payroll; GDI with the second estimate"
+   "Investment"
+  ],
+  [
+   "2027-05-04",
+   "Job openings, JOLTS (BLS)",
+   "Labor demand"
+  ],
+  [
+   "2027-05-06",
+   "Productivity and Costs, preliminary (BLS)",
+   "Output per hour and compensation"
+  ],
+  [
+   "2027-05-07",
+   "Employment Situation (BLS)",
+   "Hours worked by industry"
   ],
   [
    "2027-05-27",
    "GDP, second estimate for Q1 2027 (BEA)",
-   "Tech investment, payroll; GDI with the second estimate"
+   "Investment"
+  ],
+  [
+   "2027-06-02",
+   "Job openings, JOLTS (BLS)",
+   "Labor demand"
+  ],
+  [
+   "2027-06-03",
+   "Productivity and Costs, revised (BLS)",
+   "Output per hour and compensation"
+  ],
+  [
+   "2027-06-04",
+   "Employment Situation (BLS)",
+   "Hours worked by industry"
+  ],
+  [
+   "2027-06-25",
+   "GDP, third estimate for Q1 2027, with GDP by industry (BEA)",
+   "Industry value added"
+  ],
+  [
+   "2027-06-29",
+   "Job openings, JOLTS (BLS)",
+   "Labor demand"
+  ],
+  [
+   "2027-07-02",
+   "Employment Situation (BLS)",
+   "Hours worked by industry"
+  ],
+  [
+   "2027-07-21",
+   "Usual Weekly Earnings (BLS)",
+   "Weekly earnings"
   ],
   [
    "2027-07-29",
    "GDP, advance estimate for Q2 2027 (BEA)",
-   "Tech investment, payroll; GDI with the second estimate"
+   "Investment"
   ],
   [
-   "2027-08-25",
-   "GDP, second estimate for Q2 2027 (BEA)",
-   "Tech investment, payroll; GDI with the second estimate"
+   "2027-08-03",
+   "Job openings, JOLTS (BLS)",
+   "Labor demand"
   ],
   [
-   "2027-10-28",
-   "GDP, advance estimate for Q3 2027 (BEA)",
-   "Tech investment, payroll; GDI with the second estimate"
-  ],
-  [
-   "2027-11-24",
-   "GDP, second estimate for Q3 2027 (BEA)",
-   "Tech investment, payroll; GDI with the second estimate"
+   "2027-08-05",
+   "Productivity and Costs, preliminary (BLS)",
+   "Output per hour and compensation"
   ]
  ],
  "notes": [
-  "BLS: not read (no upcoming releases found in the file); kept 0 rows from last week",
-  "BEA: 8 upcoming"
+  "BLS: 37 upcoming",
+  "BEA: 13 upcoming"
  ]
 }
