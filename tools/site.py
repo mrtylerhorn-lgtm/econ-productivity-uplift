@@ -8,7 +8,7 @@
   /china-spillover/ post (site/imbalance/spillover/body.html)
   /japan-poor-country/ essay (site/imbalance/japan-poor/body.html)
   /games/           Hornsoft: the Hornsoft game catalog
-  /productivity/    the tracker (site/index.html; run tools/build.py first), wrapped and restyled red
+  /productivity/    the tracker (site/index.html; run tools/build.py first), wrapped in the shared header and footer
 
 Usage: python3 tools/site.py [outdir]
 """
@@ -230,14 +230,10 @@ open(os.path.join(OUT, "china", "index.html"), "w", encoding="utf-8").write(essa
 
 # ---------- tracker ----------
 tpage = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
-tpage = tpage.replace("<title>Econ Productivity Uplift</title>", "").replace("<b>Econ Productivity Uplift</b>", "<b>AI and productivity</b>")
-red = '<style>:root{--accent:light-dark(#c4361f,#e2613f)}</style>'
-credit = ('<p style="max-width:1040px;margin:0 auto;padding:0 16px 36px;font:italic 400 1rem/1.5 \'Source Serif 4\',Georgia,serif;color:#6b665e">'
-          'Built by Tyler Horn with Claude. Claude drafts the weekly summary; every number is computed from official data by fixed rules.</p>')
 tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
            '<title>Is AI lifting U.S. productivity? · Tyler Horn</title>'
-           '<meta name="description" content="A tracker that tests the latest U.S. data every week for signs that AI is lifting productivity. By Tyler Horn, with Claude.">'
+           '<meta name="description" content="Explore U.S. output per hour, workplace AI use, industry trends and real pay with quarterly data and historical comparisons.">'
            '<meta property="og:site_name" content="The Imbalance"><meta property="og:title" content="Is AI lifting U.S. productivity?">'
            f'<meta property="og:url" content="{SITE}/productivity/"><meta property="og:image" content="{SITE}/assets/tyler.jpg"><link rel="canonical" href="{SITE}/productivity/">'
            f'{ICONS}{FONTS}'
@@ -480,24 +476,10 @@ except Exception as e:
 
 # ---------- front page ----------
 facts = json.load(open(os.path.join(ROOT, "data", "facts.json")))
-ed = json.load(open(os.path.join(ROOT, "data", "editorial.json")))["copy"]
-def tier(c, right):
-    if not right or c is None or c > 20: return ("none", "No signal")
-    return ("clear", "Clear signal") if c <= 5 else ("sugg", "Suggestive")
-def pos(c, right):
-    if not right or c is None: return 3
-    if c > 20: return 2 + (100 - min(c, 100)) / 80 * 48
-    if c > 5: return 50 + (20 - c) / 15 * 30
-    return 80 + (5 - c) / 5 * 18
-nfb, sf, se = facts["nfb"], facts["sf"], facts["sectors"]
-meters = [("Pace since 2023", f'{nfb["now"]:.1f}% a year vs {nfb["trend"]:.1f}% in 2004–19', nfb["chance"], nfb["now"] > nfb["trend"]),
-          ("Working smarter", f'underlying efficiency {sf["since2023"]:.1f}% a year vs {sf["trend"]:.1f}%', sf["chance"], sf["since2023"] > sf["trend"]),
-          ("AI users pulling ahead", f'office-heavy vs hands-on industries, {se["gap"]:+.1f} pts', se["chance"], se["gap"] > 0)]
-meter_html = ""
-for n, sub, c, r in meters:
-    k, t = tier(c, r)
-    meter_html += (f'<div class="m"><div class="mt"><b>{esc(n)}</b><span class="t t-{k}">{t}</span></div><span class="ms mono">{esc(sub)} · chance {c}%</span>'
-                   f'<div class="gauge" aria-hidden="true"><i class="z1"></i><i class="z2"></i><i class="z3"></i><em style="left:{pos(c, r):.1f}%" class="d-{k}"></em></div></div>')
+meter_html = "".join(
+    f'<div class="m"><div class="mt"><b>{esc(name)}</b><strong>{esc(rate)}</strong></div>'
+    f'<span class="ms mono">{esc(note)}</span></div>'
+    for name, rate, note in facts["readings"])
 
 newest = "".join(f'<li><a href="{h}">{esc(t)}</a> <span class="mono dt">{sd}</span><span class="dk">{esc(d)}</span></li>' for h, k, t, d, _, sd in POSTS)
 
@@ -539,12 +521,7 @@ home_body = f"""<style>
 .m{{padding:12px 0 14px;border-bottom:1px dotted var(--line)}}.m:first-child{{padding-top:0}}.m:last-child{{border-bottom:0;padding-bottom:0}}
 .mt{{display:flex;justify-content:space-between;gap:12px;align-items:baseline}}.mt b{{font-weight:600}}
 .ms{{display:block;font-size:12.5px;color:var(--mut);margin:2px 0 10px}}
-.t{{font-size:17px;font-variant-caps:all-small-caps;letter-spacing:.07em;white-space:nowrap;color:var(--mut)}}.t-clear,.t-sugg{{color:var(--ink);font-weight:600}}
-.gauge{{position:relative;height:14px}}.gauge i{{position:absolute;top:6px;height:2px}}
-.gauge .z1{{left:0;width:50%;background:var(--line)}}.gauge .z2{{left:50%;width:30%;background:color-mix(in srgb,var(--mut) 60%,var(--line))}}.gauge .z3{{left:80%;width:20%;background:var(--ink)}}
-.gauge::before,.gauge::after{{content:"";position:absolute;top:2px;width:1px;height:10px;background:var(--mut)}}.gauge::before{{left:50%}}.gauge::after{{left:80%}}
-.gauge em{{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--bg);box-sizing:content-box;margin-top:-2px}}
-.d-clear{{background:var(--red)}}.d-sugg{{background:var(--red)}}.d-none{{background:var(--mut)}}
+.mt strong{{color:var(--red);font:500 18px/1 var(--mono)}}
 .contact{{text-align:center;max-width:640px;margin:0 auto;padding-bottom:clamp(40px,6vw,72px)}}
 .contact h2{{font-size:clamp(1.8rem,4.4vw,2.6rem);line-height:1.1;margin:8px 0 10px}}
 .contact p{{margin:0 0 18px;color:var(--mut)}}
@@ -565,7 +542,7 @@ home_body = f"""<style>
 <section class="idx" aria-label="Index">
   <div class="es"><h2>Essays <a href="/blog/">all →</a></h2><ul>{newest}</ul></div>
   <div><h2>Running</h2><ul>
-    <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Tests the latest U.S. data every day. Right now: {esc(facts["verdict"]).lower()}.</span></li>
+    <li><a href="/productivity/">Is AI lifting U.S. productivity?</a> <span class="mono dt">daily</span><span class="dk">Compare output per hour, AI use, industry trends and real pay.</span></li>
     <li><a href="/g20/">The Big Economies</a> <span class="mono dt">daily</span><span class="dk">The ten largest economies and the EU, plus <a href="/japan/">Japan in depth</a>.</span></li>
     <li><a href="/g20/inflation/">Global Inflation</a> <span class="mono dt">daily</span><span class="dk">Headline and core inflation in the ten largest economies, against each central bank's target.</span></li>
     <li><a href="/cycle-clock/">Open Cycle Clock</a> <span class="mono dt">weekly</span><span class="dk">Where the U.S. sits in its cycle and what that has meant for stocks.{f" Now: {esc(occ_cell)}." if occ_cell else ""}</span></li>
@@ -580,13 +557,13 @@ home_body = f"""<style>
 
 <section class="ledger" aria-labelledby="live-h">
   <div>
-    <span class="k">Live tracker · updated daily</span>
+    <span class="k">Quarterly tracker · {esc(facts["latest"])}</span>
     <h2 id="live-h">Is AI lifting U.S. productivity?</h2>
     <p class="v">{esc(facts["verdict"])}.</p>
-    <p class="hl">{esc(ed.get("headline", ""))}</p>
+    <p class="hl">{esc(facts["headline"])}</p>
     <a class="btn" href="/productivity/">See the evidence →</a>
   </div>
-  <div aria-label="The three tests">{meter_html}</div>
+  <div aria-label="Productivity and AI data">{meter_html}</div>
 </section>
 {ORN}
 <section class="contact" id="contact" aria-labelledby="c-h">

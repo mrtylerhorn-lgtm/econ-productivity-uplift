@@ -1,0 +1,332 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const data = JSON.parse($('tracker-data').textContent);
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const pages = {
+    productivity: ['Productivity', 'M3 3v18h18M6 15l5-6 4 3 6-8'],
+    adoption: ['AI use', 'M14 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 3a4 4 0 1 0 .01 0M16 4a4 4 0 0 1 0 7.7M17 14a5 5 0 0 1 5 5v2'],
+    industries: ['Industries','M3 21V4h11v17m0-12h7v12M1 21h22M7 8h3m-3 4h3m-3 4h3m7-3h1m-1 4h1'],
+    drivers: ['Growth drivers','M3 20h18M5 16v-6h3v6zm6 0V4h3v12zm6 0V8h3v8z'],
+    comparison: ['Pay & investment','M3 4v16h18M6 8h13l-3-3m3 3-3 3M6 15h10']
+  };
+  const short = {productivity:'Output',adoption:'AI use',industries:'Industries',drivers:'Drivers',comparison:'Pay & IT'};
+  const ranges = {'2023':'Since Q4 2023','2022':'Since Q4 2022','2019':'Since Q4 2019',year:'Past year'};
+  const config = {
+    productivity:[['from','Start date',ranges],['against','Compare with',{base:'2004–19 trend',recent:'2010–19 trend',boom:'1996–2003 trend'}]],
+    adoption:[['measure','Survey question',{use:'Use at work',saved:'Time saved'}]],
+    industries:[['wave','Survey period',{four:'4-quarter average',one:'Single quarter'}]],
+    drivers:[['from','Start date',ranges]],
+    comparison:[['pair','Series',{pay:'Real pay',investment:'Investment',...(data.coherent?{inputs:'Output & hours'}:{}),business:'Corporate sector'}],['from','Start date',ranges]]
+  };
+  const num = (v, digits=2) => (Math.abs(v)<0.5*10**(-digits)?0:v).toFixed(digits).replace('-','−');
+  const pct = (v, d=2) => num(v,d)+'%';
+  const sign = (v,d=2) => (v>=0.5*10**(-d)?'+':'')+num(v,d);
+  const pp = (v,d=2) => sign(v,d)+' pp';
+  const src = (k,text) => `<a href="${data.sources[k].url}">${text} ↗︎</a>`;
+  const metric = (name, v, context='') => `<div class="metric"><div class="eyebrow">${name}</div><strong>${v}</strong>${context?`<p>${context}</p>`:''}</div>`;
+  const item = (name,v) => `<div class="entry"><span>${name}</span><b>${v}</b></div>`;
+  const explanation = text => `<p class="insight">${text}</p>`;
+  const seriesRows = r => r.labels.map((l,i)=>[l,...r.series.map(s=>s[i])]);
+  const views = Object.keys(pages);
+  let view, state, table, figure;
+  const urlFor = (name, options={}) => {
+    const params = new URLSearchParams({view:name,...options});
+    return '?' + params.toString() + '#views';
+  };
+  function drawView(){
+    const params = new URLSearchParams(location.search);
+    view = views.includes(params.get('view')) ? params.get('view') : 'productivity';
+    state = {};
+    table = params.get('display')==='table';
+    $('views').innerHTML = views.map(k=>`<a href="${urlFor(k)}" data-tab="${k}" ${k===view?'aria-current="page"':''}>${svg(pages[k][1])}<span class="wide">${pages[k][0]}</span><span class="narrow">${short[k]}</span></a>`).join('');
+    $('options').innerHTML = config[view].map(([id,title,options])=>{
+      // Numeric-looking years sort ascending in JS; always lead with Q4 2023.
+      const keys = options===ranges ? ['2023','2022','2019','year'] : Object.keys(options);
+      state[id] = keys.includes(params.get(id))?params.get(id):keys[0];
+      return `<label><select id="${id}" aria-label="${title}" title="${title}">${keys.map(k=>`<option value="${k}" ${state[id]===k?'selected':''}>${options[k]}</option>`).join('')}</select>${svg('m6 9 6 6 6-6')}</label>`;
+    }).join('');
+    update();
+  }
+  function remember(){
+    const params = new URLSearchParams({view,...state,...(table?{display:'table'}:{})});
+    history.replaceState(null,'','?'+params.toString());
+  }
+  $('options').addEventListener('change',e=>{
+    state[e.target.id]=e.target.value;
+    remember(); update();
+  });
+  $('display').onclick=()=>{table=!table;remember();update()};
+  $('app').addEventListener('click',e=>{
+    const link=e.target.closest('a[data-tab]');
+    if(!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    const move=link.closest('#related');
+    history.pushState(null,'',link.href.split('#')[0]);
+    drawView();
+    $('views').querySelector('[aria-current]').focus({preventScroll:true});
+    if(move || $('views').getBoundingClientRect().top < 0) $('views').scrollIntoView({block:'start'});
+  });
+  window.addEventListener('popstate',drawView);
+  const nav=document.querySelector('.th-nav');
+  if(nav){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='site-toggle';
+    btn.setAttribute('aria-controls','site-links');
+    btn.setAttribute('aria-expanded','false');
+    btn.innerHTML='Menu '+svg('M3 6h18M3 12h18M3 18h18');
+    nav.id='site-links';
+    nav.before(btn);
+    btn.onclick=()=>btn.setAttribute('aria-expanded',String(btn.getAttribute('aria-expanded')!=='true'));
+    nav.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){btn.setAttribute('aria-expanded','false');btn.focus()}
+    });
+  }
+  document.querySelectorAll('a[href="#sources"]').forEach(a=>a.onclick=()=>{$('registry').open=true});
+
+  function pace(){
+    const r = data.trends[state.from+'-'+state.against];
+    const count=r.history.length;
+    const note = count? `<div class="distribution">${histogram(r.history,r.rate)}
+        <p>In ${r.era}, <b>${r.faster} of ${count}</b> periods of this length grew at least this fast.</p></div>`
+      : explanation('The selected stretch is longer than this benchmark period.');
+    return {
+      title:'Output per hour', units:`Cumulative change from ${r.start} to ${r.end} · U.S. nonfarm businesses`,
+      r, names:['Actual',r.era+' trend'], rows:seriesRows(r),
+      rail:metric('Annual growth',pct(r.rate),`${r.start} – ${r.end}`)
+        +item(r.era+' trend',pct(r.trend))+item('Gap in annual growth',pp(r.gap))+note,
+      foot:`${src('oph','Bureau of Labor Statistics')} via FRED &nbsp;·&nbsp; The dashed line projects the earlier pace. The shaded gap captures all changes, including those unrelated to AI.`
+    }
+  }
+  function survey(){
+    const use=state.measure==='use', r=data.adoption[state.measure];
+    const y = r.yoy.map(v=>v===null?'Unavailable':pp(v,1));
+    return {
+      title:use?'Generative AI at work':'How much time do workers save?',
+      units:`${use?'Share of employed U.S. adults aged 18–64':'Share of total work hours saved, including nonusers'} · Through ${r.end}`,
+      r, names:use?['Any use for work','Every workday last week']:['Self-reported hours saved'], rows:seriesRows(r),
+      rail:metric(use?'Use AI for work':'Hours saved',pct(r.series[0].at(-1),use?1:2),r.end)
+        +item('Year-over-year change',y[0])
+        +(use?item('Every workday',pct(r.series[1].at(-1),1))+item('Year-over-year change',y[1]):'')
+        +explanation(use?'Both shares use all employed adults aged 18–64 as the denominator. Daily users are a subset of all users.':'Workers estimate how much longer the same work would have taken without AI. Time saved can go to other tasks or to breaks.'),
+      foot:`Real-Time Population Survey via FRED · ${use?src('ai_use_work','Any use')+' &nbsp; '+src('ai_daily_work','Daily use'):src('ai_timesave','Hours saved')} · Self-reported, without seasonal adjustment.`
+    };
+  }
+  function industries(){
+    const r=data.sectors, c=state.wave==='one'?2:1;
+    const rows=r.rows.map(row=>[row[0],row[c],...row.slice(3)]).sort((a,b)=>b[1]-a[1]);
+    const period=c===1?r.first+' – '+r.end:r.end;
+    return {
+      title:'AI use and growth by industry', units:`AI use in ${period} · Annual growth in output per hour since Q4 2023 through ${r.end} vs. 2010–19`,
+      names:['AI use','Change in annual growth','Growth since Q4 2023','2010–19 growth','Real value added growth','Paid hours growth'],
+      unitsByColumn:['%','pp','%','%','%','%'], rows, type:'sectors',
+      rail:metric('Highest reported use',pct(rows[0][1],1),rows[0][0])
+        +item('Growth vs. own trend',pp(rows[0][2]))
+        +explanation(`<b>${rows.filter(x=>x[2]>0).length} of ${rows.length}</b> industries grew faster than their own earlier pace. Information includes companies that supply AI. Demand, hiring and capital investment also vary across industries.`),
+      foot:`Bick, Blandin &amp; Deming · BEA · BLS via FRED &nbsp;·&nbsp; Output per hour is estimated from real value added and paid hours. <a href="#sources">See the matches ↓</a>`
+    };
+  }
+  function accounting(){
+    const r=data.drivers[state.from], tfp=r.rows.at(-1);
+    return {
+      title:'Where productivity growth comes from',
+      units:`Contributions in percentage points per year · ${r.start} to ${r.end} · Business sector`,
+      type:'drivers', names:['Selected period','2004–19','Difference'], unitsByColumn:['pp','pp','pp'], rows:r.rows,
+      rail:metric('Output per hour',pct(r.total),'SF Fed annual rate')+item('2004–19 rate',pct(r.old))
+        +item('Adjusted TFP',pp(tfp[1]))
+        +explanation('Adjusted total factor productivity is what remains after accounting for capital per hour, worker composition and how intensively people and equipment are used. Many changes besides AI can move it.'),
+      foot:`${src('tfp','John Fernald, San Francisco Fed')} &nbsp;·&nbsp; This business-sector estimate uses different coverage and output measures from the BLS headline.`
+    };
+  }
+  function comparison(){
+    const k=state.pair, r=data.compare[k+'-'+state.from];
+    const [title,keys,names,note]={
+      pay:['Does pay keep up?',['oph','pay_nfb'],['Output per hour','Real hourly pay'],'Pay includes employer benefits and adjusts for consumer prices. Productivity uses output prices. Different prices can widen the gap even if workers’ share of income stays flat.'],
+      inputs:['Output and hours worked',['output_nfb','hours_nfb'],['Real output','Hours worked'],'Productivity divides output by hours worked. It can rise when production grows or when the same output takes fewer hours.'],
+      investment:['Business investment',['ipe_real','software_real'],['Information processing equipment','Software'],'These inflation-adjusted measures include general technology spending. They cannot isolate what businesses spent on AI.'],
+      business:['Does the sector matter?',['oph','ophnfc'],['Nonfarm business','Nonfinancial corporations'],'The narrower corporate measure excludes financial firms and unincorporated businesses. Both series track output per hour.']
+    }[k];
+    return {
+      title,units:`Cumulative change from ${r.start} to ${r.end} · ${k==='investment'?'Real private fixed investment':'United States'}`,
+      r,names,rows:seriesRows(r),
+      rail:metric('Annual growth',pct(r.rates[0]),names[0])+item(names[1],pct(r.rates[1]))
+        +item('Difference',pp(r.rates[0]-r.rates[1]))+explanation(note),
+      foot:`${k==='investment'?'Bureau of Economic Analysis':'Bureau of Labor Statistics'} via FRED · ${keys.map((key,i)=>src(key,names[i])).join(' &nbsp; ')}`
+    };
+  }
+  function update(){
+    figure=({productivity:pace,adoption:survey,industries,drivers:accounting,comparison})[view]();
+    const f=figure;
+    $('fig-title').textContent=f.title;
+    $('units').textContent=f.units;
+    $('reading').innerHTML=f.rail;
+    $('foot').innerHTML=f.foot;
+    $('foot').querySelectorAll('a[href="#sources"]').forEach(a=>a.onclick=()=>{$('registry').open=true});
+    $('display').innerHTML=table?svg(pages.productivity[1])+'Chart':svg('M3 4h18v16H3zM3 9h18M3 14h18M10 9v11')+'Table';
+    $('related').innerHTML=links();
+    renderChart();
+  }
+  function headers(){
+    return [figure.type==='sectors'?'Industry':figure.type?'Component':'Quarter',...figure.names.map((v,i)=>v+' ('+(figure.unitsByColumn?.[i]||'%')+')')];
+  }
+  $('export').onclick=()=>{
+    const csv=[['View',figure.title],['Measure',figure.units],['Last collection',data.checked],
+      ['Source','https://theimbalance.net/productivity/'+location.search],[],headers(),...figure.rows];
+    const rows=csv.map(row=>row.map(v=>typeof v==='number'?+v.toFixed(6):'"'+String(v??'').replaceAll('"','""')+'"').join(','));
+    const url=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');
+    a.href=url; a.download='the-imbalance-'+view+'-'+data.snapshot+'.csv';
+    a.click(); setTimeout(()=>URL.revokeObjectURL(url),5000);
+  };
+  function renderChart(){
+    const f=figure;
+    $('legend').innerHTML='';
+    if(table){
+      $('plot').innerHTML=`<div class="scroll table-view" role="region" aria-label="${f.title}" tabindex="0">
+        <table><thead><tr>${headers().map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${f.rows.map(row=>
+        `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(x=>`<td>${x===null?'—':num(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    } else if(f.type) bars(f);
+    else line(f);
+  }
+
+
+  function histogram(values,current){
+    const lo=Math.min(...values,current), hi=Math.max(...values,current);
+    const x=v=>6+(v-lo)/(hi-lo||1)*208;
+    const bins=Array(24).fill(0);
+    values.forEach(v=>bins[Math.min(23,Math.floor((x(v)-6)/208*24))]++);
+    const max=Math.max(...bins);
+    return `<svg class="hist" viewBox="0 0 220 55" role="img" aria-label="Distribution of annual growth in comparable periods. Red marks the selected period.">${bins.map((n,i)=>{
+      const h=n*39/max;
+      return `<rect x="${6+i*208/24}" y="${51-h}" width="6.9" height="${h}" fill="var(--soft-ink)"/>`;
+    }).join('')}<path d="M3 52H217" stroke="var(--rule)"/><path d="M${x(current)} 7V54" stroke="var(--red)" stroke-width="2"/>
+      <circle cx="${x(current)}" cy="6" r="3" fill="var(--red)"/></svg>`;
+  }
+  function bars(f){
+    const isIndustry=f.type==='sectors';
+    const names=isIndustry?['AI use','Growth vs. trend']:['Selected period','2004–19'];
+    const values=f.rows.flatMap(x=>isIndustry?[x[2]]:x.slice(1,3));
+    const min=Math.min(...values,0),max=Math.max(...values,0),zero=-min/(max-min||1)*100;
+    const cell=(v,i)=>{
+      const use=isIndustry&&!i;
+      const origin=use?0:zero;
+      const width=use?v:Math.abs(v)/(max-min||1)*100;
+      return `<div class="bar-cell"><div class="track"><i style="left:${origin}%;"></i><b style="left:${v<0?origin-width:origin}%;width:${width}%;background:var(--${i?'blue':'red'})"></b></div><span>${use?pct(v,1):pp(v)}</span></div>`;
+    };
+    $('plot').innerHTML=`<div class="bars ${isIndustry?'sectors':'drivers'}" role="table" aria-label="${f.title}">
+      <div class="bar-row" role="row"><span role="columnheader">${isIndustry?'Industry':'Contribution'}</span>${names.map(n=>`<span role="columnheader">${n}</span>`).join('')}</div>
+      ${f.rows.map(row=>`<div class="bar-row" role="row"><b role="rowheader">${row[0]}</b><div role="cell">${cell(row[1],0)}</div><div role="cell">${cell(row[2],1)}</div></div>`).join('')}</div>`;
+  }
+  function line(f){
+    const {labels,series}=f.r;
+    const n=labels.length, plot=$('plot');
+    const w=Math.max(230,Math.floor(plot.clientWidth)), compact=w<485;
+    const h=compact?245:286;
+    const values=series.flat().filter(x=>x!=null);
+    const min=Math.min(0,...values),max=Math.max(0,...values);
+    const target=(max-min||1)/5;
+    const base=10**Math.floor(Math.log10(target));
+    const inc=[1,1.5,2,2.5,3,4,5,7.5,10].find(k=>k*base>=target)*base;
+    const lo=Math.floor(min/inc)*inc,hi=Math.ceil(max/inc)*inc||inc;
+    const ticks=Math.round((hi-lo)/inc);
+    const left=inc<1||min<0?47:37, right=w-(compact?54:69), bottom=h-34;
+    const x=i=>left+i/(n-1||1)*(right-left),y=v=>bottom-(v-lo)/(hi-lo||1)*(bottom-18);
+    const grid=Array.from({length:ticks+1},(_,i)=>{
+      const v=lo+i*inc, str=+v.toFixed(3);
+      return `<path d="M${left} ${y(v)}H${right+1}" stroke="var(--${str?'rule':'axis'})" ${str?'stroke-dasharray="3 4"':''}/>
+        <text x="${left-9}" y="${y(v)+4}" text-anchor="end">${String(str).replace('-','−')}%</text>`;
+    }).join('');
+    // Space date labels at regular quarter intervals. Reserve the last tick for the endpoint.
+    const step=Math.max(1,Math.ceil((compact?67:86)*(n-1)/(right-left)));
+    const ticksX=[0];
+    for(let j=step;j<=n-1-step;j+=step)ticksX.push(j);
+    if(n>1)ticksX.push(n-1);
+    const count=ticksX.length;
+    const dates=Array.from({length:count},(_,i)=>{
+      const j=ticksX[i];
+      return `<text x="${x(j)}" y="${h-9}" text-anchor="middle">${labels[j]}</text>`;
+    }).join('');
+    const pts=arr=>arr.map((v,i)=>v==null?'':`${!i||arr[i-1]==null?'M':'L'}${x(i)} ${y(v)}`).join('');
+    const colors=['var(--red)','var(--blue)'];
+    const labelY=series.map(a=>y(a.at(-1)));
+    if(labelY.length===2 && Math.abs(labelY[0]-labelY[1])<24){
+      const first=labelY[0]<=labelY[1]?0:1;
+      const center=(labelY[0]+labelY[1])/2;
+      labelY[first]=center-12;labelY[1-first]=center+12;
+    }
+    let fill='';
+    if(view==='productivity'){
+      const back=series[1].map((v,i)=>`L${x(i)} ${y(v)}`).reverse().join('');
+      fill=`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke="var(--red)" stroke-opacity=".26" stroke-width="1.25"/></pattern></defs>
+      <path d="${pts(series[0])}${back}Z" fill="url(#hatch)"/>`;
+    }
+    const curves=series.map((a,i)=>{
+      const c=colors[i], dashed=view==='productivity'&&i;
+      return `<path d="${pts(a)}" fill="none" stroke="${c}" stroke-width="${i?2.2:3}" stroke-linecap="round" stroke-linejoin="round" ${dashed?'stroke-dasharray="6 6"':''}/>
+        ${a.map((v,j)=>v==null||j<n-1&&(dashed||n>18)?'':`<circle cx="${x(j)}" cy="${y(v)}" r="${j===n-1?4.8:3.2}" fill="${c}" stroke="var(--paper)" stroke-width="1.5"/>`).join('')}
+        <text class="end" x="${w-2}" y="${labelY[i]+5}" text-anchor="end" style="fill:${c}">${pct(a.at(-1),compact?1:2)}</text>`;
+    }).reverse().join('');
+    $('legend').innerHTML=f.names.map((name,i)=>`<span class="${i&&view==='productivity'?'dashes':''}">${name}</span>`).join('');
+    plot.innerHTML=`<div class="line" tabindex="0" role="slider" aria-label="Inspect quarterly values" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}">
+      <svg aria-hidden="true" viewBox="0 0 ${w} ${h}">${grid}${dates}${fill}${curves}<g class="cross"></g></svg>
+      <div class="tip" hidden></div></div>`;
+    const box=plot.querySelector('.line'), tip=box.querySelector('.tip'), cross=box.querySelector('.cross');
+    let pos=n-1;
+    function inspect(j,show=true){
+      pos=Math.min(n-1,Math.max(0,j));
+      const vals=series.map(s=>s[pos]==null?'No reading':pct(s[pos]));
+      box.setAttribute('aria-valuenow',pos+1);
+      box.setAttribute('aria-valuetext',labels[pos]+', '+f.names.map((nm,i)=>nm+' '+vals[i]).join(', '));
+      tip.hidden=!show;
+      cross.innerHTML=show?`<path d="M${x(pos)} 10V${bottom}" stroke="var(--muted)" stroke-dasharray="3 3"/>`+
+        series.map((s,i)=>s[pos]==null?'':`<circle cx="${x(pos)}" cy="${y(s[pos])}" r="5.5" stroke="var(--paper)" stroke-width="2" fill="${colors[i]}"/>`).join(''):'';
+      if(!show)return;
+      tip.innerHTML=`<b>${labels[pos]}</b>`+f.names.map((nm,i)=>item(nm,vals[i])).join('');
+      tip.style.left=Math.min(w-tip.offsetWidth,Math.max(0,x(pos)>w/2?x(pos)-tip.offsetWidth-14:x(pos)+14))+'px';
+      tip.style.top=(y(series[0][pos]??0)<h*.45?h-tip.offsetHeight-40:6)+'px';
+    }
+    inspect(pos,false);
+    box.onfocus=()=>inspect(pos);
+    box.onblur=()=>inspect(pos,false);
+    box.onpointerleave=e=>{if(e.pointerType==='mouse')inspect(pos,false)};
+    box.onpointermove=box.onpointerdown=e=>{
+      const b=box.getBoundingClientRect();
+      inspect(Math.round(((e.clientX-b.left)*w/b.width-left)/(right-left)*(n-1)));
+    };
+    box.onkeydown=e=>{
+      const keys={ArrowLeft:pos-1,ArrowRight:pos+1,ArrowUp:pos+1,ArrowDown:pos-1,Home:0,End:n-1,Escape:pos};
+      if(Object.hasOwn(keys,e.key)){e.preventDefault();inspect(keys[e.key],e.key!=='Escape')}
+    };
+  }
+  function spark(values){
+    const nums=values.filter(v=>v!==null), lo=Math.min(...nums), hi=Math.max(...nums);
+    const path=values.map((v,i)=>v===null?'':`${i&&values[i-1]!=null?'L':'M'}${2+80*i/(values.length-1||1)} ${27-24*(v-lo)/(hi-lo||1)}`).join('');
+    return `<svg class="spark" aria-hidden="true" viewBox="0 0 84 30"><path d="${path}"/></svg>`;
+  }
+  function links(){
+    const r=data.adoption.use, p=data.compare['pay-2023'], b=data.compare['inputs-2023'];
+    const tiles=[
+      ['adoption',{},'AI use at work',pct(r.series[0].at(-1),1),'of employed adults 18–64',r.end,r.series[0]],
+      ...(data.coherent?[
+        ['comparison',{pair:'inputs'},'Real output',pct(b.rates[0]),'per year since Q4 2023',b.end,b.series[0]],
+        ['comparison',{pair:'inputs'},'Hours worked',pct(b.rates[1]),'per year since Q4 2023',b.end,b.series[1]]
+      ]:[]),
+      ['comparison',{pair:'pay'},'Real hourly pay',pct(p.rates[1]),'per year since Q4 2023',p.end,p.series[1]]
+    ];
+    return tiles.map(([dest,opt,label,value,note,end,values])=>
+      `<a data-tab="${dest}" href="${urlFor(dest,opt)}"><div>${label}<span aria-hidden="true">→</span></div>
+        <div><strong>${value}</strong>${spark(values)}</div><small>${note} · ${end}</small></a>`).join('');
+  }
+  try {
+    $('app').hidden=false;
+    $('plain').hidden=true;
+    drawView();
+    let width=$('graphic').clientWidth;
+    new ResizeObserver(()=>{
+      if($('graphic').clientWidth!==width){width=$('graphic').clientWidth;renderChart()}
+    }).observe($('graphic'));
+  } catch(error){
+    $('app').hidden=true; $('plain').hidden=false; console.error(error);
+  }
+})();

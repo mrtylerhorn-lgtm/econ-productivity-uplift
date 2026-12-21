@@ -1,314 +1,82 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Is AI lifting U.S. productivity?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<style>
-/* VOICE  an economist taking a position and showing the work: answer first, then the reasons, then the fine print
-   IDEA   an argued brief: verdict, one-sentence thesis, three numbered reasons, what would change the answer
-   PICTURE the pipeline: adoption and money have arrived, output hasn't
-   COLOUR paper and ink, warm greys, one vermilion for the thing that matters (working smarter, since 2023)
-   TYPE   Source Serif 4 throughout with small caps for structure; Plex Mono for data
-   LAYOUT one 760px column; each reason is a numbered block with one chart; fine print folds away */
-:root{color-scheme:light dark;--bg:#fbfaf6;--ink:#1b1a18;--mut:#6b665e;--line:#d9d4ca;--soft:#f3f0e9;--red:#c4361f;--g1:#3d3a35;--g2:#9b958a;--g3:#cfc9bd;
-  --serif:"Source Serif 4",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#141311;--ink:#e9e5dd;--mut:#a29c90;--line:#36332d;--soft:#1d1c19;--red:#e2613f;--g1:#c9c3b8;--g2:#7d776d;--g3:#45413a}}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.62 var(--serif);font-variant-numeric:oldstyle-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
-.tk{max-width:760px;margin:0 auto;padding:clamp(30px,6vw,64px) max(18px,env(safe-area-inset-left,0px)) 56px}
-a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
-a:hover{color:var(--red)}
-.k{font:600 15px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;color:var(--red)}
-.mono{font-family:var(--mono);font-variant-numeric:lining-nums tabular-nums}
-h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;text-wrap:balance}
-/* the answer */
-.ans{text-align:center;padding-bottom:8px}
-.ans h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.2;margin:10px 0 6px;font-weight:600}
-.ans .v{font:italic 600 clamp(3.4rem,13vw,6rem)/1 var(--serif);color:var(--red);margin:0 0 18px;letter-spacing:-.01em}
-.ans .thesis{font:400 clamp(1.2rem,3vw,1.45rem)/1.5 var(--serif);margin:0 auto;max-width:36em;text-wrap:pretty}
-.ans .asof{font-size:15px;color:var(--mut);margin:16px 0 0}
-.score3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:26px auto 0;max-width:640px;border:1px solid var(--line)}
-.score3 a{display:block;padding:12px 10px 13px;text-decoration:none;color:var(--ink);text-align:center}
-.score3 a+a{border-left:1px solid var(--line)}
-.score3 a:hover{background:var(--soft);color:var(--ink)}
-.score3 .sn{display:block;font:400 14px/1.3 var(--serif);color:var(--mut)}
-.score3 .sn b{color:var(--red);font-weight:600;margin-right:4px}
-.score3 .sv{display:block;font:600 18px/1.3 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.07em;margin-top:2px}
-.score3 .sv.for{color:var(--ink)}.score3 .sv.mixed{color:var(--red)}.score3 .sv.against{color:var(--mut)}
-.score3 .sc2{display:block;font:400 12px/1.3 var(--mono);color:var(--mut);margin-top:2px}
-@media (max-width:520px){.score3 .sv{font-size:16px}.score3 a{padding:10px 4px}}
-/* pipeline */
-.pipe{margin:clamp(30px,5vw,44px) 0 0;padding:20px 0 6px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
-.pipe .cap{font:600 16px/1.3 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.08em;text-align:center;margin:0 0 16px}
-.stg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
-.st{position:relative;padding:0 8px 14px;text-align:center}
-.st+.st::before{content:"→";position:absolute;left:-7px;top:6px;color:var(--mut);font-size:15px}
-.st .dot{width:26px;height:26px;margin:0 auto 8px;border-radius:50%;border:2px solid var(--g2);display:flex;align-items:center;justify-content:center;font:700 14px/1 var(--serif)}
-.st.on .dot{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.st.part .dot{border-color:var(--red);color:var(--red)}
-.st.off .dot{color:var(--mut)}
-.st b{display:block;font-weight:600;font-size:16px;line-height:1.2}
-.st .s{display:block;font-size:15px;font-style:italic;color:var(--mut);line-height:1.3;margin-top:2px}
-.st.on .s{color:var(--ink)}
-.st .r{display:block;font:400 11.5px/1.35 var(--mono);color:var(--mut);margin-top:4px}
-@media (max-width:620px){.stg{grid-template-columns:1fr}.st{display:grid;grid-template-columns:34px 1fr;text-align:left;gap:0 10px;padding:0 0 12px}.st .dot{grid-row:span 3;margin:0}.st+.st::before{content:none}}
-/* reasons */
-.why{margin-top:clamp(40px,6vw,60px)}
-.sec-h{font:600 15px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.1em;color:var(--mut);border-bottom:1px solid var(--ink);padding-bottom:6px;margin:0 0 6px}
-.rsn{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 14px;padding:26px 0 30px;border-bottom:1px solid var(--line)}
-.rsn .n{font:600 2.6rem/1 var(--serif);color:var(--red);font-variant-numeric:lining-nums}
-.rsn h2{font-size:clamp(1.4rem,3.6vw,1.75rem);line-height:1.2;margin:2px 0 8px}
-.tag{display:inline-block;font:600 14px/1 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;padding:4px 7px 5px;border:1px solid currentColor;border-radius:2px;margin-bottom:10px;color:var(--mut)}
-.tag.for{color:var(--bg);background:var(--ink);border-color:var(--ink)}.tag.mixed{color:var(--red)}
-.rsn p{margin:0 0 14px}
-@media (max-width:560px){.rsn{grid-template-columns:1fr}.rsn .n{font-size:2rem;margin-bottom:6px}}
-/* bar charts, all horizontal so they read on a phone */
-.ch{margin:16px 0 0}
-.ch .ct{font:600 15px/1.3 var(--serif);margin:0 0 2px}
-.ch .lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--mut);margin:0 0 10px}
-.ch .lg i{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px}
-.br{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:4px 10px;align-items:center;padding:3px 0;font-size:15px}
-.br .l{line-height:1.25;text-align:right}
-.br .l small{display:block;font-size:12.5px;color:var(--mut);font-style:italic}
-.br .t{position:relative;height:18px}
-.br .t>i{position:absolute;top:0;bottom:0}
-.br .t .z{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--mut)}
-.br .val{font:500 13px/1 var(--mono);text-align:right;color:var(--mut)}
-.br.hi .l,.br.hi .val{color:var(--ink);font-weight:600}
-@media (max-width:560px){.br{grid-template-columns:minmax(0,1fr) 3.4em}.br .l{grid-column:1/-1;text-align:left}}
-.ch .note{font-size:14px;color:var(--mut);font-style:italic;margin:8px 0 0}
-/* what would change it */
-.chg{margin-top:clamp(40px,6vw,60px)}
-.chg ul{list-style:none;margin:14px 0 0;padding:0}
-.chg li{padding:12px 0 14px 28px;border-bottom:1px dotted var(--line);position:relative}
-.chg li::before{content:"◇";position:absolute;left:2px;top:12px;color:var(--red)}
-.cal{margin:18px 0 0;font-size:16px;width:100%;border-collapse:collapse}
-.cal td{padding:7px 0;border-bottom:1px dotted var(--line);vertical-align:top}
-.cal td:first-child{font:500 13px/1.6 var(--mono);color:var(--mut);white-space:nowrap;padding-right:16px;width:1%}
-.cal td span{display:block;font-size:14px;color:var(--mut);font-style:italic}
-/* weekly note */
-.note-w{margin-top:clamp(40px,6vw,56px);padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--red)}
-.note-w .k{display:block;margin-bottom:6px}.note-w p{margin:0 0 10px}.note-w p:last-child{margin:0;font-size:16px;color:var(--mut)}
-.note-w .hl{font-weight:600}
-/* fine print */
-.fine{margin-top:clamp(40px,6vw,56px)}
-details{border-bottom:1px solid var(--line)}
-details:first-of-type{border-top:1px solid var(--ink)}
-summary{cursor:pointer;padding:14px 0;font:600 18px/1.3 var(--serif);list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--red);font-weight:400}
-details[open] summary::after{content:"−"}
-summary span{font-weight:400;font-style:italic;color:var(--mut);font-size:15px;margin-left:auto;text-align:right}
-.dbody{padding:0 0 22px;font-size:16.5px}
-.wr{font-size:14.5px;color:var(--mut);font-style:italic;margin:0 0 14px}
-.cases{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-@media (max-width:640px){.cases{grid-template-columns:1fr}}
-.cases h3{font:600 15px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
-.cases ol{margin:0;padding-left:1.2em}.cases li{margin:0 0 10px}
-.claim{padding:12px 0;border-bottom:1px dotted var(--line)}.claim:last-child{border:0}
-.claim .who{font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--mut);font-size:16px}
-.claim blockquote{margin:4px 0 6px;font-style:italic}
-.claim b{color:var(--red)}
-.grp{font:600 15px/1.2 var(--serif);font-variant-caps:all-small-caps;letter-spacing:.09em;color:var(--red);margin:18px 0 4px}
-.row{padding:10px 0;border-bottom:1px dotted var(--line)}
-.row h4{margin:0;font:600 16.5px/1.35 var(--serif);display:flex;justify-content:space-between;gap:12px}
-.row h4 .rd{font:500 13px/1.6 var(--mono);color:var(--mut);white-space:nowrap}
-.row .pl{font-weight:400;font-variant-caps:all-small-caps;letter-spacing:.07em;color:var(--mut);font-size:15px}
-.row .pl.for{color:var(--ink);font-weight:600}.row .pl.mixed{color:var(--red)}
-.row p{margin:4px 0 0;color:var(--mut);font-size:15.5px}
-.src{width:100%;border-collapse:collapse;font-size:13.5px}
-.src td,.src th{padding:4px 6px 4px 0;border-bottom:1px dotted var(--line);text-align:left;vertical-align:top}
-.src td:last-child,.src th:last-child{text-align:right;white-space:nowrap}
-.foot{font-size:15px;color:var(--mut);font-style:italic;margin:26px 0 0;text-align:center}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-</style>
-
-<script type="application/json" id="tracker-data">__DATA__</script>
-</head><body>
-<main class="tk">
-<header class="ans">
-  <span class="k">Live tracker · updated daily</span>
-  <h1>Is AI lifting U.S. productivity?</h1>
-  <p class="v" id="verdict"></p>
-  <p class="thesis" id="thesis"></p>
-  <div class="score3" id="score3"></div>
-  <p class="asof" id="asof"></p>
-</header>
-
-<section class="pipe" aria-labelledby="pipe-h"><p class="cap" id="pipe-h"></p><div class="stg" id="stages"></div></section>
-
-<section class="why" aria-labelledby="why-h">
-  <h2 class="sec-h" id="why-h">Why: three tests, scored against chance</h2>
-  <div id="reasons"></div>
-</section>
-
-<section class="chg" aria-labelledby="chg-h">
-  <h2 class="sec-h" id="chg-h">What would change the answer</h2>
-  <ul id="flip"></ul>
-  <table class="cal" id="cal"></table>
-</section>
-
-<section class="note-w" aria-label="This week"><span class="k">This week</span><p class="hl" id="headline"></p><p id="bottom"></p><p id="changed"></p></section>
-
-<section class="fine" aria-label="Fine print">
-  <details><summary>The strongest case each way <span>argue with it</span></summary><div class="dbody"><p class="wr" id="wr1"></p><div class="cases"><div><h3>AI is already lifting productivity</h3><ol id="caseFor"></ol></div><div><h3>Not yet, or not AI</h3><ol id="caseAgainst"></ol></div></div></div></details>
-  <details><summary>Claims check <span>what others say, scored</span></summary><div class="dbody"><p class="wr" id="wr2"></p><div id="claims"></div></div></details>
-  <details><summary>Every test and reading <span>jobs, pay, investment, more</span></summary><div class="dbody" id="score"></div></details>
-  <details><summary>How the answer is scored <span>rules and sources</span></summary><div class="dbody"><div id="rules"></div><p><b>Efficiency data:</b> <span id="vint"></span></p><table class="src" id="srcTbl"></table></div></details>
-</section>
-<p class="foot" id="foot"></p>
+<style>@@css@@</style>
+<main id="productivity">
+  <div class="topline">
+    <span class="kicker">U.S. economy <i></i> Quarterly data</span>
+    <a href="#sources">Data &amp; sources <span aria-hidden="true">↓</span></a>
+  </div>
+  <h1>Is <em>AI</em> lifting U.S. productivity?</h1>
+  <p class="dek">@@headline@@</p>
+  @@warning@@
+  <div id="app" hidden>
+    <nav id="views" aria-label="Explore the evidence"></nav>
+    <section id="explorer" aria-labelledby="fig-title">
+      <div class="heading">
+        <h2 id="fig-title"></h2>
+        <div class="actions">
+          <div id="options"></div>
+          <div class="pair">
+            <button id="display" type="button"></button>
+            <button id="export" type="button" title="Download displayed data as CSV" aria-label="Download displayed data as CSV">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p id="units"></p>
+      <div class="layout">
+        <div id="graphic"><div id="legend"></div><div id="plot"></div></div>
+        <aside id="reading" aria-live="polite"></aside>
+      </div>
+      <div id="foot"></div>
+      <div id="related"></div>
+    </section>
+  </div>
+  <div id="plain">@@fallback@@</div>
+  <section id="research">
+    <div class="overline">Field evidence</div>
+    <h2>What happens when workers get AI?</h2>
+    <p>Studies can isolate the effect of a tool on a particular job. Their results depend on the task, the workers and the software they used.</p>
+    <div class="studies">
+      <article><h3>Customer support</h3>
+        <p>At one software company, 5,172 support agents gained access to an AI assistant in stages. They resolved <strong>15% more issues per hour</strong> on average. Less experienced agents gained the most.</p>
+        <a href="https://academic.oup.com/qje/article/140/2/889/7990658">Quarterly Journal of Economics · 2025 ↗︎</a></article>
+      <article><h3>Professional writing</h3>
+        <p>In a randomized study of 453 professionals, the group given ChatGPT finished writing assignments in <strong>40% less time</strong>. Evaluators scored their work 18% higher.</p>
+        <a href="https://www.science.org/doi/10.1126/science.adh2586">Science · 2023 ↗︎</a></article>
+      <article><h3>Software development</h3>
+        <p>Across 246 tasks on familiar projects, 16 experienced developers took <strong>19% longer</strong> when allowed to use early 2025 AI tools. A <a href="https://metr.org/blog/2026-02-24-uplift-update/">follow-up</a> found it harder to measure gains from newer tools.</p>
+        <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR experiment · 2025 ↗︎</a></article>
+    </div>
+  </section>
+  <section id="sources">
+    <div class="overline">Methodology</div>
+    <div class="heading"><h2>Data &amp; sources</h2><span class="date">Last collection run · @@checked@@</span></div>
+    <p>We check for releases and revisions daily. The dates on each chart show the periods measured. Different agencies publish on different schedules.</p>
+    <details id="registry"><summary>Source list, coverage and revisions</summary>
+      <p>Each link opens the underlying series. For monthly hours, coverage ends at the latest complete quarter. Revision counts refer to observations changed since the previous download. A dash means no change has been logged.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Source register">
+        <table><thead><tr><th>Series</th><th>Source</th><th>Through</th><th>Last success</th><th>Last change</th></tr></thead><tbody>@@sources@@</tbody></table>
+      </div>
+      <p>@@vintage@@.</p>
+      <p>Release schedules from the <a href="https://www.bls.gov/schedule/news_release/prod2.htm">Bureau of Labor Statistics</a> and the <a href="https://www.bea.gov/news/schedule">Bureau of Economic Analysis</a>.</p>
+    </details>
+    <details><summary>How we calculate growth and compare periods</summary>
+      <p>Our headline uses the BLS seasonally adjusted index of real output per hour for all workers in U.S. nonfarm businesses. We divide the end index by the start index, raise that ratio to four divided by the number of quarters, subtract one and multiply by 100. The chart shows total change from the start. The sidebar shows the equivalent yearly rate.</p>
+      <p>Q4 2023 is a reference point after the launch of widely used generative AI tools. Change the start date to see how much the result depends on it. The default benchmark runs from Q4 2003 through Q4 2019, before the pandemic. The dashed path compounds its annual rate from the same starting point as the actual series. A gap of one percentage point (pp) means a growth rate of 2% a year compared with 1%, for example.</p>
+      <p>We count every stretch of equal length wholly inside the comparison period. In the small histogram, the red marker shows the selected rate against the distribution of past growth rates. The stretches overlap and reflect revised data. Their frequency cannot tell us the probability that AI caused a change.</p>
+    </details>
+    <details><summary>AI use, industry matching and growth accounting</summary>
+      <p>AI use comes from the U.S. Real-Time Population Survey of employed adults aged 18–64, via FRED. The figures are quarterly and unadjusted for seasonality. See Bick, Blandin and Deming, <a href="https://doi.org/10.1287/mnsc.2025.02523">The Rapid Adoption of Generative AI</a> (2026). Nonusers count as zero in estimates of time saved.</p>
+      <p>We match six industries across survey responses, BEA real value added and BLS payroll hours. We divide value added by the quarterly mean of the three monthly aggregate weekly hours indexes. This proxy misses some self-employed work. Industry acceleration equals annual growth since Q4 2023 minus the industry’s own Q4 2009 to Q4 2019 rate. The four-quarter use measure gives equal weight to each survey wave. Small samples can make individual readings volatile.</p>
+      <p>John Fernald’s <a href="https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/">San Francisco Fed series</a> covers the business sector and blends output and income measures. We average annualized quarterly log changes. Capital and labor contributions use factor income shares. Utilization captures changes in labor effort and equipment use. Adjusted total factor productivity (TFP) is the remaining growth, which can reflect innovation, reorganization and measurement error.</p>
+    </details>
+    <details><summary>Downloads, update policy and method changes</summary>
+      <p>Use the download button above to save the displayed comparison as a CSV. The <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/data.json">full source data</a>, <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/productivity-history.csv">daily readings</a> and <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/tree/main/tools">calculation code</a> are public.</p>
+      <p>The collector checks dates, gaps, value ranges and revisions before replacing saved observations. If a source fails validation, the last successful data stay in place. The register flags failed checks, collection delays over four days and old observations.</p>
+      <p>On 21 December 2026 we retired the three-test verdict and the fixed “AI users” industry grouping. The dashboard now reports observed growth, historical comparisons and surveyed AI use separately. The <a href="https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift/blob/main/data/history.csv">previous scores</a> remain archived.</p>
+    </details>
+    <a class="back" href="#productivity">Back to top ↑</a>
+  </section>
 </main>
-<script>
-{
-const D = JSON.parse(document.getElementById('tracker-data').textContent);
-const X = D.derived, C = D.copy || {}, S = D.series || {};
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const qLab = q => q ? `Q${q.slice(5)} ${q.slice(0,4)}` : '';
-const dLong = d => `${MONL[+d.slice(5,7)-1]} ${+d.slice(8,10)}, ${d.slice(0,4)}`;
-const dShort = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${MON[+d.slice(5,7)-1]} ${+d.slice(8,10)}` : d;
-const f1 = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
-const pm = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
-const L = X.outLeans;                  // pace / efficiency / industries: for | mixed | against
-const nfb = X.nfb, sf = X.sf, SE = X.sectors, K = X.charts, W = K.watch, st = Object.fromEntries(X.stages.map(s => [s.key, s]));
-
-/* ---------- the answer: verdict and a thesis the page writes from the test results ---------- */
-$('verdict').textContent = X.verdict + '.';
-const inputsOn = st.adopt.status !== 'Early' && st.money.status !== 'Flat';
-const t1 = inputsOn
-  ? `The inputs have arrived: about ${Math.round(D.derived.adopt.ai_use_work.now)}% of workers use AI, and business investment in tech equals ${X.money.ratio.toFixed(1)}% of payroll${st.money.status === 'Surging' ? ', a record' : ''}.`
-  : `AI use and tech spending are still building.`;
-const t2 = {for: 'Output per hour is growing clearly faster than its old trend,',
-            mixed: 'Output per hour is growing faster than its old trend,',
-            against: "Output per hour isn't growing faster than its old trend,"}[L.pace];
-const t3 = {for: 'and the gain comes from working smarter, the mark AI would leave.',
-            mixed: L.pace === 'against' ? 'though there are hints of working smarter.' : 'but only hints of it come from working smarter, the mark AI would leave.',
-            against: L.pace === 'against' ? 'and there is no sign of people working smarter.' : 'but the gain comes from more equipment and harder work, not from working smarter, which is the mark AI would leave.'}[L.efficiency];
-$('thesis').textContent = `${t1} ${t2} ${t3}`;
-$('asof').textContent = `Data as of ${dLong(D.asOf)} · updated every morning. Every number is computed from official data by fixed rules; a test counts as clear when chance would explain it 5% of the time or less.`;
-
-/* ---------- the pipeline ---------- */
-const order = ['adopt', 'money', 'output', 'work', 'gains'];
-const good = {adopt: s => s.status !== 'Early', money: s => s.status !== 'Flat', output: s => s.status === 'Showing up' || s.status === 'Early signs',
-              work: s => s.status === 'Clear shift' || s.status === 'Early signs', gains: s => s.status !== 'No clear shift'};
-const qs = {adopt: 'People using it', money: 'Firms paying for it', output: 'Output rising', work: 'Jobs and pay shifting', gains: 'Income shifting'};
-let stuck = null;
-$('stages').innerHTML = order.map((k, i) => {
-  const s = st[k], on = good[k](s), part = !on && s.tone === 'mixed';
-  if (!on && !stuck) stuck = s.name;
-  return `<div class="st ${on ? 'on' : part ? 'part' : 'off'}"><span class="dot">${on ? '✓' : part ? '~' : i + 1}</span><b>${esc(qs[k])}</b><span class="s">${esc(s.status)}</span><span class="r">${esc(s.reading)}</span></div>`;
-}).join('');
-$('pipe-h').textContent = stuck ? `Where AI is in the pipeline: stuck at ${stuck.toLowerCase()}` : 'Where AI is in the pipeline: through every stage';
-
-/* ---------- charts: plain horizontal bars ---------- */
-function bars(rows, opt) {
-  const sums = r => (r.segs || [{v: r.v}]).reduce((a, s) => (s.v > 0 ? a[1] += s.v : a[0] += s.v, a), [0, 0]);
-  const lo = Math.min(0, ...rows.map(r => sums(r)[0])), hi = Math.max(0.01, ...rows.map(r => sums(r)[1]));
-  const pos = x => (x - lo) / (hi - lo) * 100;
-  return rows.map(r => {
-    const segs = r.segs || [{v: r.v, c: r.c}];
-    let up = 0, dn = 0, h = '';
-    segs.forEach(s => {
-      if (!s.v) return;
-      const a = s.v > 0 ? up : dn + s.v, b = s.v > 0 ? up + s.v : dn;
-      s.v > 0 ? up += s.v : dn += s.v;
-      h += `<i style="left:${pos(a).toFixed(2)}%;width:${(pos(b) - pos(a)).toFixed(2)}%;background:${s.c}"></i>`;
-    });
-    if (lo < 0) h += `<span class="z" style="left:${pos(0).toFixed(2)}%"></span>`;
-    return `<div class="br${r.hi_ ? ' hi' : ''}"><span class="l">${esc(r.l)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span><span class="t">${h}</span><span class="val">${pm(r.tot ?? r.v).replace('+', opt && opt.noplus ? '' : '+')}</span></div>`;
-  }).join('');
-}
-const ink = 'var(--ink)', red = 'var(--red)', g1 = 'var(--g1)', g2 = 'var(--g2)', g3 = 'var(--g3)';
-const tierTag = l => `<span class="tag ${l}">${{for: 'Clear signal', mixed: 'Suggestive', against: 'No signal'}[l]}</span>`;
-const chanceTxt = (c, right) => !right ? 'It is moving the wrong way.' :
-  `Chance alone would produce a reading this strong about ${c}% of the time. A clear signal needs 5% or less${c <= 5 ? ', and this clears it.' : c <= 20 ? ', so this is a hint, not proof.' : ', so this is ordinary noise.'}`;
-
-// reason 1: pace
-const eras = K.prod.eras;
-const r1 = {
-  h: {for: 'Productivity is clearly growing faster.', mixed: 'Productivity is growing faster, but luck could still explain it.', against: "Productivity isn't growing faster than normal."}[L.pace],
-  p: `Output per hour has grown ${nfb.now.toFixed(1)}% a year since the end of 2023, against ${nfb.trend.toFixed(1)}% in 2004–19. ${chanceTxt(nfb.chance, nfb.now > nfb.trend)} For scale, the 1996–2003 internet boom ran at ${eras.find(e => e.label.startsWith('1996')).pace.toFixed(1)}%.`,
-  ch: `<div class="ch"><p class="ct">Output per hour, % a year</p>${bars(eras.map(e => ({l: e.label, v: e.pace, c: e.label === 'Since 2023' ? red : e.label === '2004–19' ? g1 : g3, hi_: e.label === 'Since 2023' || e.label === '2004–19'})), {noplus: 1})}<p class="note">Nonfarm business sector, BLS, through ${qLab(nfb.last)}.</p></div>`};
-
-// reason 2: working smarter
-const A = K.acct.eras, now = A.at(-1), boom = A.find(e => e.label.startsWith('1996')), base = A.find(e => e.label === '2004–19');
-const segs = e => [{v: e.eff, c: red}, {v: e.capital, c: ink}, {v: e.labor, c: g2}, {v: e.util, c: g3}];
-const r2 = {
-  h: {for: "And it's coming from working smarter.", mixed: 'There are hints of working smarter, not yet enough to trust.',
-      against: L.pace === 'against' ? 'And no one is working smarter.' : "But it isn't coming from working smarter."}[L.efficiency],
-  p: `If AI is doing the work, it should show up as underlying efficiency: more output from the same people and machines. That has grown about ${f1(sf.since2023)}% a year since the end of 2023 (likely somewhere between ${f1(sf.lo90)}% and ${f1(sf.hi90)}%), against ${f1(sf.trend)}% in 2004–19 and ${f1(boom.eff)}% in the internet boom. ${sf.since2023 > sf.trend ? chanceTxt(sf.chance, true) : 'It is running below its old average.'} What's driving growth instead is more equipment per worker (${f1(now.capital)} points) and working people and machines harder (${f1(now.util)} points), and harder work fades.`,
-  ch: `<div class="ch"><p class="ct">Where the growth comes from, points a year</p><div class="lg"><span><i style="background:${red}"></i>Working smarter</span><span><i style="background:${ink}"></i>More equipment</span><span><i style="background:${g2}"></i>Better-skilled workers</span><span><i style="background:${g3}"></i>Working harder</span></div>${bars([boom, base, now].map(e => ({l: e.label, segs: segs(e), tot: e.lp, hi_: e === now})), {noplus: 1})}<p class="note">SF Fed growth accounting through ${qLab(K.acct.last)}. The number is total growth in output per hour; the SF Fed measures it slightly differently from the BLS figure in reason 1.</p></div>`};
-
-// reason 3: industries
-const rows = SE.rows.slice().sort((a, b) => b.diff - a.diff);
-const users = SE.rows.filter(r => r.group === 'users').map(r => r.name.toLowerCase()), hands = SE.rows.filter(r => r.group === 'handson').map(r => r.name.toLowerCase());
-const lst = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
-const GL = {users: 'heavy AI user', handson: 'hands-on', producers: 'makes AI', other: 'not in the test'};
-const r3 = {
-  h: {for: 'AI-heavy industries are pulling ahead.', mixed: 'AI-heavy industries are pulling ahead, a hint.', against: "AI-heavy industries aren't pulling ahead."}[L.industries],
-  p: `If AI is behind it, the speed-up should be biggest where AI is used most. Since 2023, ${lst(users)} ${SE.gap >= 0 ? 'sped up' : 'slowed'} ${Math.abs(SE.gap).toFixed(1)} points more than hands-on ${lst(hands)}, each against its own 2010–19 pace. ${chanceTxt(SE.chance, SE.gap > 0)}`,
-  ch: `<div class="ch"><p class="ct">Speed-up in output per hour vs each industry's 2010–19 pace, points</p><div class="lg"><span><i style="background:${red}"></i>Heavy AI users</span><span><i style="background:${g1}"></i>Hands-on</span><span><i style="background:${g3}"></i>Not in the test</span></div>${bars(rows.map(r => ({l: r.name, sub: GL[r.group], v: r.diff, c: r.group === 'users' ? red : r.group === 'handson' ? g1 : g3, hi_: r.group === 'users' || r.group === 'handson'})))}<p class="note">BEA industry data through ${qLab(SE.last)}. Information makes AI rather than just using it, so the test leaves it out.</p></div>`};
-
-$('reasons').innerHTML = [[L.pace, r1], [L.efficiency, r2], [L.industries, r3]].map(([l, r], i) =>
-  `<article class="rsn" id="r${i + 1}"><span class="n">${i + 1}</span><div>${tierTag(l)}<h2>${esc(r.h)}</h2><p>${esc(r.p)}</p>${r.ch}</div></article>`).join('');
-
-const TW = {for: 'Clear signal', mixed: 'Suggestive', against: 'No signal'};
-$('score3').innerHTML = [['Faster?', L.pace, nfb.chance], ['Smarter?', L.efficiency, sf.chance], ['AI users ahead?', L.industries, SE.chance]].map(([nm, l, c], i) =>
-  `<a href="#r${i + 1}"><span class="sn"><b>${i + 1}</b>${nm}</span><span class="sv ${l}">${TW[l]}</span><span class="sc2">chance ${c}%</span></a>`).join('');
-
-/* ---------- what would change it ---------- */
-const flip = [];
-flip.push(nfb.chance <= 5 ? `The pace test is already a clear signal. It stays one as long as output per hour keeps growing near ${nfb.now.toFixed(1)}% a year.`
-  : `<b>For the pace test to turn clear</b>, the next quarter would need productivity growth of about ${W.nextQForClear.toFixed(1)}% at an annual rate. The latest quarter was ${K.prod.latestQ.toFixed(1)}%.`);
-flip.push(sf.chance <= 5 ? 'Working smarter is already a clear signal.'
-  : `<b>For working smarter to count even as a hint</b>, underlying efficiency would need to grow about ${W.effNextQForSuggestive.toFixed(1)}% at an annual rate next quarter${W.effMaxQ0419 && W.effNextQForSuggestive > W.effMaxQ0419 ? `, more than any single quarter in 2004–19 (the best was ${W.effMaxQ0419.toFixed(1)}%). So this answer won't flip on one good quarter. It takes a run of them` : ''}.`);
-flip.push(`<b>The rule:</b> two clear signals out of three makes it “Early signs”, and all three makes it “Showing up”. Today there ${X.testsFor === 1 ? 'is' : 'are'} ${X.testsFor} clear and ${X.testsSuggestive} suggestive.`);
-$('flip').innerHTML = flip.map(x => `<li>${x}</li>`).join('');
-const next = D.calendar.filter(r => !/^\d{4}-\d{2}-\d{2}$/.test(r[0]) || r[0] >= D.asOf).slice(0, 4);
-$('cal').innerHTML = '<caption class="sec-h" style="text-align:left;border:0;margin:18px 0 4px;padding:0">Next data</caption>' +
-  next.map(r => `<tr><td>${esc(dShort(r[0]))}</td><td>${esc(r[1])}<span>${esc(r[2])}</span></td></tr>`).join('');
-
-/* ---------- this week ---------- */
-const WK = X.weekly || {};
-$('headline').textContent = WK.head || '';
-$('bottom').textContent = WK.body || '';
-$('changed').textContent = WK.next || '';
-
-/* ---------- fine print ---------- */
-['wr1', 'wr2'].forEach(k => { $(k).textContent = `Written ${C.written || 'December 2026'}. The arguments hold their shape week to week; the numbers for each are in the three reasons above, which update as new data come out.`; });
-['caseFor', 'caseAgainst'].forEach(k => { $(k).innerHTML = (C[k] || []).map(x => `<li><b>${esc(x.h)}</b> ${esc(x.body)}</li>`).join(''); });
-const B = X.bench;
-const claims = [
- {who: 'Brynjolfsson–Gordon bet (Long Bets)', claim: '"Private nonfarm business productivity growth will average over 1.8 percent per year" from Q1 2020 through Q4 2029.', verdict: B.betPace > 1.8 ? 'Brynjolfsson is ahead.' : 'Gordon is ahead.', check: `Growth has averaged ${B.betPace.toFixed(1)}% a year since the end of 2019, through ${qLab(B.last)}. To lose, growth would have to average under ${B.betNeed.toFixed(1)}% a year from here to the end of 2029.`},
- ...(C.claims || [])];
-$('claims').innerHTML = claims.map(c => `<div class="claim"><span class="who">${esc(c.who)}</span><blockquote>${esc(c.claim)}</blockquote><div>${c.verdict ? `<b>${esc(c.verdict)}</b> ` : ''}${esc(c.check)}</div></div>`).join('');
-const LEAN = {for: 'Clear signal', against: 'No signal', mixed: 'Suggestive', caution: 'Caution', context: 'Context', pass: 'Check passed'};
-let html = '', grp = '';
-X.scorecard.forEach(r => {
-  if (r.group !== grp) { grp = r.group; html += `<div class="grp">${esc(grp)}</div>`; }
-  const tr = r.trend ? ` ${esc(r.trend.text)}.` : '';
-  html += `<div class="row"><h4><span>${esc(r.name)} <span class="pl ${r.lean}">· ${LEAN[r.lean]}${r.counted ? ', counted' : ''}</span></span><span class="rd">${esc(r.reading)}</span></h4><p>${esc(r.detail)}${tr}</p></div>`;
-});
-$('score').innerHTML = html;
-const tw2 = c => c == null ? 'no signal' : c <= 5 ? 'clear' : c <= 20 ? 'suggestive' : 'no signal';
-$('rules').innerHTML = `<p><b>Scoring.</b> Each counted test asks how often chance, or ordinary times, would produce a reading at least as strong as today's. 5% or less is a clear signal, 5–20% suggestive, above 20% no signal. They are one-sided tests on overlapping stretches, so one clear signal in a given week could be chance.</p>
-<p><b>The answer.</b> Pace since 2023 (${nfb.chance}%, ${tw2(nfb.chance)}), underlying efficiency (${sf.chance}%, ${tw2(sf.chance)}) and how much more the heavy AI-using industries sped up than hands-on ones (${SE.chance}%, ${tw2(SE.chance)}). Two clear signals: Early signs; three, with factory hours no longer lengthening: Showing up. Today: ${X.verdict}. Rules frozen Oct 30, 2026; scoring tiers Nov 6, 2026.</p>`;
-const qIndex = s => { const [y, q] = s.split('Q'); return +y * 4 + (+q - 1); };
-$('srcTbl').innerHTML = '<tr><th>Series</th><th>Source ID</th><th>Data through</th></tr>' + Object.values(S).filter(s => s.values && s.values.length).map(s => {
-  const n = s.values.length - 1; let end;
-  if (s.freq === 'X') { const d = s.dates.at(-1); end = `${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}`; }
-  else if (s.freq === 'Q') { const q = qIndex(s.start) + n; end = `Q${q % 4 + 1} ${Math.floor(q / 4)}`; }
-  else if (s.freq === 'M') { const [y, m] = s.start.split('-').map(Number); const k2 = y * 12 + m - 1 + n; end = `${MON[k2 % 12]} ${Math.floor(k2 / 12)}`; }
-  else end = String(+s.start + n);
-  const t = s.title || s.id;
-  return `<tr><td>${esc(t.length > 64 ? t.slice(0, 62) + '…' : t)}</td><td><a href="https://fred.stlouisfed.org/series/${esc(s.id)}" target="_blank" rel="noopener">${esc(s.id)}</a></td><td>${end}</td></tr>`;
-}).join('');
-$('vint').textContent = D.tfp.vintage;
-const AW = X.adopt.ai_use_work;
-$('foot').textContent = `By Tyler Horn with Claude. Every number and the weekly note are computed by fixed rules; nothing is typed in by hand. Data through: output per hour ${qLab(nfb.last)}; efficiency ${qLab(sf.lastQ)}; industries ${qLab(SE.last)}; investment ${qLab(K.capex.last)}${AW && AW.date ? `; AI use ${MON[+AW.date.slice(5,7)-1]} ${AW.date.slice(0,4)}` : ''}.`;
-}
-</script>
-</body></html>
+<script type="application/json" id="tracker-data">@@json@@</script>
+<script>@@script@@</script>

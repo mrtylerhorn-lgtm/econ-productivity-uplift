@@ -1,271 +1,271 @@
-"""Fetch the latest data into data/data.json. Run by the weekly GitHub Action.
+"""Refresh the productivity snapshot using validated, independently recoverable sources.
 
-  python3 tools/fetch.py
-
-- Every FRED series in data.json is re-downloaded in full from fredgraph.csv (no API key
-  needed), so revisions are picked up automatically. The series start date in data.json is kept.
-- The latest daily 10-year TIPS yield (DFII10).
-- The SF Fed's quarterly TFP file: quarterly growth accounting, four-quarter averages, and the
-  period averages used on the page, all computed from one vintage of the file.
-A source that fails or looks wrong is left as it was and the problem is written to
-data/fetch-log.md, and data/news.json, which the page uses for its weekly note.
+Run python3 tools/fetch.py. A failed source retains its previous observations and
+last successful fetch date. A complete outage cannot advance the snapshot date.
 """
-import csv, io, json, os, re, sys, datetime as dt, urllib.request
+import datetime as dt
+import io
+import json
+import os
+from pathlib import Path
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from zoneinfo import ZoneInfo
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DP = os.path.join(ROOT, "data", "data.json")
-D = json.load(open(DP))
-PREV_TFP_Q = ((D.get("tfp") or {}).get("quarters") or [[None]])[-1][0]
-UA = {"User-Agent": "econ-productivity-uplift/1.0 (+https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift)"}
-today = dt.datetime.now(ZoneInfo("Asia/Tokyo")).date()
-log, problems = [], []
+if __package__:
+    from . import intake
+else:
+    import intake
 
-import time, urllib.error
-def get(url, timeout=60, tries=4):
-    """Polite download: retries rate limits (403/429) and server errors with growing waits."""
-    for k in range(tries):
-        try:
-            req = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read(), dict(r.headers)
-        except urllib.error.HTTPError as e:
-            if e.code not in (403, 429, 500, 502, 503, 504) or k == tries - 1: raise
-        except (urllib.error.URLError, TimeoutError):
-            if k == tries - 1: raise
-        time.sleep((10, 30, 60)[min(k, 2)])
-
-# ---------------- FRED ----------------
-def idx_of(freq, start, date):
-    y, m, _ = map(int, date.split("-"))
-    if freq == "Q":
-        y0, q0 = start.split("Q"); assert (m - 1) % 3 == 0; return y * 4 + (m - 1) // 3 - (int(y0) * 4 + int(q0) - 1)
-    if freq == "M":
-        y0, m0 = map(int, start.split("-")); return y * 12 + m - 1 - (y0 * 12 + m0 - 1)
-    if freq == "A": return y - int(start)
-    raise ValueError(freq)
-def label(freq, start, i):
-    if freq == "Q": y0, q0 = start.split("Q"); k = int(y0) * 4 + int(q0) - 1 + i; return f"{k // 4}Q{k % 4 + 1}"
-    if freq == "M": y0, m0 = map(int, start.split("-")); k = y0 * 12 + m0 - 1 + i; return f"{k // 12}-{k % 12 + 1:02d}"
-    return str(int(start) + i)
-
-FRED_KEY = os.environ.get("FRED_API_KEY", "").strip()
-def fred_csv(fid, extra=""):
-    time.sleep(0.5)   # stay well under FRED's rate limit
-    if FRED_KEY and not extra:   # the official API when a key is set (repo secret FRED_API_KEY)
-        try:
-            raw, _ = get(f"https://api.stlouisfed.org/fred/series/observations?series_id={fid}&api_key={FRED_KEY}&file_type=json")
-            obs = json.loads(raw)["observations"]
-            return [(o["date"], o["value"]) for o in obs]
-        except Exception:
-            pass   # fall back to the public CSV below
-    for attempt in range(3):   # FRED sometimes answers 404 or 5xx for a few seconds; try again before giving up
-        try:
-            raw, _ = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fid}{extra}"); break
-        except Exception:
-            if attempt == 2: raise
-            time.sleep(5 * (attempt + 1))
-    rows = list(csv.reader(io.StringIO(raw.decode())))
-    assert rows and len(rows[0]) == 2, f"unexpected CSV header {rows[:1]}"
-    return [(d, v) for d, v in rows[1:] if d]
-
-for key, s in D["series"].items():
-    try:
-        rows = fred_csv(s["id"])
-        if not s.get("title"):
-            try:
-                pg, _ = get(f"https://fred.stlouisfed.org/series/{s['id']}")
-                m_ = re.search(r"<title>(.*?)</title>", pg.decode("utf-8", "replace"), re.S)
-                if m_: s["title"] = re.sub(r"\s*\|.*$", "", m_.group(1)).replace("&amp;", "&").strip()
-            except Exception: pass
-        if s["freq"] == "X":   # irregular survey dates: keep (date, value) pairs as published
-            obs = [(d, float(v)) for d, v in rows if v.strip() not in (".", "")]
-            assert obs, f"no observations for {s['id']}"
-            old = list(zip(s.get("dates", []), s["values"]))
-            if obs != old:
-                newd = [d for d, _ in obs if d not in set(s.get("dates", []))]
-                log.append(f"- **{key}** ({s['id']}): " + (f"{len(newd)} new observation(s), latest {obs[-1][0]} = {obs[-1][1]}" if newd else "revised values"))
-            s["dates"] = [d for d, _ in obs]; s["values"] = [v for _, v in obs]; s["fetched"] = str(today)
-            continue
-        vals = {}
-        for d, v in rows:
-            i = idx_of(s["freq"], s["start"], d)
-            if i < 0: continue
-            if v.strip() in (".", ""): vals[i] = None
-            else: vals[i] = float(v)
-        if not s["values"]:   # new or reset series: start at its first published observation
-            i0 = min(i for i, v in vals.items() if v is not None)
-            s["start"] = label(s["freq"], s["start"], i0); vals = {i - i0: v for i, v in vals.items() if i >= i0}
-        n = max(vals) + 1
-        while n > 0 and vals.get(n - 1) is None: n -= 1           # drop trailing missing
-        new = [vals.get(i) for i in range(n)]
-        gaps = [label(s['freq'], s['start'], i) for i, v in enumerate(new) if v is None]
-        assert not gaps or set(gaps) <= set(s.get("allowGaps", [])), f"gap in {s['id']}: missing at {gaps[0]}"
-        old = s["values"]
-        assert len(new) >= len(old), f"{s['id']} shrank from {len(old)} to {len(new)} observations"
-        revised = [i for i in range(len(old)) if (new[i] is None) != (old[i] is None) or (new[i] is not None and abs(new[i] - old[i]) > 1e-9)]
-        big = [i for i in revised if new[i] is not None and old[i] is not None and abs(new[i] - old[i]) > 0.005 * max(abs(old[i]), 1)]
-        added = len(new) - len(old)
-        s["values"] = new; s["fetched"] = str(today)
-        if added or revised:
-            msg = f"- **{key}** ({s['id']}): "
-            if added: msg += f"{added} new observation(s), latest {label(s['freq'], s['start'], len(new) - 1)} = {new[-1]}"
-            if revised: msg += f"{'; ' if added else ''}{len(revised)} revised value(s)" + (f", {len(big)} by more than 0.5% (earliest {label(s['freq'], s['start'], big[0])})" if big else "")
-            log.append(msg)
-    except Exception as e:
-        problems.append(f"- **{key}** ({s['id']}): not updated: {e}")
-
-try:
-    since = (today - dt.timedelta(days=45)).isoformat()
-    rows = [(d, v) for d, v in fred_csv("DFII10", f"&cosd={since}") if v not in (".", "")]
-    d, v = rows[-1]
-    if d != D["tipsLatestDaily"]["date"]:
-        log.append(f"- **10-year TIPS (daily)**: {v}% on {d} (was {D['tipsLatestDaily']['value']}% on {D['tipsLatestDaily']['date']})")
-    D["tipsLatestDaily"] = {"date": d, "value": float(v)}
-except Exception as e:
-    problems.append(f"- **DFII10**: not updated: {e}")
-
-# ---------------- SF Fed TFP ----------------
+DATA = Path(__file__).resolve().parents[1] / "data"
 SFPAGE = "https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/"
-diag = []
-try:
-    import openpyxl
-    page, _ = get(SFPAGE)
-    page = page.decode("utf-8", "replace")
-    m = re.search(r'href="([^"]*quarterly_tfp\.xlsx[^"]*)"', page)
-    url = m.group(1) if m else "https://www.frbsf.org/wp-content/uploads/quarterly_tfp.xlsx"
-    if url.startswith("/"): url = "https://www.frbsf.org" + url
-    um = re.search(r"Updated\s*(\d{1,2}/\d{1,2}/\d{4})", page)
-    raw, hdr = get(url, timeout=120)
-    wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
-    for ws in wb.worksheets:
-        diag.append(f"## sheet {ws.title}")
-        for r_i, row in enumerate(ws.iter_rows(max_row=12, values_only=True)):
-            diag.append(" | ".join("" if c is None else str(c)[:24] for c in row[:22]))
-    # find the quarterly sheet: a header row with 'date' and 'dtfp_util'
-    found = None
-    for ws in wb.worksheets:
-        rows = list(ws.iter_rows(values_only=True))
-        for h_i, row in enumerate(rows[:40]):
-            names = [str(c).strip().lower() if c is not None else "" for c in row]
-            if "dtfp_util" in names and "dtfp" in names and "dutil" in names:
-                found = (ws.title, h_i, names, rows); break
-        if found: break
-    assert found, "no sheet with dtfp, dutil and dtfp_util columns"
-    title, h_i, names, rows = found
-    col = {n: names.index(n) for n in ("dtfp", "dutil", "dtfp_util")}
-    lpname = next((n for n in ("dlp", "dlp_bls", "dy_lp", "dlp_y") if n in names), None)
-    assert lpname, f"no labor-productivity column among {names}"
-    col["dlp"] = names.index(lpname)
-    q = []
-    for row in rows[h_i + 1:]:
-        lab = row[0]
-        if lab is None: continue
-        m2 = re.match(r"^\s*(\d{4}):Q(\d)\s*$", str(lab))   # exact quarter labels only; the file also has summary-period rows
-        if not m2: continue
-        vals = [row[col[k]] for k in ("dlp", "dtfp", "dutil", "dtfp_util")]
-        if any(not isinstance(v, (int, float)) for v in vals): continue
-        q.append((int(m2.group(1)) * 4 + int(m2.group(2)) - 1, [float(v) for v in vals]))
-    q.sort()
-    assert len(q) > 250, f"only {len(q)} quarterly rows parsed"
-    Q = dict(q); lastq = q[-1][0]
-    ql = lambda i: f"{i // 4}Q{i % 4 + 1}"
-    qi = lambda s: int(s[:4]) * 4 + int(s[-1]) - 1
-    def avg(col_i, a, b):  # mean over quarters a+1..b (growth from end of quarter a to end of b)
-        xs = [Q[i][col_i] for i in range(a + 1, b + 1) if i in Q]; return sum(xs) / len(xs)
-    T = D["tfp"]
-    T["quarters"] = [[ql(i)] + [round(v, 2) for v in Q[i]] for i in range(lastq - 5, lastq + 1)]
-    T["fourQ"] = {"tfp": round(avg(1, lastq - 4, lastq), 2), "utilAdj": round(avg(3, lastq - 4, lastq), 2)}
-    since = round(avg(3, qi("2023Q4"), lastq), 1)
-    T["sinceEnd2023"] = {"utilAdj": since, "method": f"average of SF Fed quarterly utilization-adjusted TFP growth, 2024Q1–{ql(lastq)}"}
-    per = [["1984–95", "1983Q4", "1995Q4"], ["1996–2003", "1995Q4", "2003Q4"], ["2004–19", "2003Q4", "2019Q4"], ["Since end-2023", "2023Q4", "latest"]]
-    T["periods"] = [[lab, a, b, round(avg(3, qi(a), lastq if b == "latest" else qi(b)), 1), None] for lab, a, b in per]
-    produced = None
-    for ws in wb.worksheets:
-        for row in ws.iter_rows(max_row=30, values_only=True):
-            for c in row:
-                mm = re.search(r"Produced on\s+([A-Z][a-z]+ \d{1,2},? \d{4})", str(c or ""))
-                if mm: produced = mm.group(1); break
-            if produced: break
-        if produced: break
-    vint = produced or (um.group(1) if um else hdr.get("Last-Modified", "unknown date"))
-    T["vintage"] = f"SF Fed quarterly TFP file, updated {vint} (data through {ql(lastq)})"
-    T["source"] = "file"
-    # noise yardstick for the efficiency test: spread of quarterly util-adjusted TFP growth in 2004-19
-    import statistics as _st
-    q0419 = [Q[i][3] for i in range(qi("2004Q1"), qi("2019Q4") + 1) if i in Q]
-    T["noise"] = {"avg0419": round(sum(q0419) / len(q0419), 3), "sdQ0419": round(_st.pstdev(q0419), 3),
-                  "nSince2023": lastq - qi("2023Q4"), "since2023Exact": round(avg(3, qi("2023Q4"), lastq), 3)}
-    # growth accounting, every quarter: dLP = alpha*(dk - dhours) + (1-alpha)*dLQ + dutil + dtfp_util
-    need = ("dlp", "dk", "dhours", "dlq", "alpha", "dutil", "dtfp_util")
-    # capital by type (sheet "Capital-input-details"): information-processing equipment and software, with their income weights
-    ITK = {}
-    for ws in wb.worksheets:
-        if "capital" not in ws.title.lower(): continue
-        crow = list(ws.iter_rows(values_only=True))
-        for c_i, row in enumerate(crow[:40]):
-            cn = [str(c).strip().lower() if c is not None else "" for c in row]
-            def find(prefix): return next((j for j, n in enumerate(cn) if n.startswith(prefix)), None)
-            j = dict(dk_ipe=find("dk_info_processing"), dk_sw=find("dk_software"), w_ipe=find("wgt_info_processing"), w_sw=find("wgt_software"))
-            if None in j.values(): continue
-            for r in crow[c_i + 1:]:
-                mm4 = re.match(r"^\s*(\d{4}):Q(\d)\s*$", str(r[0] or ""))
-                if not mm4: continue
-                v = {k: r[jj] for k, jj in j.items()}
-                if all(isinstance(x, (int, float)) for x in v.values()): ITK[f"{mm4.group(1)}Q{mm4.group(2)}"] = v
-            break
-    if not ITK: problems.append("- **SF Fed TFP**: capital-by-type sheet not found; IT capital not split out")
-    if all(n in names for n in need):
-        ci = {n: names.index(n) for n in need}; comp = []
-        for row in rows[h_i + 1:]:
-            m3 = re.match(r"^\s*(\d{4}):Q(\d)\s*$", str(row[0] or ""))
-            if not m3: continue
-            v = {n: row[ci[n]] for n in need}
-            if any(not isinstance(x, (int, float)) for x in v.values()): continue
-            cap = v["alpha"] * (v["dk"] - v["dhours"]); lq = (1 - v["alpha"]) * v["dlq"]
-            qk = f"{m3.group(1)}Q{m3.group(2)}"; itk = ITK.get(qk)
-            itc = (v["alpha"] * (itk["w_ipe"] * (itk["dk_ipe"] - v["dhours"]) + itk["w_sw"] * (itk["dk_sw"] - v["dhours"]))) if itk else None
-            comp.append([qk, round(v["dlp"], 3), round(cap, 3), round(lq, 3), round(v["dutil"], 3), round(v["dtfp_util"], 3), None if itc is None else round(itc, 3)])
-        T["components"] = comp
-        T["componentsCols"] = ["quarter", "labor productivity (business output)", "capital deepening", "labor quality", "utilization", "underlying efficiency", "of which IT capital deepening (info-processing equipment + software)"]
-    else:
-        problems.append(f"- **SF Fed TFP**: growth-accounting columns missing ({[n for n in need if n not in names]})")
-    T["periodsNote"] = (f"Output-per-hour bars are computed from the BLS series. Underlying-efficiency bars are averages of the SF Fed's "
-                        f"quarterly utilization-adjusted TFP growth, all from its latest file (data through {ql(lastq)}).")
-    T["fourQNote"] = None
-    log.append(f"- **SF Fed TFP**: file parsed from sheet '{title}', data through {ql(lastq)}; underlying efficiency since end-2023 {since:+.1f}%/yr; "
-               f"period averages {', '.join(f'{p[0]} {p[3]}' for p in T['periods'])}")
-except Exception as e:
-    problems.append(f"- **SF Fed TFP**: not updated: {e}")
-open(os.path.join(ROOT, "data", "sffed-file-structure.txt"), "w").write("\n".join(diag) + "\n")
+UA = {"User-Agent": "econ-productivity-uplift/2.0 (+https://github.com/mrtylerhorn-lgtm/econ-productivity-uplift)"}
 
-# ---------------- what came out this week, in release names a reader knows ----------------
-RELEASES = [(r"^(OPHNFB|PRS)", "BLS productivity report"), (r"^MFP", "BLS total factor productivity"),
-            (r"^(GDPC1|GDP$|A191|A261|Y034|B985|B852|COE)", "BEA GDP report"), (r"^RVA", "BEA GDP by industry"),
-            (r"^(CES|AWH|USPRIV|USINFO|LNS|LNU|CGBD|UNRATE)", "BLS jobs report"), (r"^JTS", "BLS job openings (JOLTS)"),
-            (r"^LEU", "BLS weekly earnings"), (r"^RPSGENAI", "St. Louis Fed AI-use survey"), (r"^BAHBA", "Census business applications")]
-news = []
-for line in log:
-    m = re.match(r"^- \*\*[^*]+\*\* \(([^)]+)\): (.*)$", line)
-    if not m or "new observation" not in m.group(2): continue
-    lab = next((name for pat, name in RELEASES if re.match(pat, m.group(1))), None)
-    if lab and lab not in news: news.append(lab)
-try:
-    if D["tfp"]["quarters"][-1][0] != PREV_TFP_Q: news.append("SF Fed productivity file")
-except Exception: pass
-try:   # a rerun mid-week keeps what earlier runs that week found
-    old = json.load(open(os.path.join(ROOT, "data", "news.json")))
-    if old.get("since") and (today - dt.date.fromisoformat(old["since"])).days < 6:
-        news = old["new"] + [x for x in news if x not in old["new"]]; since = old["since"]
-    else: since = str(today)
-except Exception: since = str(today)
-json.dump({"asOf": str(today), "since": since, "new": news, "problems": [re.sub(r"\*\*|^- ", "", p) for p in problems]},
-          open(os.path.join(ROOT, "data", "news.json"), "w"), ensure_ascii=False, indent=1)
+NEW = {
+    "output_nfb": ("OUTNFB", "Real Value-Added Output"),
+    "hours_nfb": ("HOANBS", "Hours Worked"),
+    "pay_nfb": ("COMPRNFB", "Real Hourly Compensation"),
+}
+PRIORITY = ["oph", "ophnfc", *NEW, "ai_use_work", "ai_daily_work", "ai_timesave", "ipe_real", "software_real"]
+for sector, industry in zip(("construction", "mfg", "wholesale", "retail", "transport", "info"), (3, 4, 5, 6, 7, 9)):
+    PRIORITY.extend([f"va_{sector}", f"hrs_{sector}", f"ai_ind_{industry}"])
 
-# ---------------- write ----------------
-D["asOf"] = str(today)
-json.dump(D, open(DP, "w"), ensure_ascii=False, indent=1)
-with open(os.path.join(ROOT, "data", "fetch-log.md"), "w") as f:
-    f.write(f"# Fetch log, {today} (Tokyo)\n\n## Changes\n" + ("\n".join(log) if log else "- No new data.") + "\n")
-    f.write("\n## Problems\n" + ("\n".join(problems) if problems else "- None.") + "\n")
-print(open(os.path.join(ROOT, "data", "fetch-log.md")).read())
+RELEASES = [
+    (r"^(OPHNFB|PRS|OUTNFB|HOANBS|COMPRNFB)", "BLS productivity report"),
+    (r"^MFP", "BLS total factor productivity"),
+    (r"^(GDPC1|GDP$|A191|A261|Y034|B985|B852|COE)", "BEA GDP report"),
+    (r"^RVA", "BEA GDP by industry"),
+    (r"^(CES|AWH|USPRIV|USINFO|LNS|LNU|CGBD|UNRATE)", "BLS jobs report"),
+    (r"^JTS", "BLS job openings (JOLTS)"),
+    (r"^LEU", "BLS weekly earnings"),
+    (r"^RPSGENAI", "St. Louis Fed AI-use survey"),
+    (r"^BAHBA", "Census business applications"),
+    (r"^dtfp_util$", "SF Fed productivity file"),
+]
+
+
+class Feeds:
+    """Bound retries, pace FRED requests, and leave job time for other dashboards."""
+
+    def __init__(self):
+        self.deadline = time.monotonic() + 12 * 60
+        self.api_key = os.environ.get("FRED_API_KEY", "").strip()
+        self.api_failures = 0
+        self.last_fred = 0
+
+    def get(self, url, *, timeout=12, attempts=2, fred=False):
+        for attempt in range(attempts):
+            if fred:
+                time.sleep(max(0, self.last_fred + 0.55 - time.monotonic()))
+                self.last_fred = time.monotonic()
+            left = self.deadline - time.monotonic()
+            if left < 1:
+                raise TimeoutError("collection budget exhausted")
+            try:
+                req = urllib.request.Request(url, headers=UA)
+                with urllib.request.urlopen(req, timeout=min(left, timeout)) as response:
+                    data = response.read(15_000_001)
+                    intake.require(len(data) <= 15_000_000, "response too large")
+                    return data
+            except (urllib.error.URLError, TimeoutError) as exc:
+                if attempt + 1 >= attempts:
+                    raise
+                if isinstance(exc, urllib.error.HTTPError) and exc.code not in (403, 404, 429, 500, 502, 503, 504):
+                    raise
+                time.sleep(5 if getattr(exc, "code", None) == 429 else 2)
+
+    def fred(self, fid, today):
+        if self.api_key and self.api_failures < 3:
+            query = dict(series_id=fid, api_key=self.api_key, file_type="json")
+            try:
+                url = "https://api.stlouisfed.org/fred/series/observations?" + urllib.parse.urlencode(query)
+                rows = intake.api_rows(json.loads(self.get(url, attempts=1, fred=True)), fid)
+                self.api_failures = 0
+                return rows
+            except Exception:
+                # Never include a keyed URL or API response in the public log.
+                self.api_failures += 1
+        params = {"id": fid}
+        if fid == "DFII10":
+            params["cosd"] = str(today - dt.timedelta(days=45))
+        url = "https://fred.stlouisfed.org/graph/fredgraph.csv?" + urllib.parse.urlencode(params)
+        return intake.csv_rows(self.get(url, fred=True), fid)
+
+    def sf_fed(self, old, today):
+        import openpyxl
+        page = self.get(SFPAGE, timeout=20).decode("utf-8", "replace")
+        link = re.search(r'''href=["']([^"']*quarterly_tfp\.xlsx[^"']*)["']''', page, re.I)
+        url = urllib.parse.urljoin(SFPAGE, link[1] if link else "/wp-content/uploads/quarterly_tfp.xlsx")
+        parsed = urllib.parse.urlsplit(url)
+        intake.require(parsed.scheme == "https" and parsed.hostname in ("www.frbsf.org", "frbsf.org"),
+                       "unexpected SF Fed workbook location")
+        raw = self.get(url, timeout=45)
+        wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+        try:
+            return intake.sf_vintage(wb, old, today)
+        finally:
+            wb.close()
+
+
+def failure(exc):
+    if isinstance(exc, urllib.error.HTTPError):
+        return f"HTTP {exc.code}"
+    if isinstance(exc, (TimeoutError, urllib.error.URLError)):
+        return "network failure or timeout"
+    if type(exc) is ValueError and re.fullmatch(r"[\w .%–:,\-\[\]']{1,110}", str(exc)):
+        return str(exc)
+    return f"invalid response ({type(exc).__name__})"
+
+
+def quarantine(keys, new, before, checks, today, reason):
+    for key in keys:
+        prior = before.get("intake", {}).get("sources", {}).get(key, {})
+        old = before["series"].get(key)
+        points = intake.series_points(old) if old else {}
+        checks[key] = intake.status(new[key]["id"], new[key]["freq"], points, points, today,
+                                    (old or {}).get("fetched"), prior, reason)
+        if old:
+            new[key] = old
+        else:
+            del new[key]
+
+
+def reconcile(new, before, checks, today):
+    """Cross-check linked sources before allowing a partial update."""
+    survey = ("ai_use_work", "ai_daily_work")
+    total, daily = [intake.series_points(new[key]) for key in survey]
+    if any(daily[p] > total[p] for p in total.keys() & daily.keys()):
+        quarantine(survey, new, before, checks, today, "daily AI use exceeds total use")
+
+    # Reject inconsistent auxiliary BLS series, preserving independent OPHNFB.
+    keys = ("output_nfb", "hours_nfb")
+    if any(checks[k]["status"] != "ok" for k in ("oph", *keys)):
+        return
+    productivity, output, hours = [intake.series_points(new[k]) for k in ("oph", *keys)]
+    common = sorted(productivity.keys() & output.keys() & hours.keys())
+    if len(common) >= 5:
+        # Compare growth, not index levels. Allow 0.1 pp for published rounding.
+        reference = common[0]
+        def growth(values, period):
+            return values[period] / values[reference]
+        if all(abs(growth(productivity, p) - growth(output, p) / growth(hours, p)) < .001 for p in common):
+            return
+    quarantine(keys, new, before, checks, today, "output and hours inconsistent with OPHNFB")
+
+
+def refresh(snapshot, feeds, today):
+    """Return a new snapshot without mutating the one read from disk."""
+    old_checks = snapshot.get("intake", {}).get("sources", {})
+    series = snapshot["series"].copy()
+    checks = {}
+    result = {**snapshot, "series": series, "intake": {"checked": str(today), "sources": checks}}
+
+    old_tfp = snapshot["tfp"]
+    error = None
+    try:
+        result["tfp"] = feeds.sf_fed(old_tfp, today)
+    except Exception as exc:
+        error = failure(exc)
+    def components(source):
+        return {q: values for q, *values in source["components"]}
+    checks["tfp"] = intake.status("dtfp_util", "Q", components(old_tfp), components(result["tfp"]), today,
+                                  old_tfp.get("fetched"), old_checks.get("tfp", {}), error)
+
+    # Existing aliases for the same survey series must always use one response.
+    cache = {}
+    for key in dict.fromkeys([*PRIORITY, *series]):
+        if key in series:
+            old = series[key]
+        elif key in NEW:
+            fid, title = NEW[key]
+            old = dict(id=fid, freq="Q", start="2003Q4", values=[],
+                       units="Index 2017=100, Seasonally Adjusted",
+                       title=f"Nonfarm Business Sector: {title} for All Workers")
+        else:
+            continue
+        fid = old["id"]
+        if fid not in cache:
+            try:
+                cache[fid] = (feeds.fred(fid, today), None)
+            except Exception as exc:
+                cache[fid] = (None, failure(exc))
+        rows, error = cache[fid]
+        if not error:
+            try:
+                series[key] = intake.validate_series(key, old, rows, today)
+            except Exception as exc:
+                error = failure(exc)
+        checks[key] = intake.status(fid, old["freq"], intake.series_points(old),
+                                    intake.series_points(series.get(key, old)), today, old.get("fetched"),
+                                    old_checks.get(key, {}), error)
+    reconcile(series, snapshot, checks, today)
+
+    daily = snapshot["tipsLatestDaily"]
+    error = None
+    try:
+        result["tipsLatestDaily"] = intake.daily_point(feeds.fred("DFII10", today), daily, today)
+    except Exception as exc:
+        error = failure(exc)
+    new = result["tipsLatestDaily"]
+    prev = old_checks.get("tipsLatestDaily", {})
+    checks["tipsLatestDaily"] = intake.status("DFII10", "D", {daily["date"]: daily["value"]},
+                                             {new["date"]: new["value"]}, today, prev.get("fetched"), prev, error)
+    if any(row["status"] == "ok" for row in checks.values()):
+        result["asOf"] = str(today)
+    return result
+
+
+def report(snapshot, previous_news):
+    """Track actual release detections in a rolling seven-day window."""
+    today = dt.date.fromisoformat(snapshot["intake"]["checked"])
+    since = str(today - dt.timedelta(days=6))
+    releases = previous_news.get("detected", {r: previous_news.get("since", "") for r in previous_news.get("new", [])})
+    releases = {k: v for k, v in releases.items() if since <= v <= str(today)}
+    changes, problems, stale = [], [], []
+    for key, row in snapshot["intake"]["sources"].items():
+        title = f"{key} ({row['id']})"
+        if row.get("error"):
+            problems.append(f"{title}: {row['error']}. Retaining prior data.")
+        if row["stale"]:
+            stale.append(f"{title}: {row['period'] or 'no observations'}")
+        if row["added"] or row["revised"]:
+            changes.append(f"{title}: {row['added']} added, {row['revised']} revised. Latest {row['period']} = {row['value']}.")
+        if row["added"] and row["previousPeriod"] and row["period"] > row["previousPeriod"]:
+            release = next((name for pat, name in RELEASES if re.match(pat, row["id"])), None)
+            if release:
+                releases[release] = str(today)
+    news = dict(asOf=str(today), since=since, new=list(releases), detected=releases, problems=problems)
+    log = [f"# Fetch log, {today} (Tokyo)"]
+    # health.py reads everything after the Problems heading.
+    for section, items in [("Changes", changes), ("Older observations", stale), ("Problems", problems)]:
+        log.extend(["", f"## {section}", *[f"- {item}" for item in items or ["None."]]])
+    return news, "\n".join(log) + "\n"
+
+
+def save(path, content):
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(content, encoding="utf-8")
+    temporary.replace(path)
+
+
+def main(data=DATA, feeds=None, today=None):
+    today = today or dt.datetime.now(ZoneInfo("Asia/Tokyo")).date()
+    snapshot = refresh(json.loads((data / "data.json").read_text()), feeds or Feeds(), today)
+    try:
+        previous = json.loads((data / "news.json").read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        previous = {}
+    news, log = report(snapshot, previous)
+    for name, obj in [("news.json", news), ("data.json", snapshot)]:
+        save(data / name, json.dumps(obj, ensure_ascii=False, indent=1, allow_nan=False))
+    save(data / "fetch-log.md", log)
+    print(log)
+    if news["problems"]:
+        print(f"::warning::{len(news['problems'])} sources unavailable. See data/fetch-log.md.")
+
+
+if __name__ == "__main__":
+    main()
