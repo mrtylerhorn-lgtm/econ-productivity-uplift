@@ -27,7 +27,7 @@ The GitHub workflow named Weekly data update is scheduled every day at 06:17 Tok
 
 The default rate is annualized growth in BLS OPHNFB from Q4 2023 to the latest observation. The main chart shows the cumulative change and a constant-growth path using the Q4 2003 to Q4 2019 rate, with alternative dates and benchmarks. Historical counts use overlapping equal-length periods without a significance test. The SF Fed panel averages quarterly annualized log growth from John Fernald’s separate business-sector estimates. Survey use and time saved are self-reports from Bick, Blandin and Deming, [The Rapid Adoption of Generative AI](https://doi.org/10.1287/mnsc.2025.02523), via FRED. See the on-page methods and linked series for detail.
 
-The field studies are manually curated, dated research, separate from the automated quarterly readings.
+The industry comparison ranks six sectors by reported AI use. It compares the equally weighted change in growth against each industry’s own 2010–19 trend in the two groups of three. The check excluding Information holds the ranking fixed. The productivity chart also reports output per hour for the exact dates covered by the AI survey.
 
 ## The Big Economies
 

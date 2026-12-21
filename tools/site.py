@@ -565,7 +565,7 @@ home_body = f"""<style>
     <h2 id="live-h">Is AI lifting U.S. productivity?</h2>
     <p class="v">{esc(facts["verdict"])}.</p>
     <p class="hl">{esc(facts["headline"])}</p>
-    <a class="btn" href="/productivity/">See the evidence →</a>
+    <a class="btn" href="/productivity/">Explore the data →</a>
   </div>
   <div aria-label="Productivity and AI data">{meter_html}</div>
 </section>

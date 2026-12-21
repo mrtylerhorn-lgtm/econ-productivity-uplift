@@ -22,6 +22,7 @@
   };
   const num = (v, digits=2) => (Math.abs(v)<0.5*10**(-digits)?0:v).toFixed(digits).replace('-','−');
   const pct = (v, d=2) => num(v,d)+'%';
+  const yearly = v => Math.abs(v)<.005?'held steady':(v<0?'fell ':'grew ')+pct(Math.abs(v))+' a year';
   const sign = (v,d=2) => (v>=0.5*10**(-d)?'+':'')+num(v,d);
   const pp = (v,d=2) => sign(v,d)+' pp';
   const src = (k,text) => `<a class="external" href="${data.sources[k].url}">${text}</a>`;
@@ -95,6 +96,15 @@
   // dates are calendar days in Tokyo, independent of the reader's time zone.
   const checked=Date.parse(data.checked+'T00:00:00+09:00');
   $('collection-delay').hidden=!(Date.now()-checked>=5*86400000);
+  const releases=$('releases');
+  if(releases){
+    // A reader may open a cached page after a listed U.S. release date.
+    const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts();
+    const {year,month,day}=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+    const eastern=`${year}-${month}-${day}`;
+    releases.querySelectorAll('time').forEach(t=>{if(t.dateTime<eastern)t.closest('li').remove()});
+    releases.hidden=!releases.querySelector('li')||!$('collection-delay').hidden;
+  }
   function openSources(industry=false){
     $('registry').open=true;
     const area=$('registry').querySelector('.scroll');
@@ -105,33 +115,49 @@
   document.querySelectorAll('a[href="#sources"]').forEach(a=>a.onclick=()=>openSources());
   if(location.hash==='#sources')openSources();
 
+  function matchingQuarters(r){
+    const u=data.adoption.use;
+    const overlap=u.labels.map((q,i)=>[r.labels.indexOf(q),u.series[0][i]]).filter(([j,v])=>j>=0 && v!=null);
+    if(overlap.length<2) return '';
+    const [a,start]=overlap[0], [b,end]=overlap.at(-1);
+    const rate=100*(( (100+r.series[0][b])/(100+r.series[0][a]) )**(4/(b-a))-1);
+    return `<span class="matched">From ${r.labels[a]} to ${r.labels[b]}, ${src('ai_use_work','reported AI use at work')} went from <b>${pct(start,1)} to ${pct(end,1)}</b>. Output per hour ${yearly(rate)} over those same quarters.</span>`;
+  }
   function pace(){
     const r = data.trends[state.from+'-'+state.against];
     const count=r.history.length;
-    const note = count? `<div class="distribution">${histogram(r.history,r.rate)}
+    const note = count>1? `<div class="distribution">${histogram(r.history,r.rate)}
         <p>Growth was at least this fast in <b>${r.faster} of ${count}</b> overlapping ${r.length}-quarter periods in ${r.era}.</p></div>`
-      : explanation('The selected stretch is longer than this benchmark period.');
+      : explanation(count===1?'Only the full benchmark spans the same number of quarters.':'This window is longer than the benchmark, so there are no equal-length periods to compare.');
+    const gap=Math.abs(r.gap)<.005?'about the same as':num(Math.abs(r.gap))+' percentage '+(num(Math.abs(r.gap))==='1.00'?'point':'points')+(r.gap>0?' higher than':' lower than');
     const level=Math.abs(r.levelGap)<.05?'within 0.05% of':pct(Math.abs(r.levelGap),1)+(r.levelGap>0?' above':' below');
     return {
+      headline:`From ${r.start} to ${r.end}, annual growth in output per hour was ${gap} in ${r.era}. The data can’t tell us how much AI contributed.`,
       title:'Output per hour', units:`Cumulative change from ${r.start} to ${r.end} · U.S. nonfarm businesses`,
       r, names:['Actual',r.era+' trend'], rows:seriesRows(r),
       rail:metric('Annual growth',pct(r.rate),`${r.start} – ${r.end}`)
         +item(r.era+' trend',pct(r.trend))+item('Gap in annual growth',pp(r.gap))+note,
-      foot:`${src('oph','Bureau of Labor Statistics')} via FRED &nbsp;·&nbsp; Output per hour ended <b>${level}</b> the level implied by the ${r.era} trend. The gap includes changes unrelated to AI.`
+      foot:`${matchingQuarters(r)}${src('oph','Bureau of Labor Statistics')} via FRED &nbsp;·&nbsp; Output per hour ended <b>${level}</b> the level implied by the ${r.era} trend. The gap includes changes unrelated to AI.`
     }
   }
   function survey(){
     const use=state.measure==='use', r=data.adoption[state.measure];
     const y = r.yoy.map(v=>v===null?'Unavailable':pp(v,1));
     const mins = Math.round(r.series[0].at(-1)/100*40*60);
+    const prior=use && r.series.every(a=>a.at(-5)!=null)
+      ? `A year earlier, ${pct(r.series[0].at(-5),1)} reported any use for work and ${pct(r.series[1].at(-5),1)} used AI every workday.`
+      : 'Both percentages cover all employed adults aged 18–64. Daily users are included in the first figure.';
     return {
+      headline:use?`In ${r.end}, ${pct(r.series[0].at(-1),1)} of employed U.S. adults aged 18–64 reported using generative AI for work. ${pct(r.series[1].at(-1),1)} used it every workday in the previous week.`:
+        `Workers estimated that AI saved ${pct(r.series[0].at(-1),1)} of all work hours in ${r.end}. Whether that time translated into more output depends on how workers used it.`,
       title:use?'Generative AI at work':'How much time do workers save?',
+      precision:1,
       units:`${use?'Share of employed U.S. adults aged 18–64':'Share of total work hours saved, including nonusers'} · Through ${r.end}`,
       r, names:use?['Any use for work','Every workday last week']:['Self-reported hours saved'], rows:seriesRows(r),
-      rail:metric(use?'Use AI for work':'Hours saved',pct(r.series[0].at(-1),use?1:2),r.end)
+      rail:metric(use?'Use AI for work':'Hours saved',pct(r.series[0].at(-1),1),r.end)
         +item(use?'Any use vs. a year ago':'Change over a year',y[0])
         +(use?item('Every workday',pct(r.series[1].at(-1),1))+item('Daily use vs. a year ago',y[1]):'')
-        +explanation(use?'Both shares count all employed adults aged 18–64. Daily users are included in the first figure.':`That works out to about <b>${mins} minute${mins===1?'':'s'} per 40 hours</b> across all workers. Workers estimate how much longer the same work would have taken without AI.`),
+        +explanation(use?prior:`That works out to about <b>${mins} minute${mins===1?'':'s'} per 40 hours</b> across all workers. Workers estimate how much longer the same work would have taken without AI.`),
       foot:`Real-Time Population Survey via FRED · ${use?src('ai_use_work','Any use')+' &nbsp; '+src('ai_daily_work','Daily use'):src('ai_timesave','Hours saved')} · Self-reported, without seasonal adjustment.`
     };
   }
@@ -139,27 +165,38 @@
     const r=data.sectors, c=state.wave==='one'?2:1;
     const rows=r.rows.map(row=>[row[0],row[c],...row.slice(3)]).sort((a,b)=>b[1]-a[1]);
     const period=c===1?r.first+' – '+r.end:r.end;
+    const top=rows.slice(0,3), bottom=rows.slice(3);
+    const mean=group=>group.reduce((sum,row)=>sum+row[2],0)/group.length;
+    const omit=group=>group.filter(row=>row[0]!=='Information');
+    const tied=top.at(-1)[1]===bottom[0][1];
+    const spread=mean(omit(top))-mean(omit(bottom));
+    const noInfo=Math.abs(spread)<.05?'the groups are within 0.05 points of each other':
+      `the change in growth is ${num(Math.abs(spread),1)} points ${spread>0?'larger':'smaller'} in the higher-use group`;
+    const versus=group=>Math.abs(mean(group))<.05?'near':num(Math.abs(mean(group)),1)+' points '+(mean(group)>0?'above':'below');
     return {
-      title:'AI use and growth by industry', units:`AI use in ${period} · Annual growth in output per hour since Q4 2023 through ${r.end} vs. 2010–19`,
+      headline:tied?'Two industries tie at the midpoint of the AI use ranking. We show individual results only.':
+        `From Q4 2023 to ${r.end}, productivity growth averaged ${versus(top)} the 2010–19 trend in the three industries using AI most and ${versus(bottom)} in the other three.`,
+      title:'AI use and growth by industry', units:`AI use in ${period} · Annual growth in output per paid hour from Q4 2023 to ${r.end} vs. 2010–19`,
       names:['AI use','Change in annual growth','Growth since Q4 2023','2010–19 growth','Real value added growth','Paid hours growth'],
       unitsByColumn:['%','pp','%','%','%','%'], rows, type:'sectors',
       rail:metric('Highest reported use',pct(rows[0][1],1),rows[0][0])
-        +item('Growth vs. own trend',pp(rows[0][2]))
-        +explanation(`Growth beat its earlier pace in <b>${rows.filter(x=>x[2]>0).length} of ${rows.length}</b> industries. Information includes companies that supply AI. Demand, hiring and capital investment also vary across industries.`),
-      foot:`Bick, Blandin &amp; Deming · BEA · BLS via FRED &nbsp;·&nbsp; Output per hour is estimated from real value added and paid hours. <a href="#sources">See the matches ↓</a>`
+        +item('Growth vs. own trend',pp(rows[0][2],1))
+        +explanation(`${tied?'':`Excluding Information, <b>${noInfo}</b>. `}Demand, hiring and investment also vary across these six industries. The comparison cannot isolate AI’s effect.`),
+      foot:`Real-Time Population Survey · BEA · BLS via FRED &nbsp;·&nbsp; Output per hour is estimated from real value added and paid hours. <a href="#sources">See the matches ↓</a>`
     };
   }
   function accounting(){
     const r=data.drivers[state.from+'-'+state.against], tfp=r.rows.at(-1);
     const largest=r.rows.reduce((a,b)=>Math.abs(b[3])>Math.abs(a[3])?b:a);
     return {
+      headline:`The San Francisco Fed estimates that business output per hour ${yearly(r.total)} from ${r.start} to ${r.end}, compared with ${pct(r.old)} in ${r.era}.`,
       title:'Where productivity growth comes from',
       units:`Contributions in percentage points per year · ${r.start} to ${r.end} · Business sector`,
       type:'drivers', names:['Selected period',r.era,'Difference'], unitsByColumn:['pp','pp','pp'], rows:r.rows,
       rail:metric('Output per hour',pct(r.total),'SF Fed annual rate')+item(r.era+' rate',pct(r.old))
         +item('Adjusted TFP',pp(tfp[1]))
         +explanation(`<b>${largest[0]}</b> changed most from ${r.era} (${pp(largest[3])}). Adjusted total factor productivity (TFP) is the growth left after accounting for capital, workforce mix and intensity of use. Many changes besides AI can move it.`),
-      foot:`${src('tfp','John Fernald, San Francisco Fed')} &nbsp;·&nbsp; This business-sector estimate uses different coverage and output measures from the BLS headline.`
+      foot:`${src('tfp','John Fernald, San Francisco Fed')} &nbsp;·&nbsp; The Fed covers the broader business sector and combines output and income data. The Productivity tab uses BLS figures for nonfarm businesses.`
     };
   }
   function comparison(){
@@ -170,7 +207,15 @@
       investment:['Business investment',['ipe_real','software_real'],['Information processing equipment','Software'],'These inflation-adjusted measures include general technology spending. They cannot isolate what businesses spent on AI.'],
       business:['Does the sector matter?',['oph','ophnfc'],['Nonfarm business','Nonfinancial corporations'],'The narrower corporate measure excludes financial firms and unincorporated businesses. Both series track output per hour.']
     }[k];
+    const [first,second]=r.rates.map(yearly);
+    const description={
+      pay:`real hourly pay ${second} while output per hour ${first}.`,
+      inputs:`real output ${first} and hours worked ${second}.`,
+      investment:`real investment in information processing equipment ${first}. Real investment in software ${second}.`,
+      business:`output per hour ${first} in nonfarm businesses and ${second} in nonfinancial corporations.`
+    }[k];
     return {
+      headline:`From ${r.start} to ${r.end}, ${description}`,
       title,units:`Cumulative change from ${r.start} to ${r.end} · ${k==='investment'?'Real private fixed investment':'United States'}`,
       r,names,rows:seriesRows(r),
       rail:metric('Annual growth',pct(r.rates[0]),names[0])+item(names[1],pct(r.rates[1]))
@@ -181,9 +226,7 @@
   function update(){
     figure=({productivity:pace,adoption:survey,industries,drivers:accounting,comparison})[view]();
     const f=figure;
-    const r=data.trends[(state.from||'2023')+'-'+(state.against||'base')];
-    const change=r.rate<0?'fell':'grew';
-    $('headline').textContent=`Output per hour ${change} ${pct(Math.abs(r.rate))} a year from ${r.start} to ${r.end}, compared with ${pct(r.trend)} in ${r.era}. These figures can’t tell us how much AI contributed.`;
+    $('headline').textContent=f.headline;
     $('views').querySelectorAll('a[data-tab]').forEach(a=>a.href=urlFor(a.dataset.tab));
     $('fig-title').textContent=f.title;
     $('units').textContent=f.units;
@@ -228,11 +271,12 @@
     values.forEach(v=>bins[Math.min(23,Math.floor((x(v)-6)/208*24))]++);
     const max=Math.max(...bins);
     const note=`Historical annual growth ranged from ${pct(Math.min(...values))} to ${pct(Math.max(...values))}. The dot marks ${pct(current)}.`;
-    return `<svg class="hist" viewBox="0 0 220 55" role="img" aria-label="${note}"><title>${note}</title>${bins.map((n,i)=>{
+    return `<div class="hist"><svg viewBox="0 0 220 55" role="img" aria-label="${note}"><title>${note}</title>${bins.map((n,i)=>{
       const h=n*39/max;
       return `<rect x="${6+i*208/24}" y="${51-h}" width="6.9" height="${h}" fill="var(--soft-ink)"/>`;
     }).join('')}<path d="M3 52H217" stroke="var(--rule)"/><path d="M${x(current)} 7V54" stroke="var(--red)" stroke-width="2"/>
-      <circle cx="${x(current)}" cy="6" r="3" fill="var(--red)"/></svg>`;
+      <circle cx="${x(current)}" cy="6" r="3" fill="var(--red)"/></svg>
+      <div aria-hidden="true"><span>${pct(lo,1)}</span><span>${pct(hi,1)}</span></div></div>`;
   }
   function bars(f){
     const isIndustry=f.type==='sectors';
@@ -243,7 +287,7 @@
       const use=isIndustry&&!i;
       const origin=use?0:zero;
       const width=use?v:Math.abs(v)/(max-min||1)*100;
-      return `<div class="bar-cell"><div class="track"><i style="left:${origin}%;"></i><b style="left:${v<0?origin-width:origin}%;width:${width}%;background:var(--${i?'blue':'red'})"></b></div><span>${use?pct(v,1):pp(v)}</span></div>`;
+      return `<div class="bar-cell"><div class="track"><i style="left:${origin}%;"></i><b style="left:${v<0?origin-width:origin}%;width:${width}%;background:var(--${i?'blue':'red'})"></b></div><span>${use?pct(v,1):pp(v,isIndustry?1:2)}</span></div>`;
     };
     $('plot').innerHTML=`<div class="bars ${isIndustry?'sectors':'drivers'}" role="table" aria-label="${f.title}">
       <div class="bar-row" role="row"><span role="columnheader">${isIndustry?'Industry':'Contribution'}</span>${names.map(n=>`<span role="columnheader">${n}</span>`).join('')}</div>
@@ -296,7 +340,7 @@
       const c=colors[i], dashed=view==='productivity'&&i;
       return `<path d="${pts(a)}" fill="none" stroke="${c}" stroke-width="${i?2.2:3}" stroke-linecap="round" stroke-linejoin="round" ${dashed?'stroke-dasharray="6 6"':''}/>
         ${a.map((v,j)=>v==null||j<n-1&&(dashed||n>18)?'':`<circle cx="${x(j)}" cy="${y(v)}" r="${j===n-1?4.8:3.2}" fill="${c}" stroke="var(--paper)" stroke-width="1.5"/>`).join('')}
-        <text class="end" x="${w-2}" y="${labelY[i]+5}" text-anchor="end" style="fill:${c}">${pct(a.at(-1),compact?1:2)}</text>`;
+        <text class="end" x="${w-2}" y="${labelY[i]+5}" text-anchor="end" style="fill:${c}">${pct(a.at(-1),compact?1:f.precision)}</text>`;
     }).reverse().join('');
     $('legend').innerHTML=f.names.map((name,i)=>`<span class="${i&&view==='productivity'?'dashes':''}">${name}</span>`).join('');
     plot.innerHTML=`<div class="line" tabindex="0" role="slider" aria-label="Inspect quarterly values with arrow keys" aria-describedby="units" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}">
@@ -306,7 +350,7 @@
     let pos=n-1;
     function inspect(j,show=true){
       pos=Math.min(n-1,Math.max(0,j));
-      const vals=series.map(s=>s[pos]==null?'No reading':pct(s[pos]));
+      const vals=series.map(s=>s[pos]==null?'No reading':pct(s[pos],f.precision));
       box.setAttribute('aria-valuenow',pos+1);
       box.setAttribute('aria-valuetext',labels[pos]+', '+f.names.map((nm,i)=>nm+' '+vals[i]).join(', '));
       tip.hidden=!show;
