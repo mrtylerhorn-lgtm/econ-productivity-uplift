@@ -191,7 +191,10 @@ def preview_clock(d):
     latest=datetime.strptime(d['latest_month'],'%Y-%m').strftime('%b %Y')
     stats=d['outcomes']['all']['12'][z]
     mean=stats.get('mean')
-    caption=f'Stocks averaged {mean:+.1f}% over the next year' if mean is not None and stats.get('spells',0)>=10 else 'U.S. cycle zone'
+    typical=d['outcomes']['all']['12'].get('all',{}).get('mean')
+    caption='U.S. cycle zone'
+    if mean is not None and typical is not None and stats.get('spells',0)>=10:
+        caption=f'Stocks averaged {mean:+.1f}% over the next year, compared with {typical:+.1f}% across all months'
     return d['zones'][z]['name'],caption,latest+' · U.S. cycle zone',chart
 
 def dashboards(facts,series,countries,clock,surplus_reading,full=False):

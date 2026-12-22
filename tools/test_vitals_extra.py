@@ -112,6 +112,19 @@ class VitalsExtraTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 v.india(bad, TODAY)
 
+    def test_ecb_keeps_recent_rates_in_force(self):
+        def page(rows, unit="Percent"):
+            head = {"Series ID": "ECBDFR", "Frequency": "Daily, 7-Day", "Units": unit,
+                    "Date Range": rows[0][0]+" to "+rows[-1][0]}
+            cells = lambda items: "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in items)
+            return (f"<table>{cells(head.items())}</table>"
+                    f'<table id="data-table-observations">{cells(rows)}</table>').encode()
+        rows = [("2026-06-01", "2.00"), ("2026-12-19", "2.50"), ("2026-12-20", "2.75"), ("2026-12-23", "3.00")]
+        self.assertEqual(v.ecb(page(rows), TODAY), {"2026-12-19": 2.5, "2026-12-20": 2.75})
+        for bad in (page(rows, "Index"), page(rows[:1]), page([("2026-12-20", "nan")])):
+            with self.assertRaises(ValueError):
+                v.ecb(bad, TODAY)
+
     def test_truncated_vintage_cannot_replace_newer_data(self):
         def truncated(url):
             if not url.startswith(v.CAN_DATA.format(vector=41691233)):
@@ -137,7 +150,7 @@ class VitalsExtraTests(unittest.TestCase):
         self.assertEqual(cached["status"], "cached")
         self.assertEqual(cached["data"], old["data"])
         self.assertEqual(old["status"], "ok")
-        self.assertEqual(len(result["problems"]), len({s[1] for s in v.US}) + len(v.CAN_VECTORS) + 3)
+        self.assertEqual(len(result["problems"]), len({s[1] for s in v.US}) + len(v.CAN_VECTORS) + 4)
 
 
 if __name__ == "__main__":
