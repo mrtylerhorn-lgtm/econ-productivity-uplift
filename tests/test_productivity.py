@@ -225,8 +225,10 @@ class Dashboard(unittest.TestCase):
         r = self.result["pace"]
         s, end = self.oph, max(self.oph)
         self.assertAlmostEqual(r["baseline"], p.annual(s, p.qnum("2007Q4"), p.qnum("2019Q4")))
-        self.assertAlmostEqual(r["three"], p.annual(s, end-12, end))
-        self.assertEqual(r["windows"], 37)
+        self.assertAlmostEqual(r["cycle"], p.annual(s, p.qnum("2019Q4"), end))
+        self.assertAlmostEqual(r["ai"], p.annual(s, p.qnum("2022Q4"), end))
+        self.assertAlmostEqual(r["baselines"][0][1], r["baseline"])
+        self.assertAlmostEqual(r["cycles"][-1][1], r["baseline"])
         steady = {q: 100*1.015**((q-min(s))/4) for q in s}
         def after_2019(rate):
             b = p.BASELINE[1]
@@ -235,15 +237,26 @@ class Dashboard(unittest.TestCase):
             result = p.pace(after_2019(rate))
             self.assertEqual(result["answer"], answer)
             build.pace_section({"pace": result})
-        self.assertIsNone(p.pace(after_2019(.005))["aboveSince"])
+
+    def test_cycles_join_at_shared_peaks(self):
+        for (_, _, end), (_, start, _) in zip(p.CYCLES, p.CYCLES[1:]):
+            self.assertEqual(end, start)
+        self.assertEqual(p.qnum(p.CYCLES[-1][2]), p.BASELINE[1])
+
+    def test_margin_of_error(self):
+        self.assertAlmostEqual(p.margin_of_error([2]*8, [1]*8), 0)
+        # With no lags this is two ordinary standard errors using population variances.
+        self.assertAlmostEqual(p.margin_of_error([1, 3], [0, 4], lags=0), 2*(1/2+4/2)**.5)
 
     def test_accounting_changes_sum_to_the_total(self):
         r = self.result["accounting"]
-        total, *parts = r["rows"]
-        for column in (1, 2, 3):
-            self.assertAlmostEqual(sum(row[column] for row in parts), total[column], delta=.01)
-        self.assertAlmostEqual(r["tfp"][2], parts[-1][2])
-        self.assertAlmostEqual(r["tfp"][0], self.result["drivers"]["1"]["rows"][3][1])
+        for rows in r["periods"].values():
+            total, *parts = rows
+            for column in (1, 2, 3):
+                self.assertAlmostEqual(sum(row[column] for row in parts), total[column], delta=.01)
+        quarters = sum(n for _, _, n in r["years"])
+        self.assertEqual(quarters, p.qnum(self.data["tfp"]["components"][-1][0])-p.AI_START)
+        self.assertAlmostEqual(sum(v*n for _, v, n in r["years"])/quarters, r["rows"][-1][2])
 
     def test_industries_are_compared_with_their_own_past(self):
         s = {k: p.read_series(self.data["series"][k]) for k in p.NAMES if k != "tfp"}
@@ -254,7 +267,7 @@ class Dashboard(unittest.TestCase):
         ratio = {q: s["va_info"][q]/s["hrs_info"][q] for q in s["va_info"].keys() & s["hrs_info"].keys()}
         end = p.qnum(r["end"][3:]+r["end"][:2])
         self.assertAlmostEqual(info[2], p.annual(ratio, *p.BASELINE))
-        self.assertAlmostEqual(info[3], p.annual(ratio, end-12, end))
+        self.assertAlmostEqual(info[3], p.annual(ratio, p.AI_START, end))
         self.assertAlmostEqual(info[4], info[3]-info[2])
 
     def test_page_leads_with_two_answers_and_drops_usage_tracking(self):

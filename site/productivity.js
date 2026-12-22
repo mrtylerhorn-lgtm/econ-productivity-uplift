@@ -6,22 +6,22 @@
   const tabs = {
     productivity:['Productivity','Productivity'],
     comparison:['Output, hours & pay','Related data'],
-    drivers:['Growth accounting','Accounting'],
-    industries:['Industries','Industries']
+    drivers:['Growth accounting','Accounting']
   };
   const views=Object.keys(tabs);
-  const ranges={'5y':'5 years','10y':'10 years','20y':'20 years',all:'Full history',custom:'Custom dates'};
-  const growth={annual:'Year over year',quarter:'Quarterly rate',three:'3-year rate',total:'Cumulative'};
+  const ranges={c2007:'Since Q4 2007 peak',c2019:'Since Q4 2019 peak',ai:'Since Q4 2022',all:'Full history',custom:'Custom dates'}
+  // Chart ranges open at business-cycle peaks or at the release of ChatGPT.
+  const starts={c2007:'Q4 2007',c2019:'Q4 2019',ai:'Q4 2022'};
+  const growth={annual:'Year over year',quarter:'Quarterly rate',total:'Cumulative'};
   const pairs={
     ...(data.coherent?{inputs:'Output & hours'}:{}),
     pay:'Compensation',business:'Sector coverage',investment:'IT investment'
   };
-  const defaultSpan=data.defaultYears+'y';
+  const defaultSpan='c2007';
   const config={
     productivity:[['from','Chart range',ranges,defaultSpan]],
-    comparison:[['pair','Series',pairs],['span','Chart range',{'5y':'5 years','10y':'10 years','20y':'20 years',all:'Full history'},'10y']],
-    drivers:[['length','Length of each period',Object.fromEntries(Object.keys(data.drivers).map(y=>[y,y==='1'?'1 year':y+' years']))]],
-    industries:[]
+    comparison:[['pair','Series',pairs],['span','Chart range',Object.fromEntries(Object.entries(ranges).filter(([k])=>k!=='custom')),defaultSpan]],
+    drivers:[['period','Period compared with 2007–2019',{ai:'Since Q4 2022',cycle:'Since Q4 2019'}]],
   };
   const num = (v, digits=2) => (Math.abs(v)<0.5*10**(-digits)?0:v).toFixed(digits).replace('-','−');
   const pct = (v, d=2) => num(v,d)+'%';
@@ -132,13 +132,12 @@
 
   function pace(){
     const {labels,levels}=data.productivity, mode=state.growth;
-    const lag={annual:4,three:12,quarter:1,total:0}[mode];
+    const lag={annual:4,quarter:1,total:0}[mode];
     const custom=state.from==='custom';
     let end=custom?getIndex(labels,state.end):-1;
     if(end<lag+1)end=levels.length-1;
-    const span=state.from==='all'?levels.length:(custom?data.defaultYears:parseInt(state.from,10))*4;
     let begin=custom?getIndex(labels,state.start):-1;
-    if(begin<0)begin=end-span;
+    if(begin<0)begin=state.from==='all'?0:labels.indexOf(starts[state.from]||starts.c2007);
     begin=Math.max(lag,Math.min(begin,end-1));
     if(custom){
       state.start=qcode(labels[begin]);state.end=qcode(labels[end]);
@@ -151,14 +150,13 @@
       return lag?rate(levels[k-lag],levels[k],lag):100*(levels[k]/levels[begin]-1);
     });
     const r={labels:labels.slice(begin,end+1),series:[values]};
-    const current=last(values), b=labels[end], a=labels[begin], years=mode==='three';
+    const current=last(values), b=labels[end], a=labels[begin];
     const description={
       annual:'Change from the same quarter one year earlier',
       quarter:'Change from the previous quarter at an annual rate',
-      three:'Annualized change over the preceding 12 quarters',
       total:'Total change from '+a
     }[mode];
-    const names=[{annual:'Four-quarter growth',quarter:'Quarterly growth, annualized',three:'Three-year growth, annualized',total:'Cumulative change'}[mode]];
+    const names=[{annual:'Four-quarter growth',quarter:'Quarterly growth, annualized',total:'Cumulative change'}[mode]];
     const prior=end>=lag*2&&lag?rate(levels[end-2*lag],levels[end-lag],lag):null;
     const interval=lag?labels[end-lag]+' – '+b:a+' – '+b;
     const format=v=>pct(v);
@@ -167,7 +165,7 @@
     const stat=lag?metric(mode==='annual'?'Four-quarter growth':'Annualized growth',format(current),interval)+comparison:
       metric('Total change',format(current),interval)+item('Annualized rate',pct(annual))+item('Quarters',end-begin);
     const head=lag?
-      `${mode==='annual'?'Four-quarter growth':years?'Annualized three-year growth':'Annualized quarterly growth'} in output per hour was ${format(current)} in ${b}${prior===null?'':` and ${format(prior)} in ${labels[end-lag]}`}.`:
+      `${mode==='annual'?'Four-quarter growth':'Annualized quarterly growth'} in output per hour was ${format(current)} in ${b}${prior===null?'':` and ${format(prior)} in ${labels[end-lag]}`}.`:
       `From ${a} to ${b}, output per hour changed by ${format(current)}, or ${pct(annual)} at an annual rate.`;
     return {
       headline:head,title:'Output per hour',units:`U.S. nonfarm businesses · ${description} · ${a} – ${b}`,
@@ -176,21 +174,8 @@
       foot:`${src('oph','Bureau of Labor Statistics')} via FRED · OPHNFB · Seasonally adjusted · Calculated from published index levels.`
     };
   }
-  function industries(){
-    const r=data.sectors;
-    return {
-      headline:'These estimates divide real value added by an index of paid payroll hours. Industry coverage and hours differ from the national BLS productivity measure.',
-      title:'Real value added per paid hour',
-      units:`Industry estimates · Four-quarter changes ending in ${r.end} and ${r.prior}`,
-      names:[r.end,r.prior,'Real value added, '+r.end,'Payroll hours, '+r.end],
-      rows:r.rows,type:'sectors',precision:2,
-      rail:`<div class="industry-note"><h3>Industry coverage</h3><p>These six categories are available in all three sources. Payroll hours include paid leave and exclude self-employed work.</p>
-        <p>Each bar compares the indicated quarter with the same quarter one year earlier.</p></div>`,
-      foot:`BEA real value added and BLS payroll hours via FRED · Most recent common quarter across six industries. <a href="#sources">Source series ↓</a>`
-    };
-  }
   function accounting(){
-    const r=data.drivers[state.length];
+    const r=data.drivers[state.period];
     const current=r.start+' – '+r.end,prior=r.priorStart+' – '+r.priorEnd;
     return {
       headline:'The San Francisco Fed’s growth accounts separate business-sector labor productivity growth into four components.',
@@ -211,7 +196,7 @@
       investment:['Real business investment',['ipe_real','software_real'],['Information processing equipment','Software'],'These broad investment categories include many technologies. The data do not separately identify AI spending.'],
       business:['Output per hour by sector',['oph','ophnfc'],['Nonfarm business','Nonfinancial corporations'],'The nonfarm series covers all workers in that sector. The nonfinancial corporate series covers employees only.']
     }[k];
-    const begin=state.span==='all'?4:Math.max(4,raw.labels.length-1-parseInt(state.span,10)*4);
+    const begin=state.span==='all'?4:Math.max(4,raw.labels.indexOf(starts[state.span]));
     const r={labels:raw.labels.slice(begin),series:raw.levels.map(s=>s.slice(begin).map((x,i)=>100*(x/s[begin+i-4]-1)))};
     const [first,second]=r.series.map(last);
     const productivity=data.annualGrowth.rates[raw.end];
@@ -227,7 +212,7 @@
   }
   function update(){
     $('dates').hidden=true;
-    figure=({productivity:pace,industries,drivers:accounting,comparison})[view]();
+    figure=({productivity:pace,drivers:accounting,comparison})[view]();
     const f=figure;
     $('headline').textContent=f.headline;
     $('views').querySelectorAll('a[data-tab]').forEach(a=>a.href=urlFor(a.dataset.tab));

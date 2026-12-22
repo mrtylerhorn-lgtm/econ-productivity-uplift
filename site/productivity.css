@@ -295,3 +295,16 @@ details[open]>summary:after{content:"−"}
 }
 #productivity .change thead th:last-child{text-align:left}
 @media(max-width:700px){#productivity .change thead th:last-child{text-align:right}}
+
+/* Why each period was chosen, and the yearly efficiency readings. */
+#productivity .question h3{font-size:clamp(21px,1.9vw,26px);margin-bottom:10px}
+#productivity .question h4{font:500 14px/1.4 var(--sans);color:var(--muted);margin:24px 0 8px}
+.split{align-items:start}
+dl,dd{margin:0}
+.reasons div{padding:9px 0;border-top:1px solid var(--rule)}
+.reasons dt{font-weight:600}.reasons dd{font-size:15px;line-height:1.5}
+.years{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px 20px;margin-bottom:14px}
+.years dt{font-size:14px;color:var(--muted)}.years dd{font:560 30px/1.2 var(--serif)}
+.baselines{margin-top:14px}
+#productivity #views a:nth-child(3){border-top:0}
+@media(max-width:700px){#productivity #views{grid-template-columns:repeat(3,1fr)}}
