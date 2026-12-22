@@ -198,6 +198,23 @@ def india(raw, today):
     return {today.isoformat(): float(rates[0])}
 
 
+def ecb(raw, today):
+    """Recent daily ECB deposit facility rates, already in force on each date."""
+    page = raw.decode("utf-8-sig")
+    for label, wanted in (("Frequency", "Daily, 7-Day"), ("Units", "Percent")):
+        hit = re.search(r"<th[^>]*>\s*" + label + r"\s*</th>\s*<td[^>]*>\s*([^<]+?)\s*</td>", page)
+        require(hit and hit[1] == wanted, f"ECB {label.lower()} changed")
+    recent = {}
+    for day, value in table_rows(raw, "ECBDFR"):
+        age = (today - date.fromisoformat(day)).days
+        if 0 <= age <= 45 and str(value).strip() not in (".", ""):
+            x = float(value)
+            require(math.isfinite(x) and -5 < x < 30, "invalid ECB deposit rate")
+            recent[day] = x
+    require(recent, "no recent ECB deposit rate")
+    return recent
+
+
 def calculate(values, transform, freq="M"):
     result = {}
     for p, x in values.items():
@@ -219,7 +236,7 @@ def calculate(values, transform, freq="M"):
 def collect(previous, today, reader=read):
     raw, failures = {}, {}
     urls = {row[1]: FRED+"data/"+row[1] for row in US}
-    urls.update(MGSX=ONS+"/data", D7BT=ONS_CPI+"/data", RBI=RBI)
+    urls.update(MGSX=ONS+"/data", D7BT=ONS_CPI+"/data", RBI=RBI, ECBDFR=FRED+"data/ECBDFR")
     # Separate requests avoid silently moving a value to another series if
     # Statistics Canada changes response order or drops an individual vector.
     for vector, *_ in CAN_VECTORS.values():
@@ -229,7 +246,7 @@ def collect(previous, today, reader=read):
             body = reader(urls[sid])
             if sid.isdecimal():
                 return canada(body, today, int(sid))
-            parser = {"D7BT": uk_cpi, "RBI": india, "MGSX": ons}.get(sid)
+            parser = {"D7BT": uk_cpi, "RBI": india, "MGSX": ons, "ECBDFR": ecb}.get(sid)
             return parser(body, today) if parser else fred(body, sid, today)
         finally:
             if reader is read:
@@ -297,6 +314,8 @@ def collect(previous, today, reader=read):
                 provider, url, "estimated_pace", rates)
     publish("IND", "policy", "Policy repo rate", "Reserve Bank of India policy repo rate, dated when observed on the bank’s website.",
             "Reserve Bank of India", RBI, "level", raw.get("RBI", {}), freq="D")
+    publish("EU", "policy", "ECB deposit facility rate", "European Central Bank deposit facility rate in force on each date.",
+            "European Central Bank via FRED", FRED+"series/ECBDFR", "level", raw.get("ECBDFR", {}), freq="D")
     return dict(checked=str(today), series=series, problems=problems)
 
 

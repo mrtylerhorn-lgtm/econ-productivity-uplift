@@ -32,9 +32,10 @@ class PublicationTest(unittest.TestCase):
         stats = {"spells": 9, "mean": 2.4}
         d = {"current": {"z": "11"}, "latest_month": "2025-01",
              "zones": {"11": {"name": "Middle"}},
-             "outcomes": {"all": {"12": {"11": stats}}}}
+             "outcomes": {"all": {"12": {"11": stats, "all": {"mean": 12.9}}}}}
         self.assertNotIn("%", preview_clock(d)[1])
         stats["spells"] = 10
         self.assertIn("+2.4%", preview_clock(d)[1])
+        self.assertIn("+12.9% across all months", preview_clock(d)[1])
         stats["mean"] = None
         self.assertNotIn("%", preview_clock(d)[1])

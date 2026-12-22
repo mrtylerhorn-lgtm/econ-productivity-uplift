@@ -118,6 +118,22 @@ def tidy(s, today):
     return dict(sorted(out.items()))
 
 
+def boj_rate(jp):
+    """Daily BOJ rate, read as on the Japan page: basic loan rate less 0.25 point."""
+    from japan import _boj
+    try:
+        loan = _boj(str(jp), "basic_loan")["MADR1Z@D"]
+        status = read(Path(jp).parent / "status.json")
+    except (OSError, ValueError, KeyError, AssertionError):
+        return None
+    data = {day: round(x-.25, 2) for day, x in loan.items() if day >= "2024-08-01"}
+    if not data:
+        return None
+    fresh = status.get("ok") and "bojapi" not in status.get("stale_sources", [])
+    return dict(data=data, source="Bank of Japan", url="https://www.stat-search.boj.or.jp/index_en.html",
+                status="ok" if fresh else "cached", verified=status.get("run_date_jst") if fresh else None)
+
+
 def country(G, N, X, W, jp, code, today):
     series = G["series"]
     name,oa,ca,ya,ba,cur,pa = G["countries"][code]
@@ -283,8 +299,11 @@ def country(G, N, X, W, jp, code, today):
     rate_info=info(("policy_d." if stamp else "policy_m.")+pa)
     details=POLICY[pa]+" BIS month-end history with the latest daily observation where available."
     feed="policy"
-    if extra.get("policy"):
-        quote=extra["policy"]
+    source=None
+    # BIS can trail a decision by a week, so prefer a newer central bank reading.
+    quote=(boj_rate(jp) if code=="JPN" else X.get("series",{}).get("EU",{}).get("policy")
+           if pa=="XM" else extra.get("policy"))
+    if quote:
         day=max(quote["data"])
         if day>=(stamp or max(hist,default="")) and day[:7]>max(pm,default=""):
             hist=dict(pm)
@@ -292,10 +311,10 @@ def country(G, N, X, W, jp, code, today):
             stamp=day
             rate_info=quote
             details=POLICY[pa]+" Latest quote checked on the date shown. Earlier observations from BIS. Gaps are left blank."
-            feed="IND"
+            source=quote.get("source","Reserve Bank of India")+" / BIS"
     if hist:
         add("policy","markets","Policy rate",details,hist,feed,rate_info,stamp=stamp,digits=3 if code=="USA" else 2,
-            source="Reserve Bank of India / BIS" if feed=="IND" else None)
+            source=source)
     area="Euro area benchmark. " if code=="EU" else ""
     if code=="BRA":
         standard("tjlp","markets","Long-term lending rate (TJLP)","Brazil’s administered long-term financing rate, set quarterly. Excluded from government bond comparisons.",f"y10.{ya}","fin",digits=2)

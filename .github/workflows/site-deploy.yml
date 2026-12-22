@@ -21,10 +21,7 @@ on:
     paths:
       - "data/editorial.json"
       - "site/**"
-      - "tools/build.py"
-      - "tools/site.py"
-      - "tools/japan.py"
-      - "tools/g20.py"
+      - "tools/**"
       - "data/g20.json"
       - "wrangler.jsonc"
       - ".github/workflows/site-deploy.yml"

@@ -57,6 +57,24 @@ class Monitor(unittest.TestCase):
         self.assertEqual(result['stamp'],'2026-12-15')
         self.assertEqual(result['data'],{'2026-09':6,'2026-12':5.75})
 
+    def test_newer_central_bank_rate_replaces_lagging_bis_quote(self):
+        raw={'countries':{c:self.raw['countries'][c] for c in ('DEU','JPN')},
+             'series':{'policy_m':{'XM':{'2026-11':2.5},'JP':{'2026-11':1.25}},
+                       'policy_d':{'XM':{'2026-12-15':2.5},'JP':{'2026-12-15':1.25}}}}
+        extra={'series':{'EU':{'policy':{'data':{'2026-12-23':2.75},'source':'ECB'}}}}
+        ecb=v.country(raw,{},extra,{},self.jp,'DEU',date(2026,12,24))['items']['policy']
+        self.assertEqual((ecb['stamp'],ecb['data']['2026-12'],ecb['source']),('2026-12-23',2.75,'ECB / BIS'))
+        with tempfile.TemporaryDirectory() as folder:
+            data=v.Path(folder)/'data'
+            (data/'bojapi').mkdir(parents=True)
+            (data.parent/'status.json').write_text(json.dumps(dict(ok=True,run_date_jst='2026-12-23')))
+            values=dict(SURVEY_DATES=[20261220,20261221],VALUES=[1.5,1.75])
+            (data/'bojapi/basic_loan').write_text(json.dumps(dict(STATUS=200,RESULTSET=[
+                dict(SERIES_CODE='MADR1Z@D',FREQUENCY='DAILY',VALUES=values)])))
+            quote=v.boj_rate(data)
+            self.assertEqual(quote['data'],{'2026-12-20':1.25,'2026-12-21':1.5})
+        self.assertIsNone(v.boj_rate(data))
+
     def test_real_rate_requires_same_month_and_month_end(self):
         for code, row in self.items.items():
             with self.subTest(economy=code):
