@@ -4765,9 +4765,9 @@
     40.6485130587,
     42.8405503677,
     45.1993181231,
-    40.5455002479
+    40.5455002479,
+    38.2224343783
    ],
-   "updated": "",
    "dates": [
     "2024-07-01",
     "2024-10-01",
@@ -4777,9 +4777,10 @@
     "2025-10-01",
     "2026-01-01",
     "2026-04-01",
-    "2026-07-01"
+    "2026-07-01",
+    "2026-10-01"
    ],
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ai_daily_work": {
    "id": "RPSGENAIUSAGESHAREEDLWWOR",
@@ -4795,9 +4796,9 @@
     12.1637565703,
     12.2390578497,
     13.693352825,
-    11.4691834418
+    11.4691834418,
+    9.6893745741
    ],
-   "updated": "",
    "dates": [
     "2024-07-01",
     "2024-10-01",
@@ -4807,9 +4808,10 @@
     "2025-10-01",
     "2026-01-01",
     "2026-04-01",
-    "2026-07-01"
+    "2026-07-01",
+    "2026-10-01"
    ],
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ai_timesave": {
    "id": "RPSGENAITSALL",
@@ -4824,9 +4826,9 @@
     1.9890631343,
     2.0666054421,
     2.1725735823,
-    2.084485382
+    2.084485382,
+    1.5370646098
    ],
-   "updated": "",
    "dates": [
     "2024-10-01",
     "2025-01-01",
@@ -4835,9 +4837,10 @@
     "2025-10-01",
     "2026-01-01",
     "2026-04-01",
-    "2026-07-01"
+    "2026-07-01",
+    "2026-10-01"
    ],
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ai_use_mgmt": {
    "id": "RPSGENAIUSAGESHAREOCC1",
@@ -14917,7 +14920,6 @@
    "title": "Generative Artificial Intelligence, Adoption Rate for Work: Construction (RPSGENAIUSAGESHAREIND3)",
    "units": "",
    "freq": "X",
-   "updated": "",
    "values": [
     37.7758062888,
     33.9436568261,
@@ -14927,7 +14929,8 @@
     43.3993780154,
     48.0792125485,
     43.5424833398,
-    43.6667475011
+    43.6667475011,
+    30.5402784295
    ],
    "dates": [
     "2024-07-01",
@@ -14938,17 +14941,17 @@
     "2025-10-01",
     "2026-01-01",
     "2026-04-01",
-    "2026-07-01"
+    "2026-07-01",
+    "2026-10-01"
    ],
    "optional": true,
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ai_ind_4": {
    "id": "RPSGENAIUSAGESHAREIND4",
    "title": "Generative Artificial Intelligence, Adoption Rate for Work: Manufacturing (RPSGENAIUSAGESHAREIND4)",
    "units": "",
    "freq": "X",
-   "updated": "",
    "values": [
     35.1998454672,
     25.0227811064,
@@ -14958,7 +14961,8 @@
     39.8868696043,
     46.3227362961,
     47.6586710999,
-    32.1774851235
+    32.1774851235,
+    41.0269643221
    ],
    "dates": [
     "2024-07-01",
@@ -14969,17 +14973,17 @@
     "2025-10-01",
     "2026-01-01",
     "2026-04-01",
-    "2026-07-01"
+    "2026-07-01",
+    "2026-10-01"
    ],
    "optional": true,
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ai_ind_5": {
    "id": "RPSGENAIUSAGESHAREIND5",
    "title": "Generative Artificial Intelligence, Adoption Rate for Work: Wholesale Trade (RPSGENAIUSAGESHAREIND5)",
    "units": "",
    "freq": "X",
-   "updated": "",
    "values": [
     40.1064233108,
     37.6888855529,
@@ -14989,7 +14993,8 @@
     46.539482685,
     33.1916973228,
     62.1165459402,
-    40.700004434
+    40.700004434,
+    34.6435913395
    ],
    "dates": [
     "2024-07-01",
@@ -15000,17 +15005,17 @@
     "2025-10-01",
     "2026-01-01",
     "2026-04-01",
-    "2026-07-01"
+    "2026-07-01",
+    "2026-10-01"
    ],
    "optional": true,
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ai_ind_6": {
    "id": "RPSGENAIUSAGESHAREIND6",
    "title": "Generative Artificial Intelligence, Adoption Rate for Work: Retail Trade (RPSGENAIUSAGESHAREIND6)",
    "units": "",
    "freq": "X",
-   "updated": "",
    "values": [
     34.7735490342,
     27.9143462875,
@@ -15020,7 +15025,8 @@
     32.322061806,
     33.550259462,
     39.4512265617,
-    36.2120132889
+    36.2120132889,
+    34.5991482817
    ],
    "dates": [
     "2024-07-01",
@@ -15031,17 +15037,17 @@
     "2025-10-01",
     "2026-01-01",
     "2026-04-01",
-    "2026-07-01"
+    "2026-07-01",
+    "2026-10-01"
    ],
    "optional": true,
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ai_ind_7": {
    "id": "RPSGENAIUSAGESHAREIND7",
    "title": "Generative Artificial Intelligence, Adoption Rate for Work: Transportation and Warehousing (RPSGENAIUSAGESHAREIND7)",
    "units": "",
    "freq": "X",
-   "updated": "",
    "values": [
     17.769577952,
     19.8676123175,
@@ -15051,7 +15057,8 @@
     20.5559647267,
     30.0084449839,
     25.1041845591,
-    26.1086285676
+    26.1086285676,
+    30.3385608472
    ],
    "dates": [
     "2024-07-01",
@@ -15062,10 +15069,11 @@
     "2025-10-01",
     "2026-01-01",
     "2026-04-01",
-    "2026-07-01"
+    "2026-07-01",
+    "2026-10-01"
    ],
    "optional": true,
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ai_ind_8": {
    "id": "RPSGENAIUSAGESHAREIND8",
@@ -15103,7 +15111,6 @@
    "title": "Generative Artificial Intelligence, Adoption Rate for Work: Information (RPSGENAIUSAGESHAREIND9)",
    "units": "",
    "freq": "X",
-   "updated": "",
    "values": [
     64.7063583825,
     56.551084411,
@@ -15113,7 +15120,8 @@
     69.2316596677,
     69.5320188826,
     82.1926036484,
-    77.0436931706
+    77.0436931706,
+    66.120218842
    ],
    "dates": [
     "2024-07-01",
@@ -15124,10 +15132,11 @@
     "2025-10-01",
     "2026-01-01",
     "2026-04-01",
-    "2026-07-01"
+    "2026-07-01",
+    "2026-10-01"
    ],
    "optional": true,
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ai_ind_10": {
    "id": "RPSGENAIUSAGESHAREIND10",
@@ -23559,45 +23568,69 @@
    },
    "ai_use_work": {
     "id": "RPSGENAIUSAGESHAREWORK",
-    "status": "retained",
+    "status": "ok",
     "checked": "2026-12-23",
-    "fetched": "2026-12-22",
+    "fetched": "2026-12-23",
     "stale": false,
-    "period": "2026-07-01",
-    "value": 40.5455002479,
+    "period": "2026-10-01",
+    "value": 38.2224343783,
     "previousPeriod": "2026-07-01",
     "previousValue": 40.5455002479,
-    "added": 0,
+    "added": 1,
     "revised": 0,
-    "error": "observation in an unfinished period"
+    "lastChange": {
+     "date": "2026-12-23",
+     "period": "2026-10-01",
+     "value": 38.2224343783,
+     "previousPeriod": "2026-07-01",
+     "previousValue": 40.5455002479,
+     "added": 1,
+     "revised": 0
+    }
    },
    "ai_daily_work": {
     "id": "RPSGENAIUSAGESHAREEDLWWOR",
-    "status": "retained",
+    "status": "ok",
     "checked": "2026-12-23",
-    "fetched": "2026-12-22",
+    "fetched": "2026-12-23",
     "stale": false,
-    "period": "2026-07-01",
-    "value": 11.4691834418,
+    "period": "2026-10-01",
+    "value": 9.6893745741,
     "previousPeriod": "2026-07-01",
     "previousValue": 11.4691834418,
-    "added": 0,
+    "added": 1,
     "revised": 0,
-    "error": "observation in an unfinished period"
+    "lastChange": {
+     "date": "2026-12-23",
+     "period": "2026-10-01",
+     "value": 9.6893745741,
+     "previousPeriod": "2026-07-01",
+     "previousValue": 11.4691834418,
+     "added": 1,
+     "revised": 0
+    }
    },
    "ai_timesave": {
     "id": "RPSGENAITSALL",
-    "status": "retained",
+    "status": "ok",
     "checked": "2026-12-23",
-    "fetched": "2026-12-22",
+    "fetched": "2026-12-23",
     "stale": false,
-    "period": "2026-07-01",
-    "value": 2.084485382,
+    "period": "2026-10-01",
+    "value": 1.5370646098,
     "previousPeriod": "2026-07-01",
     "previousValue": 2.084485382,
-    "added": 0,
+    "added": 1,
     "revised": 0,
-    "error": "observation in an unfinished period"
+    "lastChange": {
+     "date": "2026-12-23",
+     "period": "2026-10-01",
+     "value": 1.5370646098,
+     "previousPeriod": "2026-07-01",
+     "previousValue": 2.084485382,
+     "added": 1,
+     "revised": 0
+    }
    },
    "ipe_real": {
     "id": "Y034RX1Q020SBEA",
@@ -23653,17 +23686,25 @@
    },
    "ai_ind_3": {
     "id": "RPSGENAIUSAGESHAREIND3",
-    "status": "retained",
+    "status": "ok",
     "checked": "2026-12-23",
-    "fetched": "2026-12-22",
+    "fetched": "2026-12-23",
     "stale": false,
-    "period": "2026-07-01",
-    "value": 43.6667475011,
+    "period": "2026-10-01",
+    "value": 30.5402784295,
     "previousPeriod": "2026-07-01",
     "previousValue": 43.6667475011,
-    "added": 0,
+    "added": 1,
     "revised": 0,
-    "error": "observation in an unfinished period"
+    "lastChange": {
+     "date": "2026-12-23",
+     "period": "2026-10-01",
+     "value": 30.5402784295,
+     "previousPeriod": "2026-07-01",
+     "previousValue": 43.6667475011,
+     "added": 1,
+     "revised": 0
+    }
    },
    "va_mfg": {
     "id": "RVAMA",
@@ -23693,17 +23734,25 @@
    },
    "ai_ind_4": {
     "id": "RPSGENAIUSAGESHAREIND4",
-    "status": "retained",
+    "status": "ok",
     "checked": "2026-12-23",
-    "fetched": "2026-12-22",
+    "fetched": "2026-12-23",
     "stale": false,
-    "period": "2026-07-01",
-    "value": 32.1774851235,
+    "period": "2026-10-01",
+    "value": 41.0269643221,
     "previousPeriod": "2026-07-01",
     "previousValue": 32.1774851235,
-    "added": 0,
+    "added": 1,
     "revised": 0,
-    "error": "observation in an unfinished period"
+    "lastChange": {
+     "date": "2026-12-23",
+     "period": "2026-10-01",
+     "value": 41.0269643221,
+     "previousPeriod": "2026-07-01",
+     "previousValue": 32.1774851235,
+     "added": 1,
+     "revised": 0
+    }
    },
    "va_wholesale": {
     "id": "RVAW",
@@ -23733,17 +23782,25 @@
    },
    "ai_ind_5": {
     "id": "RPSGENAIUSAGESHAREIND5",
-    "status": "retained",
+    "status": "ok",
     "checked": "2026-12-23",
-    "fetched": "2026-12-22",
+    "fetched": "2026-12-23",
     "stale": false,
-    "period": "2026-07-01",
-    "value": 40.700004434,
+    "period": "2026-10-01",
+    "value": 34.6435913395,
     "previousPeriod": "2026-07-01",
     "previousValue": 40.700004434,
-    "added": 0,
+    "added": 1,
     "revised": 0,
-    "error": "observation in an unfinished period"
+    "lastChange": {
+     "date": "2026-12-23",
+     "period": "2026-10-01",
+     "value": 34.6435913395,
+     "previousPeriod": "2026-07-01",
+     "previousValue": 40.700004434,
+     "added": 1,
+     "revised": 0
+    }
    },
    "va_retail": {
     "id": "RVAR",
@@ -23773,17 +23830,25 @@
    },
    "ai_ind_6": {
     "id": "RPSGENAIUSAGESHAREIND6",
-    "status": "retained",
+    "status": "ok",
     "checked": "2026-12-23",
-    "fetched": "2026-12-22",
+    "fetched": "2026-12-23",
     "stale": false,
-    "period": "2026-07-01",
-    "value": 36.2120132889,
+    "period": "2026-10-01",
+    "value": 34.5991482817,
     "previousPeriod": "2026-07-01",
     "previousValue": 36.2120132889,
-    "added": 0,
+    "added": 1,
     "revised": 0,
-    "error": "observation in an unfinished period"
+    "lastChange": {
+     "date": "2026-12-23",
+     "period": "2026-10-01",
+     "value": 34.5991482817,
+     "previousPeriod": "2026-07-01",
+     "previousValue": 36.2120132889,
+     "added": 1,
+     "revised": 0
+    }
    },
    "va_transport": {
     "id": "RVAT",
@@ -23813,17 +23878,25 @@
    },
    "ai_ind_7": {
     "id": "RPSGENAIUSAGESHAREIND7",
-    "status": "retained",
+    "status": "ok",
     "checked": "2026-12-23",
-    "fetched": "2026-12-22",
+    "fetched": "2026-12-23",
     "stale": false,
-    "period": "2026-07-01",
-    "value": 26.1086285676,
+    "period": "2026-10-01",
+    "value": 30.3385608472,
     "previousPeriod": "2026-07-01",
     "previousValue": 26.1086285676,
-    "added": 0,
+    "added": 1,
     "revised": 0,
-    "error": "observation in an unfinished period"
+    "lastChange": {
+     "date": "2026-12-23",
+     "period": "2026-10-01",
+     "value": 30.3385608472,
+     "previousPeriod": "2026-07-01",
+     "previousValue": 26.1086285676,
+     "added": 1,
+     "revised": 0
+    }
    },
    "va_info": {
     "id": "RVAI",
@@ -23853,17 +23926,25 @@
    },
    "ai_ind_9": {
     "id": "RPSGENAIUSAGESHAREIND9",
-    "status": "retained",
+    "status": "ok",
     "checked": "2026-12-23",
-    "fetched": "2026-12-22",
+    "fetched": "2026-12-23",
     "stale": false,
-    "period": "2026-07-01",
-    "value": 77.0436931706,
+    "period": "2026-10-01",
+    "value": 66.120218842,
     "previousPeriod": "2026-07-01",
     "previousValue": 77.0436931706,
-    "added": 0,
+    "added": 1,
     "revised": 0,
-    "error": "observation in an unfinished period"
+    "lastChange": {
+     "date": "2026-12-23",
+     "period": "2026-10-01",
+     "value": 66.120218842,
+     "previousPeriod": "2026-07-01",
+     "previousValue": 77.0436931706,
+     "added": 1,
+     "revised": 0
+    }
    }
   }
  }
