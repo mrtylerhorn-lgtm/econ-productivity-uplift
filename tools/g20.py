@@ -45,7 +45,7 @@ def metrics(G, code, today):
     cp = S.get("cpi_yy", {}).get(ca)
     if cp:
         s = cp["data"]; p, v = _last(s); m.update(cpi=v, cpi_p=p, cpi_yago=_ago(s, p, 12), cpi_stale=stale(p, 5), cpi_series=list(s.items()),
-                                               cpi_method="harmonised index (HICP)" if cp["method"] == "HICP" else "consumer price index")
+                                               cpi_method="harmonized index (HICP)" if cp["method"] == "HICP" else "consumer price index")
     un = S.get("unemp", {}).get(oa)
     if un:
         s = un["data"]; p, v = _last(s); m.update(unemp=v, unemp_p=p, unemp_yago=_ago(s, p, 12), unemp_series=list(s.items()), unemp_stale=stale(p, 6))

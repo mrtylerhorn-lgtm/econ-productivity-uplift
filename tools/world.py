@@ -195,7 +195,7 @@ def render_fertility(W, chart, spark, today=None, G=None):
     miss_txt = ""
     if miss:
         over = [m for m in miss if m[2] < m[1] - 0.03]
-        miss_txt = (f'<p class="lead">The UN\'s 2024 projections, the grey lines, assumed fertility would level off or recover. So far it has kept falling: '
+        miss_txt = (f'<p class="lead">The UN\'s 2024 projections, the gray lines, assumed fertility would level off or recover. So far it has kept falling: '
                     + "; ".join(f"{NAMES[c]} {y}: projected {p:.2f}, recorded {a:.2f}" for c, p, a, y in over) + ".</p>") if over else ""
 
     # latest signals: United States 12-month rate by quarter; France monthly births, 12-month total

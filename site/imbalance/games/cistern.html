@@ -4061,18 +4061,18 @@ const places=[
  {name:'Ash Step',below:'Intake Gallery',keeper:'aru',boss:'boar',guards:['ticket'],ambush:['moth'],sentry:['lamp'],code:[0,1],
   line:'In Ash Step the taps have learned to whistle. The children race to be first in line for a little warm air.',
   title:'The first empty cup',brief:[['aru','Sena! Heard you were leading a relief column. Where is it?'],['sena','You’re looking at it. I brought two cups.'],['aru','Then I’ll bring a wrench. My survey drone took the intake key. It still thinks I’m a thief.']],
-  offer:'I found a service hatch under the gallery. Spare a litre for the climb and I’ll prime the diamond seal.',
+  offer:'I found a service hatch under the gallery. Spare a liter for the climb and I’ll prime the diamond seal.',
   trade:'Prime the diamond',gift:'Tavi lit the diamond.',
   note:['Repair order 17','Move the drinking line below the intake for the spice sheds. If asked, call the change temporary.'],
   wheel:'Someone wrapped it in clean cloth and left a thumbprint in blue ink. Aru holds the paper up to his hand. An apprentice’s mark.',
   chat:[['sena','I thought you designed the pumps to last forever.'],['aru','I did. Look what we have to go through to turn one off.']],
   side:['child','My kite keeps diving near the old fan. Something down there is pulling the string.','The fan is still, but look! There’s a blue kite over the ridge.','Wind ribbon','Sena starts each fight with one extra spark.'],
-  fork:'The lower street needs three litres to prime its public tap. The freight captain wants the same pipe for cooling wagons.',
+  fork:'The lower street needs three liters to prime its public tap. The freight captain wants the same pipe for cooling wagons.',
   choice:['A boy fills a tin cup from the rust-red stream and holds it out to me. When the water runs clear, I fill his first.','The captain counts the spice into my palm. I can still hear the cups clinking in the queue when the wagon turns the bend.']},
  {name:'Copper Reach',below:'Bellworks',keeper:'tal',boss:'crab',guards:['shrimp','ticket'],ambush:['steam','moth'],sentry:['shrimp','lamp'],code:[1,0,2],
   line:'At Copper Reach the bridges open for freight. A woman on the wrong bank makes the bells ring with a stone.',
   title:'An extra mouth',brief:[['tal','According to this register, my brother collected his water twice this morning.'],['sena','You don’t believe him?'],['tal','I buried him last spring. Take me with you. I know the bell code.'],['aru','You can have my seat. I prefer the roof.']],
-  offer:'The flood stair has collapsed. A litre will get my crew up to the high road. Take our spare medical coil.',
+  offer:'The flood stair has collapsed. A liter will get my crew up to the high road. Take our spare medical coil.',
   trade:'Get a revival coil',gift:'The coil revives everyone once if the whole crew falls.',
   note:['Bellwright’s order','Keep one public tap working until inspection day. Return the handle to the freight office each night.'],
   wheel:'A second wheel fits the same spindle. The freight office swore every lock was different.',
@@ -4083,7 +4083,7 @@ const places=[
  {name:'Indigo Flats',below:'Cold Relay',keeper:'neris',boss:'dragon',guards:['lamp','steam'],ambush:['bulb','moth'],sentry:['steam','shrimp'],code:[0,1,2],
   line:'At dusk the salt plain turns into a mirror. Halfway across, Sena sees the lights of a town that burned down years ago.',
   title:'Names in the margins',brief:[['neris','Getting a real person onto the water roll takes six months. I can invent one by lunchtime.'],['tal','You used my brother’s name.'],['neris','His share feeds two porters and their daughter. The freight office took the other. Check the Cold Relay.'],['tal','Give me a pen. I want their real names beside his.']],
-  offer:'The storm flyer follows heat. Give me a litre to cool the transmitter and I can blind its left lens.',
+  offer:'The storm flyer follows heat. Give me a liter to cool the transmitter and I can blind its left lens.',
   trade:'Weaken the flyer',gift:'The Stormwing deals less damage.',
   note:['Sealed dispatch','Remove the four handwheels. A valve that nobody can reach cannot be tampered with.'],
   wheel:'A folded list falls from the case. In the margin beside a dead man’s name are three names in Tal’s handwriting.',
@@ -4094,7 +4094,7 @@ const places=[
  {name:'The Last Cistern',below:'Deep Main',keeper:'keeper',boss:'blank',guards:['bulb','steam'],ambush:['shrimp','bulb'],sentry:['steam','bulb'],code:[2,1,0,2],
   line:'On the last bridge even the wind falls quiet. Below it lies more fresh water than the whole caravan has ever seen.',
   title:'The fourth bell',brief:[['keeper','You missed the vote. All four outposts agreed to sell their surplus.'],['sena','We scraped dew off the wheels this morning. Who signed?'],['keeper','The names on the water roll. The dead outvoted us three to one.'],['tal','Then we’ll have a second vote. At the valve.']],
-  offer:'The last cart is stuck in the pass. One litre will get the engine turning. I’ll open the bypass before you face the Siphon.',
+  offer:'The last cart is stuck in the pass. One liter will get the engine turning. I’ll open the bypass before you face the Siphon.',
   trade:'Start with a shield',gift:'Your crew starts the last fight shielded.',
   note:['Handwritten reply','“We made four more.” Someone added a tiny wheel to the bottom of the page in blue ink. “Look in the meter cases.”'],
   wheel:'The fourth wheel bears Aru’s mark. For the first time he looks at the reservoir and smiles.',
@@ -4547,7 +4547,7 @@ function hud(){
  btn('map',p?260:427,9,p?43:87,38,'Map',go('map'));btn('menu',p?308:520,9,p?44:106,38,'Menu',go('pause'));
  let y=H-(p?105:67),w=p?W-18:W-26;
  panel(L,y,w,p?97:57,'#101934f5','#c09f71',7);
- tiny(dest?'Travelling to '+(obj(dest.id)?.label||'waypoint'):'Chapter '+(R.era+1)+'  /  4',L+13,y+14,gold,'left',p?310:270);
+ tiny(dest?'Traveling to '+(obj(dest.id)?.label||'waypoint'):'Chapter '+(R.era+1)+'  /  4',L+13,y+14,gold,'left',p?310:270);
  text(label,L+13,y+34,p?16:17,paper,'left',p?316:268);
  let x=L+(p?7:294),a=p?102:99,yy=y+(p?50:9);
  btn('crew',x,yy,p?78:76,39,'Crew',go('crew'));
@@ -4727,7 +4727,7 @@ function interact(o){
  if(id==='note'){Music.fx('page');return reward(o,r.note[1],'Dispatch filed in the journal.')}
  if(id==='relic'){Music.fx('loot');return reward(o,r.wheel,'Handwheels  '+(wheels()+1)+' / 4  ·  Collect all four for a special ending.')}
  if(id==='loot'||id==='cache'){R.cash+=4;Music.fx('coin');return reward(o,'A sealed tin of spice is wrapped in the lining.','Spice +4  ·  Spend it on gear or water.')}
- if(id==='well'||id==='spring'){R.food+=2;Music.fx('drink');return reward(o,'Your canteens fill with ice-cold water.','Water +2 L  ·  Save three litres to reopen a public tap.')}
+ if(id==='well'||id==='spring'){R.food+=2;Music.fx('drink');return reward(o,'Your canteens fill with ice-cold water.','Water +2 L  ·  Save three liters to reopen a public tap.')}
  if(id==='seal'){if(flag('opened')){flash('Relay online');return}return open('puzzle')}
  if(id==='valve')open('valve')
 }
@@ -4744,7 +4744,7 @@ function encounter(){
   },!R.food),done]);
  case 'encounter':{
   let ids=o.mobs,about=boss?['Guard Stampede to counter it. At half health, Ironhide starts charging the whole crew.','Tidal crush hits everyone. Guard it to stop Lockjaw regrowing two plates of armor.','Strafing run steals up to two sparks. Guard the sweep, then hit back with a team attack.','The Siphon heals with every unguarded Drain. Protect the crew and break its armor.'][R.era]:ids.length===1?'Attack to build sparks. Guard when a heavy hit is due. Spend four sparks to team up.':'Pick a target to focus your attacks. Guard protects everyone from all hits due this turn.';
-  let note=boss?'Win to claim the valve and two litres of water.':o.id==='warden'?'Win the intake key and one litre of water.':o.id==='ambush'?'Win six spice. Then visit '+names[r.side[0]]+' for a reward.':'Optional fight for spice and experience.';
+  let note=boss?'Win to claim the valve and two liters of water.':o.id==='warden'?'Win the intake key and one liter of water.':o.id==='ambush'?'Win six spice. Then visit '+names[r.side[0]]+' for a reward.':'Optional fight for spice and experience.';
   return card(ids.map(v=>foes[v][0]).join(' & '),o.label+'  ·  Crew level '+level()+'  ·  '+R.food+' L',k,about,note,[opt('Fight',()=>startBattle(o)),menu('Check crew','crew'),opt('Walk away',play)],'charge')
  }}
 }
@@ -4752,7 +4752,7 @@ function allocation(){
  let r=region(),e=R.era,found=!!flag('relic'),relic=opt('Find handwheel',()=>guide('relic')),note=found?'You have the handwheel.':'A handwheel is still hidden here.';
  if(screen==='commit'){
   let v=data;
-  return card('Leave '+r.name+'?',resources(),'gate',v?'Send the line to freight. The captain pays '+(R.food?'six spice for one litre.':'three spice for access.'):'Spend three litres to open a public tap for everyone.',(found?'':'You will lose this handwheel. ')+'You cannot return to this chapter.',[opt('Confirm',()=>settle(v)),opt('Stay',play)])
+  return card('Leave '+r.name+'?',resources(),'gate',v?'Send the line to freight. The captain pays '+(R.food?'six spice for one liter.':'three spice for access.'):'Spend three liters to open a public tap for everyone.',(found?'':'You will lose this handwheel. ')+'You cannot return to this chapter.',[opt('Confirm',()=>settle(v)),opt('Stay',play)])
  }
  if(e<3)return card('The flow valve',resources(),'valve',r.fork,note+(R.food<3?' Visit the outfitter for water.':''),[opt('Public tap  ·  3 L',go('commit',0),R.food<3),menu('Freight  ·  +'+(R.food?6:3)+' spice','commit',1),...(!found?[relic]:[]),done]);
  let n=tapsOpen();
@@ -4957,7 +4957,7 @@ function journal(){
  }
  if(screen==='shop'){
   card('Miro’s outfitter',resources(),'trader',
-   R.flags.discount?'Freight rate. A litre of water costs 1 spice here.':'A litre of water costs 2 spice. Keep 3 L to open a public tap.',
+   R.flags.discount?'Freight rate. A liter of water costs 1 spice here.':'A liter of water costs 2 spice. Keep 3 L to open a public tap.',
    'Gear upgrades cost 5, 8 and 11 spice per tier.',
    [opt('Buy 1 L  ·  '+d+' spice',()=>buy(1),R.cash<d),opt('Buy 3 L  ·  '+3*d+' spice',()=>buy(3),R.cash<3*d),
     opt('Crew & gear',go('crew'),false,'teal','crew'),opt('Leave shop',play)]);return
@@ -5057,7 +5057,7 @@ function journal(){
    bulb:'Guard the cutter wheel to counter it. Save a linked attack for the armor break.',
    boar:'Stampede hits one target at first. After overdrive, the entire crew is at risk.',
    crab:'Guard Tidal crush to prevent the shell growing back. Mend between waves.',
-   dragon:'Strafing run steals two sparks. Tavi can weaken it for a litre of water.',
+   dragon:'Strafing run steals two sparks. Tavi can weaken it for a liter of water.',
    blank:'An unguarded drain heals the Siphon. Use guard to starve it, then break its armor.'
   }[k];
   card(title,'Armor '+armor+'    ·    '+heavy,k,line,'Defeated',[opt('Back to guide',back)]);return
@@ -5187,7 +5187,7 @@ function combat(){
  let warning=b.enemies.find((e,j)=>e.hp&&e.cd<=1&&plan(b,e,j).heavy);
  let cue=warning?'Heavy hit due  ·  Guard to counter':b.sparks>=4&&len>1?'Team attack ready':b.sparks>=2?skills[b.actor]+' ready':'Strike or guard to build sparks';
  text(cue,p?W/2:W-13,p?493:sy,13,warning?pink:cyan,p?'center':'right',p?340:296);
- let opts=[['go','Strike','+1 spark','attack'],['guard','Guard','+2 sparks','guard'],['skill',skills[b.actor],'2 sparks','skill'],['link','Team up','4 sparks','link'],['water','Heal all',b.drinks===2?'Empty':'1 litre','water']];
+ let opts=[['go','Strike','+1 spark','attack'],['guard','Guard','+2 sparks','guard'],['skill',skills[b.actor],'2 sparks','skill'],['link','Team up','4 sparks','link'],['water','Heal all',b.drinks===2?'Empty':'1 liter','water']];
  for(let [j,[k,name,hint,cmd]] of opts.entries()){
   let w=p?j<3?110:168:119.2,x=p?j<3?9+j*116:9+(j-3)*174:10+j*125.2;
   let valid=cmd==='link'?b.hp.some((_,i)=>legal(b,'link',i)):legal(b,cmd);
@@ -5275,7 +5275,7 @@ function help(){
   controls:['Explore','sena',controls,'Gamepad  ·  D-pad or stick to move, A to select, B to go back.'],
   tactics:['Battle','boar','NOW means a hit is due after your action. Guard protects the crew this turn and counters heavy hits. Break armor to delay a blow and hit harder.','Tap a machine to target it. Use Q / R or the shoulder buttons to switch.'],
   training:['Sparks','aru','A strike builds one spark. Guard builds two. Skills cost two. Team up spends four sparks to combine two heroes’ abilities.','Sena marks a target, Aru breaks armor and Tal heals.'],
-  waterHelp:['Water','water','Share water in battle to revive and heal the crew. Save three litres to open a public tap after each guardian, or accept spice from freight.','Your choices change the next town and the final vote.'],
+  waterHelp:['Water','water','Share water in battle to revive and heal the crew. Save three liters to open a public tap after each guardian, or accept spice from freight.','Your choices change the next town and the final vote.'],
   prep:['Get stronger','camp','Rest for free at the caravan. Spend spice on equipment in Crew or buy water at the outfitter. Win fights to gain experience and recover health.','If you lose, retry or regroup without losing supplies.'],
   secrets:['Secrets','relic','Clear a bounty and return to the person who requested it for a permanent bonus. Take a handwheel from each ruin to unlock a fourth ending.','Visit the map before leaving a chapter. You can’t go back.']
  })[screen];

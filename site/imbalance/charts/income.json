@@ -5,7 +5,7 @@
   "measure": "Median household disposable income after taxes and transfers, adjusted for household size and local prices, 2021",
   "source": "OECD Income Distribution Database, 2021.",
   "note": "Income is divided by the square root of household size. Luxembourg is excluded. Mississippi is estimated at 69.9% of the U.S. median using the 2021 Census ACS ratio, before adjusting for lower local prices (BEA regional price parity of 86.4).",
-  "alt": "Median equivalised household disposable income, 2021, in PPP dollars. United States $46,625, Germany $35,537, Mississippi (estimate) $32,600, South Korea $31,882, Slovenia $28,698, Italy $27,949, Spain $26,630, Estonia $26,075, Poland $24,264, Czech Republic $23,802, Japan $21,282, Lithuania $20,856, Croatia $19,680, Portugal $19,147, Greece $16,774.",
+  "alt": "Median equivalized household disposable income, 2021, in PPP dollars. United States $46,625, Germany $35,537, Mississippi (estimate) $32,600, South Korea $31,882, Slovenia $28,698, Italy $27,949, Spain $26,630, Estonia $26,075, Poland $24,264, Czech Republic $23,802, Japan $21,282, Lithuania $20,856, Croatia $19,680, Portugal $19,147, Greece $16,774.",
   "rows": [
     [
       "United States",

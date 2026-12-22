@@ -68,7 +68,7 @@ function inflationPage(){
     <div class="figures ip-plots">${countryPlots.map(plotBlock).join('')}
       <aside class="ip-benchmark"><h3>Why show the EU separately?</h3>
         <p>The EU index measures the change in prices across all member states. Germany, France and Italy already appear in the ten-country figures, so including the EU again would count them twice.</p>
-        <p>The EU and its three members shown here use harmonised consumer prices. Their core measure excludes food, energy, alcohol and tobacco.</p>
+        <p>The EU and its three members shown here use harmonized consumer prices. Their core measure excludes food, energy, alcohol and tobacco.</p>
         <a href="${toCompare('cpi',['EU','DEU','FRA','ITA'])}">Compare these four series →</a>
       </aside></div>
     <section id="ip-policy"><div class="level section-title"><h2>Which prices do central banks target?</h2></div>

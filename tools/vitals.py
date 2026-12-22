@@ -233,7 +233,7 @@ def country(G, N, X, W, jp, code, today):
         national(k,"prices",title,note+" Change over 12 months.",k)
     if code in EURO:
         for k,title in dict(cpi="Consumer inflation",**PRICES).items():
-            desc="Harmonised consumer price index (HICP), change over 12 months."
+            desc="Harmonized consumer price index (HICP), change over 12 months."
             if k=="core":
                 desc+=" Excludes energy, food, alcohol and tobacco."
             standard(k,"prices",title,desc,f"eu_yy_{'all' if k=='cpi' else k}.{ca}","euro")
