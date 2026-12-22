@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-22",
+ "asOf": "2026-12-23",
  "series": {
   "oph": {
    "id": "OPHNFB",
@@ -329,7 +329,7 @@
     122.317
    ],
    "updated": "2026-08-06 7:38 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ophnfc": {
    "id": "PRS88003093",
@@ -511,7 +511,7 @@
     124.515
    ],
    "updated": "2026-09-03 7:38 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "gdpc1": {
    "id": "GDPC1",
@@ -1836,7 +1836,7 @@
     861.545
    ],
    "updated": "2026-10-29 8:04 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "software_real": {
    "id": "B985RX1Q020SBEA",
@@ -1926,7 +1926,7 @@
     1013.008
    ],
    "updated": "2026-10-29 8:03 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "imports_computers": {
    "id": "B852RX1Q020SBEA",
@@ -2384,7 +2384,7 @@
     2089.8
    ],
    "updated": "2026-09-30 7:39 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "hrs_info": {
    "id": "CES5000000016",
@@ -2643,7 +2643,7 @@
     92.1
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "va_pbs": {
    "id": "RVAPBS",
@@ -3086,7 +3086,7 @@
     1356.7
    ],
    "updated": "2026-09-30 7:40 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "hrs_retail": {
    "id": "CES4200000016",
@@ -3345,7 +3345,7 @@
     94.5
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "va_health": {
    "id": "RVAESHS",
@@ -4139,7 +4139,7 @@
     870.0
    ],
    "updated": "2026-09-30 7:40 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "hrs_construction": {
    "id": "CES2000000016",
@@ -4398,7 +4398,7 @@
     114.0
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "va_mfg": {
    "id": "RVAMA",
@@ -4490,7 +4490,7 @@
     2470.6
    ],
    "updated": "2026-09-30 7:40 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "hrs_mfg": {
    "id": "CES3000000016",
@@ -4749,7 +4749,7 @@
     92.6
    ],
    "updated": "2026-10-02 8:26 AM CDT",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "ai_use_work": {
    "id": "RPSGENAIUSAGESHAREWORK",
@@ -14032,7 +14032,7 @@
    ],
    "start": "2005Q1",
    "optional": true,
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "hrs_wholesale": {
    "id": "CES4142000016",
@@ -14293,7 +14293,7 @@
    ],
    "start": "2006-03",
    "optional": true,
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "va_transport": {
    "id": "RVAT",
@@ -14391,7 +14391,7 @@
    ],
    "start": "2005Q1",
    "optional": true,
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "hrs_transport": {
    "id": "CES4300000016",
@@ -14652,7 +14652,7 @@
    ],
    "start": "2006-03",
    "optional": true,
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "va_finance": {
    "id": "RVAFI",
@@ -20258,7 +20258,7 @@
     129.528
    ],
    "updated": "2026-12-08 7:38 AM CST",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "hours_nfb": {
    "id": "HOANBS",
@@ -20361,7 +20361,7 @@
     105.895
    ],
    "updated": "2026-12-08 7:38 AM CST",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   },
   "pay_nfb": {
    "id": "COMPRNFB",
@@ -20464,7 +20464,7 @@
     110.52
    ],
    "updated": "2026-12-08 7:38 AM CST",
-   "fetched": "2026-12-22"
+   "fetched": "2026-12-23"
   }
  },
  "sectors": [
@@ -20506,7 +20506,7 @@
  ],
  "tfp": {
   "source": "file",
-  "fetched": "2026-12-22",
+  "fetched": "2026-12-23",
   "vintage": "SF Fed quarterly TFP file, updated December 11, 2026 (data through 2026Q3)",
   "quarters": [
    [
@@ -23477,13 +23477,13 @@
   "value": 2.81
  },
  "intake": {
-  "checked": "2026-12-22",
+  "checked": "2026-12-23",
   "sources": {
    "tfp": {
     "id": "dtfp_util",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q3",
     "value": 2.609,
@@ -23495,8 +23495,8 @@
    "oph": {
     "id": "OPHNFB",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q3",
     "value": 122.317,
@@ -23508,8 +23508,8 @@
    "ophnfc": {
     "id": "PRS88003093",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q3",
     "value": 124.515,
@@ -23521,8 +23521,8 @@
    "output_nfb": {
     "id": "OUTNFB",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q3",
     "value": 129.528,
@@ -23534,8 +23534,8 @@
    "hours_nfb": {
     "id": "HOANBS",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q3",
     "value": 105.895,
@@ -23547,8 +23547,8 @@
    "pay_nfb": {
     "id": "COMPRNFB",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q3",
     "value": 110.52,
@@ -23559,8 +23559,8 @@
    },
    "ai_use_work": {
     "id": "RPSGENAIUSAGESHAREWORK",
-    "status": "ok",
-    "checked": "2026-12-22",
+    "status": "retained",
+    "checked": "2026-12-23",
     "fetched": "2026-12-22",
     "stale": false,
     "period": "2026-07-01",
@@ -23568,12 +23568,13 @@
     "previousPeriod": "2026-07-01",
     "previousValue": 40.5455002479,
     "added": 0,
-    "revised": 0
+    "revised": 0,
+    "error": "observation in an unfinished period"
    },
    "ai_daily_work": {
     "id": "RPSGENAIUSAGESHAREEDLWWOR",
-    "status": "ok",
-    "checked": "2026-12-22",
+    "status": "retained",
+    "checked": "2026-12-23",
     "fetched": "2026-12-22",
     "stale": false,
     "period": "2026-07-01",
@@ -23581,12 +23582,13 @@
     "previousPeriod": "2026-07-01",
     "previousValue": 11.4691834418,
     "added": 0,
-    "revised": 0
+    "revised": 0,
+    "error": "observation in an unfinished period"
    },
    "ai_timesave": {
     "id": "RPSGENAITSALL",
-    "status": "ok",
-    "checked": "2026-12-22",
+    "status": "retained",
+    "checked": "2026-12-23",
     "fetched": "2026-12-22",
     "stale": false,
     "period": "2026-07-01",
@@ -23594,13 +23596,14 @@
     "previousPeriod": "2026-07-01",
     "previousValue": 2.084485382,
     "added": 0,
-    "revised": 0
+    "revised": 0,
+    "error": "observation in an unfinished period"
    },
    "ipe_real": {
     "id": "Y034RX1Q020SBEA",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q3",
     "value": 861.545,
@@ -23612,8 +23615,8 @@
    "software_real": {
     "id": "B985RX1Q020SBEA",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q3",
     "value": 1013.008,
@@ -23625,8 +23628,8 @@
    "va_construction": {
     "id": "RVAC",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q2",
     "value": 870.0,
@@ -23638,8 +23641,8 @@
    "hrs_construction": {
     "id": "CES2000000016",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026-11",
     "value": 114.0,
@@ -23650,8 +23653,8 @@
    },
    "ai_ind_3": {
     "id": "RPSGENAIUSAGESHAREIND3",
-    "status": "ok",
-    "checked": "2026-12-22",
+    "status": "retained",
+    "checked": "2026-12-23",
     "fetched": "2026-12-22",
     "stale": false,
     "period": "2026-07-01",
@@ -23659,13 +23662,14 @@
     "previousPeriod": "2026-07-01",
     "previousValue": 43.6667475011,
     "added": 0,
-    "revised": 0
+    "revised": 0,
+    "error": "observation in an unfinished period"
    },
    "va_mfg": {
     "id": "RVAMA",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q2",
     "value": 2470.6,
@@ -23677,8 +23681,8 @@
    "hrs_mfg": {
     "id": "CES3000000016",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026-11",
     "value": 92.6,
@@ -23689,8 +23693,8 @@
    },
    "ai_ind_4": {
     "id": "RPSGENAIUSAGESHAREIND4",
-    "status": "ok",
-    "checked": "2026-12-22",
+    "status": "retained",
+    "checked": "2026-12-23",
     "fetched": "2026-12-22",
     "stale": false,
     "period": "2026-07-01",
@@ -23698,13 +23702,14 @@
     "previousPeriod": "2026-07-01",
     "previousValue": 32.1774851235,
     "added": 0,
-    "revised": 0
+    "revised": 0,
+    "error": "observation in an unfinished period"
    },
    "va_wholesale": {
     "id": "RVAW",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q2",
     "value": 1311.3,
@@ -23716,8 +23721,8 @@
    "hrs_wholesale": {
     "id": "CES4142000016",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026-11",
     "value": 105.7,
@@ -23728,8 +23733,8 @@
    },
    "ai_ind_5": {
     "id": "RPSGENAIUSAGESHAREIND5",
-    "status": "ok",
-    "checked": "2026-12-22",
+    "status": "retained",
+    "checked": "2026-12-23",
     "fetched": "2026-12-22",
     "stale": false,
     "period": "2026-07-01",
@@ -23737,13 +23742,14 @@
     "previousPeriod": "2026-07-01",
     "previousValue": 40.700004434,
     "added": 0,
-    "revised": 0
+    "revised": 0,
+    "error": "observation in an unfinished period"
    },
    "va_retail": {
     "id": "RVAR",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q2",
     "value": 1356.7,
@@ -23755,8 +23761,8 @@
    "hrs_retail": {
     "id": "CES4200000016",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026-11",
     "value": 94.5,
@@ -23767,8 +23773,8 @@
    },
    "ai_ind_6": {
     "id": "RPSGENAIUSAGESHAREIND6",
-    "status": "ok",
-    "checked": "2026-12-22",
+    "status": "retained",
+    "checked": "2026-12-23",
     "fetched": "2026-12-22",
     "stale": false,
     "period": "2026-07-01",
@@ -23776,13 +23782,14 @@
     "previousPeriod": "2026-07-01",
     "previousValue": 36.2120132889,
     "added": 0,
-    "revised": 0
+    "revised": 0,
+    "error": "observation in an unfinished period"
    },
    "va_transport": {
     "id": "RVAT",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q2",
     "value": 704.0,
@@ -23794,8 +23801,8 @@
    "hrs_transport": {
     "id": "CES4300000016",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026-11",
     "value": 144.2,
@@ -23806,8 +23813,8 @@
    },
    "ai_ind_7": {
     "id": "RPSGENAIUSAGESHAREIND7",
-    "status": "ok",
-    "checked": "2026-12-22",
+    "status": "retained",
+    "checked": "2026-12-23",
     "fetched": "2026-12-22",
     "stale": false,
     "period": "2026-07-01",
@@ -23815,13 +23822,14 @@
     "previousPeriod": "2026-07-01",
     "previousValue": 26.1086285676,
     "added": 0,
-    "revised": 0
+    "revised": 0,
+    "error": "observation in an unfinished period"
    },
    "va_info": {
     "id": "RVAI",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026Q2",
     "value": 2089.8,
@@ -23833,8 +23841,8 @@
    "hrs_info": {
     "id": "CES5000000016",
     "status": "ok",
-    "checked": "2026-12-22",
-    "fetched": "2026-12-22",
+    "checked": "2026-12-23",
+    "fetched": "2026-12-23",
     "stale": false,
     "period": "2026-11",
     "value": 92.1,
@@ -23845,8 +23853,8 @@
    },
    "ai_ind_9": {
     "id": "RPSGENAIUSAGESHAREIND9",
-    "status": "ok",
-    "checked": "2026-12-22",
+    "status": "retained",
+    "checked": "2026-12-23",
     "fetched": "2026-12-22",
     "stale": false,
     "period": "2026-07-01",
@@ -23854,7 +23862,8 @@
     "previousPeriod": "2026-07-01",
     "previousValue": 77.0436931706,
     "added": 0,
-    "revised": 0
+    "revised": 0,
+    "error": "observation in an unfinished period"
    }
   }
  }
