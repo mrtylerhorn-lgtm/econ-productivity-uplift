@@ -19,7 +19,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50   # more than the step limits below, so one slow source cannot stop the rest or the commit
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -27,16 +27,26 @@ jobs:
           python-version: "3.12"
       - run: pip install openpyxl==3.1.5
       - name: Fetch latest data
+        timeout-minutes: 15
+        continue-on-error: true
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python3 tools/fetch.py
       - name: Upcoming releases from the BLS and BEA calendars (keeps last week's if a site is down)
+        timeout-minutes: 3
+        continue-on-error: true
         run: python3 tools/release_calendar.py || true
       - name: G20 vitals data (OECD and BIS; keeps last run's series for a source that fails)
+        timeout-minutes: 8
+        continue-on-error: true
         run: python3 tools/g20_fetch.py || true
       - name: National statistics for Brazil, China and India (keeps the last good figures if a source fails)
+        timeout-minutes: 8
+        continue-on-error: true
         run: python3 tools/national.py || true
       - name: Inflation and fertility sources (Statistics Canada, World Bank, UN, Eurostat, CDC, INSEE)
+        timeout-minutes: 8
+        continue-on-error: true
         run: python3 tools/world_fetch.py || true
       - name: Compute facts, scorecard and verdict
         run: python3 tools/build.py --data-only --log-history
