@@ -221,6 +221,52 @@ class Dashboard(unittest.TestCase):
             self.assertEqual(float(rows[0]["fourQuarterGrowth"]), round(f["fourQuarterGrowth"], 6))
             self.assertEqual(float(rows[1]["fourQuarterGrowth"]), 2.345679)
 
+    def test_pace_answer_follows_the_rule(self):
+        r = self.result["pace"]
+        s, end = self.oph, max(self.oph)
+        self.assertAlmostEqual(r["baseline"], p.annual(s, p.qnum("2007Q4"), p.qnum("2019Q4")))
+        self.assertAlmostEqual(r["three"], p.annual(s, end-12, end))
+        self.assertEqual(r["windows"], 37)
+        steady = {q: 100*1.015**((q-min(s))/4) for q in s}
+        def after_2019(rate):
+            b = p.BASELINE[1]
+            return {q: v if q <= b else steady[b]*(1+rate)**((q-b)/4) for q, v in steady.items()}
+        for rate, answer in ((.03, "Yes"), (.016, "Unclear"), (.005, "No")):
+            result = p.pace(after_2019(rate))
+            self.assertEqual(result["answer"], answer)
+            build.pace_section({"pace": result})
+        self.assertIsNone(p.pace(after_2019(.005))["aboveSince"])
+
+    def test_accounting_changes_sum_to_the_total(self):
+        r = self.result["accounting"]
+        total, *parts = r["rows"]
+        for column in (1, 2, 3):
+            self.assertAlmostEqual(sum(row[column] for row in parts), total[column], delta=.01)
+        self.assertAlmostEqual(r["tfp"][2], parts[-1][2])
+        self.assertAlmostEqual(r["tfp"][0], self.result["drivers"]["1"]["rows"][3][1])
+
+    def test_industries_are_compared_with_their_own_past(self):
+        s = {k: p.read_series(self.data["series"][k]) for k in p.NAMES if k != "tfp"}
+        r = self.result["industries"]
+        self.assertEqual(len(r["rows"]), 6)
+        self.assertEqual([x[1] for x in r["rows"]], sorted((x[1] for x in r["rows"]), reverse=True))
+        info = next(x for x in r["rows"] if x[0] == "Information")
+        ratio = {q: s["va_info"][q]/s["hrs_info"][q] for q in s["va_info"].keys() & s["hrs_info"].keys()}
+        end = p.qnum(r["end"][3:]+r["end"][:2])
+        self.assertAlmostEqual(info[2], p.annual(ratio, *p.BASELINE))
+        self.assertAlmostEqual(info[3], p.annual(ratio, end-12, end))
+        self.assertAlmostEqual(info[4], info[3]-info[2])
+
+    def test_page_leads_with_two_answers_and_drops_usage_tracking(self):
+        html = build.render(self.result, build.summarize(self.result))
+        review = json.loads((ROOT / "site/attribution.json").read_text())
+        dt.date.fromisoformat(review["reviewed"])
+        self.assertIn(f'<strong>{self.result["pace"]["answer"]}</strong>', html)
+        self.assertIn(f'<strong>{review["answer"]}</strong>', html)
+        self.assertNotIn("source-ai_use_work", html)
+        self.assertNotIn('"adoption"', html)
+        self.assertTrue(all(x["url"].startswith("https://") for x in review["studies"]))
+
     def test_outage(self):
         d = copy.deepcopy(self.data)
         d["intake"] = dict(checked=str(self.today), sources=dict(oph=dict(status="retained")))

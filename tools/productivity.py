@@ -5,6 +5,11 @@ import math
 
 HORIZONS = (1, 3, 5, 10, 20)
 DEFAULT_YEARS = 20
+# The BLS dates the last complete business cycle from 2007Q4 to 2019Q4.
+BASELINE = (2007*4+3, 2019*4+3)
+MARGIN = .25  # percentage points a year; smaller gaps are not called a pickup
+ERAS = [("2007–2019", "2007Q4", "2019Q4"), ("1995–2005", "1995Q4", "2005Q4"),
+        ("1973–1995", "1973Q4", "1995Q4"), ("1947–1973", "1947Q4", "1973Q4")]
 SF = "https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/"
 FRED = "https://fred.stlouisfed.org/series/"
 INDUSTRIES = [
@@ -149,6 +154,54 @@ def drivers(components):
     return results
 
 
+def pace(s):
+    """Compare recent growth with the business cycle that ended before the pandemic."""
+    a, b, end = *BASELINE, max(s)
+    base = annual(s, a, b)
+    three, one = annual(s, end-12, end), annual(s, end-4, end)
+    since = annual(s, b, end)
+    windows = [annual(s, q-12, q) for q in range(a+12, b+1)]
+    run = end
+    while run-5 in s and change(s, run-4, run) > base:
+        run -= 1
+    margins = [v-base for v in (three, one, since)]
+    answer = ("Yes" if min(margins) > MARGIN else "No" if max(margins) <= 0 else "Unclear")
+    return dict(answer=answer, baseline=base, three=three, one=one, since=since, end=label(end),
+                prior=annual(s, end-8, end-4), windows=len(windows), faster=sum(v >= three for v in windows),
+                aboveSince=label(run+1) if run < end else None,
+                eras=[[name, annual(s, qnum(x), qnum(y))] for name, x, y in ERAS])
+
+
+def accounting_test(components):
+    """Split the change in business-sector growth since 2007-19 into its sources."""
+    vals = {qnum(r[0]): r[1:] for r in components}
+    end = max(vals)
+    def mean(i, a, b):
+        return fmean(vals[q][i] for q in range(a+1, b+1))
+    names = ["Business-sector productivity", "Capital per hour", "Labor composition", "Utilization", "Adjusted TFP"]
+    rows = []
+    for i, name in enumerate(names):
+        before, now = mean(i, *BASELINE), mean(i, end-12, end)
+        rows.append([name, before, now, now-before])
+    return dict(end=label(end), start=label(end-11), rows=rows,
+                tfp=[mean(4, end-4*n, end) for n in (1, 2, 3)],
+                it=[mean(5, *BASELINE), mean(5, end-12, end)])
+
+
+def industry_test(s):
+    """Each industry's own change in growth, ordered by average AI use in the last four common waves."""
+    ratios = {k: {t: s["va_"+k][t]/s["hrs_"+k][t] for t in s["va_"+k].keys() & s["hrs_"+k].keys()}
+              for k, _, _ in INDUSTRIES}
+    end = common(*ratios.values())
+    waves = sorted(set.intersection(*(set(s[f"ai_ind_{i}"]) for _, i, _ in INDUSTRIES)))[-4:]
+    rows = []
+    for k, i, name in INDUSTRIES:
+        before, now = annual(ratios[k], *BASELINE), annual(ratios[k], end-12, end)
+        rows.append([name, fmean(s[f"ai_ind_{i}"][w] for w in waves), before, now, now-before])
+    return dict(end=label(end), start=label(end-12), waves=[label(waves[0]), label(waves[-1])],
+                rows=sorted(rows, key=lambda r: -r[1]))
+
+
 def sources(d, s, today):
     checks = d.get("intake", {}).get("sources", {})
     result = {}
@@ -212,5 +265,6 @@ def model(d, today):
     return dict(snapshot=d["asOf"], checked=d.get("intake", {}).get("checked", d["asOf"]),
                 productivity=history(p), defaultYears=DEFAULT_YEARS, horizons=horizons(p),
                 annualGrowth=four_quarters(p), compare=comparisons, adoption=adoption, coherent=consistent,
+                pace=pace(p), accounting=accounting_test(d["tfp"]["components"]), industries=industry_test(s),
                 sectors=industry(s), drivers=drivers(d["tfp"]["components"]),
                 sources=sources(d, s, today), vintage=d["tfp"]["vintage"])

@@ -210,9 +210,9 @@ open(os.path.join(OUT, "china", "index.html"), "w", encoding="utf-8").write(essa
 tpage = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
 tracker = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-           '<title>U.S. productivity and AI use · Tyler Horn</title>'
-           '<meta name="description" content="Quarterly U.S. nonfarm business output per hour, hours worked, real hourly compensation, growth accounting and surveys of workplace AI use.">'
-           '<meta property="og:site_name" content="The Imbalance"><meta property="og:title" content="U.S. productivity and AI use">'
+           '<title>Is AI raising U.S. productivity? · Tyler Horn</title>'
+           '<meta name="description" content="Whether U.S. productivity growth is up and whether any of it can be attributed to AI, tracked with official data, growth accounting and published research.">'
+           '<meta property="og:site_name" content="The Imbalance"><meta property="og:title" content="Is AI raising U.S. productivity?">'
            f'<meta property="og:url" content="{SITE}/productivity/"><meta property="og:image" content="{SITE}/assets/tyler.jpg"><link rel="canonical" href="{SITE}/productivity/">'
            f'<meta name="author" content="Tyler Horn">{ICONS}{FONTS}'
            f'</head><body>{header("/productivity/")}{tpage}{footer()}</body></html>')
@@ -401,7 +401,7 @@ home_body = ('<main class="press im-width press-home">'+pub.headline(POSTS[0],mi
 (Path(OUT)/"index.html").write_text(page("The Imbalance · Tyler Horn",
     "Essays, interactive economic data and browser games by Tyler Horn, an economics teacher in Tokyo.", "/",home_body,"/"))
 (Path(OUT)/"data/index.html").write_text(page("Data tools · The Imbalance",
-    "Explore U.S. productivity and AI use, the market cycle, China’s trade surplus and economic indicators for ten major economies.", "/data/",
+    "Explore Is AI raising U.S. productivity?, the market cycle, China’s trade surplus and economic indicators for ten major economies.", "/data/",
     '<main class="press im-width press-data">'+tools(True)+pub.directory(home_countries)+'</main>',"/data/"))
 (Path(OUT)/"about/index.html").write_text(page("About Tyler Horn · The Imbalance",
     "Teaching, writing, research and contact information for Tokyo economics teacher Tyler Horn.",

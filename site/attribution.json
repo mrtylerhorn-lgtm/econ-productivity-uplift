@@ -1,0 +1,47 @@
+{
+  "reviewed": "2026-12-22",
+  "answer": "Not yet",
+  "summary": "Productivity has sped up sharply in the information industry, where AI use is highest. That is what an AI effect would look like. But the national accounts show little sustained gain in underlying efficiency, and published studies disagree on whether AI explains the industry pattern.",
+  "studies": [
+    {
+      "who": "Anthropic Economic Index",
+      "date": "December 2026",
+      "url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+      "test": "Productivity in 63 industries, compared by exposure to AI",
+      "finding": "Estimates that AI has added 0.3 to 1 percentage point a year since 2025. The authors note that technology and finance were already pulling ahead before ChatGPT.",
+      "reading": "Some effect"
+    },
+    {
+      "who": "Dallas Fed",
+      "date": "July 2026",
+      "url": "https://www.dallasfed.org/research/economics/2026/0707",
+      "test": "Growth in the three most exposed sectors since early 2024",
+      "finding": "Those sectors grew 3.7% a year, against 1.7% for the rest of the economy. The author describes this as correlation, which does not establish a cause.",
+      "reading": "Fits an effect"
+    },
+    {
+      "who": "Stripe Economics",
+      "date": "July 2026",
+      "url": "https://www.stripeeconomics.com/p/ai-and-productivity",
+      "test": "Industry AI adoption against productivity, net of 2016–19 trends",
+      "finding": "A modest positive link disappears once each industry’s earlier trend is removed.",
+      "reading": "No clear link"
+    },
+    {
+      "who": "Kansas City Fed",
+      "date": "February 2026",
+      "url": "https://www.kansascityfed.org/research/economic-bulletin/a-new-us-productivity-chapter-what-industry-data-say-about-ai/",
+      "test": "Which industries account for the national pickup, through mid-2025",
+      "finding": "Industries that adopted AI more tended to grow faster, but adoption explains little of the change in the national total.",
+      "reading": "Little so far"
+    },
+    {
+      "who": "San Francisco Fed economists",
+      "date": "2026",
+      "url": "https://cepr.org/voxeu/columns/higher-utilisation-explains-recent-surge-productivity-growth",
+      "test": "Growth accounting through early 2026",
+      "finding": "More intensive use of workers and equipment can account for essentially all of the recent acceleration. AI may have contributed indirectly by raising demand.",
+      "reading": "No direct gain yet"
+    }
+  ]
+}

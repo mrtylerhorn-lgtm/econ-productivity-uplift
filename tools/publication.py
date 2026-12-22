@@ -8,7 +8,7 @@ esc = lambda s: html.escape(str(s), quote=True)
 MAIL = 'tyler@theimbalance.net'
 DOJO = 'https://practicedojo.net/'
 DATA = [
-    ('/productivity/', 'Productivity & AI', 'U.S. labor productivity, output, hours and compensation, with separate survey estimates of AI use.'),
+    ('/productivity/', 'Productivity & AI', 'Is U.S. productivity growth up, and can any of it be attributed to AI?'),
     ('/g20/', 'The Big Economies', 'Compare growth, prices, jobs and markets across ten countries and the EU.'),
     ('/cycle-clock/', 'Market Cycle Clock', 'Follow U.S. growth and inflation pressure and see how stocks performed after similar readings.'),
     ('/china-surplus/', 'China Surplus Tracker', 'Compare trade in goods, manufacturing and the current account. See how gold, chips and energy change the picture.'),

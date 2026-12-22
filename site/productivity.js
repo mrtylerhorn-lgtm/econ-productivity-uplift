@@ -7,8 +7,7 @@
     productivity:['Productivity','Productivity'],
     comparison:['Output, hours & pay','Related data'],
     drivers:['Growth accounting','Accounting'],
-    industries:['Industries','Industries'],
-    adoption:['AI use survey','AI survey']
+    industries:['Industries','Industries']
   };
   const views=Object.keys(tabs);
   const ranges={'5y':'5 years','10y':'10 years','20y':'20 years',all:'Full history',custom:'Custom dates'};
@@ -22,8 +21,7 @@
     productivity:[['from','Chart range',ranges,defaultSpan]],
     comparison:[['pair','Series',pairs],['span','Chart range',{'5y':'5 years','10y':'10 years','20y':'20 years',all:'Full history'},'10y']],
     drivers:[['length','Length of each period',Object.fromEntries(Object.keys(data.drivers).map(y=>[y,y==='1'?'1 year':y+' years']))]],
-    industries:[['sector','Industry measure',{activity:'Value added per hour',use:'Reported AI use'}]],
-    adoption:[['measure','Survey question',{use:'Use at work',saved:'Estimated time saved'}]]
+    industries:[]
   };
   const num = (v, digits=2) => (Math.abs(v)<0.5*10**(-digits)?0:v).toFixed(digits).replace('-','−');
   const pct = (v, d=2) => num(v,d)+'%';
@@ -102,11 +100,10 @@
     const link=e.target.closest('a[data-tab]');
     if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;
     e.preventDefault();
-    const move=link.closest('#related,#cross-checks');
     history.pushState(null,'',link.href.split('#')[0]);
     drawView();
     $('views').querySelector('[aria-current]').focus({preventScroll:true});
-    if(move||$('views').getBoundingClientRect().top<0)$('views').scrollIntoView({block:'start'});
+    if($('views').getBoundingClientRect().top<0)$('views').scrollIntoView({block:'start'});
   });
   window.addEventListener('popstate',()=>{if(location.search!==query)drawView()});
 
@@ -179,38 +176,17 @@
       foot:`${src('oph','Bureau of Labor Statistics')} via FRED · OPHNFB · Seasonally adjusted · Calculated from published index levels.`
     };
   }
-  function survey(){
-    const use=state.measure==='use',r=data.adoption[state.measure];
-    const y=r.yoy.map(v=>v===null?'Unavailable':pp(v,1));
-    return {
-      headline:use?'The Real-Time Population Survey asks employed adults about their use of generative AI at work.':'Survey respondents estimate how much longer the same tasks would have taken without generative AI.',
-      title:use?'Reported use of generative AI':'Estimated time saved',
-      precision:1,units:`${use?'Share of employed U.S. adults aged 18–64':'Share of total work hours, including nonusers'} · Survey waves from ${r.labels[0]} to ${r.end}`,
-      r,names:use?['Use in current job','Every workday last week']:['Self-reported time saved'],rows:seriesRows(r),
-      rail:metric(use?'Use in current job':'Reported time saved',pct(last(r.series[0]),1),r.end+' survey')
-        +item('Change over a year',y[0])
-        +(use?item('Every workday',pct(last(r.series[1]),1))+item('Daily use over a year',y[1]):'')
-        +explanation(use?'Both percentages use all employed adults aged 18–64 as the denominator. The daily question refers to the preceding week.':'The estimate includes zero hours for nonusers. The survey does not measure changes in actual output.'),
-      foot:`Real-Time Population Survey via FRED · ${use?src('ai_use_work','Current use')+' · '+src('ai_daily_work','Daily use'):src('ai_timesave','Estimated time saved')} · Self-reported, without seasonal adjustment.`
-    };
-  }
   function industries(){
-    const r=data.sectors,use=state.sector==='use';
-    const [end,prior]=use?[r.surveyEnd,r.surveyPrior]:[r.end,r.prior];
-    const rows=use?r.use:r.rows;
+    const r=data.sectors;
     return {
-      headline:use?'Survey estimates show the share of employed adults who report using generative AI in their current job.':
-        'These estimates divide real value added by an index of paid payroll hours. Industry coverage and hours differ from the national BLS productivity measure.',
-      title:use?'AI use by industry':'Real value added per paid hour',
-      units:use?`Employed adults aged 18–64 · Survey waves in ${end} and ${prior}`:
-        `Industry estimates · Four-quarter changes ending in ${end} and ${prior}`,
-      names:use?[end,prior]:[end,prior,'Real value added, '+end,'Payroll hours, '+end],
-      rows,type:'sectors',precision:use?1:2,
-      rail:`<div class="industry-note"><h3>${use?'Survey coverage':'Industry coverage'}</h3><p>${use?
-        'The survey samples workers. It does not link their responses to business output. Estimates for individual industries may vary across waves.':
-        'These six categories are available in all three sources. Payroll hours include paid leave and exclude self-employed work.'}</p>
-        <p>${use?'Each bar shows reported use in one survey wave.':'Each bar compares the indicated quarter with the same quarter one year earlier.'}</p></div>`,
-      foot:`${use?'Real-Time Population Survey':'BEA real value added and BLS payroll hours'} via FRED · Most recent common quarter across six industries. <a href="#sources">Source series ↓</a>`
+      headline:'These estimates divide real value added by an index of paid payroll hours. Industry coverage and hours differ from the national BLS productivity measure.',
+      title:'Real value added per paid hour',
+      units:`Industry estimates · Four-quarter changes ending in ${r.end} and ${r.prior}`,
+      names:[r.end,r.prior,'Real value added, '+r.end,'Payroll hours, '+r.end],
+      rows:r.rows,type:'sectors',precision:2,
+      rail:`<div class="industry-note"><h3>Industry coverage</h3><p>These six categories are available in all three sources. Payroll hours include paid leave and exclude self-employed work.</p>
+        <p>Each bar compares the indicated quarter with the same quarter one year earlier.</p></div>`,
+      foot:`BEA real value added and BLS payroll hours via FRED · Most recent common quarter across six industries. <a href="#sources">Source series ↓</a>`
     };
   }
   function accounting(){
@@ -249,22 +225,9 @@
       foot:`${k==='investment'?'Bureau of Economic Analysis':'Bureau of Labor Statistics'} via FRED · ${keys.map((key,i)=>src(key,names[i])).join(' · ')}`
     };
   }
-  function crossChecks(){
-    const time=(a,b)=>`<span>${a} – ${b}</span>`;
-    const value=(from,to,v)=>`<a data-tab="productivity" href="${urlFor('productivity',{growth:'total',from:'custom',start:qcode(from),end:qcode(to)})}">${pct(v)}${time(from,to)}</a>`;
-    return `<section class="checks-grid" aria-labelledby="check-dates"><h3 id="check-dates">Growth over equal periods</h3>
-      <p>Annualized growth in output per hour through ${data.annualGrowth.end}. Select a rate to inspect the period.</p>
-      <table><thead><tr><th scope="col">Length</th><th scope="col">Latest period</th><th scope="col">Preceding period</th></tr></thead>
-      <tbody>${data.horizons.map(r=>`<tr><th scope="row">${r.years} year${r.years===1?'':'s'}</th><td>${value(r.start,r.end,r.current)}</td><td>${value(r.priorStart,r.start,r.prior)}</td></tr>`).join('')}</tbody></table></section>
-      <section class="checks-notes"><h3>How to read the comparison</h3>
-      <p>Each row compares two consecutive periods of the same length. The periods in different rows overlap.</p>
-      <p>Changes in output, hours, industry mix and business conditions can all affect the growth rate. These comparisons do not measure what growth would have been without AI.</p>
-      <a data-tab="drivers" href="${urlFor('drivers')}">Growth accounting →</a></section>`;
-  }
-
   function update(){
     $('dates').hidden=true;
-    figure=({productivity:pace,adoption:survey,industries,drivers:accounting,comparison})[view]();
+    figure=({productivity:pace,industries,drivers:accounting,comparison})[view]();
     const f=figure;
     $('headline').textContent=f.headline;
     $('views').querySelectorAll('a[data-tab]').forEach(a=>a.href=urlFor(a.dataset.tab));
@@ -273,12 +236,9 @@
     $('reading').innerHTML=f.rail;
     $('trend-type').hidden=view!=='productivity';
     $('trend-type').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.value===(state.growth||'total')));
-    $('cross-checks').hidden=view!=='productivity';
-    $('cross-checks').innerHTML=view==='productivity'?crossChecks():'';
     $('foot').innerHTML=f.foot;
     $('foot').querySelectorAll('a[href="#sources"]').forEach(a=>a.onclick=()=>openSources(true));
     $('display').innerHTML=table?svg('M3 3v18h18M5 14l4-6 5 8 7-9')+'Chart':svg('M3 4h18v16H3zM3 9h18M3 14h18M10 9v11')+'Table';
-    $('related').hidden=view!=='productivity';$('related').innerHTML=view==='productivity'?links():'';
     renderChart();
   }
   function headers(){
@@ -312,7 +272,7 @@
     const isIndustry=f.type==='sectors';
     const names=f.names.slice(0,2);
     const values=f.rows.flatMap(x=>x.slice(1,3));
-    const min=Math.min(...values,0),max=isIndustry&&state.sector==='use'?100:Math.max(...values,0),zero=-min/(max-min||1)*100;
+    const min=Math.min(...values,0),max=Math.max(...values,0),zero=-min/(max-min||1)*100;
     const cell=(v,i)=>{
 
       const origin=zero;
@@ -398,16 +358,6 @@
       const keys={ArrowLeft:pos-1,ArrowRight:pos+1,ArrowUp:pos+1,ArrowDown:pos-1,Home:0,End:n-1,Escape:pos};
       if(Object.hasOwn(keys,e.key)){e.preventDefault();inspect(keys[e.key],e.key!=='Escape')}
     };
-  }
-  function links(){
-    const cards=[
-      ...(data.coherent?[['inputs','Real output',0],['inputs','Hours worked',1]]:[]),
-      ['pay','Real hourly compensation',1],['business','Output per employee hour',1]
-    ];
-    return cards.map(([key,title,index])=>{
-      const r=data.compare[key],v=r.levels[index],yoy=rate(v.at(-5),last(v));
-      return `<a data-tab="comparison" href="${urlFor('comparison',{pair:key})}"><div>${title}<span aria-hidden="true">→</span></div><strong>${pct(yoy)}</strong><small>Year to ${r.end} · ${key==='business'?'Nonfinancial corporations':'Nonfarm business'}</small></a>`;
-    }).join('');
   }
   try {
     $('app').hidden=false;
