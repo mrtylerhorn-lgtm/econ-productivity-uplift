@@ -203,6 +203,18 @@ class CollectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             intake.table_rows(full, "HOANBS")
 
+    def test_published_survey_wave_need_not_wait_for_quarter_end(self):
+        today = dt.date(2026, 12, 22)
+        survey = {"freq": "X", "values": [40.5], "dates": ["2026-07-01"]}
+        rows = [("2026-07-01", "40.5"), ("2026-10-01", "42.1")]
+        new = intake.validate_series("ai_use_work", survey, rows, today)
+        self.assertEqual(new["dates"][-1], "2026-10-01")
+        with self.assertRaisesRegex(ValueError, "future"):
+            intake.validate_series("ai_use_work", survey, rows + [("2027-01-01", "43")], today)
+        with self.assertRaisesRegex(ValueError, "unfinished"):
+            intake.validate_series("oph", {"freq": "Q", "values": [100], "start": "2026Q3"},
+                                   [("2026-07-01", "100"), ("2026-10-01", "101")], today)
+
     def test_invalid_dates_gaps_and_values(self):
         survey = {"freq": "X", "values": [10], "dates": ["2024-01-01"]}
         first = [("2024-01-01", "10")]

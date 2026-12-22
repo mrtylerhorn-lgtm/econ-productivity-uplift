@@ -5,8 +5,10 @@ on:
     - cron: "17 21 * * *"   # every day 21:17 UTC = 06:17 Tokyo, after the previous day's U.S. releases reach FRED
   workflow_dispatch:
   push:
+    branches: [main]   # a run on another branch would commit data there and conflict with the daily update
     paths:
       - "tools/fetch.py"
+      - "tools/intake.py"
       - ".github/workflows/weekly-data.yml"
 
 permissions:

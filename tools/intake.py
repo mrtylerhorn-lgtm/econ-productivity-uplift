@@ -111,7 +111,9 @@ def validate_series(key, old, rows, today):
                 continue
         if raw.strip() in (".", ""):
             continue
-        require(period_end(freq, day) <= today, "observation in an unfinished period")
+        # A survey wave is complete once published, even if its quarter is still open.
+        # The date check above still rejects waves labelled with a future quarter.
+        require(freq == "X" or period_end(freq, day) <= today, "observation in an unfinished period")
         observed[day] = number(key, freq, raw)
 
     require(observed, "empty response")
