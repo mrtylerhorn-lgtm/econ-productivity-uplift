@@ -84,13 +84,10 @@ def topic(path):
     return TOPICS.get(path,'Essay')
 
 def meta(post,minutes):
-    path,_,_,_,day,_ = post
-    if ',' in day:
-        day=day[:3]+day[day.index(' '):]
-    return f'<div class="press-meta">{esc(day)}<span>·</span>{minutes[path]}</div>'
+    return f'<div class="press-meta">{minutes[post[0]]}</div>'
 
 def headline(post,minutes,lead=False):
-    path,cat,title,dek,day,_ = post
+    path,cat,title,dek = post
     tag = 'h1' if lead else 'h2'
     category = f'<span class="press-tag">{esc(topic(path))}</span>'
     if lead:
@@ -227,7 +224,7 @@ def about(letter,full=False):
 
 def search_catalog(posts,games,names,letter):
     rows=[(t,h,'Data tools',d) for h,t,d in DATA]
-    rows.extend((t,h,'Essay',topic(h)+' '+d) for h,k,t,d,_,_ in posts)
+    rows.extend((t,h,'Essay',topic(h)+' '+d) for h,k,t,d in posts)
     rows.extend((s,game_link(g),'Game',k+' '+b) for g,s,k,b in games)
     rows.extend((name,f'/g20/{c.lower()}/','Economy',c+' GDP growth prices inflation labor jobs policy') for c,name in names.items())
     rows.extend([('Compare economies','/g20/?compare=gdp','Data tools','GDP countries'),

@@ -46,22 +46,17 @@ FONTS = (f'<link rel="stylesheet" href="{SHEET}">'
          '<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>'
          '<script defer src="@@im-script@@"></script>')
 
-POSTS = [  # newest first: (url, kicker, title, dek, date shown, short date)
+POSTS = [  # newest first: (url, kicker, title, dek). Essays carry no date anywhere on the site.
     ("/japan-poor-country/", "Essay · Japan", "Japan Is a Very Nice Poor Country",
-     "Poland just passed Japan, and you can't live in yen.",
-     "December 18, 2026", "2026-12"),
+     "Poland just passed Japan, and you can't live in yen."),
     ("/china-spillover/", "Post · Trade", "When a Richer China Makes Everyone Else Poorer",
-     "Goldman Sachs says China's growth now drags on the rest of the world. The math behind it fits on an index card.",
-     "December 7, 2026", "2026-12"),
+     "Goldman Sachs says China's growth now drags on the rest of the world. The math behind it fits on an index card."),
     ("/china/", "Essay · Trade", "China's surplus starts at home",
-     "China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make.",
-     "November 2026", "2026-11"),
+     "China doesn't run a surplus because it is winning at trade. It runs one because its own people can't afford what they make."),
     ("/inconsideratio/", "Essay · AI and philosophy", "Inconsideratio",
-     "A child who knows the rule and draws on the wall anyway. Aquinas called it inconsideratio, and AI agents have it too.",
-     "September 28, 2026", "2026-09"),
+     "A child who knows the rule and draws on the wall anyway. Aquinas called it inconsideratio, and AI agents have it too."),
     ("/pears/", "Essay · AI and philosophy", "Pears",
-     "Even if we solve alignment, Augustine's pear theft points to another way it fails: a mind that knows the good and chooses against it.",
-     "April 29, 2026", "2026-04"),
+     "Even if we solve alignment, Augustine's pear theft points to another way it fails: a mind that knows the good and chooses against it."),
 ]
 def header(active):
     return pub.nav(active,LETTER)
@@ -155,12 +150,12 @@ def reading_time(html_text):
 minutes = {}
 def article_head(path, body_html):
     minutes[path] = reading_time(body_html)
-    _,_,title,dek,day,_ = next(p for p in POSTS if p[0]==path)
+    _,_,title,dek = next(p for p in POSTS if p[0]==path)
     return (f'<header class="press im-width im-story"><div><span class="press-tag">{esc(pub.topic(path))}</span>'
-            f'<h1>{esc(title)}</h1><p>{esc(dek)}</p><div class="press-meta">{esc(day)} · {minutes[path]}</div>'
+            f'<h1>{esc(title)}</h1><p>{esc(dek)}</p><div class="press-meta">{minutes[path]}</div>'
             '<div class="press-meta">Argued by Tyler Horn · Written by Claude</div></div>'
             f'{pub.cover(path,True)}</header>')
-def article(kicker, title, dek, date, body_html, coda):
+def article(kicker, title, dek, body_html, coda):
     path=next(post[0] for post in POSTS if post[2]==title)
     return (ART_CSS + article_head(path,body_html)
             + f'<main class="art"><article><div class="body">{body_html}</div></article>{coda}</main>')
@@ -228,9 +223,9 @@ for x in (l.strip() for l in raw):
     elif x.startswith("“") and len(x) > 120: parts.append(f"<blockquote>{e}</blockquote>")
     elif x.startswith("*"): parts.append(f'<p class="fn">{e}</p>')
     else: parts.append(f"<p>{e}</p>")
-P = {u: (k, t, d, dt) for u, k, t, d, dt, _ in POSTS}
-k, t, d, dt = P["/pears/"]
-pears_body = article(k, t, d, dt,
+P = {u: (k, t, d) for u, k, t, d in POSTS}
+k, t, d = P["/pears/"]
+pears_body = article(k, t, d,
                      first_dropcap("".join(parts)),
                      ('<p class="next">First published on <a href="https://stolenpears.substack.com/p/stolen-pears">Stolen Pears</a>. '
                       'Everything else is in the <a href="/blog/">essays</a>.</p>') if SHOW_STOLEN_PEARS else
@@ -240,9 +235,9 @@ open(os.path.join(OUT, "pears", "index.html"), "w", encoding="utf-8").write(
          "/pears/", pears_body, "/blog/", '<link rel="canonical" href="https://stolenpears.substack.com/p/stolen-pears">' if SHOW_STOLEN_PEARS else "", "article"))
 
 # ---------- post: China spillover ----------
-k, t, d, dt = P["/china-spillover/"]
+k, t, d = P["/china-spillover/"]
 sp_html = open(os.path.join(ROOT, "site", "imbalance", "spillover", "body.html"), encoding="utf-8").read()
-sp_body = article(k, t, d, dt, first_dropcap(sp_html),
+sp_body = article(k, t, d, first_dropcap(sp_html),
                   "")
 open(os.path.join(OUT, "china-spillover", "index.html"), "w", encoding="utf-8").write(
     page("When a Richer China Makes Everyone Else Poorer · Tyler Horn",
@@ -250,18 +245,18 @@ open(os.path.join(OUT, "china-spillover", "index.html"), "w", encoding="utf-8").
          "/china-spillover/", sp_body, "/blog/", "", "article"))
 
 # ---------- essay: Japan Is a Very Nice Poor Country ----------
-k, t, d, dt = P["/japan-poor-country/"]
+k, t, d = P["/japan-poor-country/"]
 jpp_html = open(os.path.join(ROOT, "site", "imbalance", "japan-poor", "body.html"), encoding="utf-8").read()
-jpp_body = article(k, t, d, dt, first_dropcap(jpp_html), "")
+jpp_body = article(k, t, d, first_dropcap(jpp_html), "")
 open(os.path.join(OUT, "japan-poor-country", "index.html"), "w", encoding="utf-8").write(
     page("Japan Is a Very Nice Poor Country · Tyler Horn",
          "Poland just passed Japan, and you can't live in yen.",
          "/japan-poor-country/", jpp_body, "/blog/", "", "article"))
 
 # ---------- essay: Inconsideratio ----------
-k, t, d, dt = P["/inconsideratio/"]
+k, t, d = P["/inconsideratio/"]
 inc_html = open(os.path.join(ROOT, "site", "imbalance", "inconsideratio", "body.html"), encoding="utf-8").read()
-inc_body = article(k, t, d, dt, first_dropcap(inc_html),
+inc_body = article(k, t, d, first_dropcap(inc_html),
                    "")
 open(os.path.join(OUT, "inconsideratio", "index.html"), "w", encoding="utf-8").write(
     page("Inconsideratio · Tyler Horn",
