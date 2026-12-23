@@ -5,6 +5,17 @@ import math
 
 HORIZONS = (1, 3, 5, 10, 20)
 DEFAULT_YEARS = 20
+# Every comparison starts and ends at an NBER business-cycle peak, except the AI
+# period, which starts in the quarter ChatGPT was released (30 November 2022).
+BASELINE = (2007*4+3, 2019*4+3)
+AI_START = 2022*4+3
+MARGIN = .25  # percentage points a year; smaller gaps are not called a pickup
+# The 1980 and 1981 peaks are six quarters apart, so those cycles are combined.
+CYCLES = [("1948–1973", "1948Q4", "1973Q4"), ("1973–1980", "1973Q4", "1980Q1"),
+          ("1980–1990", "1980Q1", "1990Q3"), ("1990–2001", "1990Q3", "2001Q1"),
+          ("2001–2007", "2001Q1", "2007Q4"), ("2007–2019", "2007Q4", "2019Q4")]
+BASELINES = [("Last cycle, 2007–2019", "2007Q4"), ("Last two cycles, 2001–2019", "2001Q1"),
+             ("Last three cycles, 1990–2019", "1990Q3"), ("All cycles, 1948–2019", "1948Q4")]
 SF = "https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/"
 FRED = "https://fred.stlouisfed.org/series/"
 INDUSTRIES = [
@@ -149,6 +160,71 @@ def drivers(components):
     return results
 
 
+def margin_of_error(now, before, lags=4):
+    """Two standard errors for a difference in mean growth, allowing for serial correlation."""
+    def variance(v):
+        n, mean = len(v), fmean(v)
+        u = [x-mean for x in v]
+        def cov(k):
+            return sum(u[i]*u[i-k] for i in range(k, n))/n
+        return max(0, cov(0)+2*sum((1-k/(lags+1))*cov(k) for k in range(1, lags+1)))/n
+    return 2*math.sqrt(variance(now)+variance(before))
+
+
+def pace(s):
+    """Compare the current cycle and the AI period with the last complete cycle."""
+    a, b, end = *BASELINE, max(s)
+    base, cycle, ai = annual(s, a, b), annual(s, b, end), annual(s, AI_START, end)
+    margins = [cycle-base, ai-base]
+    answer = "Yes" if min(margins) > MARGIN else "No" if max(margins) <= 0 else "Unclear"
+    def quarterly(x, y):
+        return [400*math.log(s[q]/s[q-1]) for q in range(x+1, y+1)]
+    def clear(x):
+        now, before = quarterly(x, end), quarterly(a, b)
+        return abs(fmean(now)-fmean(before)) > margin_of_error(now, before)
+    trend = s[b]*(1+base/100)**((AI_START-b)/4)
+    averages = [[name, annual(s, qnum(x), b)] for name, x in BASELINES]
+    return dict(answer=answer, baseline=base, cycle=cycle, ai=ai, end=label(end),
+                cycleClear=clear(b), aiClear=clear(AI_START), startGap=100*(s[AI_START]/trend-1),
+                baselines=averages, cycles=[[name, annual(s, qnum(x), qnum(y))] for name, x, y in CYCLES])
+
+
+def accounting_test(components):
+    """Split the change in business-sector growth into its sources, then show each year of the AI period."""
+    vals = {qnum(r[0]): r[1:] for r in components}
+    end, first = max(vals), qnum(BASELINES[-1][1])
+    def mean(i, a, b):
+        return fmean(vals[q][i] for q in range(a+1, b+1))
+    names = ["Business-sector productivity", "Capital per hour", "Labor composition", "Utilization", "Adjusted TFP"]
+    periods = {}
+    for key, start in (("ai", AI_START), ("cycle", BASELINE[1])):
+        periods[key] = [[name, mean(i, *BASELINE), mean(i, start, end), mean(i, start, end)-mean(i, *BASELINE)]
+                        for i, name in enumerate(names)]
+    years = []
+    for y in range(AI_START//4+1, end//4+1):
+        a, b = y*4-1, min(y*4+3, end)
+        years.append([str(y), mean(4, a, b), b-a])
+    now, before = [[vals[q][4] for q in range(a+1, b+1)] for a, b in ((AI_START, end), BASELINE)]
+    return dict(end=label(end), rows=periods["ai"], periods=periods, years=years,
+                tfpClear=abs(fmean(now)-fmean(before)) > margin_of_error(now, before),
+                tfpLong=mean(4, first, BASELINE[1]), it=[mean(5, *BASELINE), mean(5, AI_START, end)])
+
+
+def industry_test(s):
+    """Each industry's own change in growth, ordered by average AI use in the last four common waves."""
+    ratios = {k: {t: s["va_"+k][t]/s["hrs_"+k][t] for t in s["va_"+k].keys() & s["hrs_"+k].keys()}
+              for k, _, _ in INDUSTRIES}
+    end = common(*ratios.values())
+    waves = sorted(set.intersection(*(set(s[f"ai_ind_{i}"]) for _, i, _ in INDUSTRIES)))[-4:]
+    rows, cycle = [], {}
+    for k, i, name in INDUSTRIES:
+        before, now = annual(ratios[k], *BASELINE), annual(ratios[k], AI_START, end)
+        rows.append([name, fmean(s[f"ai_ind_{i}"][w] for w in waves), before, now, now-before])
+        cycle[name] = annual(ratios[k], BASELINE[1], end)-before
+    return dict(end=label(end), waves=[label(waves[0]), label(waves[-1])], cycle=cycle,
+                rows=sorted(rows, key=lambda r: -r[1]))
+
+
 def sources(d, s, today):
     checks = d.get("intake", {}).get("sources", {})
     result = {}
@@ -212,5 +288,6 @@ def model(d, today):
     return dict(snapshot=d["asOf"], checked=d.get("intake", {}).get("checked", d["asOf"]),
                 productivity=history(p), defaultYears=DEFAULT_YEARS, horizons=horizons(p),
                 annualGrowth=four_quarters(p), compare=comparisons, adoption=adoption, coherent=consistent,
+                pace=pace(p), accounting=accounting_test(d["tfp"]["components"]), industries=industry_test(s),
                 sectors=industry(s), drivers=drivers(d["tfp"]["components"]),
                 sources=sources(d, s, today), vintage=d["tfp"]["vintage"])

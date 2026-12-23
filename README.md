@@ -2,7 +2,7 @@
 
 [Dashboard](https://theimbalance.net/productivity/) · [Input data](data/data.json) · [Daily readings](data/productivity-readings.csv)
 
-The tracker presents official U.S. labor productivity measures, growth accounting and survey data on AI use. The source series do not identify a causal effect. Earlier [scores](data/history.csv) and [fixed-start growth readings](data/productivity-history.csv) remain frozen. The new daily file records four-quarter changes and the matching dates for each series. Prior scores and editorial notes are never displayed.
+The tracker answers two questions. Is U.S. productivity growth up, and can any of it be attributed to AI? The first answer follows a fixed rule in tools/productivity.py. The second is a dated judgment in site/attribution.json, updated by hand and set beside live growth accounting and industry data. The source series alone do not identify a causal effect. Earlier [scores](data/history.csv) and [fixed-start growth readings](data/productivity-history.csv) remain frozen. The new daily file records four-quarter changes and the matching dates for each series. Prior scores and the old editorial notes are never displayed. The site health check asks for a new review of site/attribution.json after 100 days.
 
 ## Build and test
 
@@ -25,9 +25,9 @@ The GitHub workflow named Weekly data update is scheduled every day at 06:17 Tok
 
 ## Method
 
-The main series is the seasonally adjusted BLS nonfarm business output per hour index (OPHNFB). The headline and site previews always use its four-quarter change. The default time range rolls over the past 20 years. Alternative ranges and rates must have explicit labels. Show the latest 1, 3, 5, 10 and 20 years alongside the preceding periods of equal length without directional coloring, projected trends or AI launch dates. Keep controls, CSV, page summary, accessible fallback and site previews consistent.
+The main series is the seasonally adjusted BLS nonfarm business output per hour index (OPHNFB). The headline and site previews always use its four-quarter change. The chart opens at the Q4 2007 peak. Alternative ranges and rates must have explicit labels. Compare periods only from one NBER peak to another, or from Q4 2022, when ChatGPT was released. The first answer compares growth since Q4 2019 and since Q4 2022 with the Q4 2007 – Q4 2019 cycle. It needs a gap above 0.25 points in both to read Yes. The page repeats the comparison with averages from 2001, 1990 and 1948. Do not add rolling windows such as the last three years. Avoid projected trends and AI launch dates. Keep controls, CSV, page summary, accessible fallback and site previews consistent.
 
-The growth accounting panel averages annualized quarterly log changes in John Fernald’s separate business-sector estimates. For six industries we show growth in real value added per paid payroll hour as a proxy. The separate survey view uses self-reported shares of employed adults aged 18–64 from Bick, Blandin and Deming, [The Rapid Adoption of Generative AI](https://doi.org/10.1287/mnsc.2025.02523), via FRED. Within either view the six industries are alphabetical and aligned to a common period. Avoid dividing them into adoption groups or presenting co-movement as attribution.
+The growth accounting panel averages annualized quarterly log changes in John Fernald’s separate business-sector estimates. For six industries we show growth in real value added per paid payroll hour as a proxy. Industries are ordered by self-reported AI use of employed adults aged 18–64 surveyed by Bick, Blandin and Deming, [The Rapid Adoption of Generative AI](https://doi.org/10.1287/mnsc.2025.02523), via FRED. The attribution section compares each industry with its own 2007–2019 pace. Six industries are too few for a test, so never present that co-movement as proof. National AI use and time-saved surveys are still collected for the daily readings file but no longer shown.
 
 ## The Big Economies
 

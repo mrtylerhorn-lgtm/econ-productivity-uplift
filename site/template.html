@@ -4,10 +4,17 @@
     <span class="kicker">U.S. economy <i></i> Quarterly data</span>
     <a href="#sources">Data &amp; sources <span aria-hidden="true">↓</span></a>
   </div>
-  <h1>U.S. productivity and AI use</h1>
-  <p class="dek" id="headline">@@headline@@</p>
+  <h1>Is AI raising U.S. productivity?</h1>
+  <div class="answers">
+    <a href="#pace"><h2>Is productivity growth up?</h2><strong>@@pace_answer@@</strong><p>@@pace_text@@</p></a>
+    <a href="#attribution"><h2>Can we attribute it to AI?</h2><strong>@@ai_answer@@</strong><p>@@ai_text@@</p></a>
+  </div>
   @@warning@@
   <p id="collection-delay" class="warning" hidden>The last collection run was on @@checked@@. <a href="#sources">Newer releases may be missing.</a></p>
+  <section id="pace" class="question">
+    <h2>Is productivity growth up?</h2>
+    @@pace@@
+  </section>
   <div id="app" hidden>
     <nav id="views" aria-label="Explore the data"></nav>
     <section id="explorer" aria-labelledby="fig-title">
@@ -23,23 +30,30 @@
           </div>
         </div>
       </div>
+      <p id="headline">@@headline@@</p>
       <p id="units"></p>
       <div id="dates" hidden></div>
       <div class="layout">
         <div id="graphic"><div id="trend-type" role="group" aria-label="Measure of productivity growth" hidden>
           <button type="button" value="annual">Year over year</button>
           <button type="button" value="quarter">Quarterly</button>
-          <button type="button" value="three">3-year rate</button>
           <button type="button" value="total">Cumulative</button>
         </div><div id="legend"></div><div id="plot"></div></div>
         <aside id="reading" aria-live="polite"></aside>
       </div>
       <div id="foot"></div>
-      <div id="cross-checks" hidden></div>
-      <div id="related"></div>
     </section>
   </div>
   <div id="plain">@@fallback@@</div>
+  <section id="attribution" class="question">
+    <h2>Can we attribute it to AI?</h2>
+    <p class="intro">An AI effect should appear as businesses getting more output from the same inputs, and it should appear first where AI is used most. The first two checks update with the data.</p>
+    <div class="check">@@accounting@@</div>
+    <div class="check">@@industries@@</div>
+    <div class="check">@@studies@@</div>
+    <div class="check"><h3>What would change the answer?</h3>
+      <p>Adjusted TFP growth since Q4 2022 would need to exceed its 2007–2019 pace by more than the margin of error, with gains that continue after 2023. The speedup would need to reach AI-using industries beyond information, and exceed the trends they were already on. Studies comparing similar firms with and without AI would need to find output gains large enough to show up nationally.</p></div>
+  </section>
   <section id="sources">
     <div class="overline">Methodology</div>
     <div class="heading"><h2>Data &amp; sources</h2><span class="date">Last collection run · @@checked@@</span></div>
@@ -54,16 +68,16 @@
       <p>Release schedules from the <a href="https://www.bls.gov/schedule/news_release/prod2.htm">Bureau of Labor Statistics</a> and the <a href="https://www.bea.gov/news/schedule">Bureau of Economic Analysis</a>.</p>
     </details>
     <details><summary>Productivity measures and time periods</summary>
-      <p>The Bureau of Labor Statistics (BLS) divides real output by hours worked by all workers in the U.S. nonfarm business sector. The default chart shows the percentage change in the seasonally adjusted index from the same quarter one year earlier. The horizontal axis covers the latest 20 years. The full series starts in 1947.</p>
-      <p>Quarterly growth is expressed at an annual rate. The three-year rate is compounded over 12 quarters. For an annualized rate over any interval, divide the ending index by the starting index, raise the result to four divided by the number of intervening quarters, subtract one and multiply by 100. The cumulative view shows total percentage change from the first displayed quarter.</p>
-      <p>Adjacent four-quarter changes share three quarters of data. The comparison table uses consecutive periods of the same length within each row. Different rows overlap. All calculations use the latest available data, including revisions. Rounding of published index levels can cause small differences from agency releases.</p>
+      <p>The Bureau of Labor Statistics (BLS) divides real output by hours worked by all workers in the U.S. nonfarm business sector. The default chart shows the percentage change in the seasonally adjusted index from the same quarter one year earlier. The chart opens at the Q4 2007 peak, where the comparison cycle begins. The full series starts in 1947.</p>
+      <p>Quarterly growth is expressed at an annual rate. For an annualized rate over any interval, divide the ending index by the starting index, raise the result to four divided by the number of intervening quarters, subtract one and multiply by 100. The cumulative view shows total percentage change from the first displayed quarter.</p>
+      <p>The answer to the first question follows a fixed rule. It reads Yes when growth since Q4 2019 and growth since Q4 2022 each exceed the Q4 2007 – Q4 2019 average by more than 0.25 percentage points. It reads No when neither exceeds it, and Unclear otherwise. Cycle dates are the <a href="https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions">NBER’s quarterly peaks</a>. Cycles between 1948 and 1973 are combined because growth slowed after the 1973 peak. The 1980 and 1981 peaks are only six quarters apart, so those two cycles are also combined.</p>
+      <p>Adjacent four-quarter changes share three quarters of data. All calculations use the latest available data, including revisions. Rounding of published index levels can cause small differences from agency releases.</p>
       <p>The BLS series measures output per hour across businesses using many technologies. It does not identify the contribution of AI. Estimating that contribution would require evidence about how productivity would have evolved without AI adoption.</p>
     </details>
-    <details><summary>AI survey and industry coverage</summary>
-      <p>The Real-Time Population Survey (RPS) covers employed U.S. adults aged 18–64 for these questions. The work-use question concerns respondents’ current jobs. The daily-use question concerns every workday in the previous week. Both shares use all employed respondents in the age group as the denominator. Quarter labels identify survey waves. Survey estimates are not seasonally adjusted.</p>
-      <p>The time estimate uses respondents’ reports of the additional time the same tasks would have taken without generative AI in the previous week. Nonusers count as zero. This question does not measure changes in output or total hours worked.</p>
+    <details><summary>Industry data and AI use</summary>
+      <p>The Real-Time Population Survey (RPS) covers employed U.S. adults aged 18–64. The share is the percentage who report using generative AI in their current job. We use it only to order industries by AI use, and average the latest four common survey waves because industry samples are small.</p>
       <p>Six industries have matching categories in the survey, Bureau of Economic Analysis (BEA) and BLS payroll data used here. The activity measure divides quarterly real value added by the average of three monthly indexes of aggregate weekly payroll hours. Paid hours include paid leave and omit self-employed work. This ratio is an industry proxy. The national BLS series uses a different output measure and hours worked.</p>
-      <p>Industry survey estimates and activity data are shown separately. They use the most recent common quarter across all six industries within each view. The underlying surveys do not match individual workers to firms or output. Small industry samples can produce large fluctuations.</p>
+      <p>Growth uses the most recent quarter common to all six industries. The survey does not match individual workers to firms or output, so this comparison cannot establish a cause.</p>
       <p>Survey credit · A. Bick, A. Blandin and D. Deming, <a href="https://pubsonline.informs.org/doi/10.1287/mnsc.2025.02523">The Rapid Adoption of Generative AI</a>, <em>Management Science</em> (2026). The <a href="https://www.genaiadoptiontracker.com/">survey series</a> are available through FRED.</p>
     </details>
     <details><summary>Growth accounting and related measures</summary>

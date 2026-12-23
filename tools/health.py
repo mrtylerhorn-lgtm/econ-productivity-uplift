@@ -27,6 +27,11 @@ try:
 except Exception as e:
     problems.append(f"AI productivity: could not read the tracker data ({e}).")
 try:
+    reviewed = json.load(open(os.path.join(ROOT, "site", "attribution.json")))["reviewed"]
+    if age(reviewed) > 100: problems.append(f"AI productivity: the attribution answer and study list were last reviewed {reviewed}. Update site/attribution.json.")
+except Exception as e:
+    problems.append(f"AI productivity: could not read the attribution review ({e}).")
+try:
     cal = json.load(open(os.path.join(ROOT, "data", "calendar.json")))
     bad = [n for n in cal.get("notes", []) if "not read" in n]
     if bad and age(cal["asOf"]) <= 2: problems.append("Release calendar: " + "; ".join(bad))
