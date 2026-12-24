@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-23",
+  "snapshot": "2026-12-24",
   "headline": "Four-quarter growth in output per hour was 2.39% in Q3 2026 and 2.66% in Q3 2025.",
   "latest": "Q3 2026",
   "fourQuarterGrowth": 2.388167146588094,
@@ -10,7 +10,7 @@
   "daily": 9.6893745741,
   "driverQuarter": "Q3 2026",
   "adjustedTFPContribution4Q": 0.05249999999999999,
-  "industryQuarter": "Q2 2026",
+  "industryQuarter": "Q3 2026",
   "readings": [
     [
       "Output per hour",
