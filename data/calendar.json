@@ -1,11 +1,6 @@
 {
- "asOf": "2026-12-23",
+ "asOf": "2026-12-24",
  "rows": [
-  [
-   "2026-12-23",
-   "GDP, third estimate for Q3 2026, with GDP by industry (BEA)",
-   "Industry value added"
-  ],
   [
    "2027-01-05",
    "Job openings, JOLTS (BLS)",
@@ -160,10 +155,15 @@
    "2027-08-05",
    "Productivity and Costs, preliminary (BLS)",
    "Output per hour and compensation"
+  ],
+  [
+   "2027-08-06",
+   "Employment Situation (BLS)",
+   "Hours worked by industry"
   ]
  ],
  "notes": [
   "BLS: 37 upcoming",
-  "BEA: 13 upcoming"
+  "BEA: 12 upcoming"
  ]
 }
