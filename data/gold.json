@@ -4,15 +4,22 @@
     "710812",
     "710813"
   ],
+  "vintages": "Monthly sources change in October 2025. Monthly sums can differ from annual UN Comtrade. No reconciliation or interpolation.",
   "scope": "China trade with the world in unwrought and semi-manufactured non-monetary gold. Excludes powder, monetary gold, ores and jewellery.",
   "sources": {
     "annual": "UN Comtrade",
+    "CD": "ChinaData (monthly all partners, before Oct 2025)",
     "HS": "HS GuiLei (rounded)",
-    "GT": "GTradeData",
-    "CD": "ChinaData (monthly all partners, before Oct 2025)"
+    "GT": "GTradeData"
   },
   "urls": {
     "annual": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=156&period=2025&cmdCode=7108%2C710811%2C710812%2C710813%2C710820&partnerCode=0",
+    "CD": [
+      "https://chinadata.live/china-trade/hs/710812/",
+      "https://chinadata.live/china-trade/hs/710812/?flow=import",
+      "https://chinadata.live/china-trade/hs/710813/",
+      "https://chinadata.live/china-trade/hs/710813/?flow=import"
+    ],
     "HS": [
       "https://hsguilei.com/hs/7108120000",
       "https://hsguilei.com/hs/7108130000"
@@ -20,15 +27,9 @@
     "GT": [
       "https://www.gtradedata.com/report/71081200.html",
       "https://www.gtradedata.com/report/71081300.html"
-    ],
-    "CD": [
-      "https://chinadata.live/china-trade/hs/710812/",
-      "https://chinadata.live/china-trade/hs/710812/?flow=import",
-      "https://chinadata.live/china-trade/hs/710813/",
-      "https://chinadata.live/china-trade/hs/710813/?flow=import"
     ]
   },
-  "checked": "2026-12-21",
+  "checked": "2026-12-29",
   "warnings": [],
   "annual": {
     "2015": {
@@ -644,6 +645,10 @@
     "2026-10": {
       "imports": 21904814703,
       "exports": 2169225439
+    },
+    "2026-11": {
+      "imports": 20977492868,
+      "exports": 1333692004
     }
   },
   "via": {
@@ -788,7 +793,7 @@
     "2026-07": "HS",
     "2026-08": "HS",
     "2026-09": "HS",
-    "2026-10": "GT"
-  },
-  "vintages": "Monthly sources change in October 2025. Monthly sums can differ from annual UN Comtrade. No reconciliation or interpolation."
+    "2026-10": "GT",
+    "2026-11": "GT"
+  }
 }
