@@ -1,12 +1,10 @@
 {
- "asOf": "2026-12-29",
- "since": "2026-12-23",
+ "asOf": "2026-12-30",
+ "since": "2026-12-24",
  "new": [
-  "St. Louis Fed AI-use survey",
   "BEA GDP by industry"
  ],
  "detected": {
-  "St. Louis Fed AI-use survey": "2026-12-23",
   "BEA GDP by industry": "2026-12-24"
  },
  "problems": []
