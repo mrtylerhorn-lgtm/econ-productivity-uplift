@@ -1,11 +1,7 @@
 {
- "asOf": "2026-12-30",
- "since": "2026-12-24",
- "new": [
-  "BEA GDP by industry"
- ],
- "detected": {
-  "BEA GDP by industry": "2026-12-24"
- },
+ "asOf": "2026-12-31",
+ "since": "2026-12-25",
+ "new": [],
+ "detected": {},
  "problems": []
 }
