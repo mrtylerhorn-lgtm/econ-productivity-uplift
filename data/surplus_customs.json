@@ -632,10 +632,14 @@
   "2026": [
    21546.403,
    128003.776
+  ],
+  "2027": [
+   22939.132,
+   135093.196
   ]
  },
  "gdpUrl": "https://www.imf.org/external/datamapper/api/v1/NGDPD",
- "checked": "2026-12-22",
+ "checked": "2027-01-01",
  "structural": {
   "1992": {
    "5": [
