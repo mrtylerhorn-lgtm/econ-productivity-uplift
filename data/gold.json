@@ -29,8 +29,10 @@
       "https://www.gtradedata.com/report/71081300.html"
     ]
   },
-  "checked": "2026-12-29",
-  "warnings": [],
+  "checked": "2027-01-02",
+  "warnings": [
+    "Comtrade 2026 HTTPError"
+  ],
   "annual": {
     "2015": {
       "imports": 78975076381,
